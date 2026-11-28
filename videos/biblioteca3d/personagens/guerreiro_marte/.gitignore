@@ -1,5 +1,5 @@
-*.blend
-*.blend1
 quadros_cutscene/
 *.wav
-previas/*.png
+*.blend1
+*.png
+!cutscene_pouso_guerreiro_marte.mp4
