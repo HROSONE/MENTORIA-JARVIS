@@ -81,11 +81,13 @@ export class Sala {
   _opcoesFiltradas(campo) {
     const p = this._persAtual();
     if (campo === 'local') {
+      if (p?.id === 'astronauta') return this.op.local.filter(o => ['marte', 'foguete', 'lua'].includes(o.id));
       if (p?.apenasLua) return this.op.local.filter(o => o.id === 'lua');
-      return this.op.local.filter(o => o.id !== 'lua');
+      return this.op.local.filter(o => o.id !== 'lua' && o.id !== 'marte');
     }
     if (campo === 'veic') {
       if (p && p.permiteVeic === false) return this.op.veic.filter(o => o.id === 'nenhum');
+      return this.op.veic.filter(o => !o.apenasMarte);
     }
     return this.op[campo];
   }
@@ -101,7 +103,7 @@ export class Sala {
         this.escolha.local = p.localPadrao;
       } else if (p?.apenasLua) {
         this.escolha.local = 'lua';
-      } else if (this.escolha.local === 'lua') {
+      } else if (this.escolha.local === 'lua' || this.escolha.local === 'marte') {
         this.escolha.local = 'delegacia';
       }
       if (p?.permiteVeic === false) this.escolha.veic = 'nenhum';

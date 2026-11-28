@@ -407,13 +407,14 @@ class SomEspacial {
 }
 
 export class MissaoMarte {
-  constructor({ scene, camera, lua, base, toast, aoSairParaSala, definirVisibilidadeJogador }) {
+  constructor({ scene, camera, lua, base, toast, aoSairParaSala, aoEntrarExosferaMarte, definirVisibilidadeJogador }) {
     this.scene = scene;
     this.camera = camera;
     this.lua = lua;
     this.base = base;
     this.toast = toast;
     this.aoSairParaSala = aoSairParaSala;
+    this.aoEntrarExosferaMarte = aoEntrarExosferaMarte;
     this.definirVisibilidadeJogador = definirVisibilidadeJogador;
 
     this.loader = new GLTFLoader();
@@ -554,6 +555,10 @@ export class MissaoMarte {
     document.getElementById('marte-btn-sala')?.addEventListener('click', () => {
       this.encerrar();
       this.aoSairParaSala?.();
+    });
+    document.getElementById('marte-btn-descer')?.addEventListener('click', () => {
+      this.encerrar();
+      this.aoEntrarExosferaMarte?.();
     });
     document.getElementById('marte-btn-replay')?.addEventListener('click', () => {
       this.iniciarDaLua(false);
@@ -1491,6 +1496,11 @@ export class MissaoMarte {
   }
 
   _mostrarFinal() {
+    if (this.aoEntrarExosferaMarte && !this.manterTelaFinal) {
+      this.encerrar();
+      this.aoEntrarExosferaMarte();
+      return;
+    }
     this.estado = 'fim';
     this.t = 0;
     if (this.naveVoo) this.naveVoo.visible = false;

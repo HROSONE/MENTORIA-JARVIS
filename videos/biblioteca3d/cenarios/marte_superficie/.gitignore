@@ -1,0 +1,6 @@
+gerado/
+*.blend
+*.blend1
+previas/*.png
+!marte_detalhe_normal.jpg
+!fobos.jpg

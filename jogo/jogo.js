@@ -41,6 +41,7 @@ import { carregarCao, RACAS_CAES } from '../videos/biblioteca3d/animais/caes/cao
 import { VidaCachorro } from './caes.js';
 import { GerenciadorFases, FASES_PERSONAGEM, obterFaseDef } from './fases.js';
 import { MissaoMarte } from './marte.js';
+import { SuperficieMarte, G_MARTE } from './superficie_marte.js';
 
 const BASE_BIB = './videos/biblioteca3d';
 const clamp01 = x => Math.min(1, Math.max(0, x));
@@ -1268,7 +1269,10 @@ export async function iniciarJogo() {
   const PAD = { x: 590, z: 520, ry: -Math.PI / 2 };
   const lua = criarFaseLua({ scene, base: BASE_BIB, padX: PAD.x, padZ: PAD.z, padRy: PAD.ry });
   let marte = null;
-  const alturaChao = (x, z) => lua.ativa ? (marte?.alturaPadMarte(x, z) ?? lua.altura(x, z)) : (lua.alturaPad(x, z) ?? terreno?.altura(x, z) ?? null);
+  let supMarte = null;
+  const alturaChao = (x, z) => supMarte?.ativa
+    ? supMarte.altura(x, z)
+    : (lua.ativa ? (marte?.alturaPadMarte(x, z) ?? lua.altura(x, z)) : (lua.alturaPad(x, z) ?? terreno?.altura(x, z) ?? null));
   const efeitos = new Efeitos(scene);
   let entulho = 0;                                                                 // terra despejada fora do canteiro (vira monte a cada 3 m³)
   function despejarTerra(x, z, m3, r = 1.2) {
@@ -1611,6 +1615,45 @@ export async function iniciarJogo() {
     },
   });
 
+  supMarte = new SuperficieMarte({
+    scene,
+    camera,
+    base: BASE_BIB,
+    toast: mostrarToast,
+    onPontos: pts => {
+      score += pts;
+      elScore.textContent = `${score} pts`;
+      salvarProgresso();
+    },
+    aoRegistrarRover: rv => {
+      rv.vaga = { x: rv.x, z: rv.z, ry: rv.ry };
+      danoVeiculo(rv, efeitos, { aoExplodir: () => {} });
+      rv.aoVoltar = () => {
+        if (jogador.veiculo === rv) return false;
+        colocarVeiculo(rv, rv.vaga.x, rv.vaga.z, rv.vaga.ry);
+        return true;
+      };
+      if (!veiculos.some(v => v.id === rv.id)) veiculos.push(rv);
+    },
+    definirVisibilidadeJogador: vis => {
+      if (persAtual?.inst?.obj && !jogador.veiculo) persAtual.inst.obj.visible = vis;
+    },
+    aoPousarNoSolo: ({ x, y, z, ry }) => {
+      jogador.veiculo = null;
+      jogador.x = x; jogador.y = y; jogador.z = z;
+      jogador.vy = 0; jogador.noChao = true; jogador.yPico = y;
+      jogador.ry = ry; camYaw = ry; camPitch = 0.22;
+      if (persAtual?.inst?.obj) {
+        persAtual.inst.obj.position.set(x, y, z);
+        persAtual.inst.obj.rotation.y = ry;
+        persAtual.inst.obj.visible = true;
+      }
+      travado = false; snapCam = true;
+      atualizarHudModo();
+    },
+    aoSairParaSala: () => entrarSala(),
+  });
+
   marte = new MissaoMarte({
     scene,
     camera,
@@ -1618,6 +1661,7 @@ export async function iniciarJogo() {
     base: BASE_BIB,
     toast: mostrarToast,
     aoSairParaSala: () => entrarSala(),
+    aoEntrarExosferaMarte: () => irParaMarteExosfera(),
     definirVisibilidadeJogador: vis => {
       if (persAtual?.inst?.obj && !jogador.veiculo) persAtual.inst.obj.visible = vis;
     },
@@ -1626,10 +1670,15 @@ export async function iniciarJogo() {
   armas.aoSemMunicao = id => mostrarToast(id === 'sniper' ? 'Sniper sem balas! Compre na Loja de Munição ($ no minimapa).' : 'Sem munição de reserva: compre na Loja ($ no minimapa).');
   const missaoEmCurso = () => ['ativa', 'percebeu', 'falha', 'vitoria'].includes(missao.estado);
   function interacaoAtual() {
-    if (modo !== 'jogo' || travado || balacam.ativa || marte.ativa) return null;
+    if (modo !== 'jogo' || travado || balacam.ativa || marte.ativa || supMarte.estado === 'descida') return null;
     if (ehCao()) { const ic = vidaCao.interacao(jogador, persAtual?.inst); if (ic) return ic; }
     const jx = jogador.veiculo ? jogador.veiculo.x : jogador.x;
     const jz = jogador.veiculo ? jogador.veiculo.z : jogador.z;
+    if (supMarte.ativa) {
+      const iSup = supMarte.obterInteracao(jx, jz, !!jogador.veiculo);
+      if (iSup) return iSup;
+      return null;
+    }
     const iMarte = marte.interacaoLua(jx, jz);
     if (iMarte) {
       return {
@@ -1662,7 +1711,64 @@ export async function iniciarJogo() {
   // ambiente da Lua: céu preto, sem névoa, sol branco e rasante, só a luz que volta do chão (regolito)
   let camFarTerra = null;
   const escondidosNaLua = [];
+  const escondidosEmMarte = [];
+
+  function ambienteMarteSolo(on) {
+    if (on && lua.ativa) ambienteLua(false);
+    rainLines.visible = !on && !lua.ativa && ehChuva;
+    if (!on) supMarte.encerrar();
+    if (on) {
+      fases.limpar();
+      const manter = new Set([supMarte.raiz, supMarte.roverInfo?.obj, supMarte.jatosJetpack, sun, sun.target, hemi, fillSun, persAtual?.inst?.obj, camera]);
+      for (const o of scene.children) {
+        if (o.visible && !manter.has(o) && !o.isLight) {
+          o.visible = false;
+          escondidosEmMarte.push(o);
+        }
+      }
+      camFarTerra = camFarTerra || camera.far;
+      camera.far = 22000;
+      camera.near = 0.35;
+      camera.updateProjectionMatrix();
+      ceu.mesh.visible = false;
+      scene.background = new THREE.Color(0xc88d67);
+      scene.fog = supMarte.fogMarte;
+      scene.environment = null;
+      hemi.color.setHex(0xd68c62); hemi.groundColor.setHex(0x6b351e); hemi.intensity = 0.88;
+      sun.color.setHex(0xffdfbe); sun.intensity = qualAtual.pbr ? 3.1 : 2.5;
+      fillSun.color.setHex(0xf4b183); fillSun.intensity = 0.65; fillSun.position.set(85, 62, 120);
+      renderer.toneMappingExposure = 1.08;
+      sun.shadow.bias = -0.0012; sun.shadow.normalBias = 0.11;
+      for (const el of [elMinimap.parentElement, $('hud-alvo-box')]) if (el) el.style.display = 'none';
+    } else {
+      for (const o of escondidosEmMarte) o.visible = true;
+      escondidosEmMarte.length = 0;
+      fillSun.position.set(85, 52, -75);
+      if (camFarTerra) { camera.far = camFarTerra; camera.near = 0.4; camera.updateProjectionMatrix(); }
+      sun.shadow.bias = -0.00045; sun.shadow.normalBias = 0.045;
+      ceu.mesh.visible = true;
+      for (const el of [elMinimap.parentElement, $('hud-alvo-box')]) if (el) el.style.display = '';
+      aplicarClima();
+    }
+    snapCam = true;
+  }
+
+  async function irParaMarteExosfera() {
+    mostrarToast('🪐 Carregando Exosfera, Montanhas NASA e Superfície de Marte…');
+    sairSemAnimar();
+    if (mira.ativa) sairMira();
+    marte.encerrar();
+    if (persAtual?.def?.id !== 'astronauta') {
+      const i = PERSONAGENS_DEF.findIndex(d => d.id === 'astronauta');
+      if (i >= 0) await carregarPersonagem(i);
+    }
+    await supMarte.carregar(txt => mostrarToast(`🪐 ${txt}`));
+    ambienteMarteSolo(true);
+    await supMarte.iniciarEntradaExosfera();
+  }
+
   function ambienteLua(on) {
+    if (on && supMarte?.ativa) ambienteMarteSolo(false);
     lua.ativa = on;
     document.body.classList.toggle('modo-lua', on);
     rainLines.visible = !on && ehChuva;
@@ -1839,6 +1945,7 @@ export async function iniciarJogo() {
 
   // ---- Colisão círculo vs AABB com deslizamento suave
   function resolverColisoes(x, z, raio, y = -1e9) {
+    if (supMarte?.ativa) return supMarte.colidir(x, z, raio);
     if (lua.ativa) {
       const c = lua.colidir(x, z, raio);
       const m = marte.colidirLua(c.x, c.z, raio);
@@ -1897,9 +2004,13 @@ export async function iniciarJogo() {
 
   function acharVeiculoPerto() {
     if (jogador.plataforma) return null;
-    let melhor = null, bestD = 5.4;
+    let melhor = null, bestD = 5.8;
     for (const v of veiculos) {
-      if (v.queimado || v.voando || jogador.y > 2.5) continue;
+      if (v.queimado || v.voando) continue;
+      if (!!v.apenasMarte !== !!supMarte?.ativa) continue;
+      const chaoV = alturaChao(v.x, v.z) ?? 0;
+      if (!supMarte?.ativa && !lua.ativa && jogador.y > 2.5) continue;
+      if ((supMarte?.ativa || lua.ativa) && Math.abs(jogador.y - chaoV) > 3.4) continue;
       const d = Math.hypot(v.x - jogador.x, v.z - jogador.z);
       if (d < bestD) { bestD = d; melhor = v; }
     }
@@ -1920,7 +2031,7 @@ export async function iniciarJogo() {
       const lx = Math.cos(v.ry) * (v.raio + 1.15);
       const lz = -Math.sin(v.ry) * (v.raio + 1.15);
       const res = resolverColisoes(v.x + lx, v.z + lz, 0.45);
-      jogador.x = res.x; jogador.z = res.z; jogador.y = CALCADA; jogador.vy = 0; jogador.noChao = true;
+      jogador.x = res.x; jogador.z = res.z; jogador.y = alturaChao(res.x, res.z) ?? CALCADA; jogador.vy = 0; jogador.noChao = true;
       jogador.ry = v.ry;
       jogador.veiculo = null;
       if (v.api?.freio) v.api.freio(false);
@@ -2229,7 +2340,8 @@ export async function iniciarJogo() {
 
     renderer.setPixelRatio(Math.min(devicePixelRatio, q.pixelRatio)); prAtual = renderer.getPixelRatio(); snapSombra = true;
     renderer.setSize(innerWidth, innerHeight);
-    if (lua.ativa) { camFarTerra = q.camFar; camera.far = 9000; }
+    if (supMarte?.ativa) { camFarTerra = q.camFar; camera.far = 22000; }
+    else if (lua.ativa) { camFarTerra = q.camFar; camera.far = 9000; }
     else camera.far = q.camFar;
     camera.updateProjectionMatrix();
 
@@ -2792,7 +2904,9 @@ export async function iniciarJogo() {
   const piloto = new PilotoMoto();
   function colocarVeiculo(v, x, z, ry) {
     v.x = x; v.z = z; v.ry = ry; v.vel = 0; v.steer = 0; v.sirene = false;
-    v.obj.position.set(x, 0, z); v.obj.rotation.set(0, ry, 0);
+    const vy = v.apenasMarte ? (supMarte?.carregado ? supMarte.altura(x, z) : 0) : 0;
+    v.obj.position.set(x, vy, z); v.obj.rotation.set(0, ry, 0);
+    if (v.apenasMarte) v.obj.visible = !!supMarte?.ativa;
     if (v.moto) estacionarMoto(v);
     v.api?.freio?.(false); v.api?.re?.(false);
   }
@@ -2806,14 +2920,14 @@ export async function iniciarJogo() {
   // põe o veículo escolhido no ponto do local (os outros voltam às vagas; quem estiver no caminho troca de vaga com ele)
   // e o personagem ao lado da porta do motorista
   function posicionarEscolha(esc) {
-    const pt = (esc.local === 'lua'
+    const pt = ((esc.local === 'lua' || esc.local === 'marte')
       ? PONTOS_TELEPORTE.find(p => p.id === 'foguete')
       : PONTOS_TELEPORTE.find(p => p.id === esc.local)) || PONTOS_TELEPORTE[0];
     sairSemAnimar();
     for (const v of veiculos) colocarVeiculo(v, v.vaga.x, v.vaga.z, v.vaga.ry);
-    const v = veiculos.find(o => o.id === esc.veic) || null;
+    const v = veiculos.find(o => o.id === esc.veic && !o.apenasMarte) || null;
     if (v) {
-      for (const o of veiculos) if (o !== v && Math.hypot(o.vaga.x - pt.x, o.vaga.z - pt.z) < v.raio + o.raio + 5) colocarVeiculo(o, v.vaga.x, v.vaga.z, v.vaga.ry);
+      for (const o of veiculos) if (o !== v && !o.apenasMarte && Math.hypot(o.vaga.x - pt.x, o.vaga.z - pt.z) < v.raio + o.raio + 5) colocarVeiculo(o, v.vaga.x, v.vaga.z, v.vaga.ry);
       colocarVeiculo(v, pt.x, pt.z, pt.ang);
       // personagem junto ao para-lama dianteiro esquerdo, de frente para a câmera (que fica à frente e à direita)
       const meio = v.api?.dims?.L ? v.api.dims.L / 2 : v.raio * 1.15, larg = v.api?.dims?.W ? v.api.dims.W / 2 : v.raio * 0.45;
@@ -2881,9 +2995,12 @@ export async function iniciarJogo() {
       };
     }),
     veic: [{ id: 'nenhum', nome: 'A pé', desc: 'Começar andando', icone: '🚶' },
-      ...veiculos.map(v => ({ id: v.id, nome: v.nome, desc: v.temSirene ? 'Com sirene (L)' : '', icone: '🚗', img: `${MINI}/veic-${v.id}.webp` }))],
-    local: [...PONTOS_TELEPORTE.map(p => ({ id: p.id, nome: p.nome.replace(/^\S+\s(?=Selva)/, ''), icone: '📍', img: `${MINI}/local-${p.id}.webp` })),
-      { id: 'lua', nome: '🌙 Lua', icone: '🌙', img: `${MINI}/local-lua.webp` }],
+      ...veiculos.map(v => ({ id: v.id, nome: v.nome, desc: v.temSirene ? 'Com sirene (L)' : '', icone: '🚗', img: `${MINI}/veic-${v.id}.webp`, apenasMarte: !!v.apenasMarte }))],
+    local: [
+      { id: 'marte', nome: '🔴 Marte · Exosfera & Terraformação', desc: 'Chegue voando pelas nuvens e montanhas, pouse e terraforme Marte!', icone: '🪐', img: `${MINI}/local-marte.webp` },
+      ...PONTOS_TELEPORTE.map(p => ({ id: p.id, nome: p.nome.replace(/^\S+\s(?=Selva)/, ''), icone: '📍', img: `${MINI}/local-${p.id}.webp` })),
+      { id: 'lua', nome: '🌙 Lua · Expedição Lunar', desc: 'Base Lunar e Nave rumo a Marte', icone: '🌙', img: `${MINI}/local-lua.webp` },
+    ],
   }, { pers: 'policial', veic: 'p71', local: 'delegacia' }, {
     aoMudar: esc => aplicarEscolha(esc),
     aoJogar: async esc => {
@@ -2896,7 +3013,15 @@ export async function iniciarJogo() {
       const persId = persAtual.def.id;
       const faseDef = obterFaseDef(persId);
 
-      // 1) Astronauta → Começa na Terra (Base de Lançamento) com missão rápida antes de pegar o Foguete p/ a Lua!
+      // 1A) Astronauta em Marte (Padrão) → Chega voando na Exosfera de Marte, atravessa nuvens e montanhas, pousa e terraforma!
+      if (persId === 'astronauta' && esc.local === 'marte') {
+        jogador.veiculo = null;
+        som.desbloquear();
+        await irParaMarteExosfera();
+        return;
+      }
+
+      // 1B) Astronauta na Lua → Começa direto na Lua!
       if (persId === 'astronauta' && esc.local === 'lua') {
         jogador.veiculo = null;
         som.desbloquear();
@@ -2904,11 +3029,12 @@ export async function iniciarJogo() {
         return;
       }
 
+      if (supMarte.ativa) ambienteMarteSolo(false);
       if (lua.ativa) ambienteLua(false);
       if (persId === 'astronauta') {
         await lua.carregarFoguete().catch(e => console.warn('foguete', e));
       }
-      const v = (ehCao() || faseDef.permiteVeic === false) ? null : veiculos.find(o => o.id === esc.veic);
+      const v = (ehCao() || faseDef.permiteVeic === false) ? null : veiculos.find(o => o.id === esc.veic && !o.apenasMarte);
       if (v) { jogador.veiculo = v; persAtual.inst.obj.visible = !!v.moto; if (v.moto) { v.api?.descanso?.(false); v.incl = 0; v.obj.rotation.set(0, v.ry, 0, 'YXZ'); } jogador.x = v.x; jogador.z = v.z; }
       const pt = PONTOS_TELEPORTE.find(p => p.id === esc.local);
       if (!v && persId === 'astronauta' && pt) {
@@ -2944,6 +3070,7 @@ export async function iniciarJogo() {
     sairMira(); jogador.plataforma = null; travado = false; persAtual.inst.obj.rotation.x = 0;
     if (loja.dentro) { loja.dentro = false; loja.grupo.visible = false; }
     marte.encerrar();
+    if (supMarte.ativa) ambienteMarteSolo(false);
     if (lua.ativa) ambienteLua(false);
     missao.desativar();
     fases.limpar();
@@ -3005,7 +3132,7 @@ export async function iniciarJogo() {
   });
 
   let pausado = Q.has('pausa');
-  function passo(dtFixo = null) {
+  function passo(dtFixo = null, semRender = false) {
     const dtReal = dtFixo ?? Math.min(relogio.getDelta(), 0.05);
     // câmera da bala: o mundo anda em câmera lenta (escala) enquanto a câmera segue a bala no tempo real
     const rBala = balacam.ativa ? balacam.atualizar(dtReal) : null;
@@ -3058,10 +3185,29 @@ export async function iniciarJogo() {
       if (marte.estado !== 'cine_decolagem') {
         sun.intensity = 0; hemi.intensity = 0; fillSun.intensity = 0;
       }
-      renderer.render(scene, camera);
+      if (!semRender) renderer.render(scene, camera);
       return;
     } else if (lua.ativa) {
       marte.atualizar(dt);
+    }
+
+    // ---- DESCIDA PELA EXOSFERA DE MARTE (Exosfera -> Nuvens -> Desfiladeiro das Montanhas -> Pouso no Solo)
+    if (supMarte.ativa && supMarte.estado === 'descida') {
+      const dFrente = (teclas.has('KeyW') || teclas.has('ArrowUp') ? 1 : 0) - (teclas.has('KeyS') || teclas.has('ArrowDown') ? 1 : 0) + tFrente;
+      const dLado = (teclas.has('KeyD') || teclas.has('ArrowRight') ? 1 : 0) - (teclas.has('KeyA') || teclas.has('ArrowLeft') ? 1 : 0) + tLado;
+      const camD = supMarte.atualizarDescida(dt, { frente: dFrente, lado: dLado });
+      if (camD) {
+        camera.position.copy(camD.p);
+        camera.lookAt(camD.a);
+        const fv = camD.fov || 58;
+        if (camera.fov !== fv || camera.far !== 22000 || camera.near !== 0.35) {
+          camera.fov = fv; camera.far = 22000; camera.near = 0.35;
+          camera.updateProjectionMatrix();
+        }
+      }
+      ceu.mesh.visible = false;
+      if (!semRender) renderer.render(scene, camera);
+      return;
     }
 
     const jogando = modo === 'jogo' && !travado && !balacam.ativa && !vidaCao.emCena() && !['percebeu', 'intro'].includes(missao.estado);
@@ -3253,7 +3399,7 @@ export async function iniciarJogo() {
           if (!piloto.aplicar(inst, v.obj, v.api.pontos)) inst.obj.visible = false;
         } else inst.obj.visible = false;
       }
-      focoX = v.x; focoY = v.moto ? 1.15 : 1.3; focoZ = v.z; focoYaw = v.ry;
+      focoX = v.x; focoY = (alturaChao(v.x, v.z) ?? 0) + (v.moto ? 1.15 : 1.3); focoZ = v.z; focoYaw = v.ry;
       velAbs = Math.abs(v.vel);
 
       const kmh = Math.round(velAbs * 3.6);
@@ -3314,7 +3460,8 @@ export async function iniciarJogo() {
       } else if (movendo || (ehCiber && jogador.velCiber > 9.5)) {
         if (movendo) jogador.ry += anguloDiff(jogador.ry, dirMundo) * Math.min(1, dt * (ehCiber && jogador.velCiber > VEL_200 ? 7.5 : 11));
         const dirMover = movendo ? dirMundo : jogador.ry;
-        const velPadrao = (jogador.agachado ? 1.95 : (sprint ? 6.5 * velMult : (mag > 0.62 ? 3.85 * Math.min(velMult, 1.18) : 2.45))) * (ehKael() && !jogador.noChao ? 2.2 : 1);
+        const multAr = (ehKael() && !jogador.noChao ? 2.2 : (supMarte.jetpackUsando ? 1.55 : 1));
+        const velPadrao = (jogador.agachado ? 1.95 : (sprint ? 6.5 * velMult : (mag > 0.62 ? 3.85 * Math.min(velMult, 1.18) : 2.45))) * multAr;
         const velBase = (ehCiber && jogador.velCiber > velPadrao) ? jogador.velCiber : velPadrao;
         const fatorGolpe = jogador.golpeando > 0 ? 0.35 : 1;
         const passo = velBase * fatorGolpe * (movendo ? Math.min(1, mag) : 1) * dt;
@@ -3332,7 +3479,7 @@ export async function iniciarJogo() {
           }
           const col = jogador.plataforma ? moverNaPlataforma(nx, nz, 0.38) : resolverColisoes(nx, nz, 0.42, ehKael() ? jogador.y : -1e9);
           const dReal = Math.hypot(col.x - jogador.x, col.z - jogador.z);
-          if (lua.ativa) {
+          if (lua.ativa || supMarte.ativa) {
             jogador.x = col.x;
             jogador.z = col.z;
           } else {
@@ -3345,8 +3492,8 @@ export async function iniciarJogo() {
           jogador.velCiber *= 0.42;
           tremor = Math.max(tremor, 0.16);
         }
-        if (!jogador.plataforma && !lua.ativa) for (const o of veiculos) {           // não atravessa os carros (só na Terra)
-          if (o.voando || jogador.y > 2.5) continue;
+        if (!jogador.plataforma && !lua.ativa && !supMarte.ativa) for (const o of veiculos) {   // não atravessa os carros (só na Terra)
+          if (o.voando || o.apenasMarte || jogador.y > 2.5) continue;
           const ddx = jogador.x - o.x, ddz = jogador.z - o.z, d = Math.hypot(ddx, ddz), min = o.raio * 0.78 + 0.35;
           if (d < min && d > 1e-3) { jogador.x = o.x + ddx / d * min; jogador.z = o.z + ddz / d * min; }
         }
@@ -3386,20 +3533,21 @@ export async function iniciarJogo() {
       } else if (espaco && jogador.noChao && jogador.rolando <= 0 && !kael) {
         if (jogador.agachado) { jogador.agachado = false; sincronizarBotoesPata(); }
         jogador.golpeando = 0;
-        jogador.vy = lua.ativa ? (ehCiber ? 5.6 : 4.7) : (defAtual.puloVy || 6.3);
+        jogador.vy = supMarte.ativa ? 5.4 : (lua.ativa ? (ehCiber ? 5.6 : 4.7) : (defAtual.puloVy || 6.3));
         jogador.noChao = false; jogador.yPico = jogador.y;
         tocarAcao(defAtual.clipPulo || 'PularAr', 0.08, { loop: false });
         if (ehCiber) som.tocarBeep(520, 0.12, 0.06);
       }
       if (!jogador.noChao && jogador.carga) { jogador.carga = 0; elCarga.classList.add('oculto'); }
       if (!jogador.noChao) {
-        jogador.vy -= (lua.ativa ? G_LUA : 17.5) * dt;
+        const gAtivo = supMarte.ativa ? G_MARTE : (lua.ativa ? G_LUA : 17.5);
+        jogador.vy -= gAtivo * dt;
         jogador.y += jogador.vy * dt;
         jogador.yPico = Math.max(jogador.yPico ?? jogador.y, jogador.y);
         const chao = jogador.plataforma ? jogador.plataforma.y : (kael ? chaoComTelhado(jogador.x, jogador.z, jogador.y - jogador.vy * dt) : (alturaChao(jogador.x, jogador.z) ?? CALCADA));
         if (jogador.y <= chao) {
-          const queda = ((jogador.yPico ?? chao) - chao) * (lua.ativa ? G_LUA / 17.5 : 1);
-          const limQueda = ehCiber ? 5.5 : 3.5;
+          const queda = ((jogador.yPico ?? chao) - chao) * (supMarte.ativa ? G_MARTE / 17.5 : (lua.ativa ? G_LUA / 17.5 : 1));
+          const limQueda = supMarte.ativa ? 8.5 : (ehCiber ? 5.5 : 3.5);
           if (lua.ativa) lua.atualizarJogador(dt, jogador, false, true, (jogador.yPico ?? chao) - chao);
           if (kael) poderes.pouso(jogador.x, chao, jogador.z, queda);
           else if (queda > limQueda) { vida.dano((queda - limQueda) * 9, 'queda'); if (queda < 14) mostrarToast(`Queda de ${queda.toFixed(0)} m!`); }
@@ -3478,6 +3626,21 @@ export async function iniciarJogo() {
       if (elHudVelCiber) elHudVelCiber.classList.add('oculto');
       if (elSpeedLines) elSpeedLines.style.opacity = '0';
     }
+    if (supMarte.ativa) {
+      const camMarteTerra = supMarte.atualizarExploracao(dt, {
+        jogador,
+        movendo: !jogador.veiculo && Math.hypot(frente, lado) > 0.08,
+        espacoPressionado: espaco,
+        luzSol: sun,
+        luzHemi: hemi,
+      });
+      if (camMarteTerra) {
+        camera.position.copy(camMarteTerra.p);
+        camera.lookAt(camMarteTerra.a);
+        if (camera.fov !== camMarteTerra.fov) { camera.fov = camMarteTerra.fov; camera.updateProjectionMatrix(); }
+        cine = { foco: { x: camMarteTerra.a.x, z: camMarteTerra.a.z }, trexAlvo: [1e5, 0, 1e5] };
+      }
+    }
     atualizarHudArma();
     missao.atualizar(dt, tTotal);
     balacam.atualizarEfeitos(dt);
@@ -3490,21 +3653,24 @@ export async function iniciarJogo() {
     fumacaDrift.atualizar(dt);
     rastroCiber.atualizar(dt);
     canteiro?.atualizar(dt, cine ? cine.foco.x : focoX, cine ? cine.foco.z : focoZ);
-    if (cine) {
-      const fx = cine.foco.x, fz = cine.foco.z;
-      cidade.atualizar(dt, tTotal, fx, fz);
-      const ta = cine.trexAlvo || [jogador.x, jogador.y, jogador.z];
-      atualizarTrex(dt, tTotal, ta[0], ta[1], ta[2]);
-      focoX = fx; focoZ = fz;
-    } else {
-      cidade.atualizar(dt, tTotal, focoX, focoZ, obstaculosTransito());
-      atualizarTrex(dt, tTotal, focoX, focoY, focoZ);
-      if (jogando) interagirTransito(dt);
+    if (!supMarte.ativa) {
+      if (cine) {
+        const fx = cine.foco.x, fz = cine.foco.z;
+        cidade.atualizar(dt, tTotal, fx, fz);
+        const ta = cine.trexAlvo || [jogador.x, jogador.y, jogador.z];
+        atualizarTrex(dt, tTotal, ta[0], ta[1], ta[2]);
+        focoX = fx; focoZ = fz;
+      } else {
+        cidade.atualizar(dt, tTotal, focoX, focoZ, obstaculosTransito());
+        atualizarTrex(dt, tTotal, focoX, focoY, focoZ);
+        if (jogando) interagirTransito(dt);
+      }
     }
     const vDist2 = (qualAtual.viewDist + 20) * (qualAtual.viewDist + 20);
     for (let i = 0; i < veiculos.length; i++) {
       const v = veiculos[i];
-      if (v === jogador.veiculo) { v.obj.visible = true; continue; }
+      if (!!v.apenasMarte !== !!supMarte.ativa) { v.obj.visible = false; continue; }
+      if (v === jogador.veiculo || v.apenasMarte) { v.obj.visible = true; continue; }
       const dx = v.x - focoX, dz = v.z - focoZ;
       v.obj.visible = (dx * dx + dz * dz) <= (v.detalhado ? Math.min(vDist2, 170 * 170) : vDist2);   // carros detalhados só até 170 m
     }
@@ -3520,10 +3686,10 @@ export async function iniciarJogo() {
     cpAnel.rotation.z = tTotal * 1.4;
     cpFeixe.material.opacity = 0.13 + 0.06 * Math.sin(tTotal * 3.2);
     const cp = CHECKPOINTS[cpIdx];
-    const mostrarCp = jogando && !lua.ativa && !missaoEmCurso() && !ehCao() && (!fases.ativa || fases.ativa === 'explorador');
+    const mostrarCp = jogando && !lua.ativa && !supMarte.ativa && !missaoEmCurso() && !ehCao() && (!fases.ativa || fases.ativa === 'explorador');
     cpGrupo.visible = mostrarCp;
     const elAlvoBox = $('hud-alvo-box');
-    if (elAlvoBox && !lua.ativa) {
+    if (elAlvoBox && !lua.ativa && !supMarte.ativa) {
       const mostrarAlvo = missaoEmCurso() || mostrarCp;
       elAlvoBox.style.display = mostrarAlvo ? '' : 'none';
       if (mostrarCp && hudRot.textContent !== 'Próximo Checkpoint') {
@@ -3544,7 +3710,7 @@ export async function iniciarJogo() {
     }
 
     // ---- Chuva 3D acompanha o jogador
-    if (ehChuva) {
+    if (ehChuva && !lua.ativa && !supMarte.ativa) {
       const arr = rainGeo.attributes.position.array;
       const nChuva = Math.min(RAIN_N, qualAtual.rainN);
       for (let i = 0; i < nChuva; i++) {
@@ -3562,9 +3728,10 @@ export async function iniciarJogo() {
     // ---- Câmera (abertura/sala já posicionaram a câmera; senão 3ª pessoa / Capô / Aérea)
     const ciberKmhCam = (!jogador.veiculo && persAtual?.def?.id === 'ciber_heroi') ? (jogador.velCiber || 0) * 3.6 : 0;
     const fovDesejado = ciberKmhCam > 40 ? 56 + Math.min(1, ciberKmhCam / 2000) * 28 : 56;
-    if (!cine && !mira.ativa && (Math.abs(camera.fov - fovDesejado) > 0.08 || camera.near !== 0.4)) {
+    const nearDesejado = supMarte.ativa ? 0.35 : 0.4;
+    if (!cine && !mira.ativa && (Math.abs(camera.fov - fovDesejado) > 0.08 || camera.near !== nearDesejado)) {
       camera.fov += (fovDesejado - camera.fov) * Math.min(1, dt * 8);
-      camera.near = 0.4;
+      camera.near = nearDesejado;
       camera.updateProjectionMatrix();
     }
     if (cine) {
@@ -3603,22 +3770,23 @@ export async function iniciarJogo() {
       snapCam = false;
       if (jogador.veiculo) {
         const v = jogador.veiculo;
-        camera.position.set(v.x + Math.sin(v.ry) * v.capoZ, v.capoY, v.z + Math.cos(v.ry) * v.capoZ);
-        camera.lookAt(v.x + Math.sin(v.ry) * 35, v.capoY - 0.25, v.z + Math.cos(v.ry) * 35);
+        const vyBase = alturaChao(v.x, v.z) ?? 0;
+        camera.position.set(v.x + Math.sin(v.ry) * v.capoZ, vyBase + v.capoY, v.z + Math.cos(v.ry) * v.capoZ);
+        camera.lookAt(v.x + Math.sin(v.ry) * 35, vyBase + v.capoY - 0.25, v.z + Math.cos(v.ry) * 35);
       } else {
         camera.position.set(jogador.x - Math.sin(camYaw) * 1.1, jogador.y + 1.65, jogador.z - Math.cos(camYaw) * 1.1);
         camera.lookAt(jogador.x + Math.sin(camYaw) * 18, jogador.y + 1.55 - camPitch * 6, jogador.z + Math.cos(camYaw) * 18);
       }
     } else {
-      posCamDesejada.set(focoX - Math.sin(camYaw) * 28, 48, focoZ - Math.cos(camYaw) * 28);
+      posCamDesejada.set(focoX - Math.sin(camYaw) * 28, focoY + 46, focoZ - Math.cos(camYaw) * 28);
       if (snapCam) { camera.position.copy(posCamDesejada); snapCam = false; }
       else camera.position.lerp(posCamDesejada, Math.min(1, dt * 5));
-      camera.lookAt(focoX, 0, focoZ);
+      camera.lookAt(focoX, focoY - 1, focoZ);
     }
 
     // ---- Culling exato pela Câmera (Frustum Culling): renderiza SOMENTE o que está no campo de visão!
     let frustumAtivo = null;
-    if (!lua.ativa) {
+    if (!lua.ativa && !supMarte.ativa) {
       frustumAtivo = cidade.cullarCamera(camera, focoX, focoZ);
       if (frustumAtivo) {
         for (let i = 0; i < veiculos.length; i++) {
@@ -3652,11 +3820,13 @@ export async function iniciarJogo() {
 
     // ---- Sombra dinâmica segue o jogador (somente quando sombras estão ligadas)
     if (qualAtual.sombras) {
-      // Lua: sol a ~23° do horizonte, de frente para a base, sombras compridas
-      const off = lua.ativa ? vSol.set(-130, 70, 110) : vSol.set(ehNoite ? 55 : -75, ehNoite ? 110 : 130, ehNoite ? -65 : 60);
+      // Lua e Marte: sol mais baixo no horizonte gerando sombras dramáticas nas rochas e montanhas!
+      const off = supMarte.ativa
+        ? vSol.set(-115, 78, -95)
+        : (lua.ativa ? vSol.set(-130, 70, 110) : vSol.set(ehNoite ? 55 : -75, ehNoite ? 110 : 130, ehNoite ? -65 : 60));
       // a câmera da sombra anda em passos de 1 texel no plano da luz: sem isso a sombra "nada" e cintila a cada passo do jogador
       const dirL = vDirL.copy(off).normalize(), dirR = vDirR.crossVectors(vCima, dirL).normalize(), dirU = vDirU.crossVectors(dirL, dirR);
-      const texel = 2 * qualAtual.sombraRaio / sun.shadow.mapSize.x, fy = lua.ativa ? focoY : 0;
+      const texel = 2 * qualAtual.sombraRaio / sun.shadow.mapSize.x, fy = (lua.ativa || supMarte.ativa) ? focoY : 0;
       vFoco.set(focoX, fy, focoZ);
       const a = Math.round(vFoco.dot(dirR) / texel) * texel, b = Math.round(vFoco.dot(dirU) / texel) * texel, c = vFoco.dot(dirL);
       sun.target.position.copy(dirR).multiplyScalar(a).addScaledVector(dirU, b).addScaledVector(dirL, c);
@@ -3667,18 +3837,22 @@ export async function iniciarJogo() {
     ceu.mesh.position.copy(camera.position);
     ceu.mesh.scale.setScalar(camera.far * 0.92);
 
-    minimapTimer += dt;
-    if (minimapTimer >= qualAtual.minimapInterval) {
-      minimapTimer = 0;
-      desenharMinimapa(focoX, focoZ);
-      if (mapaAberto && (tMapaG += qualAtual.minimapInterval) > 0.5) { tMapaG = 0; desenharMapaGrande(); }
+    if (!supMarte.ativa && !lua.ativa) {
+      minimapTimer += dt;
+      if (minimapTimer >= qualAtual.minimapInterval) {
+        minimapTimer = 0;
+        desenharMinimapa(focoX, focoZ);
+        if (mapaAberto && (tMapaG += qualAtual.minimapInterval) > 0.5) { tMapaG = 0; desenharMapaGrande(); }
+      }
     }
     // sombras: o mapa de sombra é redesenhado a cada 2 quadros (metade do custo do passe de sombra)
     // a cada 2 quadros quando está calmo; a cada quadro com movimento rápido (moto/carro, pulo, viagem do foguete), senão a sombra do que anda treme
     const rapido = (jogador.veiculo && Math.abs(jogador.veiculo.vel) > 3) || !jogador.noChao || lua.cineAtiva;
-    if (qualAtual.sombras) { renderer.shadowMap.autoUpdate = false; if ((quadroSombra = (quadroSombra + 1) % 2) === 0 || snapSombra || rapido) { renderer.shadowMap.needsUpdate = true; snapSombra = false; } }
+    if (!semRender) {
+      if (qualAtual.sombras) { renderer.shadowMap.autoUpdate = false; if ((quadroSombra = (quadroSombra + 1) % 2) === 0 || snapSombra || rapido) { renderer.shadowMap.needsUpdate = true; snapSombra = false; } }
+      renderer.render(scene, camera);
+    }
     tremor *= Math.max(0, 1 - dt * 6);
-    renderer.render(scene, camera);
   }
 
   // ---- Laço com limite de 60 quadros/s (celulares de 120 Hz desenhavam o dobro) e resolução dinâmica:
@@ -3716,7 +3890,7 @@ export async function iniciarJogo() {
       queimados: veiculos.filter(v => v.queimado).map(v => v.id), hp: veiculos.filter(v => v.hp < 100).map(v => [v.id, Math.round(v.hp)]), trex: trexState.hp }),
     danoTrex: n => danoTrex(n),
     veiculo: id => veiculos.find(v => v.id === id),
-    missao, loja, balacam, marte, fasesObj: fases, mira: () => ({ ...mira }),
+    missao, loja, balacam, marte, supMarte, supMarteInfo: () => supMarte.info(), fasesObj: fases, mira: () => ({ ...mira }),
     persVisivel: () => !!persAtual?.inst?.obj?.visible,
     fases: () => fases.estado(),
     qualidadeAtual: () => qualAtual.id,
@@ -3759,11 +3933,11 @@ export async function iniciarJogo() {
     },
     abertura: { duracao: abertura.duracao, marcos: () => abertura.linha.map(s => [s.t0, s.t1, s.loc.id]), irPara: t => abertura.irPara(t), pular: () => abertura.pular(), iniciar: () => iniciarAbertura() },
     sala: { escolher: (campo, id) => sala.escolher(campo, id), jogar: () => document.getElementById('sala-jogar').click(), abrir: () => entrarSala() },
-    passo: dt => passo(dt),
+    passo: (dt, semRender = false) => passo(dt, semRender),
     entrar: () => { entrarOuSairVeiculo(); snapCam = true; },
     teleportar: id => { const pt = PONTOS_TELEPORTE.find(p => p.id === id); if (pt) teleportar(pt); },
     irPara: (x, z, ang = 0) => teleportar({ id: 'custom', nome: 'Custom', x, z, ang }),
-    lua: () => lua, viajar: d => viajar(d), irParaLua: () => irParaLua(),
+    lua: () => lua, viajar: d => viajar(d), irParaLua: () => irParaLua(), irParaMarte: () => irParaMarteExosfera(),
     noite: v => { ehNoite = v; aplicarClima(); },
     chuva: v => { ehChuva = v; rainLines.visible = ehChuva; aplicarClima(); },
     qualidade: id => aplicarQualidade(id, false),
