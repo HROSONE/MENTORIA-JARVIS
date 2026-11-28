@@ -7,10 +7,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export const DEF = {
-  pistola:      { nome: 'Pistola',      arq: 'pistola.glb',      cadencia: 0.16, auto: false, pente: 15, recarga: 1.2, dano: 1, recuo: 0.11, ferrolho: 0.030, dispersao: 0.006, volume: 0.55, reserva: 45 },
-  metralhadora: { nome: 'Metralhadora', arq: 'metralhadora.glb', cadencia: 0.085, auto: true,  pente: 30, recarga: 1.8, dano: 1, recuo: 0.045, ferrolho: 0.022, dispersao: 0.018, volume: 0.75, reserva: 90 },
+  pistola:      { nome: 'Pistola',         arq: 'pistola.glb',      cadencia: 0.16,  auto: false, pente: 15, recarga: 1.2, dano: 1,   recuo: 0.11,  ferrolho: 0.030, dispersao: 0.006, volume: 0.55, reserva: 45 },
+  metralhadora: { nome: 'Metralhadora',    arq: 'metralhadora.glb', cadencia: 0.085, auto: true,  pente: 30, recarga: 1.8, dano: 1,   recuo: 0.045, ferrolho: 0.022, dispersao: 0.018, volume: 0.75, reserva: 90 },
   // fuzil de ferrolho: 1 bala na arma; as outras só comprando na loja. Todo tiro dela vira a câmera da bala (aoDisparoSniper).
-  sniper:       { nome: 'Sniper',       arq: 'sniper.glb',       cadencia: 1.4, auto: false, pente: 1,  recarga: 1.7, dano: 1, recuo: 0.16, ferrolho: 0.085, dispersao: 0.03, volume: 1.0, reserva: 0 },
+  sniper:       { nome: 'Sniper',          arq: 'sniper.glb',       cadencia: 1.4,   auto: false, pente: 1,  recarga: 1.7, dano: 1,   recuo: 0.16,  ferrolho: 0.085, dispersao: 0.03,  volume: 1.0,  reserva: 0 },
+  fuzil_plasma: { nome: 'Fuzil de Plasma', arq: 'fuzil_plasma.glb', cadencia: 0.11,  auto: true,  pente: 40, recarga: 1.5, dano: 2.5, recuo: 0.032, ferrolho: 0.018, dispersao: 0.008, volume: 0.85, reserva: 160 },
 };
 export { ik2, apontar };
 const V = () => new THREE.Vector3();
@@ -204,24 +205,31 @@ export class Armas {
     const hits = this.rc.intersectObjects(this.alvos(), true).filter(h => h.object.visible);
     const h = hits[0];
     const ponto = h ? h.point.clone() : this.rc.ray.origin.clone().addScaledVector(this.rc.ray.direction, 150);
+    const ehPlasma = this.atual === 'fuzil_plasma';
     // clarão e luz
-    this.clarao.position.copy(boca); this.clarao.scale.setScalar(this.atual === 'pistola' ? 0.40 : 0.55); this.clarao.material.rotation = Math.random() * 6; this.clarao.visible = true;
+    this.clarao.material.color.setHex(ehPlasma ? 0x67e8f9 : 0xffffff);
+    this.clarao.position.copy(boca); this.clarao.scale.setScalar(ehPlasma ? 0.68 : (this.atual === 'pistola' ? 0.40 : 0.55)); this.clarao.material.rotation = Math.random() * 6; this.clarao.visible = true;
     this.luz.position.copy(boca); this.luz.intensity = 6;
-    // rastro do projétil
-    const r = new THREE.Mesh(this.geoRastro, this.matRastro.clone()); const dist = boca.distanceTo(ponto);
-    r.position.copy(boca).lerp(ponto, 0.5); r.lookAt(ponto); r.scale.set(1, 1, dist); r.userData.vida = 0.08; this.scene.add(r); this.rastros.push(r);
-    // cápsula ejetada para a direita e para cima
-    const cap = new THREE.Mesh(this.geoCapsula, this.matCapsula); cap.position.copy(m.ejecao.getWorldPosition(V()));
-    const dir = new THREE.Vector3(1, 0, 0).applyQuaternion(m.raiz.quaternion);
-    cap.userData = { v: dir.multiplyScalar(1.6 + Math.random()).add(new THREE.Vector3(0, 1.8 + Math.random(), 0)), w: new THREE.Vector3(Math.random() * 30, Math.random() * 30, 0), vida: 2.5 };
-    this.scene.add(cap); this.capsulas.push(cap);
+    // rastro do projétil (feixe azul-ciano intenso para o Fuzil de Plasma!)
+    const matTr = this.matRastro.clone();
+    if (ehPlasma) { matTr.color.setHex(0x38bdf8); matTr.opacity = 0.96; }
+    const r = new THREE.Mesh(this.geoRastro, matTr); const dist = boca.distanceTo(ponto);
+    r.position.copy(boca).lerp(ponto, 0.5); r.lookAt(ponto); r.scale.set(ehPlasma ? 2.2 : 1, ehPlasma ? 2.2 : 1, dist); r.userData.vida = ehPlasma ? 0.11 : 0.08; this.scene.add(r); this.rastros.push(r);
+    // cápsula ejetada para a direita e para cima (exceto arma energética de plasma)
+    if (!ehPlasma) {
+      const cap = new THREE.Mesh(this.geoCapsula, this.matCapsula); cap.position.copy(m.ejecao.getWorldPosition(V()));
+      const dir = new THREE.Vector3(1, 0, 0).applyQuaternion(m.raiz.quaternion);
+      cap.userData = { v: dir.multiplyScalar(1.6 + Math.random()).add(new THREE.Vector3(0, 1.8 + Math.random(), 0)), w: new THREE.Vector3(Math.random() * 30, Math.random() * 30, 0), vida: 2.5 };
+      this.scene.add(cap); this.capsulas.push(cap);
+    }
     // impacto: faíscas, poeira e marca
     if (h) {
       const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld).normalize() : this.rc.ray.direction.clone().negate();
-      for (let i = 0; i < 7; i++) {
-        const f = new THREE.Mesh(this.geoFaisca, this.matFaisca); f.position.copy(ponto);
+      for (let i = 0; i < (ehPlasma ? 10 : 7); i++) {
+        const mf = ehPlasma ? new THREE.MeshBasicMaterial({ color: i % 2 ? 0x38bdf8 : 0xf97316 }) : this.matFaisca;
+        const f = new THREE.Mesh(this.geoFaisca, mf); f.position.copy(ponto);
         const v = n.clone().multiplyScalar(2 + Math.random() * 3).add(new THREE.Vector3((Math.random() - 0.5) * 4, Math.random() * 3, (Math.random() - 0.5) * 4));
-        f.userData = { v, vida: 0.25 + Math.random() * 0.2 }; f.lookAt(ponto.clone().add(v)); this.scene.add(f); this.faiscas.push(f);
+        f.userData = { v, vida: 0.25 + Math.random() * 0.2, matProp: ehPlasma }; f.lookAt(ponto.clone().add(v)); this.scene.add(f); this.faiscas.push(f);
       }
       const p = new THREE.Sprite(this.matPoeira.clone()); p.position.copy(ponto).addScaledVector(n, 0.05); p.scale.setScalar(0.30); p.userData = { vida: 0.6, poeira: true }; this.scene.add(p); this.faiscas.push(p);
       const mk = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.12), this.matMarca); mk.position.copy(ponto).addScaledVector(n, 0.004); mk.lookAt(ponto.clone().add(n)); mk.rotateZ(Math.random() * 6);
@@ -242,7 +250,7 @@ export class Armas {
     });
     this.rastros = this.rastros.filter(r => { r.userData.vida -= dt; r.material.opacity = Math.max(0, r.userData.vida / 0.08) * 0.9; if (r.userData.vida <= 0) { this.scene.remove(r); r.material.dispose(); return false; } return true; });
     this.faiscas = this.faiscas.filter(f => {
-      const u = f.userData; u.vida -= dt; if (u.vida <= 0) { this.scene.remove(f); if (u.poeira) f.material.dispose(); return false; }
+      const u = f.userData; u.vida -= dt; if (u.vida <= 0) { this.scene.remove(f); if (u.poeira || u.matProp) f.material.dispose(); return false; }
       if (u.poeira) { f.scale.multiplyScalar(1 + dt * 3); f.material.opacity = u.vida * 0.8; f.position.y += dt * 0.3; }
       else { u.v.y -= 9.8 * dt; f.position.addScaledVector(u.v, dt); }
       return true;
@@ -254,6 +262,17 @@ export class Armas {
     const s = this.som; if (!s || !s.ctx || s.mudo) return;
     const ctx = s.ctx, now = ctx.currentTime, saida = ctx.destination;
     const ruido = (dur) => { const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; const n = ctx.createBufferSource(); n.buffer = b; return n; };
+    if (tipo === 'tiro' && this.atual === 'fuzil_plasma') {
+      const o1 = ctx.createOscillator(), g1 = ctx.createGain();
+      o1.type = 'sawtooth'; o1.frequency.setValueAtTime(1180, now); o1.frequency.exponentialRampToValueAtTime(165, now + 0.13);
+      g1.gain.setValueAtTime(vol * 0.38, now); g1.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      o1.connect(g1).connect(saida); o1.start(now); o1.stop(now + 0.15);
+      const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+      o2.type = 'triangle'; o2.frequency.setValueAtTime(220, now); o2.frequency.exponentialRampToValueAtTime(52, now + 0.11);
+      g2.gain.setValueAtTime(vol * 0.55, now); g2.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      o2.connect(g2).connect(saida); o2.start(now); o2.stop(now + 0.13);
+      return;
+    }
     if (tipo === 'tiro') {
       const pist = this.atual === 'pistola', snp = this.atual === 'sniper';
       const n = ruido(0.35), f = ctx.createBiquadFilter(), g = ctx.createGain();

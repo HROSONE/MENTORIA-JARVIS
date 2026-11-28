@@ -136,7 +136,7 @@ class SomMarteSolo {
 }
 
 export class SuperficieMarte {
-  constructor({ scene, camera, base, toast, onPontos, aoRegistrarRover, definirVisibilidadeJogador, aoPousarNoSolo, aoSairParaSala }) {
+  constructor({ scene, camera, base, toast, onPontos, aoRegistrarRover, definirVisibilidadeJogador, aoPrepararGuerreiro, aoPousarNoSolo, aoSairParaSala, somMudo }) {
     this.scene = scene;
     this.camera = camera;
     this.base = base;
@@ -144,8 +144,10 @@ export class SuperficieMarte {
     this.onPontos = onPontos || (() => {});
     this.aoRegistrarRover = aoRegistrarRover || (() => {});
     this.definirVisibilidadeJogador = definirVisibilidadeJogador || (() => {});
+    this.aoPrepararGuerreiro = aoPrepararGuerreiro || (() => Promise.resolve());
     this.aoPousarNoSolo = aoPousarNoSolo || (() => {});
     this.aoSairParaSala = aoSairParaSala || (() => {});
+    this.somMudo = somMudo || (() => false);
 
     this.som = new SomMarteSolo();
     this.loader = new GLTFLoader();
@@ -163,10 +165,12 @@ export class SuperficieMarte {
     this.carregando = null;
 
     this.ativa = false;
-    // 'inativa' | 'descida' | 'explorando' | 'cine_terraformado'
+    // 'inativa' | 'descida' | 'cutscene_traje' | 'explorando' | 'cine_terraformado'
     this.estado = 'inativa';
     this.t = 0;
     this.tDescida = 0;
+    this.tCineTraje = 0;
+    this.durCineTraje = 13.0;
     this.durDescida = 23.0;
     this.camDescidaModo = 0;     // 0 = 3ª pessoa heroica, 1 = Cockpit parabrisa, 2 = Asa cinematográfica
     this.desvioX = 0;
@@ -238,6 +242,11 @@ export class SuperficieMarte {
     this.elBtnCamDesc = document.getElementById('mdesc-btn-cam');
     this.elBtnPularDesc = document.getElementById('mdesc-btn-pular');
 
+    this.elCinePouso = document.getElementById('cine-pouso-marte');
+    this.elVideoPouso = document.getElementById('video-pouso-marte');
+    this.elLegendaPouso = document.getElementById('cine-pouso-legenda');
+    this.elBtnPularCinePouso = document.getElementById('btn-pular-cine-pouso');
+
     this.elHudTerra = document.getElementById('hud-marte-terra');
     this.elTerraPct = document.getElementById('mterra-pct');
     this.elTerraBarra = document.getElementById('mterra-barra');
@@ -252,6 +261,10 @@ export class SuperficieMarte {
 
     this.elBtnCamDesc?.addEventListener('click', () => this.alternarCameraDescida());
     this.elBtnPularDesc?.addEventListener('click', () => this.pularDescida());
+    this.elBtnPularCinePouso?.addEventListener('click', () => this.pularCutscenePouso());
+    this.elVideoPouso?.addEventListener('ended', () => {
+      if (this.ativa && this.estado === 'cutscene_traje') this._finalizarDesembarqueGuerreiro();
+    });
 
     if (this.elBtnJetpack) {
       const ligar = e => { e.preventDefault(); this.jetpackTouch = true; };
@@ -267,6 +280,8 @@ export class SuperficieMarte {
       if (this.estado === 'descida') {
         if (e.code === 'KeyV') this.alternarCameraDescida();
         if (e.code === 'Enter') this.pularDescida();
+      } else if (this.estado === 'cutscene_traje') {
+        if (e.code === 'Enter' || e.code === 'Escape') this.pularCutscenePouso();
       }
     });
   }
@@ -1212,11 +1227,10 @@ export class SuperficieMarte {
 
   pularDescida() {
     if (!this.ativa || this.estado !== 'descida') return;
-    this._concluirPousoNoSolo();
+    this._concluirPousoNoSolo(false);
   }
 
-  _concluirPousoNoSolo() {
-    this.estado = 'explorando';
+  _concluirPousoNoSolo(pularVideo = false) {
     const yPouso = this.alturaLocal(0, 0);
     this.nave.position.set(0, yPouso, 0);
     this.nave.rotation.set(0, 0, 0);
@@ -1227,19 +1241,100 @@ export class SuperficieMarte {
     for (const p of this.poeiraPouso) p.sp.material.opacity = 0;
     this.ceuUniforms.uExosfera.value = 0;
 
+    this.elHudDescida?.classList.add('oculto');
+    // Pré-carrega o modelo 3D do Guerreiro de Marte em paralelo durante a cutscene!
+    Promise.resolve(this.aoPrepararGuerreiro()).catch(() => {});
+
+    if (pularVideo || !this.elCinePouso) {
+      this._finalizarDesembarqueGuerreiro();
+      return;
+    }
+
+    this.estado = 'cutscene_traje';
+    this.tCineTraje = 0;
+    this._desembarqueIniciado = false;
+    this.definirVisibilidadeJogador(false);
+    this.elCinePouso.classList.remove('oculto');
+    if (this.elLegendaPouso) {
+      this.elLegendaPouso.textContent = 'Pousando os propulsores táticos na Cratera Jezero em Marte…';
+    }
+    if (this.elVideoPouso) {
+      try {
+        this.elVideoPouso.muted = !!this.somMudo();
+        this.elVideoPouso.currentTime = 0;
+        this.elVideoPouso.play().catch(() => {});
+      } catch {}
+    }
+  }
+
+  pularCutscenePouso() {
+    if (!this.ativa || this.estado !== 'cutscene_traje') return;
+    this._finalizarDesembarqueGuerreiro();
+  }
+
+  atualizarCutsceneTraje(dt) {
+    if (!this.ativa || this.estado !== 'cutscene_traje') return;
+    this.t += dt;
+    this.tCineTraje += dt;
+
+    // Sincroniza legendas cinematográficas dos 5 atos da cutscene EEVEE
+    const tv = (this.elVideoPouso && !this.elVideoPouso.paused && Number.isFinite(this.elVideoPouso.currentTime) && this.elVideoPouso.currentTime > 0.05)
+      ? this.elVideoPouso.currentTime
+      : this.tCineTraje;
+
+    if (this.elLegendaPouso) {
+      if (tv < 3.5) {
+        this.elLegendaPouso.textContent = 'Pousando os propulsores táticos na Cratera Jezero em Marte…';
+      } else if (tv < 6.1) {
+        this.elLegendaPouso.textContent = 'Acessando a Armaria Tática no interior da nave…';
+      } else if (tv < 9.25) {
+        this.elLegendaPouso.textContent = 'Substituindo traje orbital pela Armadura Guerreira Marciana + Jetpack Alado…';
+      } else if (tv < 11.1) {
+        this.elLegendaPouso.textContent = 'Calibrando Fuzil de Plasma Indutivo e Computador Holográfico de Pulso…';
+      } else {
+        this.elLegendaPouso.textContent = 'Rampa pressurizada aberta — Guerreiro de Marte pronto para combate e exploração!';
+      }
+    }
+
+    // Posiciona câmera 3D de fundo suavemente ao redor da nave pousada
+    const yPouso = this.alturaLocal(0, 0);
+    const px = ORIGEM_MARTE_SOLO.x - 12.0;
+    const pz = ORIGEM_MARTE_SOLO.z + 10.5;
+    const py = ORIGEM_MARTE_SOLO.y + yPouso + 3.2;
+    this.camera.position.set(px, py, pz);
+    this.camera.lookAt(ORIGEM_MARTE_SOLO.x, ORIGEM_MARTE_SOLO.y + yPouso + 1.8, ORIGEM_MARTE_SOLO.z);
+
+    if (this.tCineTraje >= this.durCineTraje + 0.35) {
+      this._finalizarDesembarqueGuerreiro();
+    }
+  }
+
+  _finalizarDesembarqueGuerreiro() {
+    if (this._desembarqueIniciado) return;
+    this._desembarqueIniciado = true;
+
+    if (this.elVideoPouso) {
+      try { this.elVideoPouso.pause(); } catch {}
+    }
+    this.elCinePouso?.classList.add('oculto');
+
+    this.estado = 'explorando';
     document.body.classList.remove('em-descida-marte');
     this.elHudDescida?.classList.add('oculto');
     this.elHudTerra?.classList.remove('oculto');
     this._atualizarHudTerraformacao();
 
-    // Desembarca o Astronauta ao lado da Nave e de frente para o Rover 6x6 e o Biodomo!
+    // Desembarca já equipado como Guerreiro de Marte + Fuzil de Plasma ao lado da Nave!
     const spawnX = ORIGEM_MARTE_SOLO.x - 6.8;
     const spawnZ = ORIGEM_MARTE_SOLO.z + 5.2;
     const spawnY = this.altura(spawnX, spawnZ);
-    this.definirVisibilidadeJogador(true);
-    this.aoPousarNoSolo({ x: spawnX, y: spawnY, z: spawnZ, ry: 2.15 });
+    Promise.resolve(this.aoPousarNoSolo({ x: spawnX, y: spawnY, z: spawnZ, ry: 2.15 })).finally(() => {
+      if (this.ativa && this.estado === 'explorando') {
+        this.definirVisibilidadeJogador(true);
+      }
+    });
     this.som.ativarEstacao();
-    this.toast('🔴 Pouso confirmado em Marte! Explore de Rover 6×6 [E] ou Jetpack [Espaço no ar] e inicie a Terraformação!');
+    this.toast('🪖 Traje Guerreiro Marciano + Fuzil de Plasma equipados! Explore de Rover 6×6 [E], Jetpack [Espaço] e atire [Clique]!');
   }
 
   encerrar() {
@@ -1248,6 +1343,10 @@ export class SuperficieMarte {
     this.estado = 'inativa';
     this.raiz.visible = false;
     this.jetpackTouch = false;
+    if (this.elVideoPouso) {
+      try { this.elVideoPouso.pause(); } catch {}
+    }
+    this.elCinePouso?.classList.add('oculto');
     if (this.jatosJetpack) this.jatosJetpack.visible = false;
     if (this.roverInfo) this.roverInfo.obj.visible = false;
     document.body.classList.remove('modo-superficie-marte', 'em-descida-marte');

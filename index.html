@@ -792,6 +792,31 @@
   .fase-item.ok { color: #86efac; opacity: 0.92; }
   .marte-jet-btn { display: none; background: rgba(14, 165, 233, 0.88) !important; border-color: #7dd3fc !important; color: #fff !important; }
   body.modo-superficie-marte .marte-jet-btn { display: inline-flex; }
+
+  /* Cutscene HD MP4 do Pouso em Marte + Troca para Traje Guerreiro e Fuzil de Plasma */
+  #cine-pouso-marte {
+    position: fixed; inset: 0; z-index: 48; background: #000;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #video-pouso-marte {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  #cine-pouso-tag {
+    position: fixed; top: max(14px, env(safe-area-inset-top)); left: max(18px, env(safe-area-inset-left)); z-index: 50;
+    padding: 6px 12px; border-radius: 999px; background: rgba(15, 23, 42, 0.82);
+    border: 1px solid rgba(251, 146, 60, 0.55); color: #fed7aa; font-size: 11.5px; font-weight: 900; letter-spacing: 0.8px;
+  }
+  #cine-pouso-legenda {
+    position: fixed; left: 50%; bottom: max(20px, 2.8vh); transform: translateX(-50%); z-index: 50;
+    padding: 7px 16px; border-radius: 10px; background: rgba(8, 12, 22, 0.78);
+    color: #fff7ed; font-weight: 800; font-size: clamp(12px, 2vw, 15.5px); text-align: center;
+    border: 1px solid rgba(56, 189, 248, 0.35); max-width: 90vw;
+  }
+  #btn-pular-cine-pouso {
+    position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); z-index: 50;
+    padding: 8px 15px; border-radius: 8px; border: 1px solid rgba(253, 186, 116, 0.55);
+    background: rgba(15, 23, 42, 0.86); color: #fff; font-weight: 900; font-size: 12px; cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -977,6 +1002,12 @@
     </div>
     <div class="mdesc-barra-wrap"><i id="mdesc-barra"></i></div>
     <div class="mdesc-dica">WASD / Setas / Joystick = Pilotar entre as nuvens e montanhas · V = Câmera Cockpit / Externa · Enter = Pousar</div>
+  </div>
+  <div id="cine-pouso-marte" class="oculto">
+    <div id="cine-pouso-tag">🎬 CUTSCENE · POUSO &amp; ARMARIA DA NAVE</div>
+    <video id="video-pouso-marte" playsinline preload="metadata" src="./videos/biblioteca3d/personagens/guerreiro_marte/cutscene_pouso_guerreiro_marte.mp4"></video>
+    <div id="cine-pouso-legenda">🔥 Aterrissando em Marte e equipando o Traje Guerreiro Tático…</div>
+    <button id="btn-pular-cine-pouso" title="Pular cutscene (Enter)">PULAR ⏭ [Enter]</button>
   </div>
   <div id="marte-final" class="oculto">
     <div class="marte-final-sub">MISSÃO MARTE · HRYZ CITY</div>

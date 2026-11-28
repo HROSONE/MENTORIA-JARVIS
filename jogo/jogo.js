@@ -57,6 +57,7 @@ const PERSONAGENS_DEF = [
   { id: 'jovem_a',     nome: 'Jovem A',       tipo: 'elenco',   url: `${BASE_BIB}/personagens/elenco/jovem_a.glb` },
   { id: 'bombeiro',    nome: 'Bombeiro',      tipo: 'elenco',   url: `${BASE_BIB}/personagens/elenco/bombeiro.glb` },
   { id: 'astronauta',  nome: 'Astronauta',    tipo: 'elenco',   url: `${BASE_BIB}/personagens/elenco/astronauta.glb` },
+  { id: 'guerreiro_marte', nome: 'Guerreiro de Marte', tipo: 'realista', url: `${BASE_BIB}/personagens/guerreiro_marte/guerreiro_marte_jogo.glb`, velMult: 1.22, puloVy: 6.8, ocultoNaSala: true },
   { id: 'operador',    nome: 'Operador',      tipo: 'elenco',   url: `${BASE_BIB}/personagens/elenco/operador.glb` },
   { id: 'corredor',    nome: 'Corredor',      tipo: 'corredor', url: `${BASE_BIB}/personagens/corredor/corredor-colorido.glb` },
   { id: 'silhueta',    nome: 'Silhueta Hryz', tipo: 'silhueta', url: `${BASE_BIB}/personagens/corredor/corredor.glb` },
@@ -1428,10 +1429,18 @@ export async function iniciarJogo() {
   if (qualAtual.personagemCompleto) await carregarPersonagem(0);
   else ativarPersonagemLeve();
 
-  // ---- Armas (pistola e metralhadora feitas no Blender)
+  // ---- Armas (pistola, metralhadora, sniper e fuzil de plasma marciano feitas no Blender)
   atualizarProgresso(0.97, 'Carregando armas…');
-  const armas = new Armas({ scene, camera, som, alvos: () => [cidade.mundo, ...veiculos.map(v => v.obj), ...(trexState.inst && trexState.estado !== 'morto' ? [trexState.inst.grupo] : [])], chao: () => jogador.y,
-    possui: Q.has('armas') ? ['pistola', 'metralhadora', 'sniper'] : [] });                       // as armas ficam espalhadas pelo mapa (missão)
+  const armas = new Armas({
+    scene, camera, som,
+    alvos: () => [
+      ...(supMarte?.ativa ? [supMarte.raiz] : [cidade.mundo]),
+      ...veiculos.map(v => v.obj),
+      ...(trexState.inst && trexState.estado !== 'morto' ? [trexState.inst.grupo] : []),
+    ],
+    chao: () => jogador.y,
+    possui: Q.has('armas') ? ['pistola', 'metralhadora', 'sniper', 'fuzil_plasma'] : [],
+  });                       // as armas ficam espalhadas pelo mapa (ou equipadas no pouso em Marte)
   try { await armas.carregar(BASE_BIB); } catch (e) { console.warn('armas não carregaram', e); }
   window.__armas = armas;                                                            // (para testes automáticos)
   const elMira = $('mira'), elArma = $('hud-arma'), elCarga = $('hud-carga'), elCargaBarra = elCarga.querySelector('i');
@@ -1441,7 +1450,7 @@ export async function iniciarJogo() {
     const cao = ehCao();
     const inf = cao ? null : armas.info, armado = !!inf && !jogador.veiculo;
     elMira.classList.toggle('oculto', !armado || camModo === 2); elArma.classList.toggle('oculto', !inf);
-    if (inf) elArma.textContent = `${{ pistola: '🔫', metralhadora: '🔫🔫', sniper: '🎯' }[inf.id]} ${inf.nome} · ${inf.recarregando ? 'recarregando…' : `${inf.municao}/${inf.pente}`} · reserva ${inf.reserva}`;
+    if (inf) elArma.textContent = `${{ pistola: '🔫', metralhadora: '🔫🔫', sniper: '🎯', fuzil_plasma: '⚡' }[inf.id] || '🔫'} ${inf.nome} · ${inf.recarregando ? 'recarregando…' : `${inf.municao}/${inf.pente}`} · reserva ${inf.reserva}`;
     if (elPataCentral) elPataCentral.classList.toggle('armado', armado);
     if (elPataIcone) elPataIcone.textContent = cao ? '🐾' : (armado ? '🔥' : '👊');
     if (elPataRotulo) elPataRotulo.textContent = cao ? 'Latir' : (armado ? 'Atirar' : 'Soco');
@@ -1449,7 +1458,7 @@ export async function iniciarJogo() {
     if (elBtnRecarregar) elBtnRecarregar.classList.toggle('oculto', !armado);
     if (elBtnMirar) elBtnMirar.classList.toggle('oculto', !armado);
   }
-  const NOMES_ARMA = { pistola: 'pistola', metralhadora: 'metralhadora', sniper: 'sniper' };
+  const NOMES_ARMA = { pistola: 'pistola', metralhadora: 'metralhadora', sniper: 'sniper', fuzil_plasma: 'Fuzil de Plasma' };
   function trocarArma(id) {
     if (ehCao()) { if (id) mostrarToast('🐾 Cães usam o faro (F) e o latido (clique/🐾)!'); return; }
     if (jogador.veiculo) { mostrarToast('Saia do veículo para usar armas'); return; }
@@ -1514,7 +1523,7 @@ export async function iniciarJogo() {
     }), 2600);
   } });
   // dano por tiro: veículos (lataria) e o T. rex
-  const DANO_TIRO = { pistola: 7, metralhadora: 5, sniper: 70 };
+  const DANO_TIRO = { pistola: 7, metralhadora: 5, sniper: 70, fuzil_plasma: 18 };
   function danoPorTiro(obj, ponto, id) {
     if (!obj) return;
     let o = obj; while (o && o.parent) { const v = veiculos.find(x => x.obj === o); if (v) { v.dano?.(DANO_TIRO[id] || 5, ponto); return; } if (trexState.inst && o === trexState.inst.grupo) { danoTrex(DANO_TIRO[id] || 5); return; } o = o.parent; }
@@ -1620,6 +1629,7 @@ export async function iniciarJogo() {
     camera,
     base: BASE_BIB,
     toast: mostrarToast,
+    somMudo: () => som.mudo,
     onPontos: pts => {
       score += pts;
       elScore.textContent = `${score} pts`;
@@ -1638,8 +1648,19 @@ export async function iniciarJogo() {
     definirVisibilidadeJogador: vis => {
       if (persAtual?.inst?.obj && !jogador.veiculo) persAtual.inst.obj.visible = vis;
     },
-    aoPousarNoSolo: ({ x, y, z, ry }) => {
+    aoPrepararGuerreiro: async () => {
+      const ig = PERSONAGENS_DEF.findIndex(d => d.id === 'guerreiro_marte');
+      if (ig >= 0 && persAtual?.def?.id !== 'guerreiro_marte') {
+        await carregarPersonagem(ig);
+        if (persAtual?.inst?.obj) persAtual.inst.obj.visible = false;
+      }
+    },
+    aoPousarNoSolo: async ({ x, y, z, ry }) => {
       jogador.veiculo = null;
+      const ig = PERSONAGENS_DEF.findIndex(d => d.id === 'guerreiro_marte');
+      if (ig >= 0 && persAtual?.def?.id !== 'guerreiro_marte') {
+        await carregarPersonagem(ig);
+      }
       jogador.x = x; jogador.y = y; jogador.z = z;
       jogador.vy = 0; jogador.noChao = true; jogador.yPico = y;
       jogador.ry = ry; camYaw = ry; camPitch = 0.22;
@@ -1648,6 +1669,11 @@ export async function iniciarJogo() {
         persAtual.inst.obj.rotation.y = ry;
         persAtual.inst.obj.visible = true;
       }
+      armas.pegar('fuzil_plasma');
+      if (armas.estado.fuzil_plasma) armas.estado.fuzil_plasma.municao = 40;
+      armas.reserva.fuzil_plasma = Math.max(armas.reserva.fuzil_plasma || 0, 200);
+      armas.equipar('fuzil_plasma');
+      atualizarHudArma();
       travado = false; snapCam = true;
       atualizarHudModo();
     },
@@ -1670,7 +1696,7 @@ export async function iniciarJogo() {
   armas.aoSemMunicao = id => mostrarToast(id === 'sniper' ? 'Sniper sem balas! Compre na Loja de Munição ($ no minimapa).' : 'Sem munição de reserva: compre na Loja ($ no minimapa).');
   const missaoEmCurso = () => ['ativa', 'percebeu', 'falha', 'vitoria'].includes(missao.estado);
   function interacaoAtual() {
-    if (modo !== 'jogo' || travado || balacam.ativa || marte.ativa || supMarte.estado === 'descida') return null;
+    if (modo !== 'jogo' || travado || balacam.ativa || marte.ativa || supMarte.estado === 'descida' || supMarte.estado === 'cutscene_traje') return null;
     if (ehCao()) { const ic = vidaCao.interacao(jogador, persAtual?.inst); if (ic) return ic; }
     const jx = jogador.veiculo ? jogador.veiculo.x : jogador.x;
     const jz = jogador.veiculo ? jogador.veiculo.z : jogador.z;
@@ -1719,7 +1745,11 @@ export async function iniciarJogo() {
     if (!on) supMarte.encerrar();
     if (on) {
       fases.limpar();
-      const manter = new Set([supMarte.raiz, supMarte.roverInfo?.obj, supMarte.jatosJetpack, sun, sun.target, hemi, fillSun, persAtual?.inst?.obj, camera]);
+      const manter = new Set([
+        supMarte.raiz, supMarte.roverInfo?.obj, supMarte.jatosJetpack,
+        ...Object.values(armas.modelos).map(m => m.raiz), armas.clarao,
+        sun, sun.target, hemi, fillSun, persAtual?.inst?.obj, camera,
+      ]);
       for (const o of scene.children) {
         if (o.visible && !manter.has(o) && !o.isLight) {
           o.visible = false;
@@ -1743,6 +1773,12 @@ export async function iniciarJogo() {
     } else {
       for (const o of escondidosEmMarte) o.visible = true;
       escondidosEmMarte.length = 0;
+      if (persAtual?.def?.id === 'guerreiro_marte') {
+        const ia = PERSONAGENS_DEF.findIndex(d => d.id === 'astronauta');
+        if (ia >= 0) carregarPersonagem(ia);
+        armas.equipar(null);
+        atualizarHudArma();
+      }
       fillSun.position.set(85, 52, -75);
       if (camFarTerra) { camera.far = camFarTerra; camera.near = 0.4; camera.updateProjectionMatrix(); }
       sun.shadow.bias = -0.00045; sun.shadow.normalBias = 0.045;
@@ -2510,6 +2546,10 @@ export async function iniciarJogo() {
       else if (lua.cineAtiva) {
         if (code === 'Enter') lua.pularCine();
       }
+      else if (supMarte.ativa && supMarte.estado === 'cutscene_traje') {
+        if (code === 'Enter' || code === 'Escape' || code === 'Space') supMarte.pularCutscenePouso();
+        else if (code === 'KeyP') entrarSala();
+      }
       else if (code === 'KeyE') { const it = interacaoAtual(); if (it) it.fazer(); else entrarOuSairVeiculo(); }
       else if ((code === 'KeyB' || code === 'ControlLeft' || code === 'ControlRight') && !jogador.veiculo) alternarAgachar();
       else if (code === 'AltLeft' || code === 'AltRight') iniciarRolamento();
@@ -2527,6 +2567,7 @@ export async function iniciarJogo() {
       else if (code === 'Digit1') trocarArma('pistola');
       else if (code === 'Digit2') trocarArma('metralhadora');
       else if (code === 'Digit3') trocarArma('sniper');
+      else if (code === 'Digit4') trocarArma('fuzil_plasma');
       else if (code === 'KeyT' && !jogador.veiculo && ehCao()) { som.desbloquear(); vidaCao.fazerXixiLivre(jogador, persAtual?.inst); }
       else if (code === 'KeyT' && poderes?.ativo) poderes.forca();
       else if (code === 'KeyG') trocarArma(null);
@@ -2549,6 +2590,7 @@ export async function iniciarJogo() {
       else if (code === 'KeyM') {
         som.mudo = !som.mudo;
         marte.som.mudo = som.mudo;
+        if (supMarte?.elVideoPouso) supMarte.elVideoPouso.muted = som.mudo;
         $('btn-som').textContent = som.mudo ? '🔇' : '🔊';
         mostrarToast(som.mudo ? 'Som silenciado' : 'Som ligado');
       }
@@ -2731,7 +2773,7 @@ export async function iniciarJogo() {
   };
   function atualizarBotaoEixo() { const fe = jogador.veiculo?.api?.ferr; if (fe) $('touch-ferr-eixo').textContent = fe.eixos[0].id === 'vibracao' ? 'Vibrar' : fe.eixos[touch.ferrEixo || 0].nome; }
   $('touch-arma').onclick = () => {                                              // passa pelas armas que você já tem
-    const ordem = [null, 'pistola', 'metralhadora', 'sniper'].filter(id => !id || armas.possui.has(id));
+    const ordem = [null, 'pistola', 'metralhadora', 'sniper', 'fuzil_plasma'].filter(id => !id || armas.possui.has(id));
     if (ordem.length === 1) { mostrarToast('Você ainda não tem armas: procure os ícones P, M e S no minimapa.'); return; }
     trocarArma(ordem[(ordem.indexOf(armas.atual) + 1) % ordem.length] ?? armas.atual);
   };
@@ -2981,11 +3023,11 @@ export async function iniciarJogo() {
 
   const MINI = './jogo/sala/miniaturas';
   const ICONE_PERS = {
-    ciber_heroi: '⚡', caramelo: '🐕', pastor: '🐕‍🦺', dalmata: '🐾', pug: '🐶',
+    ciber_heroi: '⚡', guerreiro_marte: '🪖', caramelo: '🐕', pastor: '🐕‍🦺', dalmata: '🐾', pug: '🐶',
     kael: '✋', policial: '👮', jovem_a: '🧑', bombeiro: '🧑‍🚒', astronauta: '👩‍🚀', operador: '👷', corredor: '🏃', silhueta: '👤',
   };
   const sala = new Sala({
-    pers: PERSONAGENS_DEF.map(d => {
+    pers: PERSONAGENS_DEF.filter(d => !d.ocultoNaSala).map(d => {
       const f = obterFaseDef(d.id);
       return {
         id: d.id, nome: d.nome, desc: f.desc, fase: f.badge,
@@ -3205,6 +3247,14 @@ export async function iniciarJogo() {
           camera.updateProjectionMatrix();
         }
       }
+      ceu.mesh.visible = false;
+      if (!semRender) renderer.render(scene, camera);
+      return;
+    }
+
+    // ---- CUTSCENE DE POUSO + TROCA PELO TRAJE GUERREIRO MARCIANO (EEVEE MP4 HD)
+    if (supMarte.ativa && supMarte.estado === 'cutscene_traje') {
+      supMarte.atualizarCutsceneTraje(dt);
       ceu.mesh.visible = false;
       if (!semRender) renderer.render(scene, camera);
       return;
@@ -3892,6 +3942,7 @@ export async function iniciarJogo() {
     veiculo: id => veiculos.find(v => v.id === id),
     missao, loja, balacam, marte, supMarte, supMarteInfo: () => supMarte.info(), fasesObj: fases, mira: () => ({ ...mira }),
     persVisivel: () => !!persAtual?.inst?.obj?.visible,
+    persAtualId: () => persAtual?.def?.id || null,
     fases: () => fases.estado(),
     qualidadeAtual: () => qualAtual.id,
     irParaPos: (x, z, ry = 0, terraco = false) => irPara({ x, z, ry }, terraco === 'manter' ? jogador.plataforma : terraco ? TORRE.terraco : null),
