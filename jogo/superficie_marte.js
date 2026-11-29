@@ -254,6 +254,15 @@ export class SuperficieMarte {
     this.elTerraLista = document.getElementById('mterra-objs');
     this.elBtnJetpack = document.getElementById('touch-jetpack-marte');
 
+    // cutscene do dono (vídeo): chegada, troca pelo traje de combate e saída da nave
+    this.elCinePouso = document.getElementById('cine-pouso-marte');
+    this.elVideoPouso = document.getElementById('video-pouso-marte');
+    this.elBtnPularCinePouso = document.getElementById('btn-pular-cine-pouso');
+    this.elBtnSomCinePouso = document.getElementById('btn-som-cine-pouso');
+    this.elBtnPularCinePouso?.addEventListener('click', () => this.pularCutscenePouso());
+    this.elBtnSomCinePouso?.addEventListener('click', () => { const v = this.elVideoPouso; if (v) { v.muted = false; v.play().catch(() => {}); } this.elBtnSomCinePouso.classList.add('oculto'); });
+    this.elVideoPouso?.addEventListener('ended', () => { if (this.ativa && this.estado === 'cutscene_traje') this._finalizarDesembarque(); });
+    this.elVideoPouso?.addEventListener('error', () => { if (this.ativa && this.estado === 'cutscene_traje') this._finalizarDesembarque(); });
     this.elBtnCamDesc?.addEventListener('click', () => this.alternarCameraDescida());
     this.elBtnPularDesc?.addEventListener('click', () => this.pularDescida());
 
@@ -1185,6 +1194,7 @@ export class SuperficieMarte {
     this.ativa = true;
     this.raiz.visible = true;
     this.estado = 'descida';
+    if (this.elVideoPouso && this.elVideoPouso.preload !== 'auto') { this.elVideoPouso.preload = 'auto'; try { this.elVideoPouso.load(); } catch {} }   // baixa a cutscene durante a descida
     this.t = 0;
     this.tDescida = 0;
     this.camDescidaModo = 0;
@@ -1222,7 +1232,6 @@ export class SuperficieMarte {
   }
 
   _concluirPousoNoSolo() {
-    this.estado = 'explorando';
     const yPouso = this.alturaLocal(0, 0);
     this.nave.position.set(0, yPouso, 0);
     this.nave.rotation.set(0, 0, 0);
@@ -1232,6 +1241,42 @@ export class SuperficieMarte {
     this.grupoNuvensCeu.visible = true;
     for (const p of this.poeiraPouso) p.sp.material.opacity = 0;
     this.ceuUniforms.uExosfera.value = 0;
+    this.elHudDescida?.classList.add('oculto');
+    Promise.resolve(this.aoPrepararGuerreiro()).catch(() => {});                 // o modelo do guerreiro carrega enquanto o vídeo passa
+    if (!this.elCinePouso || !this.elVideoPouso) { this._finalizarDesembarque(); return; }
+    // ---- a cutscene: o astronauta troca de roupa pelo traje de combate e desce da nave para o solo
+    this.estado = 'cutscene_traje';
+    this._desembarqueIniciado = false;
+    this.definirVisibilidadeJogador(false);
+    this.elCinePouso.classList.remove('oculto');
+    const v = this.elVideoPouso;
+    try {
+      v.currentTime = 0; v.muted = !!this.somMudo();
+      v.play().catch(() => {                                                       // o navegador barrou o som: toca mudo e oferece o botão de som
+        v.muted = true; this.elBtnSomCinePouso?.classList.remove('oculto');
+        v.play().catch(() => this._finalizarDesembarque());
+      });
+    } catch { this._finalizarDesembarque(); }
+  }
+
+  pularCutscenePouso() {
+    if (!this.ativa || this.estado !== 'cutscene_traje') return;
+    this._finalizarDesembarque();
+  }
+
+  /** chamado a cada quadro durante o vídeo (a cena 3D fica parada atrás da tela preta) */
+  atualizarCutsceneTraje(dt) {
+    if (!this.ativa || this.estado !== 'cutscene_traje') return;
+    this.t += dt;
+  }
+
+  _finalizarDesembarque() {
+    if (this._desembarqueIniciado) return;
+    this._desembarqueIniciado = true;
+    try { this.elVideoPouso?.pause(); } catch {}
+    this.elCinePouso?.classList.add('oculto');
+    this.elBtnSomCinePouso?.classList.add('oculto');
+    this.estado = 'explorando';
 
     document.body.classList.remove('em-descida-marte');
     this.elHudDescida?.classList.add('oculto');
@@ -1256,6 +1301,8 @@ export class SuperficieMarte {
     this.estado = 'inativa';
     this.raiz.visible = false;
     this.jetpackTouch = false;
+    try { this.elVideoPouso?.pause(); } catch {}
+    this.elCinePouso?.classList.add('oculto');
     if (this.jatosJetpack) this.jatosJetpack.visible = false;
     if (this.roverInfo) this.roverInfo.obj.visible = false;
     document.body.classList.remove('modo-superficie-marte', 'em-descida-marte');

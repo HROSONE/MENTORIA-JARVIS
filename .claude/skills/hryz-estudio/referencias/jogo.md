@@ -75,3 +75,14 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 - **Resolução dinâmica oscilando:** cada troca causa um engasgo. Ela desce abaixo de 46 qps e só sobe depois de 3 janelas seguidas acima de 58 (nunca logo depois de descer).
 - **Alto:** a resolução passou de 1,5× para 1,25×.
 - **Lua:** a cidade inteira some da cena (`escondidosNaLua`).
+
+## Cutscene em vídeo na chegada a Marte (29/11)
+- O vídeo é do dono, feito com IA: a troca de roupa pelo traje de combate e a saída da nave.
+  - Arquivo: `jogo/cutscenes/marte_chegada.mp4`, 18,7 s, 720p.
+  - Recomprimido de 19 MB para 5,1 MB com `ffmpeg -c:v libx264 -crf 23 -preset slow -movflags +faststart -c:a aac -b:a 128k`.
+  - É arquivo do jogo (precisa ir para o deploy), diferente dos MP4 do canal, que não vão para o git.
+- **Fluxo:** `SuperficieMarte._concluirPousoNoSolo` → estado `cutscene_traje`.
+  - O vídeo cobre a tela (`#cine-pouso-marte`, `object-fit: contain`) e o laço não desenha a cena 3D.
+  - Termina ou pula (Enter, Esc, Espaço ou o botão) → `_finalizarDesembarque` → o Guerreiro de Marte aparece no solo.
+- O vídeo começa a baixar quando a descida começa (`preload = 'auto'`).
+- Se o navegador bloquear o som, o vídeo toca mudo e aparece o botão "🔊 Tocar com som". A tecla M também tira o som do vídeo.
