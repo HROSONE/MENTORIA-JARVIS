@@ -1696,7 +1696,7 @@ export async function iniciarJogo() {
   armas.aoSemMunicao = id => mostrarToast(id === 'sniper' ? 'Sniper sem balas! Compre na Loja de Munição ($ no minimapa).' : 'Sem munição de reserva: compre na Loja ($ no minimapa).');
   const missaoEmCurso = () => ['ativa', 'percebeu', 'falha', 'vitoria'].includes(missao.estado);
   function interacaoAtual() {
-    if (modo !== 'jogo' || travado || balacam.ativa || marte.ativa || supMarte.estado === 'descida') return null;
+    if (modo !== 'jogo' || travado || balacam.ativa || marte.ativa || supMarte.estado === 'descida' || supMarte.estado === 'cutscene_traje') return null;
     if (ehCao()) { const ic = vidaCao.interacao(jogador, persAtual?.inst); if (ic) return ic; }
     const jx = jogador.veiculo ? jogador.veiculo.x : jogador.x;
     const jz = jogador.veiculo ? jogador.veiculo.z : jogador.z;
@@ -2537,7 +2537,7 @@ export async function iniciarJogo() {
         else if (code === 'KeyP') entrarSala();
         else if (code === 'KeyM') {
           som.mudo = !som.mudo;
-          marte.som.mudo = som.mudo;
+          marte.som.mudo = som.mudo; if (supMarte?.elVideoPouso) supMarte.elVideoPouso.muted = som.mudo;
           $('btn-som').textContent = som.mudo ? '🔇' : '🔊';
           mostrarToast(som.mudo ? 'Som silenciado' : 'Som ligado');
         }
@@ -2545,6 +2545,9 @@ export async function iniciarJogo() {
       }
       else if (lua.cineAtiva) {
         if (code === 'Enter') lua.pularCine();
+      }
+      else if (supMarte.ativa && supMarte.estado === 'cutscene_traje') {
+        if (code === 'Enter' || code === 'Escape' || code === 'Space') supMarte.pularCutscenePouso();
       }
       else if (code === 'KeyE') { const it = interacaoAtual(); if (it) it.fazer(); else entrarOuSairVeiculo(); }
       else if ((code === 'KeyB' || code === 'ControlLeft' || code === 'ControlRight') && !jogador.veiculo) alternarAgachar();
@@ -2585,7 +2588,7 @@ export async function iniciarJogo() {
       }
       else if (code === 'KeyM') {
         som.mudo = !som.mudo;
-        marte.som.mudo = som.mudo;
+        marte.som.mudo = som.mudo; if (supMarte?.elVideoPouso) supMarte.elVideoPouso.muted = som.mudo;
         $('btn-som').textContent = som.mudo ? '🔇' : '🔊';
         mostrarToast(som.mudo ? 'Som silenciado' : 'Som ligado');
       }
@@ -3245,6 +3248,12 @@ export async function iniciarJogo() {
       ceu.mesh.visible = false;
       if (!semRender) renderer.render(scene, camera);
       return;
+    }
+
+    // ---- CUTSCENE DO DONO (vídeo): troca pelo traje de combate e saída da nave para o solo marciano
+    if (supMarte.ativa && supMarte.estado === 'cutscene_traje') {
+      supMarte.atualizarCutsceneTraje(dt);
+      return;                                                                         // o vídeo cobre a tela: não desenha a cena 3D (poupa o celular)
     }
 
     const jogando = modo === 'jogo' && !travado && !balacam.ativa && !vidaCao.emCena() && !['percebeu', 'intro'].includes(missao.estado);

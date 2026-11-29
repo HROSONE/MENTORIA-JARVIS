@@ -792,6 +792,21 @@
   .fase-item.ok { color: #86efac; opacity: 0.92; }
   .marte-jet-btn { display: none; background: rgba(14, 165, 233, 0.88) !important; border-color: #7dd3fc !important; color: #fff !important; }
   body.modo-superficie-marte .marte-jet-btn { display: inline-flex; }
+
+  /* Cutscene do dono (vídeo feito com IA): chegada em Marte, troca do traje pelo traje de combate e saída para o solo */
+  #cine-pouso-marte { position: fixed; inset: 0; z-index: 48; background: #000; display: flex; align-items: center; justify-content: center; }
+  #cine-pouso-marte.oculto { display: none; }
+  #video-pouso-marte { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  #btn-pular-cine-pouso {
+    position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); z-index: 50;
+    padding: 8px 15px; border-radius: 8px; border: 1px solid rgba(253, 186, 116, 0.55);
+    background: rgba(15, 23, 42, 0.72); color: #fff; font-weight: 900; font-size: 12px; cursor: pointer;
+  }
+  #btn-som-cine-pouso {
+    position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); right: max(18px, env(safe-area-inset-right)); z-index: 50;
+    padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.35); background: rgba(15, 23, 42, 0.72); color: #fff; font-weight: 900; font-size: 12px; cursor: pointer;
+  }
+  #btn-som-cine-pouso.oculto { display: none; }
 </style>
 </head>
 <body>
@@ -977,6 +992,11 @@
     </div>
     <div class="mdesc-barra-wrap"><i id="mdesc-barra"></i></div>
     <div class="mdesc-dica">WASD / Setas / Joystick = Pilotar entre as nuvens e montanhas · V = Câmera Cockpit / Externa · Enter = Pousar</div>
+  </div>
+  <div id="cine-pouso-marte" class="oculto">
+    <video id="video-pouso-marte" playsinline preload="metadata" src="./jogo/cutscenes/marte_chegada.mp4"></video>
+    <button id="btn-pular-cine-pouso" title="Pular cutscene (Enter)">PULAR ⏭ [Enter]</button>
+    <button id="btn-som-cine-pouso" class="oculto">🔊 Tocar com som</button>
   </div>
   <div id="marte-final" class="oculto">
     <div class="marte-final-sub">MISSÃO MARTE · HRYZ CITY</div>
