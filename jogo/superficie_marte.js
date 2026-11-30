@@ -21,7 +21,7 @@ export const ORIGEM_MARTE_SOLO = new THREE.Vector3(45000, 0, 45000);
 export const G_MARTE = 6.65;   // ~38% da gravidade de jogo da Terra (17,5 * 0,38 = 6,65)
 
 const L = 1400;
-const N = 321;
+const N = 401;                                                                     // malha do terreno v2 (era 321)
 const PASSO = L / (N - 1);
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -199,7 +199,7 @@ export class SuperficieMarte {
     this.matTerreno = null;
     this.uniformVerde = { value: 0.0 };
     this.ceu = null;
-    this.fogMarte = new THREE.FogExp2(0xc98a63, 0.00024);
+    this.fogMarte = new THREE.FogExp2(0xcfa07c, 0.0008);                     // v2: neblina de poeira (os morros ao longe desbotam)
     this.nave = null;
     this.chamasNave = [];
     this.escudoPlasma = null;
@@ -314,6 +314,8 @@ export class SuperficieMarte {
       // 1. Terreno 1400m × 1400m + Horizonte 14 km + Arco Marciano + Shader vivo de detalhe NASA + vegetação de terraformação!
       const detTex = this.texLoader.load(`${pasta}/marte_detalhe_normal.jpg`);
       detTex.wrapS = detTex.wrapT = THREE.RepeatWrapping;
+      const detCor = this.texLoader.load(`${pasta}/marte_detalhe_cor.jpg`);
+      detCor.wrapS = detCor.wrapT = THREE.RepeatWrapping;
 
       terGltf.scene.traverse(o => {
         if (!o.isMesh) return;
@@ -336,15 +338,21 @@ export class SuperficieMarte {
           const uVerde = this.uniformVerde;
           m.onBeforeCompile = sh => {
             sh.uniforms.detN = { value: detTex };
+            sh.uniforms.detC = { value: detCor };
             sh.uniforms.uVerde = uVerde;
             sh.vertexShader = sh.vertexShader
               .replace('#include <common>', '#include <common>\nvarying vec3 vPosMarte;')
               .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPosMarte = position;');
             sh.fragmentShader = sh.fragmentShader
-              .replace('#include <common>', '#include <common>\nuniform sampler2D detN;\nuniform float uVerde;\nvarying vec3 vPosMarte;')
+              .replace('#include <common>', '#include <common>\nuniform sampler2D detN;\nuniform sampler2D detC;\nuniform float uVerde;\nvarying vec3 vPosMarte;')
               .replace(
                 '#include <color_fragment>',
                 `#include <color_fragment>
+                // cascalho de perto (foto da Curiosity, 4 m), some aos poucos até ~60 m
+                float dCam = length(vViewPosition);
+                float kDet = 1.0 - smoothstep(18.0, 70.0, dCam);
+                float cas = texture2D(detC, vPosMarte.xz * 0.25).r * 0.65 + texture2D(detC, vPosMarte.xz * 0.061).r * 0.35;
+                diffuseColor.rgb *= mix(1.0, 0.45 + cas * 1.1, kDet * 0.85);
                 if (uVerde > 0.005) {
                   float bacia = smoothstep(26.0, -4.0, vPosMarte.y);
                   float ruidoBio = 0.5 + 0.5 * sin(vPosMarte.x * 0.055 + cos(vPosMarte.z * 0.048) * 2.5) * cos(vPosMarte.z * 0.062 - vPosMarte.x * 0.02);
@@ -623,8 +631,8 @@ export class SuperficieMarte {
             float kH = pow(clamp(1.0 - max(h, 0.0), 0.0, 1.0), 2.4);
 
             // Paleta real NASA Curiosity/Perseverance (butterscotch no horizonte -> caramelo/salmão escuro no zênite)
-            vec3 zenMarte = vec3(0.34, 0.18, 0.12);
-            vec3 horMarte = vec3(0.84, 0.61, 0.44);
+            vec3 zenMarte = vec3(0.50, 0.36, 0.26);                 // v2: céu de dia claro e enevoado (cor de caramelo), não marrom escuro
+            vec3 horMarte = vec3(0.88, 0.71, 0.55);
             vec3 ceuMarte = mix(zenMarte, horMarte, kH);
 
             // Paleta Marte Terraformado (azul-celeste profundo e horizonte dourado-claro respirável!)
@@ -1241,6 +1249,7 @@ export class SuperficieMarte {
     this.grupoNuvensCeu.visible = true;
     for (const p of this.poeiraPouso) p.sp.material.opacity = 0;
     this.ceuUniforms.uExosfera.value = 0;
+    if (this.matEstrelas) this.matEstrelas.opacity = 0;                         // pular a descida cedo deixava o céu preso no modo espaço (estrelas)
     this.elHudDescida?.classList.add('oculto');
     Promise.resolve(this.aoPrepararGuerreiro()).catch(() => {});                 // o modelo do guerreiro carrega enquanto o vídeo passa
     if (!this.elCinePouso || !this.elVideoPouso) { this._finalizarDesembarque(); return; }
@@ -1492,7 +1501,7 @@ export class SuperficieMarte {
     // Transição da Exosfera estrelada (1.0) para dentro do domo atmosférico marciano (0.0)
     const kExo = clamp(1.0 - Math.max(0, this.tDescida - 2.0) / 6.5, 0, 1);
     this.ceuUniforms.uExosfera.value = kExo;
-    this.matEstrelas.opacity = lerp(0.18, 0.95, kExo);
+    this.matEstrelas.opacity = lerp(0.0, 0.95, kExo);                         // de dia em Marte não se veem estrelas
 
     // Chamas dos motores + tempestade radial de poeira vermelha nos últimos segundos do pouso!
     const puls = 1.0 + 0.22 * Math.sin(this.t * 52);
@@ -1609,8 +1618,8 @@ export class SuperficieMarte {
     this.uniformVerde.value = kBio;
 
     // Atualiza névoa atmosférica (poeira ocre densa -> atmosfera cristalina azulada!)
-    this.fogMarte.color.setRGB(lerp(0.79, 0.62, kCeuAzul), lerp(0.54, 0.80, kCeuAzul), lerp(0.39, 0.95, kCeuAzul));
-    this.fogMarte.density = lerp(0.00024, 0.000085, kCeuAzul);
+    this.fogMarte.color.setRGB(lerp(0.81, 0.62, kCeuAzul), lerp(0.63, 0.80, kCeuAzul), lerp(0.49, 0.95, kCeuAzul));
+    this.fogMarte.density = lerp(0.0008, 0.00018, kCeuAzul);
 
     // Iluminação solar em Marte (alaranjada quente no início -> luz solar clara quando a poeira limpa!)
     if (luzSol) luzSol.color.setRGB(1.0, lerp(0.86, 0.97, kCeuAzul), lerp(0.72, 0.93, kCeuAzul));
