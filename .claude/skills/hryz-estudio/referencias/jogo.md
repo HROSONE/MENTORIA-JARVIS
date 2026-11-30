@@ -114,3 +114,13 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
   - Energia para ~9 s de voo. Recarrega no chão depois de 0,7 s. O teto fica a 60 m.
   - No ar a velocidade horizontal é 1,9×.
   - As chamas saem dos bocais (±0,215 m nas costas).
+- **Descida pilotada (30/11):** `atualizarDescida` agora é voo livre, em vez do trilho com desvio de ±26 m.
+  - Comandos: A/D viram (até ~26°/s); W/S sobem e descem por cima de uma rampa de aproximação automática.
+  - Solto, o nariz vira devagar para a base.
+  - Raspar no terreno empurra a nave para cima (sem morte).
+  - Muito longe, o piloto automático volta.
+  - Modo pouso: a ≤ 230 m da base e ≤ 150 m de altura. A ajuda leva ao círculo verde, e fora dele a nave paira a 8 m.
+  - O vídeo do traje entra depois do toque.
+- **Bug:** o E/"Entrar" durante a descida entrava na viatura que tinha ficado na cidade, e o aviso velho ficava na tela. Agora `entrarOuSairVeiculo` ignora durante cenas.
+- **Lua:** `fecharMarteParaLua()` fecha a missão espacial, a superfície e o vídeo antes de embarcar e garante o astronauta.
+  - O guerreiro pré-carregado só fica escondido durante o pouso em Marte. Antes ele podia ficar invisível fora dele.

@@ -1531,11 +1531,13 @@ export class SuperficieMarte {
     } else {
       // pouso: velocidade horizontal pelos comandos (no sentido da nave) + ajuda leve para o círculo; descida automática
       const fwd = inY * 12, lado = -inX * 12, sy = Math.sin(v.yaw), cy = Math.cos(v.yaw);
-      const d = Math.max(1e-3, distBase), ajuda = Math.min(9, d * 0.35) * 0.6;
+      const semComando = Math.abs(inX) < 0.1 && Math.abs(inY) < 0.1;
+      const d = Math.max(1e-3, distBase), ajuda = Math.min(20, d * 0.45) * (semComando ? 1 : 0.5);
       const alvoX = sy * fwd + cy * lado - (v.x / d) * ajuda, alvoZ = cy * fwd - sy * lado - (v.z / d) * ajuda;
       v.hx += (alvoX - v.hx) * Math.min(1, dt * 1.6); v.hz += (alvoZ - v.hz) * Math.min(1, dt * 1.6);
       v.x += v.hx * dt; v.z += v.hz * dt;
-      const vy = agl > 30 ? -8 : (agl > 8 ? -3.5 : -1.4);
+      let vy = agl > 30 ? -11 : (agl > 8 ? -4.5 : -1.6);
+      if (d > 32 && agl < 12) vy = Math.max(0, (8 - agl) * 1.5);                    // fora do círculo: paira a ~8 m até chegar nele
       v.y = Math.max(this.alturaLocal(v.x, v.z), v.y + vy * dt);
       v.gama += (0 - v.gama) * Math.min(1, dt * 2); v.vel = Math.hypot(v.hx, v.hz, vy);
       v.roll += (clamp(inX * 0.25, -0.3, 0.3) - v.roll) * Math.min(1, dt * 3);

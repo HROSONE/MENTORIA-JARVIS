@@ -2071,6 +2071,7 @@ export async function iniciarJogo() {
   }
 
   function entrarOuSairVeiculo() {
+    if (lua.cineAtiva || marte.ativa || (supMarte.ativa && ['descida', 'cutscene_traje'].includes(supMarte.estado))) return;   // em cena: o E/Entrar não pega carro da cidade
     som.desbloquear();
     jogador.agachado = false; jogador.rolando = 0; jogador.golpeando = 0; jogador.sprintTravado = false;
     sincronizarBotoesPata();
@@ -3245,6 +3246,7 @@ export async function iniciarJogo() {
 
     // ---- DESCIDA PELA EXOSFERA DE MARTE (Exosfera -> Nuvens -> Desfiladeiro das Montanhas -> Pouso no Solo)
     if (supMarte.ativa && supMarte.estado === 'descida') {
+      elPrompt.classList.add('oculto');                                            // o aviso da cidade ("Entrar: viatura") não pode ficar na tela
       const dFrente = (teclas.has('KeyW') || teclas.has('ArrowUp') ? 1 : 0) - (teclas.has('KeyS') || teclas.has('ArrowDown') ? 1 : 0) + tFrente;
       const dLado = (teclas.has('KeyD') || teclas.has('ArrowRight') ? 1 : 0) - (teclas.has('KeyA') || teclas.has('ArrowLeft') ? 1 : 0) + tLado;
       const camD = supMarte.atualizarDescida(dt, { frente: dFrente, lado: dLado });
@@ -3264,6 +3266,7 @@ export async function iniciarJogo() {
 
     // ---- CUTSCENE DO DONO (vídeo): troca pelo traje de combate e saída da nave para o solo marciano
     if (supMarte.ativa && supMarte.estado === 'cutscene_traje') {
+      elPrompt.classList.add('oculto');
       supMarte.atualizarCutsceneTraje(dt);
       return;                                                                         // o vídeo cobre a tela: não desenha a cena 3D (poupa o celular)
     }
