@@ -3506,7 +3506,7 @@ export async function iniciarJogo() {
       } else if (movendo || (ehCiber && jogador.velCiber > 9.5)) {
         if (movendo) jogador.ry += anguloDiff(jogador.ry, dirMundo) * Math.min(1, dt * (ehCiber && jogador.velCiber > VEL_200 ? 7.5 : 11));
         const dirMover = movendo ? dirMundo : jogador.ry;
-        const multAr = (ehKael() && !jogador.noChao ? 2.2 : (supMarte.jetpackUsando ? 1.55 : 1));
+        const multAr = (ehKael() && !jogador.noChao ? 2.2 : (supMarte.jetpackUsando ? 1.9 : 1));
         const velPadrao = (jogador.agachado ? 1.95 : (sprint ? 6.5 * velMult : (mag > 0.62 ? 3.85 * Math.min(velMult, 1.18) : 2.45))) * multAr;
         const velBase = (ehCiber && jogador.velCiber > velPadrao) ? jogador.velCiber : velPadrao;
         const fatorGolpe = jogador.golpeando > 0 ? 0.35 : 1;

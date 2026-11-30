@@ -34,7 +34,7 @@ os.makedirs(NASA_DIR, exist_ok=True)
 
 L = 1400.0          # lado do terreno jogável em metros (1,96 km² — 3x maior que a Lua!)
 N = 2048            # resolução das texturas HD (albedo + normal)
-NJ = 321            # malha do jogo: 321 x 321 vértices (~4,375 m de passo)
+NJ = 401            # malha do jogo: 401 x 401 vértices (3,5 m de passo; era 321 e as serras ficavam serrilhadas)
 DX = L / N
 R = np.random.default_rng(202607)
 
@@ -126,6 +126,9 @@ im_kimberley = np.asarray(Image.open(os.path.join(NASA_DIR, "nasa_PIA17944_kimbe
 # Recortes limpos (100% área interna fotográfica real da NASA, zero bordas pretas de mosaico!)
 tile_jezero = tornar_ladrilho_sem_costura(im_jezero_cor[40:760, 120:1160], tam=512)
 tile_solo_ocre = tornar_ladrilho_sem_costura(im_kimberley[540:830, 520:1080], tam=512)
+# detalhe de cor de perto (o jogo repete a cada 4 m): o cascalho da foto da Curiosity em tons de cinza, média 0,5
+_lum = tile_solo_ocre.mean(axis=2); _lum = 0.5 + (_lum - _lum.mean()) / (_lum.std() * 4.0 + 1e-6) * 0.5
+Image.fromarray((np.clip(_lum, 0, 1) * 255).astype(np.uint8)).save(os.path.join(AQUI, 'marte_detalhe_cor.jpg'), quality=90)
 tile_rocha_nasa = tornar_ladrilho_sem_costura(im_obs_rock[250:610, 355:895], tam=512)
 
 # Salva textura real da rocha da NASA (Perseverance Mastcam-Z PIA26481) p/ o Blender aplicar nas rochas, penhascos e arco!
@@ -161,10 +164,18 @@ masc_norte = suave01((-Z - 125.0) / 155.0)   # sobe suavemente para o norte a pa
 
 # Paredes e picos das montanhas de cada lado do desfiladeiro (+75 m a +134 m de altura!)
 parede_canion = suave01((dist_canion - 52.0) / 98.0)
-cristas_mont = 0.55 + 0.45 * np.abs(ruido_fbm(N, [(260, 1.0), (110, 0.55), (42, 0.22)], R))
-alt_bruta_mont = masc_norte * parede_canion * (76.0 + 48.0 * cristas_mont)
-# Terraços sedimentares marcianos reais (degraus de erosão tipo Monte Sharp / Valles Marineris)
-degraus = alt_bruta_mont + 2.4 * np.sin(alt_bruta_mont * 0.34 + f_estratos * 1.4)
+# v2: mesas de topo plano (não picos): ruído de baixa frequência, topo achatado e degraus de sedimento no próprio relevo
+mesa_ruido = ruido_fbm(N, [(420, 1.0), (180, 0.45)], R)
+topo = 64.0 + 52.0 * suave01((mesa_ruido + 1.4) / 2.8)
+alt_bruta_mont = masc_norte * parede_canion * topo
+alt_bruta_mont = alt_bruta_mont - 6.0 * suave01((alt_bruta_mont - topo * 0.92) / 8.0) * 0     # (topo já é plano pela máscara)
+# terraços: cada camada de ~8,5 m tem um patamar quase plano e uma escarpa (como as camadas do Monte Sharp)
+PASSO_T = 11.0
+fr_t = (alt_bruta_mont + 3.0 * f_estratos) / PASSO_T
+degrau = np.floor(fr_t) + suave01((fr_t - np.floor(fr_t) - 0.66) / 0.34) ** 2.0
+degraus = 0.22 * alt_bruta_mont + 0.78 * degrau * PASSO_T
+# talude: o pé das escarpas ganha uma rampa de detritos suave
+degraus = gaussian_filter(degraus, 0.8)
 piso_canion = masc_norte * (1.0 - parede_canion) * suave01((-Z - 150.0) / 520.0) * 18.5
 H = H * (1.0 - 0.55 * masc_norte * (1.0 - parede_canion)) + degraus + piso_canion
 
@@ -324,7 +335,7 @@ k_areia_escura = (w_dunas * suave01((onda_barcana + 1.5) / 4.5))[..., None] * 0.
 rgb = rgb * (1.0 - k_areia_escura) + areia_basalto * k_areia_escura
 
 # - Encostas íngremes, cânion e mesas: rocha Perseverance PIA26481 + faixas sedimentares estratificadas!
-faixas_sed = 0.82 + 0.24 * np.sin(H * 0.68 + f_estratos * 2.2)[..., None] * np.array([1.12, 0.94, 0.78], dtype=np.float32)
+faixas_sed = 0.95 + 0.06 * np.sin(H * 0.74 + f_estratos * 2.2)[..., None] * np.array([1.04, 0.98, 0.94], dtype=np.float32)   # camadas sutis (antes eram faixas de zebra)
 k_rocha = suave01((declive - 0.26) / 0.42)[..., None]
 rgb = rgb * (1.0 - k_rocha) + (alb_rocha * faixas_sed) * k_rocha
 
@@ -339,7 +350,12 @@ cor_gelo = np.array([0.86, 0.91, 0.96], dtype=np.float32) * (0.88 + 0.12 * alb_j
 rgb = rgb * (1.0 - k_gelo) + cor_gelo * k_gelo
 
 # Aplica modulação regional Viking e calibra saturação marciana natural
-rgb = np.clip(rgb * np.clip(vik_mod, 0.78, 1.22), 0.03, 0.97)
+rgb = np.clip(rgb * np.clip(vik_mod, 0.86, 1.14), 0.03, 0.97)
+# cascalho: pontinhos escuros (seixos de basalto) e claros (poeira) que dão escala ao chão de perto
+cas = R.random((N, N)); pts_esc = (cas < 0.035)[..., None]; pts_cla = (cas > 0.975)[..., None]
+rgb = np.where(pts_esc, rgb * 0.62, rgb); rgb = np.where(pts_cla, np.clip(rgb * 1.18, 0, 1), rgb)
+# cor um pouco menos saturada (as fotos dos rovers são ocre-castanho, não laranja vivo)
+cinza_ = rgb.mean(axis=2, keepdims=True); rgb = np.clip(cinza_ + (rgb - cinza_) * 0.86, 0.03, 0.97)
 Image.fromarray((rgb * 255 + 0.5).astype(np.uint8)).save(os.path.join(GER, "albedo.png"))
 
 # ==============================================================================
@@ -396,6 +412,10 @@ for cx, cz, D, idade in crateras:
         s = min(D * 0.032, 3.8) * (R.uniform(0.25, 1.0) ** 2) + 0.22
         rochas.append([cx + rr * np.cos(ang), cz + rr * np.sin(ang), s])
 
+# seixos e pedras pequenas perto de onde se joga (até ~320 m da base): o que mais dá cara de Marte nas fotos dos rovers
+for _ in range(5200):
+    a_ = R.uniform(0, 2 * np.pi); r_ = 22 + 300 * R.random() ** 0.8
+    rochas.append([r_ * np.cos(a_), r_ * np.sin(a_), float(0.14 + 0.55 * R.random() ** 2.2)])
 # Campos de matacões basálticos e pilares de arenito nas encostas
 for _ in range(1900):
     rx_p = float(R.uniform(-L / 2 + 12, L / 2 - 12))
