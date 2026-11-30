@@ -86,3 +86,31 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
   - Termina ou pula (Enter, Esc, Espaço ou o botão) → `_finalizarDesembarque` → o Guerreiro de Marte aparece no solo.
 - O vídeo começa a baixar quando a descida começa (`preload = 'auto'`).
 - Se o navegador bloquear o som, o vídeo toca mudo e aparece o botão "🔊 Tocar com som". A tecla M também tira o som do vídeo.
+
+## Marte v2 (30/11): guerreiro, planeta, objetivos e jetpack
+- **Guerreiro de Marte:** `videos/biblioteca3d/personagens/guerreiro_marte/criar_guerreiro_v2.py`, feito pela folha de referência do dono. Usa o mesmo esqueleto realista (nomes UE) e as animações do jogo valem.
+  - A base `maratonista.glb` tem pele, roupa e sapatos em camadas sobrepostas. A pele não cobre o tronco nem os pés.
+  - Por isso a base é juntada, ganha espessura (Solidify 1,4 cm), é fundida por voxel (6,5 mm) e é simplificada.
+  - Os pesos são copiados pelos 6 vizinhos mais próximos (o Data Transfer do Blender marcou metade do corpo como "head").
+  - As mãos ficam com a malha original, para os dedos animarem.
+  - As placas são recortes da superfície por planos (bordas retas), afastados pela normal, com Solidify **sem** "even offset" (com ele a espessura explode nas dobras) e chanfro.
+  - Capacete, jetpack e bolsas são peças rígidas, presas a um osso.
+- **Terreno de Marte:** `cenarios/marte_superficie/gerar_terreno_marte.py`.
+  - Mesas em camadas: terraços de 11 m no próprio relevo, sem listras pintadas.
+  - Malha de 401 vértices; `superficie_marte.js` tem `N = 401`.
+  - Cascalho de perto: `marte_detalhe_cor.jpg`, que repete a cada 4 m e some até 70 m.
+  - Neblina de poeira `FogExp2(0.0008)`.
+  - Bug corrigido: pular a descida cedo deixava as estrelas acesas de dia.
+- **Planeta do espaço:** `cenarios/marte/gerar_planeta_marte_nasa.py` + `criar_planeta_marte.py`.
+  - Usa o mosaico Viking e o relevo MOLA (USGS, 1024 px), alisados por causa dos blocos do JPEG, mais crateras e ruído fino, numa textura de 4096 × 2048.
+  - Atenção: o antigo `gerar_marte_asteroides.py` também escreve `marte.glb`.
+- **Objetivos em cadeia:** Amostras (4) → Torre da Magnetosfera → Usina Geotérmica → Extrator Aquífero → Biodomo.
+  - Cada passo trava o próximo, e o cadeado mostra o motivo (o vento solar, o ponto triplo da água, as plantas precisam de água).
+  - Para ligar uma estação é preciso ficar perto 3,5 s (calibração). Sair de perto cancela.
+  - A bússola aponta o próximo passo da cadeia, com uma seta relativa à direção do jogador. Só o farol do próximo passo fica aceso.
+  - Cada efeito vem da estação certa: céu e pressão da Usina, água do Aquífero, verde e O₂ do Biodomo.
+- **Jetpack:** segurar Espaço (do chão também, depois de 0,18 s).
+  - O empuxo leva a velocidade vertical a +5 m/s (+3,2 m/s andando), com inércia.
+  - Energia para ~9 s de voo. Recarrega no chão depois de 0,7 s. O teto fica a 60 m.
+  - No ar a velocidade horizontal é 1,9×.
+  - As chamas saem dos bocais (±0,215 m nas costas).

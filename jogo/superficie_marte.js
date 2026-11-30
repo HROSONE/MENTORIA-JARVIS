@@ -29,6 +29,21 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const suave = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
 
 // Coordenadas locais (relativas a ORIGEM_MARTE_SOLO) dos marcos planetários
+// Ordem da terraformação (v2, o dono achou a lógica errada: dava para ligar o Biodomo antes de ter água ou ar):
+//   1. Amostras (4): o estudo do solo e do gelo diz onde e como agir;
+//   2. Torre da Magnetosfera: sem campo magnético o vento solar arranca a atmosfera (foi assim que Marte a perdeu, MAVEN/NASA);
+//   3. Usina Geotérmica: gases de estufa → mais pressão e calor;
+//   4. Extrator Aquífero: água só fica líquida acima de ~6 mbar e 0 °C (ponto triplo), então vem depois da usina;
+//   5. Biodomo: as plantas precisam de água e CO₂ e devolvem O₂ → por último.
+const ORDEM_ESTACOES = ['torre', 'usina', 'aquifero', 'biodomo'];
+const REQUISITO = { torre: null, usina: 'torre', aquifero: 'usina', biodomo: 'aquifero' };
+const MOTIVO_BLOQUEIO = {
+  torre: 'Colete as 4 amostras primeiro: elas mostram onde o campo magnético precisa ser criado.',
+  usina: 'Sem a Torre da Magnetosfera, o vento solar levaria os gases embora. Ative a Torre antes.',
+  aquifero: 'A água ferveria e congelaria com 6 mbar e −63 °C. Ative a Usina antes (pressão e calor).',
+  biodomo: 'As plantas precisam de água líquida. Ative o Extrator Aquífero antes.',
+};
+const TEMPO_CALIBRAR = 3.5;   // segundos parado perto da estação para ligar
 const LOCAIS = {
   pouso:   { x: 0,    z: 0,    ry: 0.0 },
   rover:   { x: -16,  z: 13,   ry: 2.35 },
@@ -1012,12 +1027,12 @@ export class SuperficieMarte {
 
     // 5. Jatos duplos do Jetpack Marciano (seguem as costas do Astronauta no ar!)
     this.jatosJetpack = new THREE.Group();
-    for (const sx of [-0.16, 0.16]) {
+    for (const sx of [-0.215, 0.215]) {
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({
         map: texChama, blending: THREE.AdditiveBlending, transparent: true, opacity: 0.9, depthWrite: false,
       }));
-      sp.scale.set(0.55, 1.35, 1);
-      sp.position.set(sx, 0.85, -0.26);
+      sp.scale.set(0.3, 1.0, 1);
+      sp.position.set(sx, 0.66, -0.24);
       this.jatosJetpack.add(sp);
     }
     this.jatosJetpack.visible = false;
@@ -1309,7 +1324,7 @@ export class SuperficieMarte {
     this.ativa = false;
     this.estado = 'inativa';
     this.raiz.visible = false;
-    this.jetpackTouch = false;
+    this.jetpackTouch = false; this.ativando = null;
     try { this.elVideoPouso?.pause(); } catch {}
     this.elCinePouso?.classList.add('oculto');
     if (this.jatosJetpack) this.jatosJetpack.visible = false;
@@ -1373,28 +1388,47 @@ export class SuperficieMarte {
     return true;
   }
 
+  /** a estação está liberada (o passo anterior da cadeia foi feito)? */
+  estacaoLiberada(chave) {
+    const req = REQUISITO[chave];
+    if (req === null) return this.amostrasColetadas >= 4;
+    return !!this.estacoes[req];
+  }
+
+  /** o próximo passo da terraformação, na ordem lógica */
+  proximaEtapa(lx = 0, lz = 0) {
+    if (this.amostrasColetadas < 4) {
+      const rest = this.amostrasObjs.filter(a => !a.coletada).sort((a, b) => Math.hypot(a.x - lx, a.z - lz) - Math.hypot(b.x - lx, b.z - lz));
+      if (rest.length) return { tipo: 'amostra', x: rest[0].x, z: rest[0].z, n: `🔬 Amostra: ${rest[0].nome}` };
+    }
+    for (const ch of ORDEM_ESTACOES) if (!this.estacoes[ch]) return { tipo: 'estacao', chave: ch, x: LOCAIS[ch].x, z: LOCAIS[ch].z, n: LOCAIS[ch].nome };
+    return null;
+  }
+
   obterInteracao(wx, wz, emVeiculo = false) {
     if (!this.ativa || this.estado !== 'explorando') return null;
     const lx = wx - ORIGEM_MARTE_SOLO.x;
     const lz = wz - ORIGEM_MARTE_SOLO.z;
 
-    for (const [chave, cfg] of [
-      ['biodomo', LOCAIS.biodomo],
-      ['usina', LOCAIS.usina],
-      ['aquifero', LOCAIS.aquifero],
-      ['torre', LOCAIS.torre],
-    ]) {
-      if (!this.estacoes[chave] && Math.hypot(lx - cfg.x, lz - cfg.z) < cfg.rInt) {
-        return {
-          texto: `[E] ⚡ Ativar ${cfg.nome}`,
-          fazer: () => this.ativarEstacao(chave),
-        };
+    for (const chave of ORDEM_ESTACOES) {
+      const cfg = LOCAIS[chave];
+      if (this.estacoes[chave] || Math.hypot(lx - cfg.x, lz - cfg.z) >= cfg.rInt) continue;
+      if (this.ativando?.chave === chave) {
+        const pct = Math.round(100 * this.ativando.t / TEMPO_CALIBRAR);
+        return { texto: `⏳ Calibrando ${cfg.nome}… ${pct}% (fique perto)`, fazer: () => {} };
       }
+      if (!this.estacaoLiberada(chave)) {
+        return { texto: `[E] 🔒 ${cfg.nome} (bloqueada)`, fazer: () => this.toast(`🔒 ${MOTIVO_BLOQUEIO[chave]}`) };
+      }
+      return {
+        texto: `[E] ⚡ Ligar ${cfg.nome}`,
+        fazer: () => { this.ativando = { chave, t: 0 }; this.som.ativarEstacao(); this.toast(`⏳ Calibrando ${cfg.nome}… fique perto por ${TEMPO_CALIBRAR.toFixed(1).replace('.', ',')} s`); },
+      };
     }
 
     if (!emVeiculo && Math.hypot(lx, lz) < 7.2) {
       return {
-        texto: '[E] 🚀 Revoar entrada pela Exosfera / Sala de Fases',
+        texto: '[E] 🚀 Voltar para a nave (Sala de Fases)',
         fazer: () => this.aoSairParaSala(),
       };
     }
@@ -1406,9 +1440,9 @@ export class SuperficieMarte {
     if (this.elTerraPct) this.elTerraPct.textContent = `${pct}%`;
     if (this.elTerraBarra) this.elTerraBarra.style.width = `${pct}%`;
 
-    const kP = (this.estacoes.usina ? 0.55 : 0) + this.progressoVisual * 0.45;
-    const kH = (this.estacoes.aquifero ? 0.65 : 0) + this.progressoVisual * 0.35;
-    const kO = (this.estacoes.biodomo ? 0.65 : 0) + this.progressoVisual * 0.35;
+    const kP = this.estacoes.usina ? 0.55 + this.progressoVisual * 0.45 : 0;
+    const kH = this.estacoes.aquifero ? 0.65 + this.progressoVisual * 0.35 : 0;
+    const kO = this.estacoes.biodomo ? 0.65 + this.progressoVisual * 0.35 : 0;
 
     const mbar = Math.round(lerp(6, 1013, clamp(kP, 0, 1)));
     const tempC = Math.round(lerp(-63, 19, clamp((kP + this.progressoVisual) * 0.5, 0, 1)));
@@ -1424,14 +1458,14 @@ export class SuperficieMarte {
 
     if (this.elTerraLista) {
       const linhas = [
-        { feito: this.amostrasColetadas >= 4, txt: `🔬 Amostras NASA (${this.amostrasColetadas}/4)` },
-        { feito: this.estacoes.usina,         txt: '🔥 Usina Geotérmica (Dunas Séítah [E])' },
-        { feito: this.estacoes.aquifero,      txt: '💧 Extrator Aquífero (Cratera Korolev [E])' },
-        { feito: this.estacoes.torre,         txt: '🛡️ Torre Magnetosfera (Planalto Kimberley [E])' },
-        { feito: this.estacoes.biodomo,       txt: '🌱 Biodomo Central (Síntese O₂ [E])' },
+        { feito: this.amostrasColetadas >= 4, livre: true,                            txt: `1. 🔬 Amostras do solo (${this.amostrasColetadas}/4)` },
+        { feito: this.estacoes.torre,    livre: this.estacaoLiberada('torre'),    txt: '2. 🛡️ Torre da Magnetosfera (Planalto Kimberley)' },
+        { feito: this.estacoes.usina,    livre: this.estacaoLiberada('usina'),    txt: '3. 🔥 Usina Geotérmica (Dunas Séítah)' },
+        { feito: this.estacoes.aquifero, livre: this.estacaoLiberada('aquifero'), txt: '4. 💧 Extrator Aquífero (Cratera Korolev)' },
+        { feito: this.estacoes.biodomo,  livre: this.estacaoLiberada('biodomo'),  txt: '5. 🌱 Biodomo Central (oxigênio)' },
       ];
       this.elTerraLista.innerHTML = linhas
-        .map(l => `<div class="fase-item${l.feito ? ' ok' : ''}"><span>${l.feito ? '✅' : '⬜'}</span><span>${l.txt}</span></div>`)
+        .map(l => `<div class="fase-item${l.feito ? ' ok' : ''}" style="${!l.feito && !l.livre ? 'opacity:.5' : ''}"><span>${l.feito ? '✅' : (l.livre ? '▶️' : '🔒')}</span><span>${l.txt}</span></div>`)
         .join('');
     }
   }
@@ -1610,9 +1644,10 @@ export class SuperficieMarte {
       this.progressoVisual += (this.progressoAlvo - this.progressoVisual) * Math.min(1, dt * 0.9);
     }
     const kT = this.progressoVisual;
-    const kCeuAzul = clamp((this.estacoes.torre ? 0.55 : 0) + kT * 0.45, 0, 1);
-    const kAgua = clamp((this.estacoes.aquifero ? 0.68 : 0) + (this.estacoes.usina ? 0.16 : 0) + kT * 0.25, 0, 1);
-    const kBio = clamp((this.estacoes.biodomo ? 0.68 : 0) + (this.estacoes.aquifero ? 0.16 : 0) + kT * 0.25, 0, 1);
+    // cada efeito vem da estação certa: céu azul/pressão = Usina (ar mais grosso; a Torre só segura o ar), água = Aquífero, verde = Biodomo
+    const kCeuAzul = clamp((this.estacoes.usina ? 0.45 : 0) + (this.estacoes.torre ? 0.08 : 0) + (this.estacoes.usina ? kT * 0.47 : 0), 0, 1);
+    const kAgua = this.estacoes.aquifero ? clamp(0.68 + kT * 0.32, 0, 1) : 0;
+    const kBio = this.estacoes.biodomo ? clamp(0.68 + kT * 0.32, 0, 1) : (this.estacoes.aquifero ? 0.06 : 0);
 
     this.ceuUniforms.uTerra.value = kCeuAzul;
     this.uniformVerde.value = kBio;
@@ -1715,25 +1750,32 @@ export class SuperficieMarte {
     }
 
     // 3. Jetpack Marciano do Astronauta (segurar Espaço no ar ou botão 🚀 JETPACK)!
-    const querJet = !jogador.veiculo && ((!jogador.noChao && espacoPressionado && jogador.vy < 4.8) || this.jetpackTouch);
-    if (querJet && this.jetpackEnergia > 1.5 && this.estado === 'explorando') {
+    // v2 (o dono achou o voo ruim): segurar Espaço (ou o botão) liga o jetpack depois de 0,18 s, até do chão.
+    // O empuxo leva a velocidade vertical a um alvo (sobe a ~5 m/s, ~3 m/s andando), com inércia; soltar = cai devagar (0,38 g).
+    // Energia para ~9 s de voo; recarrega no chão depois de 0,7 s parado no solo. Teto de 60 m acima do chão.
+    const segurando = !jogador.veiculo && (espacoPressionado || this.jetpackTouch);
+    this._tSegJet = segurando ? (this._tSegJet || 0) + dt : 0;
+    this._tNoChao = jogador.noChao ? (this._tNoChao || 0) + dt : 0;
+    const altSolo = jogador.y - this.altura(jogador.x, jogador.z);
+    const querJet = segurando && (!jogador.noChao || this._tSegJet > 0.18) && altSolo < 60;
+    if (querJet && this.jetpackEnergia > 1.0 && this.estado === 'explorando') {
       this.jetpackUsando = true;
-      jogador.noChao = false;
-      jogador.vy = clamp(jogador.vy + 18.5 * dt, -3.0, 11.5);
+      if (jogador.noChao) { jogador.noChao = false; jogador.y += 0.05; }
+      const vAlvo = (movendo ? 3.2 : 5.0) * (altSolo > 52 ? 0.2 : 1);
+      jogador.vy += (clamp((vAlvo - jogador.vy) * 3.5, -8, 15) + G_MARTE) * dt;   // + g: o jogo tira a gravidade depois
       jogador.yPico = jogador.y;
-      this.jetpackEnergia = Math.max(0, this.jetpackEnergia - 24 * dt);
+      this.jetpackEnergia = Math.max(0, this.jetpackEnergia - 11 * dt);
       this.jatosJetpack.visible = true;
       this.jatosJetpack.position.set(jogador.x, jogador.y, jogador.z);
       this.jatosJetpack.rotation.y = jogador.ry;
       const scJ = 0.85 + 0.35 * Math.sin(this.t * 55);
-      for (const ch of this.jatosJetpack.children) ch.scale.set(0.55, 1.35 * scJ, 1);
+      for (const ch of this.jatosJetpack.children) ch.scale.set(0.3, 1.0 * scJ, 1);
       this._somJetCool -= dt;
       if (this._somJetCool <= 0) { this.som.jetpack(); this._somJetCool = 0.13; }
     } else {
       this.jetpackUsando = false;
       this.jatosJetpack.visible = false;
-      if (jogador.noChao) this.jetpackEnergia = Math.min(100, this.jetpackEnergia + 38 * dt);
-      else this.jetpackEnergia = Math.min(100, this.jetpackEnergia + 8 * dt);
+      if (jogador.noChao && this._tNoChao > 0.7) this.jetpackEnergia = Math.min(100, this.jetpackEnergia + 30 * dt);
     }
 
     // Pegadas na areia vermelha quando anda a pé
@@ -1753,19 +1795,24 @@ export class SuperficieMarte {
     }
 
     // Bússola de objetivo mais próximo para guiar a exploração máxima
-    const pendentes = [];
-    if (!this.estacoes.biodomo) pendentes.push({ x: LOCAIS.biodomo.x, z: LOCAIS.biodomo.z, n: '🌱 Biodomo Central' });
-    if (!this.estacoes.usina) pendentes.push({ x: LOCAIS.usina.x, z: LOCAIS.usina.z, n: '🔥 Usina Geotérmica (SO)' });
-    if (!this.estacoes.aquifero) pendentes.push({ x: LOCAIS.aquifero.x, z: LOCAIS.aquifero.z, n: '💧 Extrator Korolev (SE)' });
-    if (!this.estacoes.torre) pendentes.push({ x: LOCAIS.torre.x, z: LOCAIS.torre.z, n: '🛡️ Torre Magnetosfera (NE)' });
-    for (const am of this.amostrasObjs) if (!am.coletada) pendentes.push({ x: am.x, z: am.z, n: `🔬 ${am.nome}` });
-
+    // calibrando uma estação: precisa ficar perto até completar (sair cancela)
+    if (this.ativando) {
+      const cfg = LOCAIS[this.ativando.chave];
+      if (Math.hypot(lx - cfg.x, lz - cfg.z) > cfg.rInt + 2) { this.toast(`❌ Calibração interrompida: volte para perto de ${cfg.nome}.`); this.ativando = null; }
+      else if ((this.ativando.t += dt) >= TEMPO_CALIBRAR) { const ch = this.ativando.chave; this.ativando = null; this.ativarEstacao(ch); }
+    }
+    const prox = this.proximaEtapa(lx, lz);
     let txtAlvo = '🌍 Planeta 100% Terraformado · Exploração Livre!';
-    if (pendentes.length) {
-      pendentes.sort((a, b) => Math.hypot(a.x - lx, a.z - lz) - Math.hypot(b.x - lx, b.z - lz));
-      const prox = pendentes[0];
+    if (this.ativando) txtAlvo = `⏳ Calibrando ${LOCAIS[this.ativando.chave].nome}: ${Math.round(100 * this.ativando.t / TEMPO_CALIBRAR)}%`;
+    else if (prox) {
       const distM = Math.round(Math.hypot(prox.x - lx, prox.z - lz));
-      txtAlvo = `🧭 Próximo: ${prox.n} (${distM} m)`;
+      const dirG = Math.atan2(prox.x - lx, prox.z - lz), seta = ['⬆️', '↗️', '➡️', '↘️', '⬇️', '↙️', '⬅️', '↖️'][((Math.round(((dirG - (jogador.ry || 0)) / (Math.PI / 4))) % 8) + 8) % 8];
+      txtAlvo = `🧭 Próximo: ${prox.n} · ${distM} m ${seta}`;
+    }
+    // só o farol do próximo passo fica aceso (os outros apagados), para não confundir
+    for (const b of this.balizasEstacoes || []) {
+      const eProx = prox?.tipo === 'estacao' && prox.chave === b.chave;
+      if (!this.estacoes[b.chave]) { b.coluna.material.opacity = eProx ? 0.34 : 0.05; b.anel.material.color.setHex(eProx ? 0xfacc15 : 0x64748b); }
     }
     this._atualizarHudTerraformacao(txtAlvo);
 
