@@ -1652,7 +1652,8 @@ export async function iniciarJogo() {
       const ig = PERSONAGENS_DEF.findIndex(d => d.id === 'guerreiro_marte');
       if (ig >= 0 && persAtual?.def?.id !== 'guerreiro_marte') {
         await carregarPersonagem(ig);
-        if (persAtual?.inst?.obj) persAtual.inst.obj.visible = false;
+        const emPouso = supMarte.ativa && ['descida', 'cutscene_traje'].includes(supMarte.estado);
+        if (persAtual?.inst?.obj) persAtual.inst.obj.visible = !emPouso;
       }
     },
     aoPousarNoSolo: async ({ x, y, z, ry }) => {
@@ -1831,6 +1832,7 @@ export async function iniciarJogo() {
   /** atalho direto para a Lua (testes / replay) */
   async function irParaLua() {
     mostrarToast('🌙 Preparando a Fase Lunar e a Nave Marte…');
+    await fecharMarteParaLua();
     await lua.carregar();
     await marte.carregar();
     if (persAtual.def.id !== 'astronauta') { const i = PERSONAGENS_DEF.findIndex(d => d.id === 'astronauta'); if (i >= 0) await carregarPersonagem(i); }
@@ -1851,8 +1853,18 @@ export async function iniciarJogo() {
     fases.iniciar('astronauta');
     mostrarToast('🌙 Fase Lunar! Explore a Lua ou embarque na Nave ao lado [E] para iniciar a Missão Marte!');
   }
+  /** fecha tudo de Marte (missão espacial, descida, vídeo do traje) e garante o astronauta visível */
+  async function fecharMarteParaLua() {
+    if (marte.ativa || marte.estado !== 'inativa') marte.encerrar();
+    if (supMarte.ativa) ambienteMarteSolo(false);
+    try { supMarte.elVideoPouso?.pause(); } catch {}
+    supMarte.elCinePouso?.classList.add('oculto');
+    document.body.classList.remove('modo-superficie-marte', 'em-descida-marte', 'modo-marte');
+    if (persAtual?.def?.id !== 'astronauta') { const i = PERSONAGENS_DEF.findIndex(d => d.id === 'astronauta'); if (i >= 0) await carregarPersonagem(i); }
+  }
   async function viajar(destino) {
     if (lua.cineAtiva) return;
+    await fecharMarteParaLua();
     if (destino === 'lua' && persAtual?.def?.id !== 'astronauta') {
       mostrarToast('👩‍🚀 A Missão na Lua é exclusiva do Astronauta! Volte à Sala de Fases (P).');
       return;
