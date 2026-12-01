@@ -1652,7 +1652,8 @@ export async function iniciarJogo() {
       const ig = PERSONAGENS_DEF.findIndex(d => d.id === 'guerreiro_marte');
       if (ig >= 0 && persAtual?.def?.id !== 'guerreiro_marte') {
         await carregarPersonagem(ig);
-        if (persAtual?.inst?.obj) persAtual.inst.obj.visible = false;
+        const emPouso = supMarte.ativa && ['descida', 'cutscene_traje'].includes(supMarte.estado);
+        if (persAtual?.inst?.obj) persAtual.inst.obj.visible = !emPouso;
       }
     },
     aoPousarNoSolo: async ({ x, y, z, ry }) => {
@@ -1831,6 +1832,7 @@ export async function iniciarJogo() {
   /** atalho direto para a Lua (testes / replay) */
   async function irParaLua() {
     mostrarToast('🌙 Preparando a Fase Lunar e a Nave Marte…');
+    await fecharMarteParaLua();
     await lua.carregar();
     await marte.carregar();
     if (persAtual.def.id !== 'astronauta') { const i = PERSONAGENS_DEF.findIndex(d => d.id === 'astronauta'); if (i >= 0) await carregarPersonagem(i); }
@@ -1851,8 +1853,18 @@ export async function iniciarJogo() {
     fases.iniciar('astronauta');
     mostrarToast('🌙 Fase Lunar! Explore a Lua ou embarque na Nave ao lado [E] para iniciar a Missão Marte!');
   }
+  /** fecha tudo de Marte (missão espacial, descida, vídeo do traje) e garante o astronauta visível */
+  async function fecharMarteParaLua() {
+    if (marte.ativa || marte.estado !== 'inativa') marte.encerrar();
+    if (supMarte.ativa) ambienteMarteSolo(false);
+    try { supMarte.elVideoPouso?.pause(); } catch {}
+    supMarte.elCinePouso?.classList.add('oculto');
+    document.body.classList.remove('modo-superficie-marte', 'em-descida-marte', 'modo-marte');
+    if (persAtual?.def?.id !== 'astronauta') { const i = PERSONAGENS_DEF.findIndex(d => d.id === 'astronauta'); if (i >= 0) await carregarPersonagem(i); }
+  }
   async function viajar(destino) {
     if (lua.cineAtiva) return;
+    await fecharMarteParaLua();
     if (destino === 'lua' && persAtual?.def?.id !== 'astronauta') {
       mostrarToast('👩‍🚀 A Missão na Lua é exclusiva do Astronauta! Volte à Sala de Fases (P).');
       return;
@@ -2059,6 +2071,7 @@ export async function iniciarJogo() {
   }
 
   function entrarOuSairVeiculo() {
+    if (lua.cineAtiva || marte.ativa || (supMarte.ativa && ['descida', 'cutscene_traje'].includes(supMarte.estado))) return;   // em cena: o E/Entrar não pega carro da cidade
     som.desbloquear();
     jogador.agachado = false; jogador.rolando = 0; jogador.golpeando = 0; jogador.sprintTravado = false;
     sincronizarBotoesPata();
@@ -3233,6 +3246,7 @@ export async function iniciarJogo() {
 
     // ---- DESCIDA PELA EXOSFERA DE MARTE (Exosfera -> Nuvens -> Desfiladeiro das Montanhas -> Pouso no Solo)
     if (supMarte.ativa && supMarte.estado === 'descida') {
+      elPrompt.classList.add('oculto');                                            // o aviso da cidade ("Entrar: viatura") não pode ficar na tela
       const dFrente = (teclas.has('KeyW') || teclas.has('ArrowUp') ? 1 : 0) - (teclas.has('KeyS') || teclas.has('ArrowDown') ? 1 : 0) + tFrente;
       const dLado = (teclas.has('KeyD') || teclas.has('ArrowRight') ? 1 : 0) - (teclas.has('KeyA') || teclas.has('ArrowLeft') ? 1 : 0) + tLado;
       const camD = supMarte.atualizarDescida(dt, { frente: dFrente, lado: dLado });
@@ -3252,6 +3266,7 @@ export async function iniciarJogo() {
 
     // ---- CUTSCENE DO DONO (vídeo): troca pelo traje de combate e saída da nave para o solo marciano
     if (supMarte.ativa && supMarte.estado === 'cutscene_traje') {
+      elPrompt.classList.add('oculto');
       supMarte.atualizarCutsceneTraje(dt);
       return;                                                                         // o vídeo cobre a tela: não desenha a cena 3D (poupa o celular)
     }

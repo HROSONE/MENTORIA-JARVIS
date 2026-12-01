@@ -1220,6 +1220,7 @@ export class SuperficieMarte {
     if (this.elVideoPouso && this.elVideoPouso.preload !== 'auto') { this.elVideoPouso.preload = 'auto'; try { this.elVideoPouso.load(); } catch {} }   // baixa a cutscene durante a descida
     this.t = 0;
     this.tDescida = 0;
+    this.voo = null; this._camDesc = null;
     this.camDescidaModo = 0;
     this.desvioX = 0;
     this.desvioY = 0;
@@ -1265,6 +1266,7 @@ export class SuperficieMarte {
     for (const p of this.poeiraPouso) p.sp.material.opacity = 0;
     this.ceuUniforms.uExosfera.value = 0;
     if (this.matEstrelas) this.matEstrelas.opacity = 0;                         // pular a descida cedo deixava o céu preso no modo espaço (estrelas)
+    if (this.balizaPouso) this.balizaPouso.visible = false; this.voo = null;
     this.elHudDescida?.classList.add('oculto');
     Promise.resolve(this.aoPrepararGuerreiro()).catch(() => {});                 // o modelo do guerreiro carrega enquanto o vídeo passa
     if (!this.elCinePouso || !this.elVideoPouso) { this._finalizarDesembarque(); return; }
@@ -1473,166 +1475,152 @@ export class SuperficieMarte {
   // ====================================================================================================
   // ATUALIZAÇÃO POR QUADRO (DESCIDA EXOSFERA / EXPLORAÇÃO + JETPACK + ROVER / TERRAFORMAÇÃO AO VIVO)
   // ====================================================================================================
+  // ====================================================================================================
+  // DESCIDA PILOTADA (v2: o dono queria pilotar de verdade, não ver um trilho):
+  //   0–5 s reentrada com escudo de plasma (controle reduzido); depois voo livre: A/D (joystick ←→) vira e inclina,
+  //   W/S (joystick ↑↓) sobe/desce; a velocidade cai sozinha conforme desce (ar mais denso perto do chão).
+  //   Perto da base (≤ 230 m e ≤ 150 m de altura) entra o MODO POUSO: a nave para de avançar, você a guia
+  //   (W/S frente/trás, A/D lados) até o círculo verde, com uma ajuda leve; ela desce sozinha e toca o chão.
+  //   Bater no terreno não mata: a nave é empurrada para cima e perde velocidade. Muito longe → o piloto automático vira de volta.
+  // ====================================================================================================
   atualizarDescida(dt, controles = {}) {
     if (!this.ativa || this.estado !== 'descida') return null;
     this.t += dt;
     this.tDescida += dt;
+    const g = this.tDescida;
+    const v = this.voo || (this.voo = { x: this._xEixoCanion(-670) * 0.4, y: 690, z: -1950, yaw: 0, gama: -0.32, vel: 170, yawRate: 0, roll: 0, fase: 'voo', hx: 0, hz: 0, avisoT: 0 });
+    const ctl = g < 5 ? 0.25 : 1;
+    const inX = clamp(controles.lado || 0, -1, 1) * ctl, inY = clamp(controles.frente || 0, -1, 1) * ctl;
+    const chao = this.alturaLocal(v.x, v.z);
+    let agl = v.y - chao;
+    const distBase = Math.hypot(v.x, v.z);
+    v.avisoT = Math.max(0, v.avisoT - dt);
 
-    if (this.tDescida >= this.durDescida) {
-      this._concluirPousoNoSolo();
-      return null;
+    if (v.fase === 'voo') {
+      // direção: A/D giram (D = direita) e a nave inclina na curva
+      // solto, o nariz vira devagar para a base (ajuda); A/D mandam (até ~26°/s)
+      const yawBase = Math.atan2(-v.x, -v.z), dYb = Math.atan2(Math.sin(yawBase - v.yaw), Math.cos(yawBase - v.yaw));
+      const guia = Math.abs(inX) < 0.1 && g > 5 ? clamp(dYb * 0.5, -0.22, 0.22) : 0;
+      v.yawRate += (-inX * 0.45 + guia - v.yawRate) * Math.min(1, dt * 2.5);
+      if (g > 8 && distBase > 1500) {                                     // longe demais: volta sozinho para a base
+        const alvoYaw = Math.atan2(-v.x, -v.z), dY = Math.atan2(Math.sin(alvoYaw - v.yaw), Math.cos(alvoYaw - v.yaw));
+        v.yawRate += clamp(dY, -0.6, 0.6) * dt * 2;
+        if (v.avisoT <= 0) { this.toast('🧭 Muito longe da base: piloto automático virando a nave de volta.'); v.avisoT = 6; }
+      }
+      v.yaw += v.yawRate * dt;
+      // altura: W sobe, S desce; solto = planeio suave descendo; na reentrada mergulha
+      // solto, a nave segue uma rampa de aproximação até a base (fica ~70 m acima do chão ao chegar); W/S corrigem
+      const gamaRampa = clamp(-Math.atan2(agl - 70, Math.max(120, distBase)), -0.45, 0.06);
+      const gamaAlvo = g < 5 ? -0.32 : clamp(gamaRampa + inY * 0.45, -0.6, 0.4);
+      v.gama += (gamaAlvo - v.gama) * Math.min(1, dt * 2.2);
+      const velAlvo = clamp(38 + agl * 0.2, 38, 175) * (g < 5 ? 1.1 : 1);
+      v.vel += (velAlvo - v.vel) * Math.min(1, dt * 0.7);
+      const cg = Math.cos(v.gama);
+      v.x += Math.sin(v.yaw) * cg * v.vel * dt; v.z += Math.cos(v.yaw) * cg * v.vel * dt; v.y += Math.sin(v.gama) * v.vel * dt;
+      agl = v.y - this.alturaLocal(v.x, v.z);
+      if (agl < 9) {                                                      // raspou no terreno: empurra para cima
+        v.y = this.alturaLocal(v.x, v.z) + 9; v.gama = Math.max(v.gama, 0.3); v.vel *= 0.97;
+        if (v.avisoT <= 0) { this.toast('⚠️ Cuidado com o terreno! Puxe para cima (W / joystick ↑).'); v.avisoT = 4; }
+        agl = 9;
+      }
+      v.roll += (clamp(-v.yawRate * 0.75, -0.7, 0.7) - v.roll) * Math.min(1, dt * 4);
+      if (g > 8 && distBase < 230 && agl < 150) {                         // chegou: modo pouso
+        v.fase = 'pouso'; v.hx = Math.sin(v.yaw) * Math.min(v.vel, 22); v.hz = Math.cos(v.yaw) * Math.min(v.vel, 22);
+        this.toast('🛬 MODO POUSO: guie a nave até o círculo verde (W/S frente/trás · A/D lados). Ela desce sozinha.');
+      }
+    } else {
+      // pouso: velocidade horizontal pelos comandos (no sentido da nave) + ajuda leve para o círculo; descida automática
+      const fwd = inY * 12, lado = -inX * 12, sy = Math.sin(v.yaw), cy = Math.cos(v.yaw);
+      const semComando = Math.abs(inX) < 0.1 && Math.abs(inY) < 0.1;
+      const d = Math.max(1e-3, distBase), ajuda = Math.min(20, d * 0.45) * (semComando ? 1 : 0.5);
+      const alvoX = sy * fwd + cy * lado - (v.x / d) * ajuda, alvoZ = cy * fwd - sy * lado - (v.z / d) * ajuda;
+      v.hx += (alvoX - v.hx) * Math.min(1, dt * 1.6); v.hz += (alvoZ - v.hz) * Math.min(1, dt * 1.6);
+      v.x += v.hx * dt; v.z += v.hz * dt;
+      let vy = agl > 30 ? -11 : (agl > 8 ? -4.5 : -1.6);
+      if (d > 32 && agl < 12) vy = Math.max(0, (8 - agl) * 1.5);                    // fora do círculo: paira a ~8 m até chegar nele
+      v.y = Math.max(this.alturaLocal(v.x, v.z), v.y + vy * dt);
+      v.gama += (0 - v.gama) * Math.min(1, dt * 2); v.vel = Math.hypot(v.hx, v.hz, vy);
+      v.roll += (clamp(inX * 0.25, -0.3, 0.3) - v.roll) * Math.min(1, dt * 3);
+      agl = v.y - this.alturaLocal(v.x, v.z);
+      if (agl <= 0.35) { this.voo = null; this._concluirPousoNoSolo(); return null; }
     }
 
-    const p0 = this._pontoRotaDescida(this.tDescida);
-    const p1 = this._pontoRotaDescida(Math.min(this.durDescida, this.tDescida + 0.25));
+    this.nave.position.set(v.x, v.y, v.z);
+    this.nave.rotation.set(-v.gama, v.yaw, v.roll, 'YXZ');
+    const sx = v.x, sy = v.y, sz = v.z, yaw = v.yaw;
 
-    // Pilotagem responsiva dentro do envelope seguro das nuvens e paredes das montanhas!
-    const atenPouso = p0.fase === 'pouso' ? (1.0 - p0.kPouso) : 1.0;
-    const inX = clamp(controles.lado || 0, -1, 1);
-    const inY = clamp(controles.frente || 0, -1, 1);
-    this.velDesvioX += (inX * 26 * atenPouso - this.velDesvioX) * Math.min(1, dt * 6);
-    this.velDesvioY += (inY * 16 * atenPouso - this.velDesvioY) * Math.min(1, dt * 6);
-    this.desvioX = clamp(this.desvioX + this.velDesvioX * dt, -26 * atenPouso, 26 * atenPouso);
-    this.desvioY = clamp(this.desvioY + this.velDesvioY * dt, -10 * atenPouso, 18 * atenPouso);
-
-    const sx = p0.x - this.desvioX;
-    let sy = p0.y + this.desvioY;
-    const sz = p0.z;
-    if (p0.fase === 'montanhas') {
-      sy = Math.max(this.alturaLocal(sx, sz) + 12.0, sy);
-    }
-    this.nave.position.set(sx, sy, sz);
-
-    // Orientação natural seguindo a tangente da trajetória + flare de pouso no final!
-    const dir = new THREE.Vector3(p1.x - p0.x, p1.y - p0.y, p1.z - p0.z).normalize();
-    const yaw = Math.atan2(dir.x, dir.z);
-    const pitchRota = -Math.asin(clamp(dir.y, -0.85, 0.85));
-    const flare = p0.fase === 'pouso' ? lerp(pitchRota, -0.26 * Math.sin(p0.kPouso * Math.PI), p0.kPouso) : pitchRota;
-    const roll = clamp(-this.velDesvioX * 0.022 + (p1.x - p0.x) * -0.04, -0.52, 0.52) * atenPouso;
-    this.nave.rotation.set(flare, yaw, roll, 'YXZ');
-
-    // Escudo térmico de plasma na Exosfera/Termosfera (0..9.5s)
-    const kPlasma = clamp(1.0 - Math.max(0, this.tDescida - 5.2) / 4.2, 0, 1);
+    // escudo de plasma na reentrada
+    const kPlasma = clamp(1.0 - Math.max(0, g - 3.5) / 3.0, 0, 1);
     this.escudoPlasma.visible = kPlasma > 0.02;
     this.matEscudoPlasma.uniforms.t.value = this.t;
     this.matEscudoPlasma.uniforms.k.value = kPlasma;
 
-    // Culling de distância à câmera nas nuvens de descida (evita sprite colado ao near-plane da câmera!)
-    this.grupoNuvensCeu.visible = this.tDescida > 10.5;
+    // nuvens: visíveis à frente da nave (no sentido em que ela voa)
+    this.grupoNuvensCeu.visible = g > 6;
+    const fx = Math.sin(yaw), fz = Math.cos(yaw);
     for (const sp of this.nuvensDescida) {
-      const dz = sp.position.z - sz;
-      const dx = sp.position.x - sx;
-      const dy = sp.position.y - sy;
-      const distNave = Math.hypot(dx, dy, dz);
-      sp.visible = dz > 26 && dz < 340 && distNave > 42;
-      if (sp.visible) {
-        const fadePerto = suave((distNave - 42) / 45);
-        const fadeLonge = suave(1.0 - Math.max(0, dz - 200) / 140);
-        sp.material.opacity = 0.65 * fadePerto * fadeLonge;
-      }
+      const dx = sp.position.x - sx, dy = sp.position.y - sy, dz = sp.position.z - sz;
+      const frente = dx * fx + dz * fz, distNave = Math.hypot(dx, dy, dz);
+      sp.visible = frente > 20 && distNave < 420 && distNave > 38;
+      if (sp.visible) sp.material.opacity = 0.65 * suave((distNave - 38) / 45) * suave(1.0 - Math.max(0, distNave - 260) / 160);
     }
 
-    // Transição da Exosfera estrelada (1.0) para dentro do domo atmosférico marciano (0.0)
-    const kExo = clamp(1.0 - Math.max(0, this.tDescida - 2.0) / 6.5, 0, 1);
+    // céu: da exosfera estrelada para o domo de Marte conforme desce
+    const kExo = clamp((v.y - 380) / 260, 0, 1) * clamp(1 - Math.max(0, g - 2) / 6, 0, 1);
     this.ceuUniforms.uExosfera.value = kExo;
-    this.matEstrelas.opacity = lerp(0.0, 0.95, kExo);                         // de dia em Marte não se veem estrelas
+    this.matEstrelas.opacity = lerp(0.0, 0.95, kExo);
 
-    // Chamas dos motores + tempestade radial de poeira vermelha nos últimos segundos do pouso!
+    // motores e poeira do pouso
     const puls = 1.0 + 0.22 * Math.sin(this.t * 52);
-    const forcaMotor = p0.fase === 'pouso' ? lerp(1.5, 0.35, Math.pow(p0.kPouso, 2)) : 1.15;
+    const forcaMotor = v.fase === 'pouso' ? lerp(0.45, 1.5, clamp(agl / 40, 0, 1)) : 0.9 + 0.4 * clamp(v.gama + 0.3, 0, 1);
     for (const c of this.chamasNave) c.scale.set(1, 1, forcaMotor * puls);
-
-    const kPo = p0.fase === 'pouso' ? Math.sin(p0.kPouso * Math.PI) : 0;
-    const yChao = this.alturaLocal(sx, sz);
-    for (let i = 0; i < this.poeiraPouso.length; i++) {
-      const p = this.poeiraPouso[i];
+    const kPo = v.fase === 'pouso' ? clamp(1 - agl / 22, 0, 1) : 0;
+    for (const p of this.poeiraPouso) {
       p.sp.material.opacity = kPo * 0.52;
       if (kPo > 0.01) {
         const rr = 3.0 + ((this.t * 22 + p.r * 3) % 24);
-        const px = sx + Math.cos(p.a + this.t * 0.7) * rr;
-        const pz = sz + Math.sin(p.a + this.t * 0.7) * rr;
+        const px = sx + Math.cos(p.a + this.t * 0.7) * rr, pz = sz + Math.sin(p.a + this.t * 0.7) * rr;
         p.sp.position.set(px, this.alturaLocal(px, pz) + 1.4 + rr * 0.14, pz);
         p.sp.scale.setScalar(5.5 + rr * 0.45);
       }
     }
-
-    // Telemetria realista da Descida no HUD!
-    const kTotal = clamp(this.tDescida / this.durDescida, 0, 1);
-    let camadaTxt = '🌌 EXOSFERA DE MARTE · REENTRADA';
-    let altTxt = `${Math.round(lerp(185, 28, this.tDescida / 6.0))} km`;
-    let velKmh = Math.round(lerp(19400, 6200, this.tDescida / 6.0));
-    let tempEsc = Math.round(lerp(420, 1480, Math.sin((this.tDescida / 6.0) * Math.PI * 0.75)));
-
-    if (p0.fase === 'nuvens') {
-      const kn = (this.tDescida - 6.0) / 6.5;
-      camadaTxt = '☁️ CAMADA DE NUVENS DE MARTE (GELO & POEIRA)';
-      const altKm = lerp(28.0, 0.9, kn);
-      altTxt = altKm >= 1.5 ? `${altKm.toFixed(1)} km` : `${Math.round(altKm * 1000)} m`;
-      velKmh = Math.round(lerp(6200, 960, kn));
-      tempEsc = Math.round(lerp(1280, 210, kn));
-    } else if (p0.fase === 'montanhas') {
-      const km = (this.tDescida - 12.5) / 6.7;
-      camadaTxt = '🏔️ DESFILADEIRO VALLES-NORTE · VOO ENTRE AS MONTANHAS';
-      altTxt = `${Math.max(12, Math.round(sy - yChao))} m`;
-      velKmh = Math.round(lerp(960, 210, km));
-      tempEsc = Math.round(lerp(210, 18, km));
-    } else if (p0.fase === 'pouso') {
-      camadaTxt = '🔥 FRENAGEM RETROPROPULSIVA · POUSO NA BACIA JEZERO-ARES';
-      altTxt = `${Math.max(0, Math.round(sy - yChao))} m`;
-      velKmh = Math.round(lerp(210, 0, p0.kPouso));
-      tempEsc = Math.round(lerp(18, -58, p0.kPouso));
+    // farol verde na base (o alvo do pouso)
+    if (!this.balizaPouso) {
+      const gB = new THREE.Group();
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 420, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      col.position.y = 210; gB.add(col);
+      const anel = new THREE.Mesh(new THREE.RingGeometry(16, 19, 64), new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide }));
+      anel.rotation.x = -Math.PI / 2; anel.position.y = 0.25; gB.add(anel);
+      gB.position.set(0, this.alturaLocal(0, 0), 0); this.raiz.add(gB); this.balizaPouso = gB;
     }
+    this.balizaPouso.visible = true;
 
+    // painel: camada, altura sobre o chão, velocidade, distância e seta para a base
+    const dirBase = Math.atan2(-sx, -sz), dRel = Math.atan2(Math.sin(dirBase - yaw), Math.cos(dirBase - yaw));
+    const seta = ['⬆️', '↖️', '⬅️', '↙️', '⬇️', '↘️', '➡️', '↗️'][((Math.round(dRel / (Math.PI / 4)) % 8) + 8) % 8];
+    let camadaTxt = g < 5 ? '🌌 REENTRADA NA EXOSFERA · ESCUDO DE PLASMA' : (agl > 400 ? '🌌 ALTA ATMOSFERA' : (agl > 150 ? '☁️ CAMADA DE NUVENS DE GELO E POEIRA' : '🏔️ ENTRE AS MONTANHAS'));
+    if (v.fase === 'pouso') camadaTxt = '🛬 MODO POUSO · GUIE ATÉ O CÍRCULO VERDE';
+    camadaTxt += ` · 🎯 base ${Math.round(distBase)} m ${seta}`;
     if (this.elDescCamada) this.elDescCamada.textContent = camadaTxt;
-    if (this.elDescAlt) this.elDescAlt.textContent = altTxt;
-    if (this.elDescVel) this.elDescVel.textContent = `${velKmh.toLocaleString('pt-BR')} km/h`;
-    if (this.elDescTemp) this.elDescTemp.textContent = `${tempEsc} °C`;
-    if (this.elDescBarra) this.elDescBarra.style.width = `${(kTotal * 100).toFixed(1)}%`;
+    if (this.elDescAlt) this.elDescAlt.textContent = `${Math.max(0, Math.round(agl))} m`;
+    if (this.elDescVel) this.elDescVel.textContent = `${Math.round(v.vel * 3.6).toLocaleString('pt-BR')} km/h`;
+    if (this.elDescTemp) this.elDescTemp.textContent = `${Math.round(lerp(-58, 1400, kPlasma))} °C`;
+    if (this.elDescBarra) this.elDescBarra.style.width = `${(clamp(1 - distBase / 2000, 0, 1) * 100).toFixed(1)}%`;
 
-    // Câmera da descida (3 modos: 3ª Pessoa Heroica, Cockpit Parabrisa, Asa Cinematográfica)
+    // câmeras (sem tremor): 0 = atrás da nave, 1 = cockpit, 2 = asa
     const mundoNave = ORIGEM_MARTE_SOLO.clone().add(this.nave.position);
     this.ceu.position.copy(this.nave.position);
-    const vib = (kPlasma * 0.22 + (p0.fase === 'nuvens' ? 0.12 : 0.04)) * Math.sin(this.t * 43);
-
     if (this.camDescidaModo === 1) {
-      // Visão de dentro do Cockpit atravessando as nuvens e vendo os paredões das montanhas de frente!
-      const offCockpit = new THREE.Vector3(0, 2.35, 1.85).applyEuler(this.nave.rotation);
-      const offAlvo = new THREE.Vector3(0, 1.4, 48).applyEuler(this.nave.rotation);
-      return {
-        p: mundoNave.clone().add(offCockpit).add(new THREE.Vector3(vib * 0.4, vib * 0.4, 0)),
-        a: mundoNave.clone().add(offAlvo),
-        fov: 64,
-      };
+      return { p: mundoNave.clone().add(new THREE.Vector3(0, 2.35, 1.85).applyEuler(this.nave.rotation)), a: mundoNave.clone().add(new THREE.Vector3(0, 1.4, 48).applyEuler(this.nave.rotation)), fov: 64 };
     }
     if (this.camDescidaModo === 2) {
-      // Câmera dramática na ponta da asa mostrando a fuselagem, nuvens e montanhas!
-      const offAsa = new THREE.Vector3(8.2, 2.8, -5.5).applyEuler(this.nave.rotation);
-      const offAlvo = new THREE.Vector3(-1.5, 1.0, 22).applyEuler(this.nave.rotation);
-      return {
-        p: mundoNave.clone().add(offAsa),
-        a: mundoNave.clone().add(offAlvo),
-        fov: 58,
-      };
+      return { p: mundoNave.clone().add(new THREE.Vector3(8.2, 2.8, -5.5).applyEuler(this.nave.rotation)), a: mundoNave.clone().add(new THREE.Vector3(-1.5, 1.0, 22).applyEuler(this.nave.rotation)), fov: 58 };
     }
-    // Modo 0 (Padrão): 3ª Pessoa Heroica; no pouso gira suavemente de lado mantendo a nave centralizada e a poeira visível!
-    if (p0.fase === 'pouso' && p0.kPouso > 0.30) {
-      const kp = suave((p0.kPouso - 0.30) / 0.70);
-      const pCam = mundoNave.clone().add(new THREE.Vector3(
-        lerp(-this.desvioX * 0.12, -13.5, kp),
-        lerp(5.2, 4.4, kp),
-        lerp(-15.5, 13.5, kp)
-      ));
-      return {
-        p: pCam,
-        a: mundoNave.clone().add(new THREE.Vector3(0, 1.7, lerp(14, 0, kp))),
-        fov: lerp(58, 50, kp),
-      };
-    }
-    return {
-      p: mundoNave.clone().add(new THREE.Vector3(-Math.sin(yaw) * 15.5 + vib, 5.4 + vib * 0.6, -Math.cos(yaw) * 15.5)),
-      a: mundoNave.clone().add(new THREE.Vector3(Math.sin(yaw) * 28, 1.2, Math.cos(yaw) * 28)),
-      fov: 58,
-    };
+    const dist = v.fase === 'pouso' ? 20 : 17, alt = v.fase === 'pouso' ? 9 : 5.5;
+    const pAlvo = mundoNave.clone().add(new THREE.Vector3(-fx * dist, alt, -fz * dist));
+    if (!this._camDesc || g < 0.1) this._camDesc = pAlvo.clone();
+    this._camDesc.lerp(pAlvo, Math.min(1, dt * 4));
+    return { p: this._camDesc.clone(), a: mundoNave.clone().add(new THREE.Vector3(fx * 18, v.fase === 'pouso' ? -2 : 1.2, fz * 18)), fov: 60 };
   }
 
   atualizarExploracao(dt, { jogador, movendo, espacoPressionado, luzSol, luzHemi }) {
