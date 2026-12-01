@@ -54,3 +54,9 @@ bash montar.sh /tmp/quadros silencio.wav /tmp/saida.mp4
 - O dono descreveu a ação ("a câmara deitada, por cima do pneu, puxando por trás"): seguir exatamente a descrição física dele, depois
   conferir se não atravessa nada (a carenagem fica acima do pneu: entra pela frente, por baixo do bico).
 - Whip pan muito forte deixa alguns quadros só com o fundo: usar giro menor ou cortar no meio do giro.
+- Ilusão de ponto de vista (triângulo impossível): a câmera tem que ficar **exatamente** na linha que liga as duas pontas; para mostrar o vão,
+  a vista boa é **perpendicular** a essa linha e escolhida para que ela fique **vertical** na tela 9:16 (direção da câmera ⟂ linha e com a
+  projeção da linha = "para cima"). Vista de lado "comum" deixa a linha na diagonal e não cabe no vertical.
+- Órbita para testar hipóteses: girar em volta do **centro da peça naquele momento** (ex.: peça achatada fica no plano da ponta, não no centro
+  original), senão ela sai do quadro. Placa vista exatamente de lado some: parar o giro antes (~55°).
+- Texto/carimbo no chão fica espelhado quando a câmera passa para trás: esconder no plano que é visto de trás.

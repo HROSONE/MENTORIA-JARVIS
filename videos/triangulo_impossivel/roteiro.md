@@ -1,4 +1,4 @@
-# "O triângulo que não pode existir": Short 3D (rascunho para aprovação)
+# "O triângulo que não pode existir": Short 3D
 
 - **Formato:** vertical 1080×1920, 30 qps, cerca de 34 s.
 - **Cenário:** estúdio azul com chão e paredes em grade de linhas claras (estilo "sala de projeto"), como o dono pediu.
@@ -19,27 +19,27 @@
 - **O que o vídeo NÃO afirma:** como foi feita exatamente a peça da foto. Ela é mostrada como "uma peça assim"; o segredo explicado é o princípio geral, que vale para todas.
 
 ## Estrutura (Premissa, Previsão, Tragédia, Concerto)
-1. **Gancho (0–3 s):** a peça já no quadro 0, girando devagar no vazio azul. A linha vermelha corre pela aresta, dobra três cantos e volta ao começo **subindo o tempo todo**. Texto na tela: **"IMPOSSÍVEL?"**
-2. **Premissa (3–8 s):** a linha percorre de novo, devagar. Em cada canto, um pequeno marcador de "degrau para cima" mostra que o caminho sobe nos três lados e mesmo assim fecha. Não pode.
-3. **Tentativa 1, "as barras são tortas" (8–14 s):** as barras viram curvas para fechar o caminho. A câmera dá meia-volta e as curvas aparecem tortas e feias. Não é a peça da foto: **✗ vermelho** e a peça volta ao normal.
-4. **Tentativa 2, "uma barra atravessa a outra" (14–19 s):** uma barra entra "por dentro" da outra. A linha vermelha bate no cruzamento, e no close a solda não existe. **✗**
-5. **Tentativa 3, "é um desenho" (19–23 s):** a peça fica achatada como uma folha (escala de profundidade → 0). A câmera gira e a folha some de lado, mas a peça da foto é sólida e faz sombra. **✗**
+Sem narração e sem texto na tela (pedido do dono): a história é contada só pela imagem, pela linha vermelha, pelos ✗ e pelo som. A única palavra é a marca.
+1. **Gancho (0–3 s):** a peça já no quadro 0, vista do ponto mágico. A linha vermelha corre pela aresta, vira três cantos e volta ao começo como se o caminho fosse fechado.
+2. **Premissa (3–8 s):** do mesmo ponto, a câmera só gira e segue a cabeça da linha em close: em cada canto o aço parece soldado de verdade.
+3. **Tentativa 1, "a barra de cima é curva" (8–13,5 s):** a barra vira uma curva que desce até fechar. A câmera gira e a curva fica escancarada, não é a peça da foto. **✗**
+4. **Tentativa 2, "a barra tomba no canto" (13,5–18,5 s):** a barra dobra no canto e desce; o triângulo deforma na frente da câmera. **✗**
+5. **Tentativa 3, "é só um desenho" (18,5–23 s):** a peça achata como uma folha. Do ponto mágico parece igual; girando, é uma placa sem volume. **✗**
 6. **Revelação (23–31 s):**
-   - A câmera sai devagar do ponto de vista "mágico" e faz uma órbita.
-   - O canto que parecia soldado se abre: uma barra termina **no ar**, muito mais perto da câmera, e a outra fica longe, atrás.
-   - Um raio vermelho tracejado sai do olho (a câmera) e passa pelas duas pontas: estão na **mesma linha de visão**.
-   - Texto: **"SÓ DESTE PONTO"**.
-7. **Loop (31–34 s):** a câmera volta exatamente ao ponto de vista do começo, o vão some e o triângulo se fecha de novo. É a mesma imagem do quadro 0.
+   - A câmera sai em arco do ponto mágico e para de lado, perpendicular à linha de visão.
+   - A barra de cima termina **no ar**, muito mais perto do olho, e a ponta de baixo fica longe: o triângulo nem é fechado.
+   - Uma câmera "fantasma" fica no ponto mágico, e um raio vermelho tracejado desce dela passando pelas duas pontas: estão na **mesma linha de visão**.
+7. **Loop (31–34 s):** a câmera volta ao ponto mágico, o vão some e a linha recomeça. É a mesma imagem do quadro 0.
 
 ## Decupagem (diretor)
 | t (s) | Função | Plano / ângulo / lente | Movimento e motivo | Luz e herói | Transição |
 |---|---|---|---|---|---|
 | 0–3 | Gancho absurdo | Plano médio, olho a 3/4 de cima, lente normal (fov 30) **no ponto mágico** | Push-in lento enquanto a linha corre | A peça iluminada, aço com reflexo; a grade some na névoa | Corte no movimento |
 | 3–8 | Premissa: o caminho sobe nos 3 lados | Close de cada canto (plano detalhe), mesmo eixo de visão | Travelling acompanhando a ponta da linha, sem sair do ponto mágico | Ponta vermelha brilhante, a borda acesa | Whip pan |
-| 8–14 | Tentativa 1 (barras tortas) | Plano médio, depois órbita de 120° | Órbita para "testar" a hipótese | As curvas destacadas em vermelho | ✗ + rebobinar |
-| 14–19 | Tentativa 2 (barra atravessa) | Plano detalhe no cruzamento, teleobjetiva | Push-in para o defeito | Brilho na interseção | ✗ + whip |
-| 19–23 | Tentativa 3 (é desenho) | Plano médio frontal | Giro de 90° mostrando a folha de lado | Folha fina, sem volume | ✗ + flash |
-| 23–31 | **Revelação** | Plano geral, de cima em 3/4, grande-angular | Pull-out e órbita lenta: o vão aparece | O raio de visão vermelho tracejado; a câmera "fantasma" (um olho) no ponto mágico | Corte no movimento |
+| 8–13,5 | Tentativa 1 (barra curva) | Plano médio, depois órbita de 50° em volta da peça | Órbita para "testar" a hipótese | A curva com a linha vermelha | ✗ + flash |
+| 13,5–18,5 | Tentativa 2 (barra tomba) | Plano médio, teleobjetiva fechando no canto | Push-in enquanto a barra desce | A linha vermelha tentando fechar no ar | ✗ + flash |
+| 18,5–23 | Tentativa 3 (é desenho) | Plano médio frontal | Giro de 55° mostrando a folha sem volume | Placa clara, sem sombra própria | ✗ + flash |
+| 23–31 | **Revelação** | Plano geral perpendicular à linha de visão (de cima e de trás), grande-angular | Arco saindo do ponto mágico e giro lento em volta da linha de visão: o vão aparece | O raio de visão vermelho tracejado; a câmera "fantasma" (um olho) no ponto mágico | Corte no movimento |
 | 31–34 | Loop | O mesmo enquadramento do quadro 0 | A câmera volta ao ponto mágico e fecha o triângulo | Igual ao começo | Loop |
 
 ## Elementos
@@ -55,16 +55,7 @@
   - um "clang" grave de metal em cada ✗;
   - um ronco suave na revelação.
   - Sem música, sem bipes.
-- **Texto na tela:** só "IMPOSSÍVEL?", "✗" e "SÓ DESTE PONTO".
-- **Narração:** para o dono gravar (cerca de 85 palavras), com os tempos no fim deste arquivo.
-- **Marca:** "HRYZ ANIMATION" gravado a laser numa das faces da barra, visível no close e na órbita, e um carimbo "HRYZ" no canto da grade do chão.
-
-## Narração sugerida (para o dono gravar)
-- 0,0 s: "Esse triângulo de aço não pode existir."
-- 3,0 s: "Siga a linha: ela sobe nos três lados… e volta pro começo."
-- 8,0 s: "Barras tortas? Não: de lado, dá pra ver."
-- 14,0 s: "Uma atravessa a outra? Não tem solda."
-- 19,0 s: "É só um desenho? Mas ele faz sombra."
-- 23,0 s: "O segredo: ele nem é fechado. Essa ponta tá bem mais perto de você."
-- 28,0 s: "Só deste ponto as duas pontas se encontram."
-- 31,0 s: "Volta pro lugar… e é impossível de novo."
+- **Texto na tela:** nenhum (só o ✗ vermelho, que é desenho).
+- **Narração:** nenhuma.
+- **Marca:** "HRYZ ANIMATION" gravado a laser na face da barra de baixo e carimbado na grade do chão (o carimbo some na revelação, que é vista de trás e o mostraria espelhado).
+- **Som:** `sfx.py` (tempos dos cantos calculados do caminho da linha).
