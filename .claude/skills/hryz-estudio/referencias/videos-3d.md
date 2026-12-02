@@ -60,3 +60,11 @@ bash montar.sh /tmp/quadros silencio.wav /tmp/saida.mp4
 - Órbita para testar hipóteses: girar em volta do **centro da peça naquele momento** (ex.: peça achatada fica no plano da ponta, não no centro
   original), senão ela sai do quadro. Placa vista exatamente de lado some: parar o giro antes (~55°).
 - Texto/carimbo no chão fica espelhado quando a câmera passa para trás: esconder no plano que é visto de trás.
+- Mão de luva procedural (chave_quebrada): a pose de pinça foi achada por **busca em Node** (o `objetos.js` roda no Node com o three de
+  `videos/node_modules`; script fora da pasta não acha o pacote 'three', então importe só o módulo do projeto). Posicionar a mão pelo
+  ponto de pinça + eixo indicador→polegar + direção da palma (`segurar`), não pelo pulso.
+- Metal (cromo, latão) com o RoomEnvironment fica escuro num estúdio claro: gere o reflexo de uma cena própria (esfera em degradê claro +
+  caixas de luz brancas, `ambienteEstudio()`).
+- Furo que deixa ver o que está dentro (rasgo da chave): nenhuma peça cheia pode tapar por trás (a tampa do aro precisa ser anel);
+  túnel escuro curto com lado de dentro (BackSide) e o objeto de dentro na frente dele.
+- Correia de relógio (toro) atravessava o mostrador: conferir peças pequenas com um plano bem fechado antes do render.

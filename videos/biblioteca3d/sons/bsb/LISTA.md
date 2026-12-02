@@ -6,6 +6,7 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | id | som (título no site) | duração | usado em |
 |---|---|---|---|
 | 0026 | Electric switch | 6 s | lucas_poder: a luz acaba |
+| 0037 | Interior door lock | 3 s | chave_quebrada: chave girando na fechadura |
 | 0043 | Long spray | 7 s | pneu_fogo: spray na fresta |
 | 0048 | Spray | 5 s | pneu_fogo: spray na fresta |
 | 0049 | Lighter | 12 s | reserva (isqueiro) |
@@ -15,11 +16,13 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0146 | Strong Wind | 79 s | lucas_poder: vale, queda, voo noturno |
 | 0148 | Glass Burst | 2 s | lucas_poder: vidros na explosão |
 | 0155 | Whistling of the Wind | 43 s | lucas_poder: vento na queda |
+| 0191 | Lock | 9 s | reserva (chave abrindo e fechando trinco) |
 | 0246 | Tin can | 2 s | lucas_poder: lata caindo no chão |
 | 0290 | Motor car | 3 s | reserva (motor) |
 | 0291 | Car Engine | 7 s | lucas_poder: viatura vista de fora |
 | 0322 | Small metal grinding | 2 s | lucas_poder: lataria rangendo |
 | 0425 | Nocturnal insect | 14 s | lucas_poder: fundos da delegacia |
+| 0445 | Keys in a hand | 28 s | chave_quebrada: buchas chacoalhando na caixa (abafado) |
 | 0486 | Grunts | 12 s | reserva (grunhidos) |
 | 0487 | Bottle clink | 22 s | reserva (garrafas) |
 | 0495 | Steps in the mud | 10 s | trex_corrida: terra das pisadas do T. rex, mastigar |
@@ -29,6 +32,8 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0616 | Creaking metallic door | 82 s | lucas_poder: carro levantado |
 | 0740 | Rain and Thunder | 158 s | lucas_poder: tempestade no quarto |
 | 0856 | Small air compressor | 33 s | reserva (compressor) |
+| 0930 | Blowtorch | 37 s | chave_quebrada: maçarico acendendo e chiando |
+| 0931 | Blowtorch and heating | 41 s | reserva (maçarico esquentando tubo) |
 | 0986 | Horse eating grass #1 | 54 s | boi_energia: arrancar e mastigar capim |
 | 0990 | Horse eating grass #2 | 21 s | boi_energia: mastigar de perto |
 | 1023 | Explosion far Away | 5 s | lucas_poder: explosão (em câmera lenta) |
@@ -72,6 +77,8 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 2195 | Man Breathing | 77 s | trex_corrida: respiração do maratonista |
 | 2254 | Watch beep | 0,4 s | trex_corrida: bipe do relógio |
 | 2361 | Cry of Pain | 0,6 s | trex_corrida: soluço antes do grito |
+| 2414 | Keys and lock #1 | 5 s | reserva (chaves na fechadura) |
+| 2425 | Keys and lock 5 | 4 s | chave_quebrada: cabeça da chave saindo |
 | 2449 | Man/Woman Violence | 23 s | reserva (vozes) |
 | 2452 | Body Fall | 2 s | lucas_poder: pés tocando o chão, corpo caindo |
 | 2453 | Body Fall | 1,5 s | trex_corrida: corpo na mordida |

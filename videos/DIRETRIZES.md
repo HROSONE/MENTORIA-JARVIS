@@ -85,6 +85,7 @@ Complementa o `ESTILO.md`. Ler antes de começar qualquer vídeo novo.
 
 ## 5. Texto e narração
 
+- **Regra do dono (02/12): sempre sem narração, a menos que ele peça.** A história é contada pela imagem e pelo som; sem texto na tela além da marca e de avisos diegéticos.
 - **Sem legendas.** Só texto diegético curto (placa, contador, etiqueta "2 m", "30 cm").
 - O dono do canal narra: entregar sempre o **roteiro com tempos** (`roteiro_*.md`) e a tabela "tempo · o que aparece · fala".
 - Quando o usuário manda o roteiro, **não mudar nenhuma palavra**; só animar.

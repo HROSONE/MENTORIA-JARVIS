@@ -1,6 +1,7 @@
-# "A chave quebrou dentro": Short 3D (rascunho para aprovação)
+# "A chave quebrou dentro": Short 3D
 
-- **Formato:** vertical 1080×1920, 30 qps, cerca de 36 s.
+- **Formato:** vertical 1080×1920, 30 qps, 34 s.
+- **Cenário (pedido do dono, 02/12):** estúdio **azul claro** com chão e paredes em grade de linhas brancas (mais claro que o do triângulo); a porta fica de pé no estúdio. O raio X usa papel milimetrado azul claro atrás da fechadura.
 - **Pedido do dono:** a chave gira para o lado errado e quebra dentro da fechadura. Para tirar, a pessoa pega uma bucha de plástico (a "pecinha de encaixar parafuso"), derrete a ponta com um maçarico e encosta a ponta derretida no pedaço quebrado. O plástico gruda, esfria, endurece, e a pessoa puxa o pedaço inteiro.
 - **Sem narração e sem legenda, só a marca** (como no triângulo impossível). Quem assiste sem som tem que entender tudo pela imagem.
 - **Pergunta central:** como tirar um pedaço de chave que ficou rente, lá dentro, sem nada para segurar?
@@ -15,7 +16,22 @@
 - **O que o vídeo afirma:** só mostra o truque acontecendo e o porquê de ele poder funcionar: o plástico mole entra nos dentes e na borda quebrada e, ao endurecer, vira um "gancho". Ele não diz que sempre dá certo.
 - **Segurança:** é maçarico perto de uma porta, com plástico pingando quente. Proponho um aviso diegético no fim, um adesivo "NÃO TENTE EM CASA" na lata do maçarico, para não ter legenda.
 
-## Estrutura (Premissa, Previsão, Tragédia, Concerto)
+## Como ficou (aprovado pelo dono em 02/12; tempos finais em `js/cena.js`)
+| t (s) | Plano |
+|---|---|
+| 0–2,4 | Gancho: a bucha sai do buraco com o pedaço de chave na ponta (o mesmo quadro do fim) |
+| 2,4–6,8 | A mão de luva gira a chave para o lado errado, força e a cabeça quebra (5,4 s) |
+| 6,8–8,4 | Close do buraco: o pedaço de latão ficou rente |
+| 8,4–11,2 | A pinça tenta duas vezes e escorrega |
+| 11,2–14 | De cima: a mão pega uma bucha da caixinha HRYZ |
+| 14–19 | O maçarico acende (o adesivo **"NÃO TENTE EM CASA"** aparece aqui, na lata, em vez do fim) e a ponta derrete |
+| 19–21,4 | A ponta mole entra no buraco e é apertada |
+| 21,4–25,4 | Raio X: o plástico entra no rasgo e abraça a ponta quebrada |
+| 25,4–28,2 | O plástico esfria; a outra mão, apoiada na porta, mostra o relógio correndo (~2 min) |
+| 28,2–31 | Raio X: puxa; o pedaço sai e os pinos caem um a um |
+| 31–34 | Volta ao quadro do começo (loop) |
+
+## Estrutura original (Premissa, Previsão, Tragédia, Concerto)
 1. **Gancho (0–2,5 s):** o quadro 0 é a recompensa. Em close na fechadura, a bucha de plástico sai do buraco **com o pedaço de chave grudado na ponta**, brilhando. Corte seco para trás (rebobina).
 2. **Premissa (2,5–8 s):** a mão gira a chave para o lado errado e força. A chave entorta e, **crec**, quebra. A mão volta só com a cabeça da chave. Close no buraco: o pedaço dourado ficou rente, lá dentro.
 3. **Tentativa (8–11 s):** uma pinça tenta pegar e escorrega, pois não há onde segurar (1 tentativa só, curta).

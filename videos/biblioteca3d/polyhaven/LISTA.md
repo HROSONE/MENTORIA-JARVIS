@@ -97,3 +97,6 @@ Triângulos medidos nos arquivos que o canal usou (a decimação chega perto do 
 | shrub_04 | 27327 | — | 3999 |
 
 A fonte exata de cada `_lod` (leve ou 1k) não ficou registrada: ao refazer, use `leve` quando existir e `1k` nos demais.
+
+## Short "A chave quebrou dentro" (chave_quebrada): porta
+`textura oak_veneer_01 2k`
