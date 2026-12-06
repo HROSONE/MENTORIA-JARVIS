@@ -63,3 +63,9 @@ Se o vídeo for de propósito em desenho ou estilizado, tirar `cartoon, anime, 3
 - **Personagem mudando de cara:** gerar a folha de personagem (REF) e anexar em todo plano; repetir a mesma descrição palavra por palavra.
 - **Movimento que não acontece:** um verbo claro por plano, com a câmera descrita no fim.
 - **Duração:** a IA gera 5 a 10 s. Pedir 5 s e cortar na edição.
+- **A IA desenha o que a fala nega** (lição do vídeo dos ácaros, dez/2026): em "o ácaro não morde nem pica", ela pôs uma marca vermelha de picada embaixo do bicho. Quando a imagem precisa mostrar a **ausência** de algo, dizer explicitamente no prompt: `the skin stays completely normal: no redness, no bump, no bite mark, no blood`.
+- **Exagero médico:** pedir "mucosa inflamada" gerou sangue e feridas. Limitar: `only slightly redder and swollen, clear wet mucus, no blood, no wounds`.
+- **Bicho real virando monstro:** o ácaro ganhou cauda segmentada e ferrão. Descrever também o que ele NÃO tem (`oval rounded unsegmented body, no tail, no stinger, no eyes`) e anexar a REF em **todo** plano do bicho, inclusive no último.
+- **Partícula que vira faísca:** "glowing particle" sai como brasa ou fogo. Usar `a tiny pale grey dust particle, softly backlit (not glowing, not a spark)`.
+- **Resolução:** muitas IAs entregam 720×1280 a 24 fps. Pedir 1080p quando houver a opção; se não, dá para subir a resolução na pós-produção.
+
