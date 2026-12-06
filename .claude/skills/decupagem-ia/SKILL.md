@@ -6,7 +6,7 @@ description: Transforma o texto de um vídeo do canal Hryz Animation em decupage
 # Decupagem + prompts para IA de imagem e vídeo
 
 O dono grava a voz e manda o roteiro. O nosso trabalho é dirigir: dividir o vídeo em planos curtos e envolventes e escrever, para cada plano, um prompt que a IA dele siga sem inventar.
-O resultado aprovado pelo dono ("ficou insanamente bom") está em `videos/acaros_travesseiro/prompts_ia.md`. **Leia esse arquivo antes de começar: ele é o padrão de qualidade e de formato.**
+O padrão de qualidade e de formato é `videos/acaros_travesseiro/prompts_ia_v2.md`. **Leia esse arquivo antes de começar.** A v1 (`prompts_ia.md`) agradou no papel, mas gerada virou uma compilação: planos soltos, mãos de outras pessoas e cortes no meio da ação. A v2 corrige isso com as regras de continuidade abaixo.
 
 ## Regras fixas do canal (valem sempre)
 - **Nunca trocar nenhuma palavra do texto do dono.** As falas aparecem citadas como estão, inclusive pontuação.
@@ -33,9 +33,26 @@ O resultado aprovado pelo dono ("ficou insanamente bom") está em `videos/acaros
    - fazer commit e push na branch da sessão;
    - explicar em poucas linhas o que tem no arquivo e como usar.
 
-## Ritmo e direção (o que deixou o trabalho bom)
+## Continuidade: a regra mais importante (lição do 1º vídeo gerado)
+O dono não pode ter que inventar na narração uma explicação para o que a imagem mostra. O vídeo tem que fazer sentido **sem** a voz.
+- **Contar uma história, não ilustrar frases.** Um protagonista, um lugar e um tempo (ex.: uma noite e a manhã seguinte). Cada plano é causa ou consequência do anterior.
+- **O mundo micro, o corpo e os objetos são sempre "dele":** o travesseiro dele, o nariz dele, o criado-mudo dele. Entrar e sair do micro com movimento a partir dele (recuo até o rosto, partícula entrando na narina dele).
+- **As dicas e demonstrações são o protagonista fazendo**, em sequência: tira a fronha → leva para a máquina → aperta 60 °C. Nunca um figurante.
+- **Ninguém mais aparece.** Toda mão é dele: frase fixa `his own large ... hands with short plain nails, the ... sleeve visible at the wrist` + `He is the only person in the scene.` Prefira **por cima do ombro** ou **plano médio** a inserto de mão solta, porque a IA troca a dona da mão.
+- **Frases fixas:** declare no topo as frases do HOMEM, das MÃOS, do BICHO e dos OBJETOS e repita **igual** em todo prompt.
+- **Cada plano diz como se liga ao próximo** (linha `↳`):
+  - corte no movimento (a câmera continua o mesmo movimento);
+  - corte na ação / ação contínua (o próximo começa onde o anterior parou);
+  - corte casado (mesmo enquadramento, assunto novo);
+  - olhar (ele olha, a câmera mostra o que ele vê).
+  Corte seco só para pular tempo (noite → manhã).
+- **A ação cabe inteira no plano.** Uma ação por plano, do tamanho da duração. Nunca cortar no meio da ação do personagem; para ganhar ritmo, encurte os planos parados.
+- **Áudio da IA desligado** (`no audio` no prompt; `speech, voice, dialogue, music` no NEGATIVE). As IAs inventam vozes de fundo; o som entra depois, na edição.
+- **Reaproveitar o que deu certo:** se o dono já gerou um vídeo, use um quadro do personagem dele como REF-A.
+
+## Ritmo e direção
 - **Gancho nos 2 primeiros segundos:** a imagem mais forte e estranha do vídeo, de muito perto (macro, rosto, impacto). Nada de plano de abertura geral.
-- **Planos de 1,5 a 4 s** (média de cerca de 2,5 s). Plano curto no gancho e nas listas; mais longo quando a fala explica algo complexo.
+- **Planos de 2 a 4 s** (média de cerca de 2,5 a 3 s), sempre com a ação inteira dentro. Plano curto no gancho e nos planos parados; mais longo quando há ação do personagem.
 - **Cada corte muda de tamanho de plano ou de ângulo.** Nunca dois planos seguidos iguais.
 - **O corte cai no começo da frase.** Nas frases longas, corte também onde a fala respira.
 - **Todo movimento tem motivo:** revelar (recuo), aproximar o que importa (push-in), acompanhar quem anda (travelling), mudar de escala (zoom-out "powers of ten", mergulho macro), ligar duas ideias (corte casado com o mesmo enquadramento).
@@ -58,11 +75,11 @@ Vertical 9:16. [TAMANHO DO PLANO + ÂNGULO]: [SUJEITO com a descrição da bíbl
 ## Formato da entrega
 Seguir a estrutura de `videos/acaros_travesseiro/prompts_ia.md`:
 1. título;
-2. "Como usar" (passos curtos para o dono);
+2. "Como usar" (passos curtos para o dono, incluindo gerar sem áudio);
 3. bloco NEGATIVE;
-4. bíblia visual;
+4. bíblia visual e frases fixas (HOMEM, MÃOS, BICHO, OBJETOS);
 5. A. Referências;
-6. B. Planos, agrupados por bloco do roteiro. Cada plano tem um título `**NN · início–fim · tipo de plano e ângulo** [REFs]`, a fala citada acima do grupo e o prompt num bloco de código, para copiar com um toque no celular;
+6. B. Planos agrupados em **atos da história**. Cada plano tem um título `**NN · início–fim · tipo de plano e ângulo** [REFs]`, a fala citada acima do grupo, o prompt num bloco de código (para copiar com um toque no celular) e a linha `↳` com a transição para o próximo;
 7. dicas de edição.
 
 O bloco NEGATIVE padrão e o vocabulário de planos e movimentos estão em [vocabulario.md](referencias/vocabulario.md). O esqueleto pronto para preencher está em [modelo.md](referencias/modelo.md).

@@ -53,7 +53,7 @@
 
 ## Bloco NEGATIVE padrão
 ```
-NEGATIVE: subtitles, captions, on-screen text, watermark, logos other than "HRYZ ANIMATION", music, voice-over, handheld camera shake, jitter, morphing, extra legs, deformed hands, extra fingers, cartoon, anime, 3D toy look, plastic look, oversaturated, blurry subject, low resolution
+NEGATIVE: other people, extra person, subtitles, captions, on-screen text, watermark, logos other than "HRYZ ANIMATION", music, speech, voice, dialogue, voice-over, handheld camera shake, jitter, morphing, extra legs, deformed hands, extra fingers, cartoon, anime, 3D toy look, plastic look, oversaturated, blurry subject, low resolution
 ```
 Se o vídeo for de propósito em desenho ou estilizado, tirar `cartoon, anime, 3D toy look` do bloco.
 
