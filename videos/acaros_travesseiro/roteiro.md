@@ -44,6 +44,8 @@ Tempos estimados para a fala no ritmo do canal; quando o dono mandar o áudio, o
 | Termo-higrômetro, balança de precisão, máquina de lavar, capa com zíper, varal ao sol | não | procedural / Poly Haven |
 | Som (só gravações reais CC0) | parte | `biblioteca3d/sons`: quarto à noite, tecido, espirro, máquina de lavar, zíper, whoosh. Sem música. |
 
+Montagem: `bash ../core/montar.sh --acabamento padrao --bitrate 1550k --maxrate 1900k --bufsize 3800k --audio 128k quadros som.wav acaros_travesseiro.mp4` (o perfil padrão deu 39 MB; assim fica em 15 MB).
+
 ## Folha de tempos para a gravação (versão final, 91 s, sem legendas e sem narração no vídeo)
 O vídeo vai só com efeitos reais bem baixos (média -32 dB): a voz do dono entra por cima. Cada linha é o trecho em que a imagem combina com a frase;
 começar a frase no início do trecho e terminar antes do fim. O texto é o do dono, sem nenhuma palavra trocada.

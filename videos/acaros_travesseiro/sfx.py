@@ -17,8 +17,8 @@ m = Mesa(DUR)
 
 MICRO = [(0, 12.0), (17.5, 22.5), (33.8, 35.5), (45.5, 55.0), (89.0, 91.0)]
 for a, b in MICRO:                                                         # o "ar" do mundo micro e os passinhos dos ácaros
-    m.por('0146', a, -17, ini=10 + a, ate=b, lp=240, ataque=0.25, soltura=0.3, laco=True)
-    m.por('0137', a, -29, ini=a * 0.7, ate=b, vel=1.7, hp=2600, lp=9000, ataque=0.3, soltura=0.3, laco=True)
+    m.por('0146', a, -17, ini=(10 + a) % 60, ate=b, lp=240, ataque=0.25, soltura=0.3, laco=True)
+    m.por('0137', a, -29, ini=(a * 0.7) % 50, ate=b, vel=1.7, hp=2600, lp=9000, ataque=0.3, soltura=0.3, laco=True)
 
 def tic(t, db=-34):
     m.por(METAL, t, db, vel=2.6, hp=3000, lp=11000, espaco='quarto', seco=0.8)
@@ -35,7 +35,7 @@ for t in (12.0, 17.5, 33.8, 45.5):
 
 # estúdio (balança, colchão, travesseiro velho e corte): ar de sala bem baixo, para não ficar silêncio digital
 for a, b in [(31.5, 33.8), (35.5, 45.5)]:
-    m.por('0146', a, -27, ini=50 + a, ate=b, lp=300, ataque=0.2, soltura=0.2, espaco='sala', laco=True)
+    m.por('0146', a, -27, ini=(50 + a) % 60, ate=b, lp=300, ataque=0.2, soltura=0.2, espaco='sala', laco=True)
 # balança: chega a 1,00 g e bipa (32,3 s)
 m.por('2254', 32.3, -22, espaco='quarto')
 # colchão: os pontos acendem e o ar sobe
