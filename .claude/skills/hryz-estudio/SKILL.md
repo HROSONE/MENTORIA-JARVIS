@@ -25,6 +25,7 @@ Antes de qualquer vídeo, as regras do dono valem acima de tudo: `CLAUDE.md`, `v
 | Criar veículo leve para o jogo | kit procedural Three.js (`biblioteca3d/veiculos/kit/kit.js`) | [modelos.md](referencias/modelos.md) |
 | Mexer no jogo | `jogo/jogo.js` (laço, entradas, física) + módulos | [jogo.md](referencias/jogo.md) |
 | Ver o que já existe | `videos/biblioteca3d/INVENTARIO.md` (sempre checar antes de criar) | — |
+| Vídeo gerado por IA (decupagem + prompts para Seedance, Kling, Veo…) | skill `decupagem-ia` → `videos/<nome>/prompts_ia.md` | [../decupagem-ia/SKILL.md](../decupagem-ia/SKILL.md) |
 | Lições e descobertas | — | [descobertas.md](referencias/descobertas.md) |
 
 ## Tecnologias
