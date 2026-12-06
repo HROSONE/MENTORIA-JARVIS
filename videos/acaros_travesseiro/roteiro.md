@@ -43,3 +43,32 @@ Tempos estimados para a fala no ritmo do canal; quando o dono mandar o áudio, o
 | Fios da fronha em macro, escamas de pele, fezes, espuma em corte | não | procedural |
 | Termo-higrômetro, balança de precisão, máquina de lavar, capa com zíper, varal ao sol | não | procedural / Poly Haven |
 | Som (só gravações reais CC0) | parte | `biblioteca3d/sons`: quarto à noite, tecido, espirro, máquina de lavar, zíper, whoosh. Sem música. |
+
+## Folha de tempos para a gravação (versão final, 91 s, sem legendas e sem narração no vídeo)
+O vídeo vai só com efeitos reais bem baixos (média -32 dB): a voz do dono entra por cima. Cada linha é o trecho em que a imagem combina com a frase;
+começar a frase no início do trecho e terminar antes do fim. O texto é o do dono, sem nenhuma palavra trocada.
+
+| tempo | imagem | frase |
+|---|---|---|
+| 0:00 a 0:05 | ácaro passando colado na lente, depois a colônia no tecido | TEM BICHO VIVO DENTRO DO TEU TRAVESSEIRO? Sim. E não é um ou dois. |
+| 0:05 a 0:10 | o ácaro andando no fio da fronha (macro) | Ácaros da poeira doméstica, bichinhos microscópicos de 0,3 mm, invisíveis a olho nu, |
+| 0:10 a 0:12 | aranha vista de frente | parentes das aranhas. |
+| 0:12 a 0:17,5 | quarto à noite, alguém dormindo | Eles vivem no travesseiro e no colchão porque é lá que tem comida: |
+| 0:17,5 a 0:22,5 | ácaros comendo escamas de pele no tecido | a pele morta que tu solta dormindo, cerca de 1,5 g por dia por pessoa. |
+| 0:22,5 a 0:31,5 | termo-higrômetro HRYZ no criado-mudo: 24,0 °C, 78 % | Quente e úmido, entre 20 e 26°C com umidade de 70 a 80%, é o paraíso deles, ou seja, o clima do Brasil. |
+| 0:31,5 a 0:35,5 | balança marcando 1,00 g de poeira, depois o enxame | Travesseiro: 1.000 a 5.000 ácaros por grama de poeira |
+| 0:35,5 a 0:38,8 | colchão em corte, os pontinhos acendendo | Colchão: pode passar de 10 milhões no total |
+| 0:38,8 a 0:45,5 | travesseiro velho amarelado, depois cortado ao meio | Um travesseiro com 6 anos de uso pode ter até 10% do peso formado por ácaros mortos e detritos deles |
+| 0:45,5 a 0:51 | ácaro no tecido com bolinhas de fezes | O perigo não é o bicho, é o cocô dele: O ácaro não morde nem pica. |
+| 0:51 a 0:57 | fezes espalhadas; a pessoa vira a cabeça e a poeira sobe | O problema são as fezes: cada um produz umas 20 por dia. São elas que causam alergia. |
+| 0:57 a 1:05 | dentro do nariz: a mucosa vai ficando vermelha e inchada | Os ácaros respondem por 70 a 80% dos casos de rinite alérgica no Brasil, e são um dos maiores gatilhos de asma. |
+| 1:05 a 1:09,5 | o espirro (1:07) e a mão coçando o olho | Espirro, nariz entupido, olho coçando de manhã: pode ser o travesseiro. |
+| 1:09,5 a 1:15,5 | máquina de lavar HRYZ, visor 60 °C, fronha girando | Lavar fronha e lençol toda semana, de preferência em água a 60°C, que mata os ácaros |
+| 1:15,5 a 1:19 | zíper da capa antiácaro fechando | Usar capa antiácaro no travesseiro e no colchão |
+| 1:19 a 1:22,5 | travesseiro no varal ao sol | Deixar o travesseiro no sol, que o sol mata ácaro |
+| 1:22,5 a 1:25 | o velho sai, o novo cai na cama | Trocar o travesseiro a cada 2 anos |
+| 1:25 a 1:29 | higrômetro baixando a umidade | Manter a umidade do quarto abaixo de 50% quando der |
+| 1:29 a 1:31 | volta ao ácaro do começo (loop) | (silêncio ou "segue para mais") |
+
+Nada na tela mostra os números fracos (1,5 g por dia, 20 fezes por dia, 10 milhões, 10 % do peso, 70 a 80 % da rinite): eles ficam só na fala.
+O único número diegético é o do higrômetro (24 °C, 78 %), a faixa de conforto que tem fonte sólida, e o "60 °C" do visor da máquina.

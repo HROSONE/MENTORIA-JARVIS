@@ -68,3 +68,9 @@ bash montar.sh /tmp/quadros silencio.wav /tmp/saida.mp4
 - Furo que deixa ver o que está dentro (rasgo da chave): nenhuma peça cheia pode tapar por trás (a tampa do aro precisa ser anel);
   túnel escuro curto com lado de dentro (BackSide) e o objeto de dentro na frente dele.
 - Correia de relógio (toro) atravessava o mostrador: conferir peças pequenas com um plano bem fechado antes do render.
+- **Ácaros (dez/2026), realismo com vários mundos numa cena só:** cada mundo (micro em mm, quarto, estúdio, lavanderia, varal) é um `Group` que liga por plano; a luz que fica dentro do grupo apagado não conta. `RoomEnvironment` (PMREM) num quarto realista **estoura tudo**: usar só em estúdio/objeto e baixar `envMapIntensity` (0,35) onde ficar; **exposição por plano** (`renderer.toneMappingExposure` num mapa por id) acerta o que a luz sozinha não acerta.
+- **Bicho que tapa a câmera:** esconder, a cada quadro, os figurantes a menos de X da câmera (atualizar os bichos *depois* de posicionar a câmera).
+- **Pessoa deitada sob edredom:** braços em A-pose furam tudo; levar as mãos por IK para o lado da pelve e **encolher as mãos (escala 0,01)** enquanto estão sob o pano; o edredom é um campo de altura das cápsulas dos ossos, desfocado e com folga (+3 cm). No `dobrar` do esqueleto `game_engine`, x positivo = flexão para a frente (queixo para baixo).
+- **Vidro de porta de máquina:** uma caixa inteira atrás do aro tampa o tambor; furar a frente (`ExtrudeGeometry` com `holes`) e usar vidro quase invisível (opacidade 0,07). `IcosahedronGeometry` não é indexada: depois de deformar, as normais ficam facetadas; usar `SphereGeometry`. Água de tambor: segmento de círculo (corda reta), não fatia de pizza.
+- **Render:** micro com GTAO + DOF a 1080×1920 ≈ 6 s/quadro por trabalhador (4 em paralelo ≈ 1,5 s/quadro efetivo).
+
