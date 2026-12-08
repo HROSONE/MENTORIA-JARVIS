@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mike, sem cabeça (16:9)</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;transform:translate(-50%,-50%) scale(var(--s,1));background:#000}
+  svg{display:block}
+  #start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:800 54px sans-serif;background:rgba(0,0,0,.55);cursor:pointer}
+  #start.hide{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+<svg id="s" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+<defs id="defs"></defs>
+<g id="root"></g>
+</svg>
+<div id="start">▶ CLIQUE (com som)</div>
+</div>
+<!--AUDIO-->
+<!--GAL-->
+<script>
+/*LIB*/
+/*BASE*/
+
+/* ======================= contador ======================= */
+function counter(t, days, final, cx = 960, cy = 150, sc = 1) {
+  const n = Math.round(days);
+  const pop = final ? backOut(range(t, 0, .35)) : 1;
+  let s = `<g transform="translate(${cx},${cy}) scale(${f1(pop * sc * 100) / 100})">`;
+  s += `<rect x="-300" y="-120" width="600" height="230" rx="34" fill="#0A0806" opacity=".55"/><rect x="-300" y="-120" width="600" height="230" rx="34" fill="none" stroke="#FFE2A8" stroke-width="4" opacity=".6"/>`;
+  if (!final) {
+    s += `<text x="0" y="40" text-anchor="middle" font-family="'DejaVu Sans Mono',monospace" font-weight="700" font-size="150" fill="#FFF3D6">${n}</text>`;
+    s += `<text x="0" y="94" text-anchor="middle" font-family="'DejaVu Sans',sans-serif" font-weight="700" font-size="40" letter-spacing="10" fill="#FFD27A">${n === 1 ? 'DIA' : 'DIAS'}</text>`;
+  } else {
+    s += `<text x="0" y="40" text-anchor="middle" font-family="'DejaVu Sans Mono',monospace" font-weight="700" font-size="150" fill="#FFF3D6">18</text>`;
+    s += `<text x="0" y="94" text-anchor="middle" font-family="'DejaVu Sans',sans-serif" font-weight="700" font-size="40" letter-spacing="10" fill="#FFD27A">MESES</text>`;
+  }
+  return s + '</g>';
+}
+
+/* ======================= linha do tempo (3 partes de 180 s) ======================= */
+const SH = [
+  ['hook', 0, 14], ['farm', 14, 40], ['kit', 40, 62], ['pick', 62, 85], ['block', 85, 110], ['up', 110, 140], ['night', 140, 162], ['drop', 162, 180],
+  ['care', 180, 212], ['clean', 212, 232], ['lab', 232, 262], ['road', 262, 288], ['show', 288, 322], ['fame', 322, 360],
+  ['tour', 360, 396], ['peak', 396, 430], ['road2', 430, 442], ['motel', 442, 484], ['rumor', 484, 500], ['xray', 500, 526], ['fest', 526, 540]];
+const TOTAL = 540;
+const shotAt = t => SH.find(s => t >= s[1] && t < s[2]) || SH[SH.length - 1];
+
+function stdDefs() {
+  return `<filter id="b4" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+  <filter id="b12" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+  <filter id="b30" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+  <filter id="bBg" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
+  <radialGradient id="vig" cx=".5" cy=".5" r=".78"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+  <radialGradient id="gSun"><stop offset="0" stop-color="#FFE9B0" stop-opacity=".9"/><stop offset=".25" stop-color="#FFC26A" stop-opacity=".45"/><stop offset="1" stop-color="#FF9A4A" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gMoon"><stop offset="0" stop-color="#DDE6FF" stop-opacity=".6"/><stop offset="1" stop-color="#9AB0FF" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gWarm"><stop offset="0" stop-color="#FFD9A0" stop-opacity=".85"/><stop offset=".4" stop-color="#FFB060" stop-opacity=".3"/><stop offset="1" stop-color="#FF8A30" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gSpot"><stop offset="0" stop-color="#FFF4DC" stop-opacity=".75"/><stop offset=".6" stop-color="#FFE0A8" stop-opacity=".25"/><stop offset="1" stop-color="#FFE0A8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gCyan"><stop offset="0" stop-color="#E6FDFF" stop-opacity="1"/><stop offset=".35" stop-color="#5FE6FF" stop-opacity=".55"/><stop offset="1" stop-color="#5FE6FF" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gNeonP"><stop offset="0" stop-color="#FF3D8A" stop-opacity=".7"/><stop offset="1" stop-color="#FF3D8A" stop-opacity="0"/></radialGradient>
+  <linearGradient id="beamW" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF0C8" stop-opacity=".55"/><stop offset="1" stop-color="#FFF0C8" stop-opacity="0"/></linearGradient>
+  <linearGradient id="beamM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFD4FF" stop-opacity=".4"/><stop offset="1" stop-color="#BFD4FF" stop-opacity="0"/></linearGradient>
+  <pattern id="noiseP" width="256" height="256" patternUnits="userSpaceOnUse"><image href="${NOISE}" width="256" height="256"/></pattern>`;
+}
+let NOISE = '';
+(function () { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), im = x.createImageData(256, 256); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } x.putImageData(im, 0, 0); NOISE = c.toDataURL(); })();
+
+const FULL = (c, o) => `<rect width="1920" height="1080" fill="${c}" opacity="${op(o)}"/>`;
+const BIG = (c) => `<rect x="-3000" y="-3000" width="8000" height="8000" fill="${c}"/>`;
+
+/*CENAS*/
+
+/* ======================= render ======================= */
+const defsEl = document.getElementById('defs'), root = document.getElementById('root');
+const STATIC = stdDefs() + chickenDefs();
+function frame(t) {
+  D = []; uid = 0;
+  const sh = shotAt(t);
+  let body = FN[sh[0]](t);
+  for (const c of SH.slice(1)) if (t >= c[1] && t < c[1] + .08 && ![180, 360].includes(c[1])) body += FULL('#fff', .22 * (1 - (t - c[1]) / .08));
+  // mergulho no preto entre as partes
+  for (const p of [180, 360]) { if (t > p - .6 && t < p) body += FULL('#000', range(t, p - .6, p)); if (t >= p && t < p + .6) body += FULL('#000', 1 - range(t, p, p + .6)); }
+  if (t < .3) body += FULL('#000', 1 - range(t, 0, .3));
+  if (t > TOTAL - 1.2) body += FULL('#000', range(t, TOTAL - 1.2, TOTAL));
+  defsEl.innerHTML = STATIC + D.join('');
+  root.innerHTML = body;
+}
+const params = new URLSearchParams(location.search);
+const stage = document.getElementById('stage'), startEl = document.getElementById('start');
+const fit = () => stage.style.setProperty('--s', Math.min(innerWidth / 1920, innerHeight / 1080));
+addEventListener('resize', fit); fit();
+const audio = window.AUDIO_SRC ? new Audio(window.AUDIO_SRC) : null;
+let playing = false, offset = parseFloat(params.get('t') || '0'), t0 = 0;
+const current = () => playing ? Math.min(TOTAL, offset + (performance.now() - t0) / 1000) : offset;
+function play() { if (playing) return; playing = true; t0 = performance.now(); startEl.classList.add('hide'); if (audio) { audio.currentTime = offset; audio.play(); } }
+startEl.addEventListener('click', play);
+window.__total = TOTAL;
+window.__seek = t => { playing = false; offset = t; frame(t); };
+window.__ready = true;
+if (params.has('hideui')) startEl.classList.add('hide');
+if (params.has('still')) frame(offset); else (function loop() { frame(current()); requestAnimationFrame(loop); })();
+</script>
+</body>
+</html>
