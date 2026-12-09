@@ -93,3 +93,13 @@ Registro do que funcionou e do que não funcionou, para não repetir erro. As re
 - Antes de prometer tempo, renderizar 3 quadros e cronometrar.
 - Stills em 540×960 para revisar e folha de contato; teste de 4 s antes do vídeo inteiro.
 - Commit e push a cada etapa (o hook de Stop cobra). PR só quando pedido; merge só com o "sim" do dono.
+
+
+## Jogo: por que o celular esquentava (medido em 9/12)
+Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e triângulos do `renderer.info`); o que importa é a **proporção**, não o tempo.
+- No começo da cidade (polícia, 146,166): **Leve 696 chamadas / 713 mil triângulos; Médio 1671 / 1,85 milhão; Alto 2211 / 2,2 milhões** por quadro. Para celular o razoável é < 500 chamadas.
+- O maior vilão eram **modelos de elenco com 55–96 mil triângulos usados como figurantes** (6 pedestres + 5 policiais ≈ 500 mil) e a moto do Blender (156 mil). Veja `personagens/elenco/npc/README.md`.
+- O passe de sombra do sol desenha de novo todas as malhas que projetam sombra dentro do raio (`sombraRaio`): Alto tinha 771 malhas / 873 mil triângulos. Raio menor (Médio 32 m, Alto 42 m) corta isso e deixa a sombra mais nítida.
+- **Sombra refeita a cada 2 quadros = corpo "fantasma piscando" no Alto** (a sombra mostra a pose do quadro anterior) e custo alternando leve/pesado. Agora refaz a cada quadro enquanto algo se mexe e a cada 4 parado; o personagem do jogador não recebe a própria sombra (`receiveShadow = false`).
+- O jogo desce a qualidade sozinho se ficar < 38 qps por ~6 s já no piso de resolução e, no Leve, passa a 30 qps fixos (`limiteQps`). Mexer na qualidade à mão dá 15 s de folga.
+- Reduza triângulos de GLB com `gltf-transform` + `meshoptimizer` (`simplify`), **sem `prune`**. Não tem GPU aqui: valide pelo número de chamadas/triângulos e por fotos, e peça o FPS real no celular.

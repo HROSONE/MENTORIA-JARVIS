@@ -360,9 +360,9 @@ const QUALIDADES = {
     pixelRatio: 1.15, anisotropy: 4,
     pbr: true, mostrarDecor: true, fillLight: true,
     viaturaCompleta: true, personagemCompleto: true,
-    sombras: true, sombraRes: 1024, sombraRaio: 46,
+    sombras: true, sombraRes: 1024, sombraRaio: 32,
     sombraPrincipal: true, sombraDetalhe: false,
-    viewDist: 220, camFar: 290, fogNear: 120, fogFar: 275,
+    viewDist: 190, camFar: 255, fogNear: 105, fogFar: 240,
     npcsMax: 4, npcDist: 58, trafegoMax: 14,
     rainN: 520, minimapInterval: 0.083,
   },
@@ -371,9 +371,9 @@ const QUALIDADES = {
     pixelRatio: 1.4, anisotropy: 8,
     pbr: true, mostrarDecor: true, fillLight: true,
     viaturaCompleta: true, personagemCompleto: true,
-    sombras: true, sombraRes: 2048, sombraRaio: 68,
+    sombras: true, sombraRes: 2048, sombraRaio: 42,
     sombraPrincipal: true, sombraDetalhe: true,
-    viewDist: 295, camFar: 380, fogNear: 165, fogFar: 360,
+    viewDist: 235, camFar: 310, fogNear: 135, fogFar: 295,
     npcsMax: 6, npcDist: 80, trafegoMax: 18,
     rainN: 900, minimapInterval: 0.05,
   },
@@ -1396,7 +1396,7 @@ export async function iniciarJogo() {
           console.warn('Animações universais fallback:', e);
         }
       }
-      inst.obj.traverse(m => { if (m.isMesh && m.geometry?.type !== 'PlaneGeometry') { m.castShadow = qualAtual.sombraDetalhe; m.receiveShadow = true; } });
+      inst.obj.traverse(m => { if (m.isMesh && m.geometry?.type !== 'PlaneGeometry') { m.castShadow = qualAtual.sombraDetalhe; m.receiveShadow = false; } });
       inst.obj.visible = false;
       scene.add(inst.obj);
       cachePers.set(def.id, { inst, def });
@@ -2444,6 +2444,7 @@ export async function iniciarJogo() {
 
   function ciclarQualidade() {
     const i = ORDEM_QUAL.indexOf(qualAtual.id);
+    limiteQps = 60; janelasRuins = 0; semAutoAte = performance.now() + 15000;
     aplicarQualidade(ORDEM_QUAL[(i + 1) % ORDEM_QUAL.length], true);
   }
 
@@ -3912,11 +3913,13 @@ export async function iniciarJogo() {
         if (mapaAberto && (tMapaG += qualAtual.minimapInterval) > 0.5) { tMapaG = 0; desenharMapaGrande(); }
       }
     }
-    // sombras: o mapa de sombra é redesenhado a cada 2 quadros (metade do custo do passe de sombra)
-    // a cada 2 quadros quando está calmo; a cada quadro com movimento rápido (moto/carro, pulo, viagem do foguete), senão a sombra do que anda treme
+    // sombras: o raio do sol é curto (Médio 32 m, Alto 42 m), então o passe custa pouco e é refeito A CADA QUADRO enquanto algo se mexe (a pé, veículo, pulo, golpe):
+    // refazer a cada 2 quadros deixava a sombra um quadro atrasada (corpo "fantasma" piscando no Alto) e o custo alternava leve/pesado (quadros desiguais).
+    // Parado, a cada 4 quadros basta.
     const rapido = (jogador.veiculo && Math.abs(jogador.veiculo.vel) > 3) || !jogador.noChao || lua.cineAtiva;
+    const algoSeMexe = rapido || velAbs > 0.15 || jogador.rolando > 0 || jogador.golpeando > 0 || !!jogador.veiculo;
     if (!semRender) {
-      if (qualAtual.sombras) { renderer.shadowMap.autoUpdate = false; if ((quadroSombra = (quadroSombra + 1) % 2) === 0 || snapSombra || rapido) { renderer.shadowMap.needsUpdate = true; snapSombra = false; } }
+      if (qualAtual.sombras) { renderer.shadowMap.autoUpdate = false; if ((quadroSombra = (quadroSombra + 1) % (algoSeMexe ? 1 : 4)) === 0 || snapSombra) { renderer.shadowMap.needsUpdate = true; snapSombra = false; } }
       renderer.render(scene, camera);
     }
     tremor *= Math.max(0, 1 - dt * 6);
@@ -3925,11 +3928,14 @@ export async function iniciarJogo() {
   // ---- Laço com limite de 60 quadros/s (celulares de 120 Hz desenhavam o dobro) e resolução dinâmica:
   //      se o aparelho não segura ~50 qps, a resolução interna baixa um pouco (até um piso por qualidade) e volta quando sobra folga.
   let quadroSombra = 0, ultimoQuadro = 0, janelaT = 0, janelaN = 0, boasSeguidas = 0;
-  const PISO_PR = { leve: 0.6, medio: 0.8, alto: 0.95 };
+  // Aparelho que não segura: depois de ~6 s abaixo de 38 qps JÁ no piso de resolução, o jogo desce uma qualidade sozinho (e no Leve passa a 30 qps fixos:
+  // 30 estáveis são mais suaves e esquentam menos que 35 oscilando). Mexer na qualidade à mão dá 15 s de folga e volta aos 60 qps.
+  let limiteQps = 60, janelasRuins = 0, semAutoAte = 0;
+  const PISO_PR = { leve: 0.6, medio: 0.75, alto: 0.85 };
   function loop(agora = performance.now()) {
     requestAnimationFrame(loop);
     if (pausado) return;
-    if (agora - ultimoQuadro < 1000 / 60 - 4) return;                               // no máximo ~60 qps (em tela de 120 Hz pula 1 de 2; em 60 Hz nunca pula)
+    if (agora - ultimoQuadro < 1000 / limiteQps - 4) return;                        // no máximo 60 qps (30 no modo econômico); em tela de 120 Hz pula 1 de 2, em 60 Hz nunca pula
     const dtq = ultimoQuadro ? agora - ultimoQuadro : 16.7; ultimoQuadro = agora;
     passo();
     janelaT += dtq; janelaN++;
@@ -3941,6 +3947,14 @@ export async function iniciarJogo() {
       if (qps < 46 && prAtual > piso) { novo = Math.max(piso, prAtual - 0.12); boasSeguidas = -3; }    // depois de descer, espera ~12 s para tentar subir
       else if (boasSeguidas >= 3 && prAtual < teto) { novo = Math.min(teto, prAtual + 0.06); boasSeguidas = 0; }
       if (Math.abs(novo - prAtual) > 0.01) { prAtual = novo; renderer.setPixelRatio(prAtual); }
+      const sofrendo = qps < 38 && limiteQps === 60 && prAtual <= piso + 0.01 && modo === 'jogo' && !abertura.ativa && !lua.cineAtiva && !balacam.ativa && missao.estado !== 'intro';
+      janelasRuins = sofrendo ? janelasRuins + 1 : 0;
+      if (janelasRuins >= 3 && agora > semAutoAte) {
+        janelasRuins = 0; semAutoAte = agora + 8000;
+        const i = ORDEM_QUAL.indexOf(qualAtual.id);
+        if (i > 0) { aplicarQualidade(ORDEM_QUAL[i - 1], false); mostrarToast(`📱 Aparelho no limite: qualidade ${qualAtual.rotulo} (menos calor)`); }
+        else { limiteQps = 30; mostrarToast('🔋 Modo econômico: 30 quadros por segundo (menos calor)'); }
+      }
     }
   }
   window.__jogo = {
@@ -4002,6 +4016,8 @@ export async function iniciarJogo() {
     abertura: { duracao: abertura.duracao, marcos: () => abertura.linha.map(s => [s.t0, s.t1, s.loc.id]), irPara: t => abertura.irPara(t), pular: () => abertura.pular(), iniciar: () => iniciarAbertura() },
     sala: { escolher: (campo, id) => sala.escolher(campo, id), jogar: () => document.getElementById('sala-jogar').click(), abrir: () => entrarSala() },
     passo: (dt, semRender = false) => passo(dt, semRender),
+    render: () => ({ chamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles, geometrias: renderer.info.memory.geometries, texturas: renderer.info.memory.textures, pr: +renderer.getPixelRatio().toFixed(2), qualidade: qualAtual.id }),
+    qualidade: id => aplicarQualidade(id, false),
     entrar: () => { entrarOuSairVeiculo(); snapCam = true; },
     teleportar: id => { const pt = PONTOS_TELEPORTE.find(p => p.id === id); if (pt) teleportar(pt); },
     irPara: (x, z, ang = 0) => teleportar({ id: 'custom', nome: 'Custom', x, z, ang }),

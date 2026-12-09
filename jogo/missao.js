@@ -84,7 +84,7 @@ export class Missao {
 
   async carregar() {
     const gl = new GLTFLoader(), B = this.base, E = `${B}/personagens/elenco`;
-    const [band, refem, pol] = await Promise.all([Personagem.carregar(`${E}/maniaco.glb`), Personagem.carregar(`${E}/mae.glb`), Personagem.carregar(`${E}/policial.glb`)]);
+    const [band, refem, pol] = await Promise.all([Personagem.carregar(`${E}/maniaco.glb`), Personagem.carregar(`${E}/mae.glb`), Personagem.carregar(`${E}/npc/policial.glb`).catch(() => Personagem.carregar(`${E}/policial.glb`))]);   // os 5 policiais do cerco usam a versão leve (8 mil triângulos em vez de 79 mil); bandido e refém ficam completos (a bullet cam chega perto)
     this.bandido = band; this.refem = refem; this.policiais = [pol, pol.clonar(), pol.clonar(), pol.clonar(), pol.clonar()];
     for (const p of [band, refem, ...this.policiais]) { p.obj.rotation.order = 'YXZ'; p.obj.traverse(m => { if (m.isMesh) { m.castShadow = p === band || p === refem; m.frustumCulled = false; } }); this.scene.add(p.obj); p.piscarAuto(true); }   // (só a dupla faz sombra: menos passes de sombra com esqueleto)
     const pistolaBase = this.armas.modelos.pistola.raiz;

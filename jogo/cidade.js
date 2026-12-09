@@ -1494,7 +1494,11 @@ export async function construirCidade({
       for (let i = inicio; i < limite; i++) {
         const d = NPCS_DEFS[i];
         try {
-          const p = await Personagem.carregar(`${BASE_BIB}/personagens/elenco/${d.arq}.glb`);
+          // pedestres usam a versão leve (~8 mil triângulos, gerada de elenco/*.glb por videos/biblioteca3d/personagens/elenco/npc/README.md):
+          // os modelos completos têm 55–95 mil triângulos cada e 6 pedestres somavam metade do quadro (celular lento e quente)
+          let p;
+          try { p = await Personagem.carregar(`${BASE_BIB}/personagens/elenco/npc/${d.arq}.glb`); }
+          catch (_) { p = await Personagem.carregar(`${BASE_BIB}/personagens/elenco/${d.arq}.glb`); }
           p.obj.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
           try { await instalarAnimacoesUniversal(p, { preCarregar: [d.acao] }); } catch (_) {}
           p.tocar(d.acao);

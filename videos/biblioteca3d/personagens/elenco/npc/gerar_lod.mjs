@@ -1,0 +1,14 @@
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { weld, simplify, dedup, prune } from '@gltf-transform/functions';
+import { MeshoptSimplifier } from 'meshoptimizer';
+import fs from 'fs';
+const [, , src, dst, ratio = '0.08', erro = '0.02'] = process.argv;
+await MeshoptSimplifier.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+const doc = await io.read(src);
+const conta = () => { let t = 0; for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) t += (p.getIndices()?.getCount() ?? p.getAttribute('POSITION').getCount()) / 3; return Math.round(t); };
+const antes = conta();
+await doc.transform(weld({ tolerance: 0.0001 }), simplify({ simplifier: MeshoptSimplifier, ratio: +ratio, error: +erro, lockBorder: false }), dedup());
+await io.write(dst, doc);
+console.log(src.split('/').pop(), antes, '->', conta(), (fs.statSync(dst).size / 1024).toFixed(0) + ' KB');
