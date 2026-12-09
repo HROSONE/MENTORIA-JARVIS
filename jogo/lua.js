@@ -5,6 +5,7 @@
 // API: criarFaseLua({ scene, base, padX, padZ, padRy }) → { carregar, altura, colidir, perto, cineAtiva, atualizarCine,
 //       atualizar, embarcar, irDireto, ativa, ORIGEM, ... }
 import * as THREE from 'three';
+import { mesclarEstaticos } from './otimizar.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export const ORIGEM = new THREE.Vector3(30000, 0, 30000);     // centro do terreno lunar no mundo do jogo
@@ -230,9 +231,13 @@ export function criarFaseLua({ scene, base, padX, padZ, padRy = 0 }) {
     carregandoFog = (async () => {
       const [f, p] = await Promise.all([loader.loadAsync(`${base}/veiculos/foguete/foguete_hryz.glb`), loader.loadAsync(`${base}/veiculos/foguete/plataforma_foguete.glb`)]);
       gltfFog = f;
-      p.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      p.scene.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+      mesclarEstaticos(p.scene);
       pad.add(p.scene);
-      fogTerra = prepararFoguete(f.scene); fogTerra.obj.position.y = 0.6; pad.add(fogTerra.obj);
+      fogTerra = prepararFoguete(f.scene);
+      fogTerra.obj.position.y = 0.6;
+      fogTerra.obj.traverse(o => { o.userData.dinamico = true; });
+      pad.add(fogTerra.obj);
     })();
     return carregandoFog;
   }
@@ -445,10 +450,38 @@ export function criarFaseLua({ scene, base, padX, padZ, padRy = 0 }) {
     return { p: P.clone(), a: A.clone(), fov: 50 };
   }
 
+  let padPermitido = true;
+  function definirPadVisivel(v) {
+    padPermitido = !!v;
+    pad.visible = padPermitido && pad.children.length > 0;
+  }
+
+  function cullarPad(vis, cx, cz, viewDist = 200) {
+    if (!padPermitido || !pad.children.length) {
+      pad.visible = false;
+      return;
+    }
+    pad.visible = vis ? vis.esferaVisivel(padX, 16, padZ, 30, (viewDist + 40) * (viewDist + 40), cx, cz, 2) : true;
+  }
+
+  function aplicarQualidade(q) {
+    const modo = typeof q === 'string' ? q : q?.nome;
+    const comSombra = modo === 'alto';
+    pad.traverse(o => {
+      if (o.isMesh && !o.userData?.dinamico) o.castShadow = comSombra;
+    });
+    if (fogTerra?.obj) {
+      fogTerra.obj.traverse(o => { if (o.isMesh) o.castShadow = modo !== 'leve'; });
+    }
+    raiz.traverse(o => {
+      if (o.isInstancedMesh) o.castShadow = modo !== 'leve';
+    });
+  }
+
   return {
     ORIGEM, G_LUA, raiz, pad,
     carregar, carregarFoguete, altura, alturaPad, colidir, colidirPad, perto, peEscada, atualizarJogador, atualizar,
-    embarcar, atualizarCine, pularCine,
+    embarcar, atualizarCine, pularCine, definirPadVisivel, cullarPad, aplicarQualidade,
     get cineAtiva() { return !!estado.cine; },
     get ativa() { return estado.ativa; },
     set ativa(v) { estado.ativa = v; raiz.visible = v; },

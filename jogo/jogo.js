@@ -4,6 +4,7 @@
 // Armas (a pé): 1 pistola, 2 metralhadora, 3 ou G guardar, clique esquerdo atira (segure para rajada na metralhadora), X recarregar.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TILE, CALCADA, ESCALA_VEICULO } from '../videos/biblioteca3d/cidade/kit.js';
 import { Personagem } from '../videos/biblioteca3d/personagens/elenco/elenco.js';
 import { Corredor } from '../videos/biblioteca3d/personagens/corredor/corredor.js';
@@ -42,6 +43,10 @@ import { VidaCachorro } from './caes.js';
 import { GerenciadorFases, FASES_PERSONAGEM, obterFaseDef } from './fases.js';
 import { MissaoMarte } from './marte.js';
 import { SuperficieMarte, G_MARTE } from './superficie_marte.js';
+import { ConfigIA, MotorAudioEspacial, testarConexaoGeminiLive } from './ia_live.js';
+import { GerenciadorInteriores } from './interiores.js';
+import { GerenciadorNpcsIA } from './npcs_ia.js';
+import { SistemaVisibilidade } from './visibilidade.js';
 
 const BASE_BIB = './videos/biblioteca3d';
 const clamp01 = x => Math.min(1, Math.max(0, x));
@@ -346,36 +351,36 @@ const COMBO_SOCOS = ['SocoJab', 'SocoDireto', 'SocoGancho'];
 const QUALIDADES = {
   leve: {
     id: 'leve', rotulo: 'Leve',
-    pixelRatio: 0.8, anisotropy: 2,
+    pixelRatio: 0.75, anisotropy: 1,
     pbr: false, mostrarDecor: false, fillLight: false,
     viaturaCompleta: false, personagemCompleto: true,
-    sombras: false, sombraRes: 0, sombraRaio: 36,
+    sombras: false, sombraRes: 0, sombraRaio: 32,
     sombraPrincipal: false, sombraDetalhe: false,
-    viewDist: 135, camFar: 180, fogNear: 60, fogFar: 170,
-    npcsMax: 3, npcDist: 45, trafegoMax: 8,
-    rainN: 220, minimapInterval: 0.2,
+    viewDist: 85, camFar: 140, fogNear: 42, fogFar: 120,
+    npcsMax: 2, npcDist: 38, trafegoMax: 6,
+    rainN: 160, minimapInterval: 0.2,
   },
   medio: {
     id: 'medio', rotulo: 'Médio',
-    pixelRatio: 1.15, anisotropy: 4,
+    pixelRatio: 1.0, anisotropy: 4,
     pbr: true, mostrarDecor: true, fillLight: true,
     viaturaCompleta: true, personagemCompleto: true,
     sombras: true, sombraRes: 1024, sombraRaio: 32,
     sombraPrincipal: true, sombraDetalhe: false,
-    viewDist: 190, camFar: 255, fogNear: 105, fogFar: 240,
-    npcsMax: 4, npcDist: 58, trafegoMax: 14,
-    rainN: 520, minimapInterval: 0.1,
+    viewDist: 96, camFar: 155, fogNear: 52, fogFar: 130,
+    npcsMax: 3, npcDist: 50, trafegoMax: 10,
+    rainN: 360, minimapInterval: 0.1,
   },
   alto: {
     id: 'alto', rotulo: 'Alto',
-    pixelRatio: 1.4, anisotropy: 8,
+    pixelRatio: 1.35, anisotropy: 8,
     pbr: true, mostrarDecor: true, fillLight: true,
     viaturaCompleta: true, personagemCompleto: true,
     sombras: true, sombraRes: 2048, sombraRaio: 42,
     sombraPrincipal: true, sombraDetalhe: true,
-    viewDist: 235, camFar: 310, fogNear: 135, fogFar: 295,
-    npcsMax: 6, npcDist: 80, trafegoMax: 18,
-    rainN: 900, minimapInterval: 0.066,
+    viewDist: 225, camFar: 310, fogNear: 135, fogFar: 295,
+    npcsMax: 5, npcDist: 70, trafegoMax: 14,
+    rainN: 700, minimapInterval: 0.06,
   },
 };
 const ORDEM_QUAL = ['leve', 'medio', 'alto'];
@@ -842,42 +847,120 @@ function criarViaturaP71Otimizada(modoCompleto = false) {
     sujeira: 0.25,
   });
 
-  // 1. Oculta o interior (30 malhas / 14k triângulos invisíveis por trás do vidro fumê em 3ª pessoa)
+  // 1. Remove o interior completamente (30 malhas / ~14k triângulos invisíveis atrás do vidro fumê)
   const interior = p71.grupo.getObjectByName('interior');
-  if (interior) interior.visible = false;
+  if (interior?.parent) interior.parent.remove(interior);
 
-  // 2. Troca as 4 rodas pesadas (72.416 triângulos / 56 malhas) por rodas P71 leves (4x2 = 8 malhas / ~1.100 tris)
+  // 2. Funde as 4 rodas em 1 geometria por roda com vertexColors (12 -> 4 draw calls)
+  const colorirGeo = (srcGeo, hexOrColor, matrix = null) => {
+    const g = srcGeo.index ? srcGeo.toNonIndexed() : srcGeo.clone();
+    if (matrix) g.applyMatrix4(matrix);
+    for (const k of Object.keys(g.attributes)) {
+      if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+    }
+    if (!g.attributes.normal) g.computeVertexNormals();
+    g.morphAttributes = {};
+    const cnt = g.attributes.position.count;
+    const c = hexOrColor?.isColor ? hexOrColor : new THREE.Color(hexOrColor ?? 0xffffff);
+    const arr = new Float32Array(cnt * 3);
+    for (let i = 0; i < cnt; i++) {
+      arr[i * 3] = c.r;
+      arr[i * 3 + 1] = c.g;
+      arr[i * 3 + 2] = c.b;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+    return g;
+  };
   const geoPneu = new THREE.CylinderGeometry(0.355, 0.355, 0.235, 16);
   geoPneu.rotateZ(Math.PI / 2);
   const geoAro = new THREE.CylinderGeometry(0.215, 0.215, 0.245, 14);
   geoAro.rotateZ(Math.PI / 2);
   const geoCalota = new THREE.CylinderGeometry(0.085, 0.095, 0.258, 12);
   geoCalota.rotateZ(Math.PI / 2);
-  const matPneu = new THREE.MeshLambertMaterial({ color: 0x16181c });
-  const matAro  = new THREE.MeshPhongMaterial({ color: 0x14171c, shininess: 45, specular: 0x444c55 });
-  const matCalota = new THREE.MeshPhongMaterial({ color: 0xd5dce4, shininess: 110, specular: 0xffffff });
+  const gpCol = colorirGeo(geoPneu, 0x16181c);
+  const gaCol = colorirGeo(geoAro, 0x14171c);
+  const gcCol = colorirGeo(geoCalota, 0xd5dce4);
+  geoPneu.dispose(); geoAro.dispose(); geoCalota.dispose();
+  const geoRodaUnica = mergeGeometries([gpCol, gaCol, gcCol], false);
+  gpCol.dispose(); gaCol.dispose(); gcCol.dispose();
+  const matRoda = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 65, specular: 0x55606e });
 
   for (const r of p71.rodas) {
-    // Limpa os 14 filhos pesados de cada pivô de roda e coloca o conjunto leve que continua girando e esterçando!
     while (r.pivo.children.length) r.pivo.remove(r.pivo.children[0]);
     const giroNovo = new THREE.Group();
-    const pneuM = new THREE.Mesh(geoPneu, matPneu);
-    const aroM = new THREE.Mesh(geoAro, matAro);
-    const calM = new THREE.Mesh(geoCalota, matCalota);
-    giroNovo.add(pneuM, aroM, calM);
+    giroNovo.add(new THREE.Mesh(geoRodaUnica, matRoda));
     r.pivo.add(giroNovo);
     r.giro = giroNovo;
+    r.pivo.traverse(o => { o.userData.dinamico = true; });
+  }
+  if (p71.barra?.grupo) {
+    p71.barra.grupo.traverse(o => {
+      if (o.isSprite) { o.userData.dinamico = true; return; }
+      if (o.isMesh && o.material && (o.material.transparent || o.material.isMeshBasicMaterial || (o.material.emissive && o.material.emissive.getHex() !== 0))) {
+        o.userData.dinamico = true;
+      }
+    });
   }
 
-  // 3. Preserva o material de pintura da P71 (ele usa onBeforeCompile para a pintura "POLICE · HRYZ CITY · 117" e os recortes das caixas de roda!)
-  //    e só desliga o clearcoat pesado no modo Leve; demais materiais PBR viram Phong leve.
+  // 3. Remove todas as luzes dinâmicas da P71, achata malhas opacas estáticas e funde não-texturizadas em Fosco/Metal.
   const matPintura = p71.pintura?.material;
-  const luzesDinamicas = [];
+  const luzesRemover = [];
+  p71.grupo.traverse(m => { if (m.isLight) luzesRemover.push(m); });
+  luzesRemover.forEach(l => l.parent?.remove(l));
+
+  p71.grupo.updateMatrixWorld(true);
+  const p71Static = new THREE.Group();
+  p71Static.name = 'p71Static';
+  p71.grupo.add(p71Static);
+  p71Static.updateMatrixWorld(true);
+  const estaticos = [];
   p71.grupo.traverse(m => {
-    if (m.isLight) {
-      luzesDinamicas.push(m);
-      return;
+    if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || m.children.length !== 0) return;
+    if (m.userData.dinamico || m.name === 'sombraChao') return;
+    const mat = m.material;
+    if (!mat || Array.isArray(mat) || mat === matPintura) return;
+    if (mat.transparent || mat.isMeshBasicMaterial) return;
+    if (mat.emissive && mat.emissive.getHex() !== 0) return;
+    estaticos.push(m);
+  });
+  for (const m of estaticos) p71Static.attach(m);
+
+  const geosFosco = [];
+  const geosMetal = [];
+  for (const m of [...p71Static.children]) {
+    if (!m.isMesh || !m.visible || !m.material || Array.isArray(m.material)) continue;
+    const mat = m.material;
+    if (mat.map) continue;
+    m.updateMatrix();
+    if (m.matrix.determinant() <= 0) continue;
+    const gCol = colorirGeo(m.geometry, mat.color || 0xffffff, m.matrix);
+    p71Static.remove(m);
+    if ((mat.metalness ?? 0) > 0.45) geosMetal.push(gCol);
+    else geosFosco.push(gCol);
+  }
+  if (geosFosco.length) {
+    const gF = mergeGeometries(geosFosco, false);
+    geosFosco.forEach(g => g.dispose());
+    if (gF) {
+      const meshF = new THREE.Mesh(gF, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.65, metalness: 0.08 }));
+      meshF.name = 'p71Fosco';
+      meshF.receiveShadow = true;
+      p71Static.add(meshF);
     }
+  }
+  if (geosMetal.length) {
+    const gM = mergeGeometries(geosMetal, false);
+    geosMetal.forEach(g => g.dispose());
+    if (gM) {
+      const meshM = new THREE.Mesh(gM, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.22, metalness: 0.85 }));
+      meshM.name = 'p71Metal';
+      meshM.receiveShadow = true;
+      p71Static.add(meshM);
+    }
+  }
+  mesclarEstaticos(p71Static);
+
+  p71.grupo.traverse(m => {
     if (!m.isMesh || !m.material || Array.isArray(m.material)) return;
     const mat = m.material;
     if (mat === matPintura) return;
@@ -885,6 +968,7 @@ function criarViaturaP71Otimizada(modoCompleto = false) {
       m.userData.matPbr = mat;
       m.userData.matLeve = new THREE.MeshPhongMaterial({
         color: mat.color ? mat.color.clone() : 0xffffff,
+        vertexColors: !!mat.vertexColors,
         map: mat.map || null,
         emissive: mat.emissive ? mat.emissive.clone() : 0x000000,
         emissiveIntensity: mat.emissiveIntensity ?? 1,
@@ -898,7 +982,7 @@ function criarViaturaP71Otimizada(modoCompleto = false) {
     }
   });
 
-  // 4. Farol leve com gradiente suave no chão (usado no modo Leve para economizar os 2 SpotLights)
+  // 4. Farol leve com gradiente suave no chão + ocultação automática de glows com opacidade zerada
   const fc = document.createElement('canvas'); fc.width = 64; fc.height = 128;
   const fg = fc.getContext('2d');
   const gr = fg.createLinearGradient(0, 128, 0, 0);
@@ -915,13 +999,30 @@ function criarViaturaP71Otimizada(modoCompleto = false) {
   facho.position.set(0, 0.04, 9.5);
   p71.grupo.add(facho);
 
-  let usandoPbr = modoCompleto;
+  const glowsDinamicos = [];
+  p71.grupo.traverse(m => {
+    if ((m.isMesh || m.isSprite) && m !== facho && m.name !== 'sombraChao' && m.material && !Array.isArray(m.material)) {
+      if (m.material.transparent && (m.material.isMeshBasicMaterial || m.material.isSpriteMaterial)) {
+        glowsDinamicos.push(m);
+      }
+    }
+  });
+
   let faroisLigados = false;
+  const sincronizarGlows = () => {
+    for (let i = 0; i < glowsDinamicos.length; i++) {
+      const m = glowsDinamicos[i];
+      m.visible = (m.material.opacity ?? 1) > 0.01;
+    }
+    facho.visible = faroisLigados;
+  };
   const faroisOrig = p71.farois.bind(p71);
+  const freioOrig = p71.freio?.bind(p71);
+  const reOrig = p71.re?.bind(p71);
+  const setaOrig = p71.seta?.bind(p71);
   const luzesOrig = p71.luzes.bind(p71);
 
   p71.definirModo = (pbrAtivo, sombraAtiva) => {
-    usandoPbr = pbrAtivo;
     if (matPintura) {
       matPintura.clearcoat = pbrAtivo ? 1.0 : 0.0;
       matPintura.roughness = pbrAtivo ? 0.30 : 0.42;
@@ -931,27 +1032,29 @@ function criarViaturaP71Otimizada(modoCompleto = false) {
       if (m.userData.matPbr && m.userData.matLeve) {
         m.material = pbrAtivo ? m.userData.matPbr : m.userData.matLeve;
       }
-      if (m.name !== 'sombraChao' && m !== facho) {
-        m.castShadow = sombraAtiva && projetaSombra(m);
-      }
+      m.castShadow = sombraAtiva && (m.material === matPintura);
     });
-    for (const l of luzesDinamicas) l.visible = pbrAtivo;
     p71.farois(faroisLigados);
+    sincronizarGlows();
   };
 
   p71.farois = on => {
     faroisLigados = !!on;
-    faroisOrig(usandoPbr && faroisLigados);
-    fachoMat.opacity = (!usandoPbr && faroisLigados) ? 0.55 : 0;
+    faroisOrig(faroisLigados);
+    fachoMat.opacity = faroisLigados ? 0.55 : 0;
+    sincronizarGlows();
   };
-  p71.luzes = (t, modo) => {
-    luzesOrig(t, modo);
-    if (!usandoPbr) {
-      for (const l of luzesDinamicas) l.visible = false;
-    }
-  };
+  if (freioOrig) p71.freio = on => { freioOrig(on); sincronizarGlows(); };
+  if (reOrig) p71.re = on => { reOrig(on); sincronizarGlows(); };
+  if (setaOrig) p71.seta = (lado, on) => { setaOrig(lado, on); sincronizarGlows(); };
+  p71.luzes = (t, modo) => { luzesOrig(t, modo); sincronizarGlows(); };
 
   p71.definirModo(modoCompleto, modoCompleto);
+  p71.farois(false);
+  p71.freio?.(false);
+  p71.re?.(false);
+  p71.luzes(0, 'off');
+  sincronizarGlows();
   return p71;
 }
 
@@ -964,6 +1067,20 @@ export async function iniciarJogo() {
   const elBarra = $('barra-carga');
   const elTextoCarga = $('texto-carga');
   const elPrompt = $('prompt-acao');
+  let _ultPromptTxt = null;
+  function setPrompt(txt) {
+    const t = txt || '';
+    if (_ultPromptTxt === t) return;
+    _ultPromptTxt = t;
+    if (t) {
+      elPrompt.textContent = t;
+      elPrompt.classList.remove('oculto');
+      document.body.classList.add('prompt-visivel');
+    } else {
+      elPrompt.classList.add('oculto');
+      document.body.classList.remove('prompt-visivel');
+    }
+  }
   const elVel = $('velocimetro');
   const elVelNum = $('vel-num');
   const elMarcha = $('vel-marcha');
@@ -984,7 +1101,8 @@ export async function iniciarJogo() {
   const mmCtx = elMinimap.getContext('2d');
 
   const som = new SomJogo();
-  const desbloquearSom = () => som.desbloquear();
+  const motorAudioIA = new MotorAudioEspacial();
+  const desbloquearSom = () => { som.desbloquear(); motorAudioIA.desbloquear(); };
   addEventListener('pointerdown', desbloquearSom, { passive: true });
   addEventListener('keydown', desbloquearSom, { passive: true });
 
@@ -1002,10 +1120,14 @@ export async function iniciarJogo() {
   let ehChuva = Q.has('chuva');
   if (Q.has('touch')) document.body.classList.add('modo-touch');
 
+  const ehDispositivoLeve = Q.has('touch')
+    || (matchMedia?.('(pointer: coarse)').matches ?? false)
+    || Math.min(innerWidth, innerHeight) <= 820
+    || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
   const qParam = (Q.get('qualidade') || Q.get('qual') || '').toLowerCase();
   let qSalva = '';
   try { qSalva = localStorage.getItem('hryz_qualidade_v3') || ''; } catch (_) {}
-  let qualAtual = QUALIDADES[qParam] || QUALIDADES[qSalva] || QUALIDADES.medio;
+  let qualAtual = QUALIDADES[qParam] || QUALIDADES[qSalva] || (ehDispositivoLeve ? QUALIDADES.leve : QUALIDADES.medio);
 
   const renderer = new THREE.WebGLRenderer({
     antialias: qualAtual.id !== 'leve' && devicePixelRatio < 2,
@@ -1180,6 +1302,7 @@ export async function iniciarJogo() {
       const g = await glbLoader.loadAsync(`${BASE_BIB}/veiculos/${f.arq}.glb`);
       const o = g.scene;
       o.scale.setScalar(ESCALA_VEICULO);
+      mesclarEstaticos(o);
       converterParaLambert(o);
       o.traverse(m => {
         if (m.isMesh) {
@@ -1225,23 +1348,70 @@ export async function iniciarJogo() {
     { id: 'rolo', nome: 'Rolo Compactador',      criar: () => Rolo.criar(),         x: 208, z: 4,   ry: Math.PI, acel: 5, velMax: 6, velRe: 5, raio: 2.6, camDist: 9, camAlt: 3.8, capoY: 2.85, capoZ: -0.8, maquina: true },
     { id: 'basculante', nome: 'Caminhão Basculante', criar: () => Basculante.criar(), x: 148, z: 3, ry: Math.PI / 2, acel: 13, velMax: 24, velRe: 9, raio: 3.6, camDist: 12, camAlt: 4.6, capoY: 2.75, capoZ: 3.3, maquina: true },
   ];
+  const _boxVeh = new THREE.Box3(), _szVeh = new THREE.Vector3();
+  const _physToStd = new Map();
   for (const f of frotaCanal) {
     try {
       const api = f.criar(), o = api.grupo;
+      o.traverse(m => {
+        if (!m.isMesh || !m.material || Array.isArray(m.material)) return;
+        const mat = m.material;
+        if (mat.isMeshPhysicalMaterial && !Object.hasOwn(mat, 'onBeforeCompile')) {
+          let std = _physToStd.get(mat.uuid);
+          if (!std) {
+            std = new THREE.MeshStandardMaterial({
+              color: mat.color ? mat.color.clone() : 0xffffff,
+              map: mat.map || null,
+              emissive: mat.emissive ? mat.emissive.clone() : 0x000000,
+              emissiveIntensity: mat.emissiveIntensity ?? 1,
+              roughness: mat.roughness ?? 0.5,
+              metalness: mat.metalness ?? 0,
+              transparent: !!mat.transparent,
+              opacity: mat.opacity ?? 1,
+              side: mat.side ?? THREE.FrontSide,
+              depthWrite: mat.depthWrite !== false,
+              vertexColors: !!mat.vertexColors,
+            });
+            _physToStd.set(mat.uuid, std);
+          }
+          m.material = std;
+        }
+      });
       const mes = mesclarEstaticos(o); console.debug?.(`${f.nome}: ${mes.antes} → ${mes.depois} malhas paradas`);
       const luzesRemover = [];
+      const candSombra = [];
+      o.updateMatrixWorld(true);
       o.traverse(m => {
         if (m.isLight) { luzesRemover.push(m); return; }
         if (!m.isMesh) return;
-        m.castShadow = qualAtual.sombraPrincipal && projetaSombra(m); m.receiveShadow = true;
+        m.userData._sombraVeh = false;
+        m.castShadow = false;
+        m.receiveShadow = true;
         const mat = m.material;
-        // versão leve (Lambert) só para o que não acende: lâmpadas, faróis e giroflex mantêm o material emissivo do modelo
-        if (mat && !Array.isArray(mat) && mat.isMeshStandardMaterial && !(mat.emissive && mat.emissive.getHex() !== 0)) {
-          m.userData.matPbr = mat;
-          m.userData.matLeve = new THREE.MeshLambertMaterial({ color: mat.color.clone(), map: mat.map || null, transparent: mat.transparent, opacity: mat.opacity, side: mat.side, depthWrite: mat.depthWrite });
-          if (!qualAtual.pbr) m.material = m.userData.matLeve;
+        if (mat && !Array.isArray(mat)) {
+          if (mat.isMeshBasicMaterial && mat.transparent && (mat.opacity ?? 1) <= 0.01) {
+            m.visible = false;
+          }
+          const ehOpaca = !mat.transparent && !mat.isMeshBasicMaterial && !(mat.emissive && mat.emissive.getHex() !== 0);
+          if (ehOpaca && projetaSombra(m)) {
+            _boxVeh.setFromObject(m);
+            const diag = _boxVeh.isEmpty() ? 0 : _boxVeh.getSize(_szVeh).length();
+            if (diag >= 1.1) candSombra.push({ m, diag });
+          }
+          // versão leve (Lambert) só para o que não acende: lâmpadas, faróis e giroflex mantêm o material emissivo do modelo
+          if (mat.isMeshStandardMaterial && !(mat.emissive && mat.emissive.getHex() !== 0)) {
+            m.userData.matPbr = mat;
+            m.userData.matLeve = new THREE.MeshLambertMaterial({ color: mat.color.clone(), vertexColors: !!mat.vertexColors, map: mat.map || null, transparent: mat.transparent, opacity: mat.opacity, side: mat.side, depthWrite: mat.depthWrite });
+            if (!qualAtual.pbr) m.material = m.userData.matLeve;
+          }
         }
       });
+      candSombra.sort((a, b) => b.diag - a.diag);
+      for (let si = 0; si < Math.min(2, candSombra.length); si++) {
+        const cm = candSombra[si].m;
+        cm.userData._sombraVeh = true;
+        cm.castShadow = !!qualAtual.sombraPrincipal;
+      }
       luzesRemover.forEach(l => l.parent.remove(l));
       if (api.luzes) api.luzes(0, 'off');
       o.position.set(f.x, 0, f.z);
@@ -1261,6 +1431,7 @@ export async function iniciarJogo() {
   // canteiro de obras (terreno cercado ao norte, com o operador)
   let canteiro = null;
   try { canteiro = await construirCanteiro({ scene, colisores: cidade.colisores, base: BASE_BIB }); } catch (e) { console.warn('canteiro', e); }
+  cidade.reindexarColisores();
   let terreno = null;
   if (canteiro) {                                                                  // o chão de dentro do tapume vira terreno cavável
     canteiro.chao.visible = false;
@@ -1510,6 +1681,7 @@ export async function iniciarJogo() {
 
   // ---- Vida do jogador: desmaiou → acorda no hospital
   let travado = false;
+  let interiores = null, npcsIA = null;
   const vida = new VidaJogador({ aoMorrer: motivo => {
     sairMira(); armas.gatilho(false); armas.equipar(null);
     if (jogador.veiculo) sairSemAnimar();
@@ -1518,6 +1690,7 @@ export async function iniciarJogo() {
     setTimeout(() => comFade(() => {
       persAtual.inst.obj.rotation.x = 0; travado = false; vida.reviver();
       if (loja.dentro) { loja.dentro = false; loja.grupo.visible = false; }
+      interiores?.sairForcado(); npcsIA?.aoMudarLocal('cidade');
       irPara({ x: 150, z: 100.6, ry: Math.PI }, null);
       mostrarToast('Você acordou no Hospital Hryz. Cuidado lá fora!');
     }), 2600);
@@ -1549,6 +1722,7 @@ export async function iniciarJogo() {
     reviver: () => {
       persAtual.inst.obj.rotation.x = 0; travado = false; sairMira(); armas.gatilho(false);
       if (loja.dentro) { loja.dentro = false; loja.grupo.visible = false; }
+      interiores?.sairForcado(); npcsIA?.aoMudarLocal('cidade');
       const v = jogador.veiculo;
       if (v) {
         v.sirene = false; $('btn-sirene').classList.remove('ativo');
@@ -1569,12 +1743,65 @@ export async function iniciarJogo() {
     jogador: () => jogador, noVeiculo: () => !!jogador.veiculo, toast: m => mostrarToast(m),
     pers: () => (usandoPersLeve ? null : persAtual.inst),
     garantirCompleto: async () => { if (usandoPersLeve) await carregarPersonagem(persIdx); },
-    entrar: (pos, plat) => comFade(() => { sairMira(); irPara(pos, plat); }),
-    sair: pos => comFade(() => irPara(pos, null)),
-    travar: v => { travado = v; if (v) { armas.gatilho(false); elPrompt.classList.add('oculto'); } snapCam = true; },
+    entrar: (pos, plat) => comFade(() => { sairMira(); irPara(pos, plat); sincronizarModoInterior(true); }),
+    sair: pos => comFade(() => { irPara(pos, null); sincronizarModoInterior(false); }),
+    travar: v => { travado = v; if (v) { armas.gatilho(false); setPrompt(''); } snapCam = true; },
     posicionar: pos => irPara(pos, jogador.plataforma),
   } });
-  try { await missao.carregar(); await loja.carregar(); } catch (e) { console.warn('missão/loja não carregaram', e); }
+
+  // ---- Interiores Exploráveis (Delegacia Central, Escola, Hospital) + NPCs Gemini 4 Live
+  interiores = new GerenciadorInteriores({
+    scene,
+    jogo: {
+      jogador: () => jogador,
+      noVeiculo: () => !!jogador.veiculo,
+      toast: m => mostrarToast(m),
+      garantirCompleto: async () => { if (usandoPersLeve) await carregarPersonagem(persIdx); },
+      entrar: (pos, plat, id) => comFade(() => {
+        sairMira();
+        irPara(pos, plat);
+        sincronizarModoInterior(true);
+        npcsIA.aoMudarLocal(id);
+        mostrarToast(
+          id === 'delegacia'
+            ? '👮 Delegacia Central · aproxime-se até 10 m para ouvir o debate e decidir planos'
+            : id === 'escola'
+              ? '🏫 Escola Hryz · converse com Prof. Henrique (Reforço) e escreva na folha da Prova de Física'
+              : '🏥 Hospital Hryz · converse com Dr. Gabriel, examine a maca [E] ou faça check-up ❤️'
+        );
+      }),
+      sair: pos => comFade(() => {
+        irPara(pos, null);
+        sincronizarModoInterior(false);
+        npcsIA.aoMudarLocal('cidade');
+      }),
+      aoMudarLocal: local => npcsIA.aoMudarLocal(local),
+      abrirQuadroCasos: () => npcsIA.abrirPainelCasos(),
+      abrirProvaFisica: () => npcsIA?.escolaFisica?.abrirFolhaProva(),
+      iniciarReforcoFisica: () => npcsIA?.escolaFisica?.iniciarReforco(),
+      abrirMateriaEscola: matId => npcsIA?.escolaMaterias?.abrirDesafio(matId),
+      abrirPlantaoHospital: () => npcsIA?.hospitalPlantao?.abrirPainel(),
+      iniciarConsultaHospital: () => npcsIA?.hospitalPlantao?.iniciarConsulta(),
+    },
+  });
+  npcsIA = new GerenciadorNpcsIA({
+    scene,
+    base: BASE_BIB,
+    interiores,
+    motorAudio: motorAudioIA,
+    toast: m => mostrarToast(m),
+    abrirConfig: () => abrirConfigIA(),
+    curarJogador: () => vida.curar(100),
+    darPontos: pts => { score += pts; elScore.textContent = `${score} pts`; salvarProgresso(); },
+  });
+  try {
+    await interiores.carregar();
+    interiores.atualizarQuadroCrimes(npcsIA.casos, npcsIA.casoAtivoId);
+    interiores.atualizarLousaEscola(npcsIA.escolaFisica.obterTemaAtual(), npcsIA.escolaFisica.estadoSalvo, npcsIA.escolaMaterias.statusLousa());
+    interiores.atualizarMonitorHospital(npcsIA.hospitalPlantao.obterCasoAtivo(), npcsIA.hospitalPlantao.estadoSalvo);
+  } catch (e) { console.warn('interiores não carregaram', e); }
+  npcsIA.carregar().catch(e => console.warn('npcsIA não carregaram', e));
+
   armas.aoDisparoSniper = d => balacam.disparar(d);
   armas.aoAtirar = (ponto, id, obj) => { missao.aoTiroComum(ponto, id); danoPorTiro(obj, ponto, id); };
 
@@ -1721,7 +1948,7 @@ export async function iniciarJogo() {
     }
     const iFase = fases.obterInteracao(jx, jz);
     if (iFase) return iFase;
-    return loja.interacao() || missao.interacao() || interacaoFoguete();
+    return interiores.interacao() || loja.interacao() || missao.interacao() || interacaoFoguete();
   }
   function interacaoFoguete() {
     if (jogador.veiculo || lua.cineAtiva || !lua.perto(jogador.x, jogador.z, lua.ativa)) return null;
@@ -2009,7 +2236,9 @@ export async function iniciarJogo() {
     let nx = Math.max(-90, Math.min(640, x));
     let nz = Math.max(-220, Math.min(680, z));
     let bateu = false;
-    for (const b of cidade.colisores) {
+    const candidatos = cidade.consultarColisores(nx, nz, raio + 1.5);
+    for (let i = 0; i < candidatos.length; i++) {
+      const b = candidatos[i];
       if (b.maxY !== undefined && b.maxY <= y + 0.3) continue;                    // por cima do telhado (super pulo): não bate
       const cx = Math.max(b.minX, Math.min(nx, b.maxX));
       const cz = Math.max(b.minZ, Math.min(nz, b.maxZ));
@@ -2037,7 +2266,11 @@ export async function iniciarJogo() {
   // chão com telhados: o topo mais alto dos prédios sob (x, z) que esteja abaixo de `y` (o Kael pousa e anda nos telhados)
   function telhado(x, z, y) {
     let h = -1e9;
-    for (const b of cidade.colisores) if (b.maxY !== undefined && b.maxY > 2.5 && b.maxY <= y + 0.3 && x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ && b.maxY > h) h = b.maxY;
+    const candidatos = cidade.consultarColisores(x, z, 2.0);
+    for (let i = 0; i < candidatos.length; i++) {
+      const b = candidatos[i];
+      if (b.maxY !== undefined && b.maxY > 2.5 && b.maxY <= y + 0.3 && x > b.minX && x < b.maxX && z > b.minZ && z < b.maxZ && b.maxY > h) h = b.maxY;
+    }
     return h;
   }
   function chaoComTelhado(x, z, y) { return Math.max(alturaChao(x, z) ?? CALCADA, telhado(x, z, y)); }
@@ -2374,6 +2607,8 @@ export async function iniciarJogo() {
     sairMira(); jogador.plataforma = null;
     if (lua.ativa && !lua.cineAtiva) ambienteLua(false);
     if (loja.dentro) { loja.dentro = false; loja.grupo.visible = false; }
+    interiores.sairForcado();
+    npcsIA.aoMudarLocal('cidade');
     if (jogador.veiculo) {
       const v = jogador.veiculo;
       v.x = pt.x; v.z = pt.z; v.ry = pt.ang; v.vel = 0; v.steer = 0;
@@ -2390,6 +2625,51 @@ export async function iniciarJogo() {
       garantirTrex(true);
     } else {
       mostrarToast(`Teleportado para: ${pt.nome}`);
+    }
+  }
+
+  let _modoInteriorAtivo = false;
+  function sincronizarModoInterior(emInt, forcar = false) {
+    const ativo = !!emInt;
+    if (!forcar && ativo === _modoInteriorAtivo) return;
+    _modoInteriorAtivo = ativo;
+    cidade.mundo.visible = !ativo;
+    if (canteiro?.grupo) canteiro.grupo.visible = !ativo;
+    ceu.mesh.visible = !ativo;
+    rainLines.visible = !ativo && ehChuva;
+    lua.definirPadVisivel(!ativo);
+    vidaCao?.definirVisivel(!ativo);
+    interiores?.definirExternosVisiveis(!ativo);
+    loja?.definirFachadaVisivel(!ativo);
+    missao?.definirVisivelExterno(!ativo);
+    fases?.definirVisivel(!ativo);
+    if (ativo) cpGrupo.visible = false;
+    if (ativo && trexState.carregado && trexState.inst?.grupo) trexState.inst.grupo.visible = false;
+    if (ativo) {
+      for (const v of veiculos) v.obj.visible = false;
+    }
+    const sombPers = ativo ? false : qualAtual.sombraDetalhe;
+    for (const entry of cachePers.values()) {
+      entry.inst.obj.traverse(m => { if (m.isMesh) m.castShadow = sombPers; });
+    }
+    if (ativo) {
+      if (scene.background?.isColor) scene.background.setHex(0x0f172a);
+      else scene.background = new THREE.Color(0x0f172a);
+      if (scene.fog?.isFog) {
+        scene.fog.color.setHex(0x0f172a);
+        scene.fog.near = 250;
+        scene.fog.far = 520;
+      }
+      hemi.color.setHex(0xfff4e0);
+      hemi.groundColor.setHex(0x475569);
+      hemi.intensity = 1.45;
+      sun.color.setHex(0xfff1d6);
+      sun.intensity = 1.15;
+      fillSun.color.setHex(0xcbd5e1);
+      fillSun.intensity = 0.45;
+    } else {
+      aplicarClima();
+      snapSombra = true;
     }
   }
 
@@ -2426,7 +2706,7 @@ export async function iniciarJogo() {
       if (!v.ehPolicia) {
         v.obj.traverse(m => {
           if (m.isMesh) {
-            m.castShadow = q.sombraPrincipal && projetaSombra(m);
+            m.castShadow = q.sombraPrincipal && (m.userData._sombraVeh !== undefined ? m.userData._sombraVeh : projetaSombra(m));
             if (m.userData.matPbr && m.userData.matLeve) {
               m.material = q.pbr ? m.userData.matPbr : m.userData.matLeve;
             }
@@ -2440,7 +2720,9 @@ export async function iniciarJogo() {
 
     rainGeo.setDrawRange(0, Math.min(RAIN_N, q.rainN) * 2);
     cidade.aplicarQualidade(q);
+    lua.aplicarQualidade(q);
     aplicarClima();
+    if (_modoInteriorAtivo) sincronizarModoInterior(true, true);
 
     const btnQ = $('btn-qualidade');
     if (btnQ) btnQ.textContent = `⚡ ${q.rotulo}`;
@@ -2561,6 +2843,21 @@ export async function iniciarJogo() {
   }
 
   addEventListener('keydown', e => {
+    const ae = document.activeElement;
+    const emCampoTexto = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable));
+    const modalConfigAberto = !$('modal-config-ia')?.classList.contains('oculto');
+    const modalProvaAberto = !$('modal-prova-fisica')?.classList.contains('oculto');
+    const modalDesafioAberto = !$('modal-desafio-escola')?.classList.contains('oculto');
+    if (emCampoTexto || modalConfigAberto || modalProvaAberto || modalDesafioAberto) {
+      if (e.code === 'Escape') {
+        if (emCampoTexto) ae.blur();
+        if (ae?.id === 'ia-chat-input') npcsIA?.definirChatExpandido?.(false);
+        if (modalConfigAberto) fecharConfigIA();
+        if (modalProvaAberto) npcsIA?.escolaFisica?.fecharFolhaProva();
+        if (modalDesafioAberto) npcsIA?.escolaMaterias?.fecharDesafio();
+      }
+      return;
+    }
     const code = e.code;
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'AltLeft', 'AltRight', 'Tab'].includes(code)) e.preventDefault();
     if (!teclas.has(code)) {
@@ -2577,6 +2874,7 @@ export async function iniciarJogo() {
         else if (code === 'KeyM') {
           som.mudo = !som.mudo;
           marte.som.mudo = som.mudo; if (supMarte?.elVideoPouso) supMarte.elVideoPouso.muted = som.mudo;
+          motorAudioIA.definirMudo(som.mudo);
           $('btn-som').textContent = som.mudo ? '🔇' : '🔊';
           mostrarToast(som.mudo ? 'Som silenciado' : 'Som ligado');
         }
@@ -2628,12 +2926,21 @@ export async function iniciarJogo() {
       else if (code === 'KeyM') {
         som.mudo = !som.mudo;
         marte.som.mudo = som.mudo; if (supMarte?.elVideoPouso) supMarte.elVideoPouso.muted = som.mudo;
+        motorAudioIA.definirMudo(som.mudo);
         $('btn-som').textContent = som.mudo ? '🔇' : '🔊';
         mostrarToast(som.mudo ? 'Som silenciado' : 'Som ligado');
       }
+      else if (code === 'KeyK') npcsIA.alternarMicrofone();
       else if (code === 'KeyH') $('modal-ajuda').classList.toggle('oculto');
       else if (code === 'Tab') alternarMapa();
-      else if (code === 'Escape' && mapaAberto) fecharMapa();
+      else if (code === 'Escape') {
+        if (mapaAberto) fecharMapa();
+        else if (npcsIA?._chatExpandido) npcsIA.definirChatExpandido(false);
+        else if (npcsIA?._painelCasosAberto) { npcsIA._painelCasosAberto = false; npcsIA._renderPainelCasos(); }
+        else if (npcsIA?.escolaFisica?._painelAberto) npcsIA.escolaFisica.fecharPainel();
+        else if (npcsIA?.hospitalPlantao?._painelAberto) npcsIA.hospitalPlantao.fecharPainel();
+        else if ($('hud-dir')?.classList.contains('expandido')) $('hud-dir').classList.remove('expandido');
+      }
     }
     teclas.add(code);
   });
@@ -2713,9 +3020,162 @@ export async function iniciarJogo() {
     jogador.veiculo.sirene = !jogador.veiculo.sirene;
     $('btn-sirene').classList.toggle('ativo', jogador.veiculo.sirene);
   };
-  $('btn-som').onclick = () => { som.mudo = !som.mudo; $('btn-som').textContent = som.mudo ? '🔇' : '🔊'; };
+  $('btn-som').onclick = () => {
+    som.mudo = !som.mudo;
+    marte.som.mudo = som.mudo;
+    motorAudioIA.definirMudo(som.mudo);
+    $('btn-som').textContent = som.mudo ? '🔇' : '🔊';
+  };
   $('btn-ajuda').onclick = () => $('modal-ajuda').classList.toggle('oculto');
   $('fechar-ajuda').onclick = () => $('modal-ajuda').classList.add('oculto');
+
+  $('btn-hud-mais')?.addEventListener('click', e => {
+    e.stopPropagation();
+    $('hud-dir')?.classList.toggle('expandido');
+  });
+  document.querySelectorAll('#hud-dir .hud-sec').forEach(btn => {
+    btn.addEventListener('click', () => $('hud-dir')?.classList.remove('expandido'));
+  });
+  document.querySelector('#hud-fase .fase-topo')?.addEventListener('click', () => {
+    $('hud-fase')?.classList.toggle('compacto');
+  });
+  if (innerWidth <= 900 || innerHeight <= 540 || document.body.classList.contains('modo-touch') || matchMedia('(pointer: coarse)').matches) {
+    $('hud-fase')?.classList.add('compacto');
+  }
+
+  // ---- Engrenagem de Configurações (⚙️ Gemini 4 Live API)
+  const elModalCfg = $('modal-config-ia');
+  const elCfgKey = $('cfg-gemini-key');
+  const elCfgModel = $('cfg-gemini-model');
+  const elCfgModelCustom = $('cfg-gemini-model-custom');
+  const elCfgVol = $('cfg-ia-vol');
+  const elCfgVolTxt = $('cfg-ia-vol-txt');
+  const elCfgMic = $('cfg-ia-mic');
+  const elCfgDebate = $('cfg-ia-debate');
+  const elCfgFallback = $('cfg-ia-fallback');
+  const elCfgStatus = $('cfg-ia-status');
+  const elCfgBadge = $('cfg-key-badge');
+  const elBtnConfigIA = $('btn-config-ia');
+  const elSalaConfigIA = $('sala-config-ia');
+
+  function atualizarIndicadorChaveIA() {
+    const ok = ConfigIA.temChave();
+    const cfg = ConfigIA.obter();
+    elBtnConfigIA?.classList.toggle('chave-ok', ok);
+    if (elSalaConfigIA) elSalaConfigIA.textContent = ok ? '⚙️ IA ✓' : '⚙️ IA';
+    if (elCfgBadge) {
+      elCfgBadge.textContent = ok ? 'Configurada ✓' : 'Não configurada';
+      elCfgBadge.style.color = ok ? '#4ade80' : '#fbbf24';
+    }
+    const elModTag = $('ia-modelo-tag');
+    if (elModTag) elModTag.textContent = cfg.modelo;
+  }
+
+  function definirStatusCfg(msg, tipo = '') {
+    if (!elCfgStatus) return;
+    elCfgStatus.textContent = msg;
+    elCfgStatus.className = tipo;
+  }
+
+  function preencherModalCfg() {
+    const cfg = ConfigIA.obter();
+    if (elCfgKey) elCfgKey.value = cfg.apiKey || '';
+    const opcoes = ['gemini-4-live', 'gemini-3.8-live', 'gemini-2.5-flash-native-audio-latest'];
+    if (opcoes.includes(cfg.modelo)) {
+      if (elCfgModel) elCfgModel.value = cfg.modelo;
+      elCfgModelCustom?.classList.add('oculto');
+    } else {
+      if (elCfgModel) elCfgModel.value = 'custom';
+      if (elCfgModelCustom) {
+        elCfgModelCustom.value = cfg.modelo;
+        elCfgModelCustom.classList.remove('oculto');
+      }
+    }
+    const pctVol = Math.round((cfg.volumeMestre ?? 1) * 100);
+    if (elCfgVol) elCfgVol.value = String(pctVol);
+    if (elCfgVolTxt) elCfgVolTxt.textContent = `${pctVol}%`;
+    if (elCfgMic) elCfgMic.value = cfg.modoMic || 'toggle';
+    if (elCfgDebate) elCfgDebate.checked = cfg.debateAuto !== false;
+    if (elCfgFallback) elCfgFallback.checked = cfg.vozFallback !== false;
+    atualizarIndicadorChaveIA();
+  }
+
+  function obterModeloSelecionado() {
+    if (elCfgModel?.value === 'custom') {
+      return (elCfgModelCustom?.value || '').trim() || 'gemini-4-live';
+    }
+    return elCfgModel?.value || 'gemini-4-live';
+  }
+
+  function abrirConfigIA() {
+    teclas.clear();
+    preencherModalCfg();
+    definirStatusCfg(ConfigIA.temChave()
+      ? 'Chave ativa no navegador. Você pode testar ou atualizar abaixo.'
+      : 'Cole sua chave do Google AI Studio para ativar voz ao vivo com Gemini 4 Live.');
+    elModalCfg?.classList.remove('oculto');
+  }
+
+  function fecharConfigIA() {
+    elModalCfg?.classList.add('oculto');
+    teclas.clear();
+  }
+
+  elBtnConfigIA && (elBtnConfigIA.onclick = abrirConfigIA);
+  elSalaConfigIA && (elSalaConfigIA.onclick = abrirConfigIA);
+  $('cfg-ia-fechar') && ($('cfg-ia-fechar').onclick = fecharConfigIA);
+  elModalCfg?.addEventListener('click', e => { if (e.target === elModalCfg) fecharConfigIA(); });
+
+  elCfgModel?.addEventListener('change', () => {
+    elCfgModelCustom?.classList.toggle('oculto', elCfgModel.value !== 'custom');
+  });
+  elCfgVol?.addEventListener('input', () => {
+    if (elCfgVolTxt) elCfgVolTxt.textContent = `${elCfgVol.value}%`;
+  });
+  $('cfg-key-vis')?.addEventListener('click', () => {
+    if (!elCfgKey) return;
+    elCfgKey.type = elCfgKey.type === 'password' ? 'text' : 'password';
+  });
+
+  $('cfg-ia-salvar')?.addEventListener('click', () => {
+    motorAudioIA.desbloquear();
+    const salvo = ConfigIA.salvar({
+      apiKey: elCfgKey?.value || '',
+      modelo: obterModeloSelecionado(),
+      volumeMestre: Number(elCfgVol?.value ?? 100) / 100,
+      modoMic: elCfgMic?.value || 'toggle',
+      debateAuto: !!elCfgDebate?.checked,
+      vozFallback: !!elCfgFallback?.checked,
+    });
+    atualizarIndicadorChaveIA();
+    definirStatusCfg(
+      salvo.apiKey ? `Configurações salvas! Modelo: ${salvo.modelo}.` : 'Preferências salvas (sem chave API).',
+      salvo.apiKey ? 'ok' : ''
+    );
+    mostrarToast(salvo.apiKey ? '⚙️ Chave Gemini 4 Live salva!' : '⚙️ Configurações de IA salvas');
+  });
+
+  $('cfg-ia-limpar')?.addEventListener('click', () => {
+    if (elCfgKey) elCfgKey.value = '';
+    ConfigIA.salvar({ apiKey: '' });
+    atualizarIndicadorChaveIA();
+    definirStatusCfg('Chave removida do navegador.', '');
+    mostrarToast('🗑️ Chave da API removida');
+  });
+
+  $('cfg-ia-testar')?.addEventListener('click', async () => {
+    const chave = (elCfgKey?.value || '').trim();
+    const mod = obterModeloSelecionado();
+    definirStatusCfg(`⏳ Testando conexão em tempo real com ${mod}…`, '');
+    const res = await testarConexaoGeminiLive(chave, mod);
+    if (res.ok) {
+      definirStatusCfg(`✅ Conectado ao ${res.modelo} em ${res.ms} ms! Clique em Salvar para aplicar.`, 'ok');
+    } else {
+      definirStatusCfg(`❌ ${res.erro}`, 'err');
+    }
+  });
+
+  atualizarIndicadorChaveIA();
 
   const selTp = $('select-teleporte');
   for (const pt of PONTOS_TELEPORTE) {
@@ -2881,6 +3341,7 @@ export async function iniciarJogo() {
     const [tx, tz] = toMM(trexState.x, trexState.z);                                // T. rex
     iconeMapa(ctx, tx, tz, '#ef4444', '', 4.5 + Math.sin(performance.now() / 200), W, H, false);
     missao.desenharMinimapa(ctx, toMM, W, H);
+    interiores.desenharMinimapa(ctx, toMM, W, H);
     fases.desenharMinimapa(ctx, toMM, W, H);
     if (!missaoEmCurso()) {                                                          // checkpoint ativo, preso na borda quando longe
       const cp = CHECKPOINTS[cpIdx], [cx, cz] = toMM(cp.x, cp.z);
@@ -3241,6 +3702,16 @@ export async function iniciarJogo() {
   function entrarSala() {
     sairMira(); jogador.plataforma = null; travado = false; persAtual.inst.obj.rotation.x = 0;
     if (loja.dentro) { loja.dentro = false; loja.grupo.visible = false; }
+    interiores.sairForcado();
+    npcsIA.aoMudarLocal('cidade');
+    if (npcsIA.micAtivo) npcsIA.alternarMicrofone(false);
+    $('hud-ia-prox')?.classList.add('oculto');
+    $('hud-delegacia-casos')?.classList.add('oculto');
+    $('hud-escola-fisica')?.classList.add('oculto');
+    $('hud-hospital-plantao')?.classList.add('oculto');
+    npcsIA?.escolaFisica?.fecharFolhaProva();
+    npcsIA?.escolaMaterias?.fecharDesafio();
+    document.body.classList.remove('em-interior');
     marte.encerrar();
     if (supMarte.ativa) ambienteMarteSolo(false);
     if (lua.ativa) ambienteLua(false);
@@ -3254,6 +3725,16 @@ export async function iniciarJogo() {
     aplicarEscolha(sala.escolha);
   }
   function iniciarAbertura() {
+    interiores.sairForcado();
+    npcsIA.aoMudarLocal('cidade');
+    if (npcsIA.micAtivo) npcsIA.alternarMicrofone(false);
+    $('hud-ia-prox')?.classList.add('oculto');
+    $('hud-delegacia-casos')?.classList.add('oculto');
+    $('hud-escola-fisica')?.classList.add('oculto');
+    $('hud-hospital-plantao')?.classList.add('oculto');
+    npcsIA?.escolaFisica?.fecharFolhaProva();
+    npcsIA?.escolaMaterias?.fecharDesafio();
+    document.body.classList.remove('em-interior');
     sairSemAnimar();
     for (const v of veiculos) colocarVeiculo(v, v.vaga.x, v.vaga.z, v.vaga.ry);
     persAtual.inst.obj.visible = false;
@@ -3265,7 +3746,36 @@ export async function iniciarJogo() {
   // ---- Aplicar qualidade + clima inicial & esconder tela de carga
   aplicarQualidade(qualAtual.id, false);
   atualizarHudModo();
+  try { await npcsIA.prontoLocal('cidade'); } catch (_) {}
+  try {
+    if (interiores?.salas) {
+      for (const s of Object.values(interiores.salas)) {
+        if (s?.grupo) renderer.compile(s.grupo, camera, scene);
+      }
+    }
+    if (npcsIA?.npcs) {
+      for (const n of npcsIA.npcs.values()) {
+        if (n?.pers?.obj) {
+          renderer.compile(n.pers.obj, camera, scene);
+          if (n.placa) renderer.compile(n.placa, camera, scene);
+          if (n.sombraContato) renderer.compile(n.sombraContato, camera, scene);
+          break;
+        }
+      }
+    }
+    for (const v of veiculos) {
+      if (v?.obj) renderer.compile(v.obj, camera, scene);
+    }
+    if (canteiro?.grupo) renderer.compile(canteiro.grupo, camera, scene);
+    if (cidade?.mundo) renderer.compile(cidade.mundo, camera, scene);
+    if (cidade.trafego?.[0]?.o) renderer.compile(cidade.trafego[0].o, camera, scene);
+    if (cidade.npcs?.[0]?.p?.obj) renderer.compile(cidade.npcs[0].p.obj, camera, scene);
+  } catch (_) {}
   atualizarProgresso(1, 'Cidade pronta!');
+  setTimeout(() => {
+    try { loja.carregar().catch(() => {}); } catch (_) {}
+    try { missao.carregar().catch(() => {}); } catch (_) {}
+  }, 450);
   setTimeout(() => elTelaCarga.classList.add('oculto'), 220);
   if (Q.has('direto')) {
     modo = 'jogo';
@@ -3286,6 +3796,9 @@ export async function iniciarJogo() {
   let tTotal = 0;
   const vSol = new THREE.Vector3(), vDirL = new THREE.Vector3(), vDirR = new THREE.Vector3(), vDirU = new THREE.Vector3(), vCima = new THREE.Vector3(0, 1, 0), vFoco = new THREE.Vector3();
   const _sphCull = new THREE.Sphere(), _projCull = new THREE.Matrix4(), _frustumLua = new THREE.Frustum();
+  const visibilidade = new SistemaVisibilidade({ larg: 64, alt: 24 });
+  const _vCamTmp = new THREE.Vector3();
+  let _ultKmhVel = -1, _ultMarcha = '', _ultVcVis = null, _ultVcKmh = -1, _ultVcMach = null, _ultVcTag = '', _ultOpSL = '', _ultTouchDest = null, _ultAlvoVis = null;
   let minimapTimer = 1, tMapaG = 0;
   let fpsQuadros = 0;
   let fpsAcum = 0;
@@ -3306,6 +3819,8 @@ export async function iniciarJogo() {
   let pausado = Q.has('pausa');
   function passo(dtFixo = null, semRender = false) {
     const dtReal = dtFixo ?? Math.min(relogio.getDelta(), 0.05);
+    const emInterior = (interiores?.localAtual && interiores.localAtual !== 'cidade') || !!loja?.dentro;
+    sincronizarModoInterior(emInterior);
     // câmera da bala: o mundo anda em câmera lenta (escala) enquanto a câmera segue a bala no tempo real
     const rBala = balacam.ativa ? balacam.atualizar(dtReal) : null;
     const dt = dtReal * (rBala ? rBala.escala : 1);
@@ -3327,7 +3842,12 @@ export async function iniciarJogo() {
 
     // Atualiza luzes da viatura P71 (mesmo quando você está a pé!)
     for (const v of veiculos) {
-      if (v.api?.luzes) v.api.luzes(tTotal, v.sirene || (v.maquina && v === jogador.veiculo) ? 'ligado' : 'off');   // máquina em uso: giroflex âmbar
+      if (!v.api?.luzes) continue;
+      const mLuz = v.sirene || (v.maquina && v === jogador.veiculo) ? 'ligado' : 'off';
+      if (v._ultModoLuz !== mLuz || v.obj.visible) {
+        v._ultModoLuz = mLuz;
+        v.api.luzes(tTotal, mLuz);   // máquina em uso: giroflex âmbar
+      }
     }
 
     const tFrente = (touch.acel ? 1 : 0) - (touch.freio ? 1 : 0) - touch.mz;
@@ -3365,7 +3885,7 @@ export async function iniciarJogo() {
 
     // ---- DESCIDA PELA EXOSFERA DE MARTE (Exosfera -> Nuvens -> Desfiladeiro das Montanhas -> Pouso no Solo)
     if (supMarte.ativa && supMarte.estado === 'descida') {
-      elPrompt.classList.add('oculto');                                            // o aviso da cidade ("Entrar: viatura") não pode ficar na tela
+      setPrompt('');                                            // o aviso da cidade ("Entrar: viatura") não pode ficar na tela
       const dFrente = (teclas.has('KeyW') || teclas.has('ArrowUp') ? 1 : 0) - (teclas.has('KeyS') || teclas.has('ArrowDown') ? 1 : 0) + tFrente;
       const dLado = (teclas.has('KeyD') || teclas.has('ArrowRight') ? 1 : 0) - (teclas.has('KeyA') || teclas.has('ArrowLeft') ? 1 : 0) + tLado;
       const camD = supMarte.atualizarDescida(dt, { frente: dFrente, lado: dLado });
@@ -3385,7 +3905,7 @@ export async function iniciarJogo() {
 
     // ---- CUTSCENE DO DONO (vídeo): troca pelo traje de combate e saída da nave para o solo marciano
     if (supMarte.ativa && supMarte.estado === 'cutscene_traje') {
-      elPrompt.classList.add('oculto');
+      setPrompt('');
       supMarte.atualizarCutsceneTraje(dt);
       return;                                                                         // o vídeo cobre a tela: não desenha a cena 3D (poupa o celular)
     }
@@ -3397,6 +3917,7 @@ export async function iniciarJogo() {
     if (modo === 'sala') cine = atualizarCamSala(dt);
     if (rBala) cine = { foco: rBala.foco, trexAlvo: [jogador.x, jogador.y, jogador.z] };
     const rLoja = loja.atualizar(dtReal, tTotal);
+    interiores.atualizar(dtReal, tTotal);
     if (rLoja) cine = { foco: rLoja.foco, trexAlvo: [1e5, 0, 1e5] };
     const rMis = modo === 'jogo' ? missao.camCena() : null;
     if (rMis) { if (mira.ativa) sairMira(); camera.position.copy(rMis.p); camera.lookAt(rMis.a); const fv = rMis.fov || 46; if (camera.fov !== fv) { camera.fov = fv; camera.updateProjectionMatrix(); } cine = { foco: { x: rMis.a.x, z: rMis.a.z }, trexAlvo: [jogador.x, jogador.y, jogador.z] }; }
@@ -3586,8 +4107,9 @@ export async function iniciarJogo() {
       velAbs = Math.abs(v.vel);
 
       const kmh = Math.round(velAbs * 3.6);
-      elVelNum.textContent = kmh;
-      elMarcha.textContent = v.vel < -0.3 ? 'R' : (kmh < 2 ? 'P' : (kmh < 35 ? '1' : kmh < 70 ? '2' : kmh < 110 ? '3' : kmh < 150 ? '4' : '5'));
+      if (_ultKmhVel !== kmh) { _ultKmhVel = kmh; elVelNum.textContent = kmh; }
+      const marcha = v.vel < -0.3 ? 'R' : (kmh < 2 ? 'P' : (kmh < 35 ? '1' : kmh < 70 ? '2' : kmh < 110 ? '3' : kmh < 150 ? '4' : '5'));
+      if (_ultMarcha !== marcha) { _ultMarcha = marcha; elMarcha.textContent = marcha; }
       if (kmh > maxVelKmh) { maxVelKmh = kmh; elMaxVel.textContent = `${maxVelKmh} km/h`; }
 
       // Auto-alinha câmera atrás do carro ao dirigir sem mexer no mouse
@@ -3596,7 +4118,7 @@ export async function iniciarJogo() {
         const alvoYaw = v.tRe > 0.8 ? v.ry + Math.PI : v.ry;                            // só vira para trás se estiver de ré de verdade (0,8 s seguidos): o quique de uma batida não gira a câmera
         camYaw += anguloDiff(camYaw, alvoYaw) * Math.min(1, dt * (2.6 + 3.2 * clamp01(velAbs / Math.max(1, v.velMax))));
       }
-      elPrompt.classList.add('oculto');
+      setPrompt('');
     } else {
       // ==================== A PÉ ====================
       jogador.rolando = Math.max(0, jogador.rolando - dt);
@@ -3668,7 +4190,7 @@ export async function iniciarJogo() {
           }
           const col = jogador.plataforma ? moverNaPlataforma(nx, nz, 0.38) : resolverColisoes(nx, nz, 0.42, ehKael() ? jogador.y : -1e9);
           const dReal = Math.hypot(col.x - jogador.x, col.z - jogador.z);
-          if (lua.ativa || supMarte.ativa) {
+          if (lua.ativa || supMarte.ativa || jogador.plataforma) {
             jogador.x = col.x;
             jogador.z = col.z;
           } else {
@@ -3765,22 +4287,24 @@ export async function iniciarJogo() {
       // Velocímetro digital + linhas de velocidade do Velocista
       if (elHudVelCiber) {
         const mostrarVc = ehCiber && jogando && velCiberKmh >= 25;
-        elHudVelCiber.classList.toggle('oculto', !mostrarVc);
-        if (mostrarVc) {
+        if (_ultVcVis !== mostrarVc) { _ultVcVis = mostrarVc; elHudVelCiber.classList.toggle('oculto', !mostrarVc); }
+        if (mostrarVc && _ultVcKmh !== velCiberKmh) {
+          _ultVcKmh = velCiberKmh;
           const mach = velCiberKmh >= 1235;
-          elHudVelCiber.classList.toggle('mach', mach);
+          if (_ultVcMach !== mach) { _ultVcMach = mach; elHudVelCiber.classList.toggle('mach', mach); }
           elVcNum.textContent = velCiberKmh.toLocaleString('pt-BR');
-          elVcBarra.style.transform = `scaleX(${Math.min(1, velCiberKmh / 2000).toFixed(3)})`;
-          elVcTag.textContent = velCiberKmh >= 1980
+          elVcBarra.style.transform = `scaleX(${Math.min(1, velCiberKmh / 2000).toFixed(2)})`;
+          const tag = velCiberKmh >= 1980
             ? '🔥 VELOCIDADE MÁXIMA · MACH 1.6'
             : (mach ? `💥 SUPERSÔNICO · MACH ${(velCiberKmh / 1235).toFixed(2)}`
               : (velCiberKmh >= 600 ? '⚡⚡ HIPERVELOCIDADE'
                 : (velCiberKmh >= 200 ? '⚡ SUPER-VELOCIDADE' : '⚡ ACELERANDO')));
+          if (_ultVcTag !== tag) { _ultVcTag = tag; elVcTag.textContent = tag; }
         }
       }
       if (elSpeedLines) {
-        const opSL = (ehCiber && jogando && velCiberKmh > 140) ? Math.min(0.62, ((velCiberKmh - 140) / 1860) * 0.62) : 0;
-        elSpeedLines.style.opacity = opSL.toFixed(3);
+        const opSL = (ehCiber && jogando && velCiberKmh > 140) ? Math.min(0.62, ((velCiberKmh - 140) / 1860) * 0.62).toFixed(2) : '0';
+        if (_ultOpSL !== opSL) { _ultOpSL = opSL; elSpeedLines.style.opacity = opSL; }
       }
 
       if (lua.ativa) lua.atualizarJogador(dt, jogador, movendo, jogador.noChao, 0);
@@ -3799,21 +4323,19 @@ export async function iniciarJogo() {
 
       const inter = jogando ? interacaoAtual() : null;
       const perto = jogando && !inter && !ehCao() ? acharVeiculoPerto() : null;
-      $('touch-entrar')?.classList.toggle('tbtn-destaque', !!perto || !!inter);
-      if (inter) { elPrompt.textContent = inter.texto; elPrompt.classList.remove('oculto'); }
-      else if (perto) {
-        elPrompt.textContent = `[E] Entrar: ${perto.nome}`;
-        elPrompt.classList.remove('oculto');
-      } else {
-        elPrompt.classList.add('oculto');
+      const destEntrar = !!perto || !!inter;
+      if (_ultTouchDest !== destEntrar) {
+        _ultTouchDest = destEntrar;
+        $('touch-entrar')?.classList.toggle('tbtn-destaque', destEntrar);
       }
+      setPrompt(inter ? inter.texto : (perto ? `[E] Entrar: ${perto.nome}` : ''));
     }
 
     if (jogador.veiculo) {
       armas.atualizar(dt, tTotal, null, false);
       jogador.velCiber = 0; jogador.machQuebrado = false;
-      if (elHudVelCiber) elHudVelCiber.classList.add('oculto');
-      if (elSpeedLines) elSpeedLines.style.opacity = '0';
+      if (elHudVelCiber && _ultVcVis !== false) { _ultVcVis = false; elHudVelCiber.classList.add('oculto'); }
+      if (elSpeedLines && _ultOpSL !== '0') { _ultOpSL = '0'; elSpeedLines.style.opacity = '0'; }
     }
     if (supMarte.ativa) {
       const camMarteTerra = supMarte.atualizarExploracao(dt, {
@@ -3831,18 +4353,22 @@ export async function iniciarJogo() {
       }
     }
     atualizarHudArma();
-    missao.atualizar(dt, tTotal);
+    if (!emInterior) missao.atualizar(dt, tTotal);
     balacam.atualizarEfeitos(dt);
     lua.atualizar(dt);
-    efeitos.atualizar(dt); vida.atualizar(dt); terreno?.atualizar(dt); poderes.atualizar(dt);
-    vidaCao.atualizar(dt, tTotal, jogador, ehCao() ? persAtual?.inst : null, camera);
-    for (const v of veiculos) v.atualizarDano?.(dt);
+    efeitos.atualizar(dt); vida.atualizar(dt);
+    if (!emInterior) {
+      terreno?.atualizar(dt); poderes.atualizar(dt);
+      vidaCao.atualizar(dt, tTotal, jogador, ehCao() ? persAtual?.inst : null, camera);
+      for (const v of veiculos) v.atualizarDano?.(dt);
+      fumacaDrift.atualizar(dt);
+      rastroCiber.atualizar(dt);
+    } else {
+      for (const v of veiculos) v.atualizarDano?.(dt);
+    }
 
-    // Atualiza setores visíveis, trânsito, frota distante, T. rex da Selva, fumaça de drift, rastro ciber e NPCs próximos
-    fumacaDrift.atualizar(dt);
-    rastroCiber.atualizar(dt);
-    canteiro?.atualizar(dt, cine ? cine.foco.x : focoX, cine ? cine.foco.z : focoZ);
-    if (!supMarte.ativa) {
+    // Atualiza setores visíveis, trânsito, frota distante e T. rex apenas no exterior
+    if (!emInterior && !supMarte.ativa) {
       if (cine) {
         const fx = cine.foco.x, fz = cine.foco.z;
         cidade.atualizar(dt, tTotal, fx, fz);
@@ -3855,32 +4381,29 @@ export async function iniciarJogo() {
         if (jogando) interagirTransito(dt);
       }
     }
-    const vDist2 = (qualAtual.viewDist + 20) * (qualAtual.viewDist + 20);
-    for (let i = 0; i < veiculos.length; i++) {
-      const v = veiculos[i];
-      if (!!v.apenasMarte !== !!supMarte.ativa) { v.obj.visible = false; continue; }
-      if (v === jogador.veiculo || v.apenasMarte) { v.obj.visible = true; continue; }
-      const dx = v.x - focoX, dz = v.z - focoZ;
-      v.obj.visible = (dx * dx + dz * dz) <= (v.detalhado ? Math.min(vDist2, 170 * 170) : vDist2);   // carros detalhados só até 170 m
-    }
 
     // ---- Som contínuo
     som.atualizar(tTotal, {
       dirigindo: !!jogador.veiculo,
       velAbs,
-      sireneAtiva: missao.sireneProxima(focoX, focoZ) || !!jogador.veiculo?.sirene || veiculos.some(v => v.sirene && Math.hypot(v.x - focoX, v.z - focoZ) < 45),
+      sireneAtiva: !emInterior && (missao.sireneProxima(focoX, focoZ) || !!jogador.veiculo?.sirene || veiculos.some(v => v.sirene && Math.hypot(v.x - focoX, v.z - focoZ) < 45)),
     });
 
     // ---- Checkpoint (exclusivo da fase Explorador / Tour Hryz)
-    cpAnel.rotation.z = tTotal * 1.4;
-    cpFeixe.material.opacity = 0.13 + 0.06 * Math.sin(tTotal * 3.2);
     const cp = CHECKPOINTS[cpIdx];
-    const mostrarCp = jogando && !lua.ativa && !supMarte.ativa && !missaoEmCurso() && !ehCao() && (!fases.ativa || fases.ativa === 'explorador');
-    cpGrupo.visible = mostrarCp;
+    const mostrarCp = jogando && !emInterior && !lua.ativa && !supMarte.ativa && !missaoEmCurso() && !ehCao() && (!fases.ativa || fases.ativa === 'explorador');
+    if (cpGrupo.visible !== mostrarCp) cpGrupo.visible = mostrarCp;
+    if (mostrarCp) {
+      cpAnel.rotation.z = tTotal * 1.4;
+      cpFeixe.material.opacity = 0.13 + 0.06 * Math.sin(tTotal * 3.2);
+    }
     const elAlvoBox = $('hud-alvo-box');
     if (elAlvoBox && !lua.ativa && !supMarte.ativa) {
-      const mostrarAlvo = missaoEmCurso() || mostrarCp;
-      elAlvoBox.style.display = mostrarAlvo ? '' : 'none';
+      const mostrarAlvo = !emInterior && (missaoEmCurso() || mostrarCp);
+      if (_ultAlvoVis !== mostrarAlvo) {
+        _ultAlvoVis = mostrarAlvo;
+        elAlvoBox.style.display = mostrarAlvo ? '' : 'none';
+      }
       if (mostrarCp && hudRot.textContent !== 'Próximo Checkpoint') {
         hudRot.textContent = 'Próximo Checkpoint';
         elAlvoNome.textContent = cp.nome;
@@ -3945,16 +4468,22 @@ export async function iniciarJogo() {
       snapCam = true;
     } else if (camModo === 0) {
       const veic = jogador.veiculo;
+      const pl = jogador.plataforma;
       let d = veic ? Math.max(camDist, veic.camDist) : (ehCao() ? Math.min(camDist, 3.8) : camDist);
       if (veic) d += kvCam * (veic.moto ? 0.9 : 1.7);                                    // afasta um pouco com a velocidade
-      if (jogador.plataforma?.interior) d = Math.min(d, 3.0);                   // dentro da loja a câmera fica perto (paredes)
+      if (pl?.interior) d = Math.min(d, pl.camDistMax ?? 3.4);                   // dentro da sala a câmera fica perto (paredes)
       const h = (veic ? veic.camAlt : (ehCao() ? 1.28 : 1.7)) + Math.sin(camPitch) * d * 0.72;
       const hDist = Math.cos(camPitch) * d;
       const cxCam = focoX - Math.sin(camYaw) * hDist, czCam = focoZ - Math.cos(camYaw) * hDist;
-      const chaoCam = alturaChao(cxCam, czCam) ?? 0;
+      const chaoCam = pl?.interior ? pl.y : (alturaChao(cxCam, czCam) ?? 0);
       posCamDesejada.set(cxCam, Math.max(chaoCam + (ehCao() ? 0.55 : 0.85), focoY + h - 1.1), czCam);
+      if (pl?.interior) {
+        posCamDesejada.x = THREE.MathUtils.clamp(posCamDesejada.x, pl.minX + 0.15, pl.maxX - 0.15);
+        posCamDesejada.z = THREE.MathUtils.clamp(posCamDesejada.z, pl.minZ + 0.15, pl.maxZ - 0.15);
+        posCamDesejada.y = THREE.MathUtils.clamp(posCamDesejada.y, pl.y + 0.85, (pl.teto ?? 3.8) - 0.35);
+      }
       const ombro = armas.ativa && !veic ? 0.62 : 0;                       // armado: câmera sobre o ombro direito
-      if (ombro) posCamDesejada.add(new THREE.Vector3(-Math.cos(camYaw) * ombro, 0, Math.sin(camYaw) * ombro));
+      if (ombro) posCamDesejada.add(_vCamTmp.set(-Math.cos(camYaw) * ombro, 0, Math.sin(camYaw) * ombro));
       if (snapCam) { camera.position.copy(posCamDesejada); snapCam = false; camOffOk = false; }
       else if (veic && ciberKmhCam === 0) {
         // dirigindo: a câmera anda COLADA ao veículo (antes ela ficava 4–6 m para trás em alta velocidade, porque seguia a posição com atraso);
@@ -3974,11 +4503,11 @@ export async function iniciarJogo() {
       }
       alvoCam.set(focoX, focoY + (veic ? 0.5 : 0.1), focoZ);
       if (veic && kvCam > 0.05) { const sg = veic.vel < 0 ? -1 : 1; alvoCam.x += Math.sin(veic.ry) * kvCam * 2.6 * sg; alvoCam.z += Math.cos(veic.ry) * kvCam * 2.6 * sg; }   // olha um pouco à frente na velocidade
-      if (ombro) alvoCam.add(new THREE.Vector3(-Math.cos(camYaw) * ombro + Math.sin(camYaw) * 3, 0.15, Math.sin(camYaw) * ombro + Math.cos(camYaw) * 3));
+      if (ombro) alvoCam.add(_vCamTmp.set(-Math.cos(camYaw) * ombro + Math.sin(camYaw) * 3, 0.15, Math.sin(camYaw) * ombro + Math.cos(camYaw) * 3));
       camera.lookAt(alvoCam);
       camRoll += ((veic ? (veic.steer || 0) * kvCam * 0.3 : 0) - camRoll) * Math.min(1, dt * 4);      // inclina para dentro da curva (esquerda = esterço positivo)
       if (Math.abs(camRoll) > 0.0008) camera.rotateZ(camRoll);
-      if (tremor > 0.005) { camera.position.add(new THREE.Vector3((Math.random() - 0.5) * tremor, (Math.random() - 0.5) * tremor, (Math.random() - 0.5) * tremor)); }
+      if (tremor > 0.005) { camera.position.add(_vCamTmp.set((Math.random() - 0.5) * tremor, (Math.random() - 0.5) * tremor, (Math.random() - 0.5) * tremor)); }
     } else if (camModo === 1) {
       // ---- 1ª pessoa
       snapCam = false; camOffOk = false;
@@ -4017,42 +4546,73 @@ export async function iniciarJogo() {
       camera.lookAt(focoX, focoY - 1, focoZ);
     }
 
-    // ---- Culling exato pela Câmera (Frustum Culling): renderiza SOMENTE o que está no campo de visão!
+    // ---- Culling em 4 Camadas pela Câmera (Frustum + Distância + Tamanho em Tela + Oclusão 2.5D): renderiza SOMENTE o visível!
     let frustumAtivo = null;
-    if (!lua.ativa && !supMarte.ativa) {
-      frustumAtivo = cidade.cullarCamera(camera, focoX, focoZ);
-      if (frustumAtivo) {
-        for (let i = 0; i < veiculos.length; i++) {
-          const v = veiculos[i];
-          if (v === jogador.veiculo || !v.obj.visible) continue;
-          _sphCull.center.set(v.x, 1.5, v.z);
-          _sphCull.radius = Math.max(4.5, (v.raio || 2.5) * 1.8);
-          v.obj.visible = frustumAtivo.intersectsSphere(_sphCull);
-        }
-        if (trexState.carregado && trexState.inst?.grupo?.visible) {
-          _sphCull.center.set(trexState.x, 4.0, trexState.z);
-          _sphCull.radius = 12.0;
-          trexState.inst.grupo.visible = frustumAtivo.intersectsSphere(_sphCull);
-        }
+    if (!emInterior && !lua.ativa && !supMarte.ativa) {
+      visibilidade.atualizar(camera, cidade.oclusores, {
+        ativoOclusao: !mira.ativa && camModo !== 2,
+        maxDistOclusor: 120,
+        maxOclusores: 24,
+      });
+      const camX = camera.position.x, camZ = camera.position.z;
+      const vDist2 = (qualAtual.viewDist + 20) * (qualAtual.viewDist + 20);
+      frustumAtivo = cidade.cullarCamera(camera, focoX, focoZ, visibilidade);
+      lua.cullarPad(visibilidade, camX, camZ, qualAtual.viewDist);
+      vidaCao.cullar(visibilidade, camX, camZ, qualAtual.viewDist);
+      interiores.cullarExternos(visibilidade, camX, camZ, qualAtual.viewDist);
+      loja.cullarFachada(visibilidade, camX, camZ, qualAtual.viewDist);
+      canteiro?.atualizar(dt, camX, camZ, visibilidade, Math.min(165, qualAtual.viewDist));
+
+      for (let i = 0; i < veiculos.length; i++) {
+        const v = veiculos[i];
+        if (v.apenasMarte) { v.obj.visible = false; continue; }
+        if (v === jogador.veiculo) { v.obj.visible = true; continue; }
+        const rVeh = v.moto ? 1.45 : Math.max(2.3, (v.raio || 2.2) * 1.3);
+        const dVehMax = v.moto
+          ? (qualAtual.id === 'leve' ? 24 : (qualAtual.id === 'medio' ? 30 : 58))
+          : (v.detalhado
+              ? (qualAtual.id === 'leve' ? 45 : (qualAtual.id === 'medio' ? 68 : 115))
+              : (qualAtual.viewDist + 16));
+        const minPxVeh = v.moto ? 22 : (v.detalhado ? 14 : 7);
+        v.obj.visible = visibilidade.esferaVisivel(
+          v.x, 1.35, v.z, rVeh, dVehMax * dVehMax, camX, camZ, minPxVeh
+        );
       }
-    } else {
+      if (trexState.carregado && trexState.inst?.grupo) {
+        const dxT = trexState.x - focoX, dzT = trexState.z - focoZ;
+        const maxT = qualAtual.viewDist + 45;
+        trexState.inst.grupo.visible = (dxT * dxT + dzT * dzT) <= maxT * maxT
+          && visibilidade.esferaVisivel(trexState.x, 4.0, trexState.z, 12.0, maxT * maxT, camX, camZ, 4);
+      }
+    } else if (lua.ativa || supMarte.ativa) {
       camera.updateMatrixWorld();
       _projCull.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       _frustumLua.setFromProjectionMatrix(_projCull);
       frustumAtivo = _frustumLua;
+      for (let i = 0; i < veiculos.length; i++) {
+        const v = veiculos[i];
+        if (!!v.apenasMarte !== !!supMarte.ativa) { v.obj.visible = false; continue; }
+        v.obj.visible = v === jogador.veiculo || v.apenasMarte;
+      }
     }
-    if (jogando) {
+
+    if (modo === 'jogo' && !lua.ativa && !supMarte.ativa) {
+      npcsIA.atualizar(dtReal, tTotal, jogador, camera, interiores.localAtual, emInterior ? null : visibilidade);
+    }
+
+    if (jogando && !emInterior) {
       fases.atualizar(dt, {
         jogador,
         velCiberKmh: Math.round((jogador.velCiber || 0) * 3.6),
         trexHp: trexState.hp,
         maxVelKmh,
         frustum: frustumAtivo,
+        vis: !lua.ativa && !supMarte.ativa ? visibilidade : null,
       });
     }
 
     // ---- Sombra dinâmica segue o jogador (somente quando sombras estão ligadas)
-    if (qualAtual.sombras) {
+    if (qualAtual.sombras && !emInterior) {
       // Lua e Marte: sol mais baixo no horizonte gerando sombras dramáticas nas rochas e montanhas!
       const off = supMarte.ativa
         ? vSol.set(-115, 78, -95)
@@ -4067,8 +4627,10 @@ export async function iniciarJogo() {
     }
 
     // ---- Céu acompanha a câmera + Minimapa (em frequência reduzida) + Render
-    ceu.mesh.position.copy(camera.position);
-    ceu.mesh.scale.setScalar(camera.far * 0.92);
+    if (!emInterior) {
+      ceu.mesh.position.copy(camera.position);
+      ceu.mesh.scale.setScalar(camera.far * 0.92);
+    }
 
     if (!supMarte.ativa && !lua.ativa) {
       minimapTimer += dt;
@@ -4084,7 +4646,15 @@ export async function iniciarJogo() {
     const rapido = (jogador.veiculo && Math.abs(jogador.veiculo.vel) > 3) || !jogador.noChao || lua.cineAtiva;
     const algoSeMexe = rapido || velAbs > 0.15 || jogador.rolando > 0 || jogador.golpeando > 0 || !!jogador.veiculo;
     if (!semRender) {
-      if (qualAtual.sombras) { renderer.shadowMap.autoUpdate = false; if ((quadroSombra = (quadroSombra + 1) % (algoSeMexe ? 1 : 4)) === 0 || snapSombra) { renderer.shadowMap.needsUpdate = true; snapSombra = false; } }
+      if (qualAtual.sombras) {
+        renderer.shadowMap.autoUpdate = false;
+        if (emInterior) {
+          renderer.shadowMap.needsUpdate = false;
+        } else if ((quadroSombra = (quadroSombra + 1) % (algoSeMexe ? 1 : 4)) === 0 || snapSombra) {
+          renderer.shadowMap.needsUpdate = true;
+          snapSombra = false;
+        }
+      }
       renderer.render(scene, camera);
     }
     tremor *= Math.max(0, 1 - dt * 6);
@@ -4106,7 +4676,7 @@ export async function iniciarJogo() {
     janelaT += dtq; janelaN++;
     if (janelaT > 2000) {
       const qps = janelaN * 1000 / janelaT; janelaT = 0; janelaN = 0;
-      const teto = Math.min(devicePixelRatio, qualAtual.pixelRatio), piso = Math.min(teto, PISO_PR[qualAtual.id] ?? 0.8);
+      const teto = Math.min(devicePixelRatio, qualAtual.pixelRatio), piso = Math.min(teto, PISO_PR[qualAtual.id] ?? 0.65);
       let novo = prAtual;
       boasSeguidas = qps > 58 ? boasSeguidas + 1 : 0;
       if (qps < 46 && prAtual > piso) { novo = Math.max(piso, prAtual - 0.12); boasSeguidas = -3; }    // depois de descer, espera ~12 s para tentar subir
@@ -4136,7 +4706,8 @@ export async function iniciarJogo() {
       queimados: veiculos.filter(v => v.queimado).map(v => v.id), hp: veiculos.filter(v => v.hp < 100).map(v => [v.id, Math.round(v.hp)]), trex: trexState.hp }),
     danoTrex: n => danoTrex(n),
     veiculo: id => veiculos.find(v => v.id === id),
-    missao, loja, balacam, marte, supMarte, supMarteInfo: () => supMarte.info(), fasesObj: fases, mira: () => ({ ...mira }),
+    missao, loja, interiores, npcsIA, escolaFisica: npcsIA?.escolaFisica, escolaMaterias: npcsIA?.escolaMaterias, hospitalPlantao: npcsIA?.hospitalPlantao, danoJogador: n => vida.dano(n), configIA: ConfigIA, audioIA: motorAudioIA, abrirConfigIA, fecharConfigIA,
+    balacam, marte, supMarte, supMarteInfo: () => supMarte.info(), fasesObj: fases, mira: () => ({ ...mira }),
     persVisivel: () => !!persAtual?.inst?.obj?.visible,
     persAtualId: () => persAtual?.def?.id || null,
     fases: () => fases.estado(),
@@ -4199,6 +4770,20 @@ export async function iniciarJogo() {
       x: trexState.x,
       z: trexState.z,
       visivel: !!trexState.inst?.grupo.visible,
+    }),
+    visibilidade: () => visibilidade.estado(),
+    perf: () => ({
+      fps: fpsAtual,
+      qualidade: qualAtual.id,
+      pr: +prAtual.toFixed(2),
+      emInterior: _modoInteriorAtivo,
+      calls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
+      geometries: renderer.info.memory.geometries,
+      textures: renderer.info.memory.textures,
+      programs: renderer.info.programs?.length || 0,
+      ...cidade.getStats(),
+      vis: visibilidade.estado(),
     }),
     stats: () => ({
       fps: fpsAtual,

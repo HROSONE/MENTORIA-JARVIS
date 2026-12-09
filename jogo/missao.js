@@ -83,6 +83,8 @@ export class Missao {
   }
 
   async carregar() {
+    if (this._promCarga) return this._promCarga;
+    this._promCarga = (async () => {
     const gl = new GLTFLoader(), B = this.base, E = `${B}/personagens/elenco`;
     const [band, refem, pol] = await Promise.all([Personagem.carregar(`${E}/maniaco.glb`), Personagem.carregar(`${E}/mae.glb`), Personagem.carregar(`${E}/npc/policial.glb`).catch(() => Personagem.carregar(`${E}/policial.glb`))]);   // os 5 policiais do cerco usam a versão leve (8 mil triângulos em vez de 79 mil); bandido e refém ficam completos (a bullet cam chega perto)
     this.bandido = band; this.refem = refem; this.policiais = [pol, pol.clonar(), pol.clonar(), pol.clonar(), pol.clonar()];
@@ -133,6 +135,8 @@ export class Missao {
     this.texClarao = texBrilho('rgba(255,220,140,1)');
     this._montarCena();
     this._mostrar(false);
+    })();
+    return this._promCarga;
   }
 
   _criarHeli() {
@@ -158,7 +162,7 @@ export class Missao {
 
   _mostrar(v) {
     this._atoresVisiveis = v;
-    for (const o of [this.bandido.obj, this.refem.obj, ...this.policiais.map(p => p.obj), this.armaBandido, ...this.armasPol, ...(this.viaturas || []), ...this.giros, ...(this.cones || []), ...(this.faixas || []), this.heli, this.holofote]) if (o) o.visible = v;
+    for (const o of [this.bandido.obj, this.refem.obj, ...this.policiais.map(p => p.obj), this.armaBandido, ...this.armasPol, ...(this.viaturas || []), ...(this.giros || []), ...(this.cones || []), ...(this.faixas || []), this.heli, this.holofote]) if (o) o.visible = v;
     for (const p of this.pegaveis) p.g.visible = v && !this.armas.possui.has(p.id);
     this.marcTorre.visible = this.marcAlcapao.visible = v;
   }
@@ -180,6 +184,7 @@ export class Missao {
   }
 
   iniciar(comIntro = true) {
+    if (!this.bandido) return this.carregar().then(() => this.iniciar(comIntro));
     if (this.estado !== 'inativa' && this.estado !== 'falha') return;
     this.t = 0; this.acoes = []; this.tFala = 2; this.iFala = 0; this.graca = 3;   // alguns segundos sem detecção ao (re)começar
     this._limparFalas?.();
@@ -302,9 +307,25 @@ export class Missao {
     return null;
   }
 
+  definirVisivelExterno(v) {
+    this._visivelExterno = !!v;
+    const visGeral = !!v && this.estado !== 'inativa';
+    for (const o of [this.bandido?.obj, this.refem?.obj, ...(this.policiais || []).map(p => p.obj), this.armaBandido, ...(this.armasPol || []), ...(this.viaturas || []), ...(this.giros || []), ...(this.cones || []), ...(this.faixas || []), this.heli, this.holofote]) {
+      if (o) o.visible = visGeral && (o !== this.bandido?.obj && o !== this.refem?.obj && o !== this.armaBandido && !this.policiais?.some(p => p.obj === o) && !this.armasPol?.includes(o) ? true : !!this._atoresVisiveis);
+    }
+    if (!v) {
+      for (const o of [this.bandido?.obj, this.refem?.obj, ...(this.policiais || []).map(p => p.obj), this.armaBandido, ...(this.armasPol || [])]) if (o) o.visible = false;
+    }
+    for (const p of (this.pegaveis || [])) p.g.visible = visGeral && !this.armas.possui.has(p.id);
+    if (this.marcTorre) this.marcTorre.visible = visGeral;
+    if (this.marcAlcapao) this.marcAlcapao.visible = visGeral;
+    if (this.marcLoja) this.marcLoja.visible = !!v;
+  }
+
   // ------------------------------------------------------------------------------------------- laço
   atualizar(dt, t) {
     if (!this.bandido) return;
+    if (this._visivelExterno === false) return;
     this.t += dt;
     for (const s of (this.giros || [])) { const k = (Math.sin(t * 9 + s.position.x) > 0) ? 1 : 0.15; s.material.opacity = k; }
     for (const p of (this.pegaveis || [])) {
@@ -312,7 +333,7 @@ export class Missao {
       p.g.userData.giro.rotation.y += dt * 1.6; p.g.userData.giro.position.y = Math.sin(t * 2.4) * 0.15;
       p.g.userData.anel.rotation.z += dt;
     }
-    for (const m of [this.marcTorre, this.marcAlcapao, this.marcLoja]) if (m) m.userData.anel.rotation.z += dt * 0.8;
+    for (const m of [this.marcTorre, this.marcAlcapao, this.marcLoja]) if (m?.visible) m.userData.anel.rotation.z += dt * 0.8;
     this._efeitos(dt);
     if (this.estado === 'inativa') return;
     const j = this.jogo.jogador();

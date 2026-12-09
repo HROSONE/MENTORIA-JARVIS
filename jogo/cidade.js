@@ -43,6 +43,7 @@ const SOLIDOS = new Set([
   'hospital', 'delegacia', 'supermercado', 'cinema',
   'terminal-aeroporto', 'torre-controle', 'hangar', 'estadio-futebol', 'muro',
 ]);
+const NAO_OCLUSORES = new Set(['muro', 'estadio-futebol', 'hangar']);
 
 const SOMBRA_PRINCIPAL = new Set([
   'casa-simples', 'casa-sobrado', 'casa-moderna', 'casa-colonial',
@@ -235,6 +236,8 @@ export const SELVA_INFO = {
 
 export const PONTOS_TELEPORTE = [
   { id: 'delegacia',  nome: 'Delegacia',        x: 146,   z: 166.2, ang: Math.PI / 2 },
+  { id: 'escola',     nome: '🏫 Escola Hryz',   x: 168,   z: 170.5, ang: 0 },
+  { id: 'hospital',   nome: '🏥 Hospital Hryz', x: 144,   z: 99.5,  ang: 0 },
   { id: 'selva',      nome: '🦖 Selva (T. rex)', x: 446,   z: 270,   ang: Math.PI / 2 - 0.10 },
   { id: 'praca',      nome: 'Praça Central',    x: 216,   z: 166.2, ang: 0 },
   { id: 'rotatoria',  nome: 'Rotatória',        x: 252,   z: 222,   ang: Math.PI },
@@ -272,6 +275,71 @@ export async function construirCidade({
   scene.add(mundo);
 
   const colisores = [];
+  const oclusores = [];
+
+  const CELL_COL = 32;
+  const gradeCol = new Map();
+  let _colQueryId = 0;
+  const _colTmp = [];
+
+  function adicionarColisor(b) {
+    colisores.push(b);
+    const cx0 = Math.floor(b.minX / CELL_COL);
+    const cx1 = Math.floor(b.maxX / CELL_COL);
+    const cz0 = Math.floor(b.minZ / CELL_COL);
+    const cz1 = Math.floor(b.maxZ / CELL_COL);
+    for (let cx = cx0; cx <= cx1; cx++) {
+      for (let cz = cz0; cz <= cz1; cz++) {
+        const key = `${cx},${cz}`;
+        let cel = gradeCol.get(key);
+        if (!cel) { cel = []; gradeCol.set(key, cel); }
+        cel.push(b);
+      }
+    }
+  }
+
+  function reindexarColisores() {
+    gradeCol.clear();
+    for (let i = 0; i < colisores.length; i++) {
+      const b = colisores[i];
+      const cx0 = Math.floor(b.minX / CELL_COL);
+      const cx1 = Math.floor(b.maxX / CELL_COL);
+      const cz0 = Math.floor(b.minZ / CELL_COL);
+      const cz1 = Math.floor(b.maxZ / CELL_COL);
+      for (let cx = cx0; cx <= cx1; cx++) {
+        for (let cz = cz0; cz <= cz1; cz++) {
+          const key = `${cx},${cz}`;
+          let cel = gradeCol.get(key);
+          if (!cel) { cel = []; gradeCol.set(key, cel); }
+          cel.push(b);
+        }
+      }
+    }
+  }
+
+  function consultarColisores(x, z, r = 4, out = _colTmp) {
+    out.length = 0;
+    if (gradeCol.size === 0) return colisores;
+    const id = ++_colQueryId;
+    const cx0 = Math.floor((x - r) / CELL_COL);
+    const cx1 = Math.floor((x + r) / CELL_COL);
+    const cz0 = Math.floor((z - r) / CELL_COL);
+    const cz1 = Math.floor((z + r) / CELL_COL);
+    for (let cx = cx0; cx <= cx1; cx++) {
+      for (let cz = cz0; cz <= cz1; cz++) {
+        const cel = gradeCol.get(`${cx},${cz}`);
+        if (!cel) continue;
+        for (let i = 0; i < cel.length; i++) {
+          const b = cel[i];
+          if (b._qid !== id) {
+            b._qid = id;
+            out.push(b);
+          }
+        }
+      }
+    }
+    return out;
+  }
 
   const { map: texAsfalto, bump: bumpAsfalto } = criarTexturaPadrao('asfalto');
   const { map: texSuperficie, bump: bumpSuperficie } = criarTexturaPadrao('superficie');
@@ -369,8 +437,8 @@ export async function construirCidade({
   }
 
   // Chão base de grama dividido em grade espacial (tiles de 128 m) p/ frustum culling real pela câmera!
-  texGrama.repeat.set(12, 12);
-  bumpGrama.repeat.set(12, 12);
+  texGrama.repeat.set(24, 24);
+  bumpGrama.repeat.set(24, 24);
   const aplicarRecorteCanteiro = mat => {
     mat.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMundoXZ;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMundoXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
@@ -394,7 +462,7 @@ export async function construirCidade({
   aplicarRecorteCanteiro(chaoMatPbr);
 
   const chaoTiles = [];
-  const TILE_CHAO = 128;
+  const TILE_CHAO = 256;
   const geoTileChao = new THREE.PlaneGeometry(TILE_CHAO + 0.2, TILE_CHAO + 0.2, 2, 2);
   geoTileChao.rotateX(-Math.PI / 2);
   for (let gx = -468; gx <= 1068; gx += TILE_CHAO) {
@@ -521,7 +589,7 @@ export async function construirCidade({
     semaforo = null,
   } = {}) {
     const key = solicitarTemplateKit(nome);
-    itensEstaticos.push({ key, x, y, z, ang, escala, halo, colisor, folga, sombra, decor, semaforo, recebeSombra: true });
+    itensEstaticos.push({ nome, key, x, y, z, ang, escala, halo, colisor, folga, sombra, decor, semaforo, recebeSombra: true });
   }
 
   const OCUPADO = new Set();
@@ -1017,6 +1085,15 @@ export async function construirCidade({
         minZ: tmpBox.min.z + fz, maxZ: tmpBox.max.z - fz,
         maxY: tmpBox.max.y,                                                       // topo (telhado onde o super pulo pode pousar)
       });
+      if (item.nome && !NAO_OCLUSORES.has(item.nome) && w >= 6 && d >= 6 && tmpBox.max.y >= 6.0) {
+        oclusores.push({
+          minX: tmpBox.min.x + 0.55,
+          maxX: tmpBox.max.x - 0.55,
+          minZ: tmpBox.min.z + 0.55,
+          maxZ: tmpBox.max.z - 0.55,
+          maxY: tmpBox.max.y - 0.7,
+        });
+      }
     }
 
     if (item.halo && tpl.luzes.length) {
@@ -1049,7 +1126,7 @@ export async function construirCidade({
       }
 
       if (balde) {
-        const sTag = (balde === 'asfalto' || balde === 'luz' || balde === 'vidro' || balde === 'semaforoLuz') ? 'nunca' : item.sombra;
+        const sTag = (balde === 'asfalto' || balde === 'luz' || balde === 'vidro' || balde === 'semaforoLuz') ? 'nunca' : (item.sombra === 'principal' ? 'principal' : 'nunca');
         const mKey = `${dTag}#${balde}#${sTag}`;
         let bucket = ch.mesclas.get(mKey);
         if (!bucket) {
@@ -1058,13 +1135,23 @@ export async function construirCidade({
         }
         bucket.geos.push(prepararGeoMesclavel(sub.geometry, tmpWorldMat, corOverride));
       } else {
-        const bKey = `${dTag}#${item.key}#${si}#${item.sombra}`;
+        const ehPlaca = /^(Letreiro|Placa)/i.test(sub.name || sub.material?.name || '');
+        const sTagInst = ehPlaca ? 'nunca' : (item.sombra === 'principal' ? 'principal' : 'nunca');
+        const matKey = sub.material?.uuid || `${item.key}#${si}`;
+        const bKey = `${dTag}#${matKey}#${sTagInst}#${item.recebeSombra ? 1 : 0}`;
         let batch = ch.instancias.get(bKey);
         if (!batch) {
-          batch = { decor: item.decor, sub, sombra: item.sombra, recebeSombra: item.recebeSombra, matrices: [] };
+          batch = {
+            decor: item.decor,
+            material: sub.material,
+            matLeve: sub.matLeve,
+            sombra: sTagInst,
+            recebeSombra: item.recebeSombra,
+            entries: [],
+          };
           ch.instancias.set(bKey, batch);
         }
-        batch.matrices.push(tmpWorldMat.clone());
+        batch.entries.push({ geometry: sub.geometry, matrix: tmpWorldMat.clone() });
       }
     }
   }
@@ -1370,10 +1457,34 @@ export async function construirCidade({
   const jatoVoando = montarAviaoObj({ x: 120, y: YA, z: PISTA - 4, ang: Math.PI / 2, rodas: false });
   mundo.add(jatoVoando);
 
-  // Materializa malhas mescladas e InstancedMeshes de cada setor com AABB 3D exata p/ Frustum Culling
+  function prepararGeoInstancia(srcGeo, mat4, manterCor) {
+    let g = srcGeo.index ? srcGeo.toNonIndexed() : srcGeo.clone();
+    g.applyMatrix4(mat4);
+    const keep = manterCor ? ['position', 'normal', 'uv', 'color'] : ['position', 'normal', 'uv'];
+    for (const k of Object.keys(g.attributes)) {
+      if (!keep.includes(k)) g.deleteAttribute(k);
+    }
+    const cnt = g.attributes.position.count;
+    if (!g.attributes.normal) g.computeVertexNormals();
+    if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(cnt * 2), 2));
+    if (manterCor && !g.attributes.color) {
+      const cArr = new Float32Array(cnt * 3);
+      cArr.fill(1);
+      g.setAttribute('color', new THREE.BufferAttribute(cArr, 3));
+    }
+    g.morphAttributes = {};
+    return g;
+  }
+
+  // Materializa malhas mescladas e InstancedMeshes de cada setor com AABB 3D exata p/ Culling em 4 camadas
   const chunks = [];
+  const _tmpItemBox = new THREE.Box3();
   for (const ch of chunksMap.values()) {
     const box = new THREE.Box3();
+    const decorBox = new THREE.Box3();
+    const chSombraP = [];
+    const chSombraD = [];
+
     for (const bucket of ch.mesclas.values()) {
       if (!bucket.geos.length) continue;
       const merged = mergeGeometries(bucket.geos, false);
@@ -1381,7 +1492,7 @@ export async function construirCidade({
       if (!merged) continue;
       merged.computeBoundingSphere();
       merged.computeBoundingBox();
-      if (merged.boundingBox) box.union(merged.boundingBox);
+      if (merged.boundingBox) (bucket.decor ? decorBox : box).union(merged.boundingBox);
       const mesh = new THREE.Mesh(merged, MAT_LAMBERT[bucket.balde]);
       mesh.receiveShadow = true;
       mesh.castShadow = false;
@@ -1390,31 +1501,78 @@ export async function construirCidade({
       (bucket.decor ? ch.decorGroup : ch.group).add(mesh);
       malhasMescladas.push({ mesh, balde: bucket.balde });
 
-      if (bucket.sombra === 'principal') malhasSombraPrincipal.push(mesh);
-      else if (bucket.sombra === 'detalhe') malhasSombraDetalhe.push(mesh);
+      if (bucket.sombra === 'principal') { malhasSombraPrincipal.push(mesh); chSombraP.push(mesh); }
+      else if (bucket.sombra === 'detalhe') { malhasSombraDetalhe.push(mesh); chSombraD.push(mesh); }
     }
     ch.mesclas.clear();
 
     for (const batch of ch.instancias.values()) {
-      const count = batch.matrices.length;
-      const inst = new THREE.InstancedMesh(batch.sub.geometry, batch.sub.matLeve, count);
-      for (let i = 0; i < count; i++) inst.setMatrixAt(i, batch.matrices[i]);
-      inst.instanceMatrix.needsUpdate = true;
-      inst.computeBoundingSphere();
-      inst.computeBoundingBox();
-      if (inst.boundingBox) box.union(inst.boundingBox);
-      inst.frustumCulled = true;
-      inst.receiveShadow = batch.recebeSombra;
-      inst.castShadow = false;
-      inst.matrixAutoUpdate = false;
-      inst.updateMatrix();
-      (batch.decor ? ch.decorGroup : ch.group).add(inst);
-      malhasInstanciadas.push({ inst, matPbr: batch.sub.material, matLeve: batch.sub.matLeve });
+      const entries = batch.entries;
+      if (!entries.length) continue;
+      const destGrupo = batch.decor ? ch.decorGroup : ch.group;
+      const destBox = batch.decor ? decorBox : box;
+      const todasIguais = entries.every(e => e.geometry === entries[0].geometry);
+      const todasPosDet = entries.every(e => e.matrix.determinant() > 0);
 
-      if (batch.sombra === 'principal') malhasSombraPrincipal.push(inst);
-      else if (batch.sombra === 'detalhe') malhasSombraDetalhe.push(inst);
+      const registrarMalha = obj => {
+        obj.frustumCulled = true;
+        obj.receiveShadow = batch.recebeSombra;
+        obj.castShadow = false;
+        destGrupo.add(obj);
+        malhasInstanciadas.push({ inst: obj, matPbr: batch.material, matLeve: batch.matLeve });
+        if (batch.sombra === 'principal') { malhasSombraPrincipal.push(obj); chSombraP.push(obj); }
+        else if (batch.sombra === 'detalhe') { malhasSombraDetalhe.push(obj); chSombraD.push(obj); }
+      };
+
+      if (todasIguais && entries.length >= 4) {
+        const inst = new THREE.InstancedMesh(entries[0].geometry, batch.matLeve, entries.length);
+        for (let i = 0; i < entries.length; i++) inst.setMatrixAt(i, entries[i].matrix);
+        inst.instanceMatrix.needsUpdate = true;
+        inst.computeBoundingSphere();
+        inst.computeBoundingBox();
+        if (inst.boundingBox) destBox.union(inst.boundingBox);
+        inst.matrixAutoUpdate = false;
+        inst.updateMatrix();
+        registrarMalha(inst);
+        continue;
+      }
+
+      if (entries.length >= 2 && todasPosDet) {
+        const temCor = !!batch.material.vertexColors || entries.some(e => !!e.geometry.attributes.color);
+        const geos = [];
+        for (let i = 0; i < entries.length; i++) {
+          geos.push(prepararGeoInstancia(entries[i].geometry, entries[i].matrix, temCor));
+        }
+        const merged = mergeGeometries(geos, false);
+        for (let i = 0; i < geos.length; i++) geos[i].dispose();
+        if (merged) {
+          merged.computeBoundingSphere();
+          merged.computeBoundingBox();
+          if (merged.boundingBox) destBox.union(merged.boundingBox);
+          const mesh = new THREE.Mesh(merged, batch.matLeve);
+          mesh.matrixAutoUpdate = false;
+          mesh.updateMatrix();
+          registrarMalha(mesh);
+          continue;
+        }
+      }
+
+      // Fallback individual (item único ou determinante negativo)
+      for (let i = 0; i < entries.length; i++) {
+        const e = entries[i];
+        const mesh = new THREE.Mesh(e.geometry, batch.matLeve);
+        mesh.applyMatrix4(e.matrix);
+        mesh.matrixAutoUpdate = false;
+        mesh.updateMatrix();
+        mesh.updateMatrixWorld(true);
+        _tmpItemBox.setFromObject(mesh);
+        if (!_tmpItemBox.isEmpty()) destBox.union(_tmpItemBox);
+        registrarMalha(mesh);
+      }
     }
     ch.instancias.clear();
+
+    if (!decorBox.isEmpty()) box.union(decorBox);
 
     if (box.isEmpty()) {
       box.set(new THREE.Vector3(ch.minX - 6, -2, ch.minZ - 6), new THREE.Vector3(ch.maxX + 6, 18, ch.maxZ + 6));
@@ -1429,7 +1587,14 @@ export async function construirCidade({
       decorGroup: ch.decorGroup,
       minX: box.min.x, maxX: box.max.x,
       minZ: box.min.z, maxZ: box.max.z,
+      cx: (box.min.x + box.max.x) * 0.5,
+      cz: (box.min.z + box.max.z) * 0.5,
       box,
+      decorBox: decorBox.isEmpty() ? null : decorBox,
+      sombraPrincipal: chSombraP,
+      sombraDetalhe: chSombraD,
+      _shP: null,
+      _shD: null,
     });
   }
 
@@ -1484,6 +1649,7 @@ export async function construirCidade({
 
   const npcs = [];
   let npcsCarregandoAte = 0;
+  const npcGlbProms = new Map();
 
   function garantirNpcs(alvoMax) {
     const limite = Math.min(alvoMax, NPCS_DEFS.length);
@@ -1493,13 +1659,20 @@ export async function construirCidade({
     (async () => {
       for (let i = inicio; i < limite; i++) {
         const d = NPCS_DEFS[i];
+        const url = `${BASE_BIB}/personagens/elenco/${d.arq}.glb`;
         try {
           // pedestres usam a versão leve (~8 mil triângulos, gerada de elenco/*.glb por videos/biblioteca3d/personagens/elenco/npc/README.md):
-          // os modelos completos têm 55–95 mil triângulos cada e 6 pedestres somavam metade do quadro (celular lento e quente)
-          let p;
-          try { p = await Personagem.carregar(`${BASE_BIB}/personagens/elenco/npc/${d.arq}.glb`); }
-          catch (_) { p = await Personagem.carregar(`${BASE_BIB}/personagens/elenco/${d.arq}.glb`); }
-          p.obj.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+          // os modelos completos têm 55–95 mil triângulos cada e 6 pedestres somavam metade do quadro (celular lento e quente).
+          // O arquivo é carregado uma vez por personagem (cache de promessas) e cada pedestre recebe um clone.
+          let prom = npcGlbProms.get(url);
+          if (!prom) {
+            prom = Personagem.carregar(`${BASE_BIB}/personagens/elenco/npc/${d.arq}.glb`)
+              .catch(() => Personagem.carregar(url));
+            npcGlbProms.set(url, prom);
+          }
+          const base = await prom;
+          const p = base.clonar();
+          p.obj.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
           try { await instalarAnimacoesUniversal(p, { preCarregar: [d.acao] }); } catch (_) {}
           p.tocar(d.acao);
           p.piscarAuto(true);
@@ -1529,38 +1702,66 @@ export async function construirCidade({
   const _sph = new THREE.Sphere();
   let frustumValido = false;
 
-  /** Culling exato pelo cone de visão (Frustum) da câmera + distância: renderiza SOMENTE o que está visível na câmera! */
-  function cullarCamera(camera, fx, fz) {
+  /** Culling em 4 camadas (Frustum + Distância + Tamanho em Tela + Oclusão 2.5D): renderiza SOMENTE o que está na visão da câmera! */
+  function cullarCamera(camera, fx, fz, vis = null) {
     if (!camera) return null;
-    camera.updateMatrixWorld();
-    _projScreen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    _frustum.setFromProjectionMatrix(_projScreen);
+    let fr;
+    if (vis) {
+      fr = vis.frustum;
+    } else {
+      camera.updateMatrixWorld();
+      _projScreen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      _frustum.setFromProjectionMatrix(_projScreen);
+      fr = _frustum;
+    }
     frustumValido = true;
 
     const cx = camera.position.x, cz = camera.position.z;
     const vd = cfgQual.viewDist;
     const vd2 = vd * vd;
-    const vdChao2 = (vd + 110) * (vd + 110);
+    const vdCent2 = (vd + 16) * (vd + 16);
+    const vdDec2 = Math.pow(Math.min(54, vd * 0.42), 2);
+    const vdChao2 = (vd + 95) * (vd + 95);
+    const sr2 = Math.pow((cfgQual.sombraRaio || 42) + 12, 2);
     const showDec = !!cfgQual.mostrarDecor;
 
-    let vis = 0;
+    let visC = 0;
     for (let i = 0; i < chunks.length; i++) {
       const ch = chunks[i];
+      const dxC = cx - ch.cx, dzC = cz - ch.cz;
+      const dC2 = dxC * dxC + dzC * dzC;
       const dx = cx < ch.minX ? ch.minX - cx : (cx > ch.maxX ? cx - ch.maxX : 0);
       const dz = cz < ch.minZ ? ch.minZ - cz : (cz > ch.maxZ ? cz - ch.maxZ : 0);
-      const mostrar = (dx * dx + dz * dz) <= vd2 && _frustum.intersectsBox(ch.box);
+      const d2 = dx * dx + dz * dz;
+      const mostrar = dC2 <= vdCent2 && (vis ? vis.boxVisivel(ch.box) : fr.intersectsBox(ch.box));
       ch.group.visible = mostrar;
-      ch.decorGroup.visible = mostrar && showDec;
-      if (mostrar) vis++;
+      ch.decorGroup.visible = mostrar && showDec && d2 <= vdDec2 && (!vis || !ch.decorBox || vis.boxVisivel(ch.decorBox, 4));
+
+      if (cfgQual.sombras) {
+        const dfx = fx < ch.minX ? ch.minX - fx : (fx > ch.maxX ? fx - ch.maxX : 0);
+        const dfz = fz < ch.minZ ? ch.minZ - fz : (fz > ch.maxZ ? fz - ch.maxZ : 0);
+        const ds2 = dfx * dfx + dfz * dfz;
+        const shP = !!cfgQual.sombraPrincipal && mostrar && ds2 <= sr2;
+        if (ch._shP !== shP) {
+          ch._shP = shP;
+          for (let j = 0; j < ch.sombraPrincipal.length; j++) ch.sombraPrincipal[j].castShadow = shP;
+        }
+        const shD = !!cfgQual.sombraDetalhe && mostrar && ds2 <= sr2;
+        if (ch._shD !== shD) {
+          ch._shD = shD;
+          for (let j = 0; j < ch.sombraDetalhe.length; j++) ch.sombraDetalhe[j].castShadow = shD;
+        }
+      }
+      if (mostrar) visC++;
     }
-    chunksVisiveis = vis;
+    chunksVisiveis = visC;
 
     let visChao = 0;
     for (let i = 0; i < chaoTiles.length; i++) {
       const t = chaoTiles[i];
       const dx = cx < t.minX ? t.minX - cx : (cx > t.maxX ? cx - t.maxX : 0);
       const dz = cz < t.minZ ? t.minZ - cz : (cz > t.maxZ ? cz - t.maxZ : 0);
-      const mostrar = (dx * dx + dz * dz) <= vdChao2 && _frustum.intersectsBox(t.box);
+      const mostrar = (dx * dx + dz * dz) <= vdChao2 && fr.intersectsBox(t.box);
       t.mesh.visible = mostrar;
       if (mostrar) visChao++;
     }
@@ -1571,12 +1772,18 @@ export async function construirCidade({
     for (let i = 0; i < trafego.length; i++) {
       const c = trafego[i];
       if (i >= maxT) { c.o.visible = false; continue; }
-      const dx = c.x - cx, dz = c.o.position.z - cz;
-      let mostrar = (dx * dx + dz * dz) <= vd2;
-      if (mostrar) {
-        _sph.center.set(c.x, 1.2, c.o.position.z);
-        _sph.radius = 4.2;
-        mostrar = _frustum.intersectsSphere(_sph);
+      const czPos = c.o.position.z;
+      let mostrar;
+      if (vis) {
+        mostrar = vis.esferaVisivel(c.x, 1.2, czPos, 4.0, vd2, cx, cz, 6);
+      } else {
+        const dx = c.x - cx, dz = czPos - cz;
+        mostrar = (dx * dx + dz * dz) <= vd2;
+        if (mostrar) {
+          _sph.center.set(c.x, 1.2, czPos);
+          _sph.radius = 4.0;
+          mostrar = fr.intersectsSphere(_sph);
+        }
       }
       c.o.visible = mostrar;
       if (mostrar) visT++;
@@ -1589,12 +1796,17 @@ export async function construirCidade({
       const n = npcs[i];
       if (n.idx >= cfgQual.npcsMax) { n.p.obj.visible = false; continue; }
       const px = n.p.obj.position.x, pz = n.p.obj.position.z;
-      const dx = px - fx, dz = pz - fz;
-      let mostrar = (dx * dx + dz * dz) <= npcDist2;
-      if (mostrar) {
-        _sph.center.set(px, CALCADA + 1.0, pz);
-        _sph.radius = 1.8;
-        mostrar = _frustum.intersectsSphere(_sph);
+      let mostrar;
+      if (vis) {
+        mostrar = vis.esferaVisivel(px, CALCADA + 1.0, pz, 1.8, npcDist2, cx, cz, 10);
+      } else {
+        const dx = px - fx, dz = pz - fz;
+        mostrar = (dx * dx + dz * dz) <= npcDist2;
+        if (mostrar) {
+          _sph.center.set(px, CALCADA + 1.0, pz);
+          _sph.radius = 1.8;
+          mostrar = fr.intersectsSphere(_sph);
+        }
       }
       n.p.obj.visible = mostrar;
       if (mostrar) visN++;
@@ -1602,13 +1814,17 @@ export async function construirCidade({
     npcsVisiveis = visN;
 
     if (jatoVoando) {
-      _sph.center.copy(jatoVoando.position);
-      _sph.radius = 24;
-      jatoVoando.visible = _frustum.intersectsSphere(_sph);
+      if (vis) {
+        jatoVoando.visible = vis.esferaVisivel(jatoVoando.position.x, jatoVoando.position.y, jatoVoando.position.z, 24, 900 * 900, cx, cz, 4);
+      } else {
+        _sph.center.copy(jatoVoando.position);
+        _sph.radius = 24;
+        jatoVoando.visible = fr.intersectsSphere(_sph);
+      }
     }
 
     ultCullX = fx; ultCullZ = fz;
-    return _frustum;
+    return fr;
   }
 
   function atualizarChunks(fx, fz, forcar = false) {
@@ -1616,16 +1832,21 @@ export async function construirCidade({
     if (!forcar && (fx - ultCullX) * (fx - ultCullX) + (fz - ultCullZ) * (fz - ultCullZ) < 64) return;
     ultCullX = fx;
     ultCullZ = fz;
-    const vd2 = cfgQual.viewDist * cfgQual.viewDist;
+    const vd = cfgQual.viewDist;
+    const vdCent2 = (vd + 16) * (vd + 16);
+    const vdDec2 = Math.pow(Math.min(54, vd * 0.42), 2);
     const showDec = !!cfgQual.mostrarDecor;
     let vis = 0;
     for (let i = 0; i < chunks.length; i++) {
       const ch = chunks[i];
+      const dxC = fx - ch.cx, dzC = fz - ch.cz;
+      const dC2 = dxC * dxC + dzC * dzC;
       const dx = fx < ch.minX ? ch.minX - fx : (fx > ch.maxX ? fx - ch.maxX : 0);
       const dz = fz < ch.minZ ? ch.minZ - fz : (fz > ch.maxZ ? fz - ch.maxZ : 0);
-      const mostrar = (dx * dx + dz * dz) <= vd2;
+      const d2 = dx * dx + dz * dz;
+      const mostrar = dC2 <= vdCent2;
       ch.group.visible = mostrar;
-      ch.decorGroup.visible = mostrar && showDec;
+      ch.decorGroup.visible = mostrar && showDec && d2 <= vdDec2;
       if (mostrar) vis++;
     }
     chunksVisiveis = vis;
@@ -1651,6 +1872,7 @@ export async function construirCidade({
       tx.needsUpdate = true;
     }
 
+    for (let i = 0; i < chunks.length; i++) chunks[i]._shP = chunks[i]._shD = null;
     for (let i = 0; i < malhasSombraPrincipal.length; i++) malhasSombraPrincipal[i].castShadow = !!cfgQual.sombraPrincipal;
     for (let i = 0; i < malhasSombraDetalhe.length; i++) malhasSombraDetalhe[i].castShadow = !!cfgQual.sombraDetalhe;
     for (let i = 0; i < trafego.length; i++) trafego[i].o.visible = i < cfgQual.trafegoMax;
@@ -1660,6 +1882,7 @@ export async function construirCidade({
     garantirNpcs(cfgQual.npcsMax);
   }
 
+  reindexarColisores();
   aplicarEstadoLuzes(noiteInicial);
   aplicarQualidade(cfgQual);
   onProgresso(1, 'Cidade pronta!');
@@ -1781,6 +2004,9 @@ export async function construirCidade({
     kit,
     mundo,
     colisores,
+    oclusores,
+    consultarColisores,
+    reindexarColisores,
     alternarNoite,
     alternarChuva,
     aplicarQualidade,
@@ -1797,6 +2023,7 @@ export async function construirCidade({
       npcsCarregados: npcs.length,
       npcsVisiveis,
       trafegoVisivel,
+      oclusoresTotal: oclusores.length,
     }),
     mapaInfo: { RUA, VX, HZ, ROT, RX, TX, TZ, PISTA, selva: SELVA_INFO },
   };

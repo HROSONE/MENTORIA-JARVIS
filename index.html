@@ -234,9 +234,8 @@
   }
   .tbtn {
     width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.32);
-    background: rgba(15, 23, 42, 0.78); color: #fff; font-weight: 800; font-size: 11px;
+    background: rgba(15, 23, 42, 0.88); color: #fff; font-weight: 800; font-size: 11px;
     display: flex; align-items: center; justify-content: center; text-align: center; touch-action: none;
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
   }
   .tbtn.ativo, .tbtn.travado, .tbtn:active {
@@ -625,9 +624,11 @@
   #sala-resumo .res-fase { font-style: normal; color: #7dd3fc; font-weight: 800; }
   #hud-fase {
     padding: 8px 11px; max-width: 268px; font-size: 11px; color: #f1f5f9;
-    border-left: 3px solid #38bdf8;
+    border-left: 3px solid #38bdf8; pointer-events: auto; cursor: pointer;
   }
   .fase-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 900; font-size: 11px; color: #bae6fd; margin-bottom: 5px; }
+  #hud-fase.compacto #fase-objs { display: none; }
+  #hud-fase.compacto .fase-topo { margin-bottom: 0; }
   #fase-prog { color: #fde047; font-size: 10.5px; }
   #fase-objs { display: flex; flex-direction: column; gap: 3px; }
   .fase-obj { font-size: 10.5px; color: #e2e8f0; line-height: 1.25; }
@@ -809,6 +810,499 @@
     padding: 8px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.35); background: rgba(15, 23, 42, 0.72); color: #fff; font-weight: 900; font-size: 12px; cursor: pointer;
   }
   #btn-som-cine-pouso.oculto { display: none; }
+
+  /* ---- IA EM TEMPO REAL (Gemini 4 Live) + Engrenagem de Configurações + Delegacia ---- */
+  #btn-config-ia { position: relative; }
+  #btn-config-ia .ia-dot {
+    position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%;
+    background: #f59e0b; box-shadow: 0 0 6px #f59e0b;
+  }
+  #btn-config-ia.chave-ok .ia-dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+  #sala-config-ia {
+    padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.45);
+    background: var(--bg-glass); color: var(--text); font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+
+  #modal-config-ia {
+    position: fixed; inset: 0; z-index: 65; background: rgba(2, 6, 23, 0.78);
+    display: flex; align-items: center; justify-content: center; padding: 16px; pointer-events: auto;
+  }
+  .cfg-card {
+    width: min(520px, 95vw); padding: 20px 22px; max-height: 92vh; overflow-y: auto;
+    border-color: rgba(56, 189, 248, 0.45); color: #f8fafc;
+  }
+  .cfg-card h2 {
+    font-size: 18px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .cfg-campo { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+  .cfg-campo label { font-size: 12px; font-weight: 800; color: #cbd5e1; display: flex; justify-content: space-between; }
+  .cfg-input-row { display: flex; gap: 6px; align-items: center; }
+  .cfg-card input[type="password"], .cfg-card input[type="text"], .cfg-card select {
+    width: 100%; padding: 9px 11px; border-radius: 9px; border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 13px; font-family: inherit;
+  }
+  .cfg-card input[type="range"] { width: 100%; accent-color: #38bdf8; }
+  .cfg-checks { display: flex; flex-direction: column; gap: 7px; margin: 10px 0 12px; font-size: 12px; color: #e2e8f0; }
+  .cfg-checks label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+  .cfg-info-box {
+    font-size: 11.5px; line-height: 1.4; color: #bae6fd; background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 9px; padding: 8px 10px; margin-bottom: 12px;
+  }
+  .cfg-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .cfg-btn {
+    padding: 9px 13px; border-radius: 9px; border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(30, 41, 59, 0.9); color: #fff; font-weight: 800; font-size: 12.5px; cursor: pointer;
+  }
+  .cfg-btn.prim { background: linear-gradient(90deg, #0284c7, #2563eb); border: 0; }
+  .cfg-btn.ok { background: linear-gradient(90deg, #16a34a, #22c55e); border: 0; }
+  .cfg-btn.perigo { background: rgba(185, 28, 28, 0.45); border-color: rgba(248, 113, 113, 0.5); }
+  #cfg-ia-status {
+    margin-top: 10px; font-size: 12px; padding: 8px 10px; border-radius: 8px;
+    background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.25); color: #cbd5e1;
+  }
+  #cfg-ia-status.ok { border-color: rgba(34, 197, 94, 0.65); color: #86efac; background: rgba(20, 83, 45, 0.45); }
+  #cfg-ia-status.err { border-color: rgba(248, 113, 113, 0.65); color: #fecaca; background: rgba(127, 29, 29, 0.45); }
+
+  /* ---- Limpeza automática ao entrar em interiores (Delegacia / Escola / Hospital) ---- */
+  body.em-interior .mm-box,
+  body.em-interior #hud-alvo-box,
+  body.em-interior #hud-fase,
+  body.em-interior #hud-cao,
+  body.em-interior .pill-extra,
+  body.em-interior #btn-noite,
+  body.em-interior #btn-chuva,
+  body.em-interior #btn-sirene { display: none !important; }
+
+  /* Botão overflow "⋯" do topo direito (apenas mobile/touch/estreito) */
+  #btn-hud-mais { display: none; }
+
+  /* HUD Flutuante Inferior de Proximidade (<= 10 m) — Pílula compacta por padrão */
+  #hud-ia-prox {
+    position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 48;
+    width: min(500px, 94vw); padding: 8px 10px; pointer-events: auto;
+    border-color: rgba(56, 189, 248, 0.45); background: rgba(10, 17, 32, 0.9);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  #hud-ia-prox.compacto {
+    z-index: 26; width: auto !important; min-width: 0 !important; max-width: min(440px, 92vw);
+    padding: 0 !important; background: transparent !important; border: 0 !important;
+    box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    pointer-events: none; align-items: center; gap: 5px;
+  }
+  #hud-ia-prox.compacto .ia-drawer,
+  #hud-ia-prox.compacto #ia-chat-input,
+  #hud-ia-prox.compacto #ia-btn-enviar { display: none; }
+  #hud-ia-prox:not(.compacto) #ia-mini-alvo,
+  #hud-ia-prox:not(.compacto) #ia-btn-chat-toggle,
+  #hud-ia-prox:not(.compacto) #ia-btn-cfg-mini { display: none; }
+
+  #hud-ia-prox.compacto .ia-controles {
+    pointer-events: auto; padding: 4px 6px; border-radius: 999px;
+    background: rgba(10, 17, 32, 0.88); border: 1px solid rgba(56, 189, 248, 0.42);
+    width: fit-content; max-width: calc(100vw - 24px); gap: 5px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+  .ia-mini-alvo {
+    border: 0; background: transparent; color: #e2e8f0; font-size: 11px; font-weight: 800;
+    padding: 3px 6px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: min(240px, 52vw); text-align: left;
+  }
+  .ia-mini-btn {
+    padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.32);
+    background: rgba(30, 41, 59, 0.85); color: #f8fafc; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    line-height: 1.1; white-space: nowrap;
+  }
+  .ia-cfg-alerta { border-color: rgba(251, 191, 36, 0.55); color: #fde047; }
+
+  body.ia-em-conversa #hud-pe { display: none; }
+  .ia-drawer { display: flex; flex-direction: column; gap: 5px; }
+  .ia-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; font-weight: 800; color: #7dd3fc; }
+  #ia-btn-chat-fechar {
+    padding: 2px 7px; border-radius: 6px; background: rgba(30, 41, 59, 0.85); color: #fff;
+    border: 1px solid rgba(148, 163, 184, 0.35); cursor: pointer; font-weight: 800; font-size: 11px;
+  }
+  #ia-npcs-row { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 5px; padding-bottom: 2px; }
+  .ia-chip {
+    display: flex; flex-direction: row; align-items: center; gap: 6px; flex: 0 0 auto; min-width: 0; max-width: none;
+    padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(30, 41, 59, 0.72); color: #f8fafc; text-align: left; cursor: pointer; position: relative; overflow: hidden;
+  }
+  .ia-chip.ativo { border-color: var(--npc-cor, #38bdf8); background: rgba(14, 116, 144, 0.32); box-shadow: 0 0 10px rgba(56, 189, 248, 0.25); }
+  .ia-chip.falando { border-color: #fde047; }
+  .ia-chip-nome { font-size: 11px; font-weight: 800; white-space: nowrap; }
+  .ia-chip-meta { font-size: 10px; color: #cbd5e1; white-space: nowrap; }
+  .ia-chip-meta b { color: #4ade80; }
+  .ia-vol-wrap { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .ia-vol-wrap i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #4ade80); }
+
+  #ia-transcript {
+    max-height: 74px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px;
+    font-size: 11.5px; line-height: 1.3; color: #e2e8f0;
+    background: rgba(2, 6, 23, 0.62); border-radius: 7px; padding: 5px 8px;
+  }
+  #ia-transcript:empty { display: none; }
+  #hud-ia-prox.compacto #ia-transcript {
+    pointer-events: none; background: rgba(2, 6, 23, 0.62); border-radius: 10px;
+    padding: 4px 10px; max-width: min(440px, 86vw); font-size: 10.5px; line-height: 1.3;
+    max-height: none; overflow: hidden; text-align: center; transition: opacity 0.35s ease;
+  }
+  #hud-ia-prox.compacto #ia-transcript .ia-msg:last-child {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  #hud-ia-prox.compacto #ia-transcript .ia-msg:not(:last-child) { display: none; }
+  #hud-ia-prox.compacto #ia-transcript.silencio { display: none; }
+
+  .ia-controles { display: flex; gap: 6px; align-items: center; }
+  #ia-btn-mic {
+    position: relative; overflow: hidden; white-space: nowrap; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.5); background: rgba(15, 23, 42, 0.9);
+    color: #e0f2fe; font-weight: 800; font-size: 11.5px; cursor: pointer;
+  }
+  #ia-btn-mic.mic-on { border-color: #ef4444; background: rgba(185, 28, 28, 0.85); color: #fff; }
+  .ia-mic-barra-wrap { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.1); }
+  #ia-mic-nivel { display: block; height: 100%; background: #4ade80; transform-origin: 0 0; transform: scaleX(0); }
+  #ia-chat-input {
+    flex: 1; min-width: 0; padding: 7px 9px; border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(15, 23, 42, 0.92);
+    color: #fff; font-size: 12px; font-family: inherit;
+  }
+  #ia-btn-enviar {
+    padding: 7px 11px; border-radius: 8px; border: 0;
+    background: linear-gradient(90deg, #0284c7, #2563eb); color: #fff; font-weight: 800; font-size: 11.5px; cursor: pointer;
+  }
+  #ia-aviso-chave {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    font-size: 10.5px; color: #fde68a; background: rgba(180, 83, 9, 0.25);
+    border: 1px solid rgba(251, 191, 36, 0.4); border-radius: 7px; padding: 4px 8px;
+  }
+  #ia-btn-config-inline {
+    padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(251, 191, 36, 0.6);
+    background: rgba(15, 23, 42, 0.85); color: #fef08a; font-weight: 800; font-size: 10.5px; cursor: pointer; white-space: nowrap;
+  }
+
+  /* Painel de Casos da Delegacia Central */
+  #hud-delegacia-casos {
+    position: fixed; right: 14px; top: 56px; z-index: 26;
+    width: min(310px, 88vw); max-height: calc(100vh - 125px); overflow-y: auto;
+    padding: 10px 12px; border-radius: 12px; pointer-events: auto;
+    border-color: rgba(56, 189, 248, 0.5); background: rgba(10, 17, 32, 0.92);
+  }
+  .del-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 900; font-size: 11.5px; color: #7dd3fc; cursor: pointer; }
+  #del-casos-toggle {
+    padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(30, 41, 59, 0.8); color: #fff; cursor: pointer; font-weight: 800;
+  }
+  #del-casos-abas { display: flex; gap: 5px; margin: 8px 0; }
+  .del-caso-aba {
+    flex: 1; padding: 5px 4px; border-radius: 7px; border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(30, 41, 59, 0.7); color: #cbd5e1; font-size: 10.5px; font-weight: 800; cursor: pointer;
+  }
+  .del-caso-aba.ativa { border-color: #38bdf8; background: rgba(2, 132, 199, 0.35); color: #fff; }
+  .del-caso-aba.fechado { border-color: rgba(34, 197, 94, 0.6); }
+  #del-caso-titulo { font-size: 13px; font-weight: 900; color: #f8fafc; margin-bottom: 4px; }
+  #del-caso-resumo { font-size: 11px; color: #cbd5e1; line-height: 1.35; margin-bottom: 6px; }
+  #del-caso-pistas { margin: 0 0 7px 16px; padding: 0; font-size: 10.5px; color: #bae6fd; line-height: 1.35; }
+  .del-status-box {
+    font-size: 11px; font-weight: 800; padding: 5px 8px; border-radius: 7px; margin-bottom: 7px;
+    background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(248, 113, 113, 0.45); color: #fecaca;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  }
+  .del-status-box.ok { background: rgba(34, 197, 94, 0.18); border-color: rgba(74, 222, 128, 0.55); color: #86efac; }
+  .del-reabrir-btn {
+    padding: 2px 6px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(15, 23, 42, 0.8); color: #fff; font-size: 10px; cursor: pointer; white-space: nowrap;
+  }
+  #del-caso-propostas { display: flex; flex-direction: column; gap: 4px; margin-bottom: 7px; }
+  .del-prop-btn {
+    text-align: left; padding: 5px 8px; border-radius: 7px; border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(15, 23, 42, 0.85); color: #e0f2fe; font-size: 10.5px; font-weight: 700; cursor: pointer;
+  }
+  .del-prop-btn:hover { background: rgba(2, 132, 199, 0.35); border-color: #38bdf8; }
+  .del-decisao-row { display: flex; gap: 5px; }
+  #del-decisao-input {
+    flex: 1; min-width: 0; padding: 6px 8px; border-radius: 7px;
+    border: 1px solid rgba(148, 163, 184, 0.35); background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 11px;
+  }
+  #del-decisao-enviar {
+    padding: 6px 9px; border-radius: 7px; border: 0;
+    background: linear-gradient(90deg, #16a34a, #22c55e); color: #fff; font-weight: 800; font-size: 11px; cursor: pointer; white-space: nowrap;
+  }
+
+  /* ---- Painel Física (Escola Hryz) + Folha Pautada da Prova ---- */
+  input, textarea { user-select: text; -webkit-user-select: text; }
+  #hud-escola-fisica {
+    position: fixed; right: 14px; top: 56px; z-index: 26;
+    width: min(310px, 88vw); max-height: calc(100vh - 125px); overflow-y: auto;
+    padding: 10px 12px; border-radius: 12px; pointer-events: auto;
+    border-color: rgba(250, 204, 21, 0.5); background: rgba(10, 17, 32, 0.92);
+  }
+  .esc-topo-acoes { display: flex; align-items: center; gap: 5px; }
+  #esc-btn-prova-mini {
+    padding: 2px 7px; border-radius: 6px; border: 1px solid rgba(250, 204, 21, 0.55);
+    background: rgba(202, 138, 4, 0.3); color: #fef08a; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  #esc-fisica-toggle {
+    padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(30, 41, 59, 0.8); color: #fff; cursor: pointer; font-weight: 800;
+  }
+  #hud-delegacia-casos.recolhido,
+  #hud-escola-fisica.recolhido {
+    width: auto !important; max-height: none; overflow: visible;
+    padding: 5px 10px !important; border-radius: 999px; cursor: pointer;
+    background: rgba(10, 17, 32, 0.78);
+  }
+  #esc-temas-abas { display: flex; gap: 5px; margin: 8px 0 6px; }
+  .esc-tema-aba {
+    flex: 1; padding: 5px 4px; border-radius: 7px; border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(30, 41, 59, 0.72); color: #cbd5e1; font-size: 10.5px; font-weight: 800; cursor: pointer;
+  }
+  .esc-tema-aba.ativa { border-color: #facc15; background: rgba(202, 138, 4, 0.32); color: #fff; }
+  .esc-tema-aba.aprovado { border-color: rgba(74, 222, 128, 0.6); }
+  .esc-tema-aba.bloqueado { opacity: 0.55; }
+  .esc-dif-badge {
+    display: inline-block; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 99px;
+    background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.45); margin-bottom: 4px;
+  }
+  .esc-dif-badge.quantico {
+    background: linear-gradient(90deg, rgba(147, 51, 234, 0.4), rgba(59, 130, 246, 0.35));
+    color: #e9d5ff; border-color: rgba(192, 132, 252, 0.75);
+  }
+  #esc-tema-titulo { font-size: 13px; font-weight: 900; color: #f8fafc; margin-bottom: 5px; }
+  #esc-tema-resumo { margin: 0 0 7px 15px; padding: 0; font-size: 10.5px; color: #e2e8f0; line-height: 1.32; }
+  #esc-tema-perguntas { display: flex; flex-direction: column; gap: 4px; margin-bottom: 7px; }
+  .esc-perg-btn {
+    text-align: left; padding: 5px 8px; border-radius: 7px; border: 1px solid rgba(250, 204, 21, 0.35);
+    background: rgba(15, 23, 42, 0.85); color: #fef9c3; font-size: 10.5px; font-weight: 700; cursor: pointer;
+  }
+  .esc-perg-btn:hover { background: rgba(202, 138, 4, 0.32); border-color: #facc15; }
+  .esc-acoes-row { display: flex; gap: 6px; }
+  .esc-btn-sec {
+    flex: 1; padding: 7px 8px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.55);
+    background: rgba(15, 23, 42, 0.9); color: #bae6fd; font-weight: 800; font-size: 11px; cursor: pointer;
+  }
+  .esc-btn-prim {
+    flex: 1.15; padding: 7px 8px; border-radius: 8px; border: 0;
+    background: linear-gradient(90deg, #eab308, #f59e0b); color: #0f172a; font-weight: 900; font-size: 11px; cursor: pointer;
+  }
+
+  /* Folha Pautada Realista da Prova */
+  #modal-prova-fisica {
+    position: fixed; inset: 0; z-index: 66; background: rgba(2, 6, 23, 0.8);
+    display: flex; align-items: center; justify-content: center; padding: 16px; pointer-events: auto;
+  }
+  .folha-prova {
+    position: relative; width: min(720px, 96vw); max-height: 92vh; overflow-y: auto;
+    padding: 22px 26px 22px 46px; border-radius: 10px;
+    background:
+      linear-gradient(90deg, transparent 28px, rgba(239, 68, 68, 0.45) 28px, rgba(239, 68, 68, 0.45) 30px, transparent 30px),
+      repeating-linear-gradient(180deg, #fcfaf2 0px, #fcfaf2 27px, rgba(59, 130, 246, 0.16) 28px);
+    color: #0f172a; box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65); border: 1px solid #d6d3c4;
+  }
+  .folha-topo {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 14px;
+    padding-bottom: 12px; border-bottom: 2px solid rgba(30, 58, 138, 0.35); margin-bottom: 14px;
+  }
+  .prova-badge {
+    display: inline-block; font-size: 10.5px; font-weight: 900; padding: 3px 9px; border-radius: 99px;
+    background: #dbeafe; color: #1e3a8a; border: 1px solid #93c5fd; margin-bottom: 5px;
+  }
+  .prova-badge.quantico {
+    background: linear-gradient(90deg, #4c1d95, #1e40af); color: #f5f3ff; border-color: #7c3aed;
+  }
+  .folha-topo h2 { font-size: 19px; font-weight: 900; color: #0f172a; line-height: 1.2; }
+  .folha-sub { font-size: 11.5px; color: #475569; font-weight: 700; margin-top: 3px; }
+  .folha-topo-dir { display: flex; align-items: center; gap: 10px; }
+  .folha-fechar {
+    width: 32px; height: 32px; border-radius: 8px; border: 1px solid rgba(15, 23, 42, 0.25);
+    background: rgba(15, 23, 42, 0.08); color: #0f172a; font-weight: 900; font-size: 15px; cursor: pointer;
+  }
+  .selo-nota {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 5px 11px; border-radius: 10px; border: 2.5px solid #dc2626; color: #dc2626;
+    background: rgba(254, 226, 226, 0.72); transform: rotate(-4deg); text-align: center;
+  }
+  .selo-nota.aprovado { border-color: #16a34a; color: #15803d; background: rgba(220, 252, 231, 0.85); }
+  .selo-nota strong { font-size: 20px; line-height: 1; font-weight: 900; }
+  .selo-nota span { font-size: 9.5px; font-weight: 900; letter-spacing: 0.4px; }
+
+  #prova-questoes { display: flex; flex-direction: column; gap: 14px; }
+  .folha-questao { background: rgba(255, 255, 255, 0.68); border: 1px solid rgba(148, 163, 184, 0.45); border-radius: 8px; padding: 10px 12px; }
+  .folha-enunciado { font-size: 13px; line-height: 1.4; color: #0f172a; margin-bottom: 7px; }
+  .folha-resposta {
+    width: 100%; resize: vertical; min-height: 66px; padding: 8px 10px; border-radius: 6px;
+    border: 1.5px solid rgba(30, 58, 138, 0.3);
+    background: repeating-linear-gradient(180deg, #fffdf7 0px, #fffdf7 23px, rgba(59, 130, 246, 0.18) 24px);
+    color: #1e293b; font-family: inherit; font-size: 13px; line-height: 24px;
+  }
+  .folha-resposta:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16); }
+  .questao-correcao { margin-top: 6px; font-size: 11.5px; line-height: 1.35; padding: 6px 8px; border-radius: 6px; }
+  .questao-correcao.ok { background: #dcfce7; color: #14532d; border-left: 3.5px solid #16a34a; }
+  .questao-correcao.err { background: #fee2e2; color: #7f1d1d; border-left: 3.5px solid #dc2626; }
+  .prova-fb-geral {
+    margin: 0 0 12px; padding: 9px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 800; line-height: 1.35;
+  }
+  .prova-fb-geral.ok { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+  .prova-fb-geral.err { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+  .folha-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .folha-btn { padding: 10px 14px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer; border: 0; }
+  .folha-btn.prim { background: linear-gradient(90deg, #1d4ed8, #2563eb); color: #fff; }
+  .folha-btn.sec { background: #e2e8f0; color: #0f172a; border: 1px solid #94a3b8; }
+  .folha-btn.prox { background: linear-gradient(90deg, #7c3aed, #2563eb); color: #fff; }
+
+  /* Plantão Hospital Hryz + Demais Matérias da Escola Hryz */
+  #hud-hospital-plantao {
+    position: fixed; top: 52px; right: 12px; width: min(350px, calc(100vw - 24px));
+    max-height: calc(100vh - 110px); overflow-y: auto; z-index: 28; pointer-events: auto;
+    border-radius: 14px; padding: 10px 12px; color: #e2e8f0;
+    border: 1px solid rgba(110, 231, 183, 0.34); box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
+    font-size: 12px;
+  }
+  #hud-hospital-plantao.recolhido {
+    width: auto !important; max-width: min(260px, calc(100vw - 24px));
+    padding: 5px 10px !important; border-radius: 999px; overflow: visible;
+  }
+  #hud-hospital-plantao .del-topo {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    cursor: pointer; font-weight: 800; font-size: 12px;
+  }
+  #hud-hospital-plantao.recolhido .del-topo { margin-bottom: 0; white-space: nowrap; }
+  #hud-hospital-plantao .esc-topo-acoes { display: flex; align-items: center; gap: 4px; }
+  #hud-hospital-plantao .esc-topo-acoes button {
+    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #f8fafc; border-radius: 999px; padding: 2px 7px; font-size: 11px; font-weight: 700;
+    cursor: pointer; line-height: 1.25;
+  }
+  #hosp-plantao-corpo { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+  #hosp-plantao-corpo.oculto { display: none !important; }
+  #hosp-casos-abas { display: flex; flex-wrap: wrap; gap: 4px; }
+  #hosp-casos-abas .del-caso-aba {
+    flex: 1 1 auto; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #cbd5e1; border-radius: 8px; padding: 4px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  #hosp-casos-abas .del-caso-aba.ativa { background: rgba(16, 185, 129, 0.24); border-color: #34d399; color: #ecfdf5; }
+  #hosp-casos-abas .del-caso-aba.fechado { border-color: rgba(52, 211, 153, 0.58); color: #6ee7b7; }
+  .hosp-sinais-badge {
+    display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em;
+    padding: 3px 8px; border-radius: 999px;
+    background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(248, 113, 113, 0.48); color: #fca5a5;
+  }
+  .hosp-sinais-badge.estavel {
+    background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7;
+  }
+  #hosp-caso-titulo { font-weight: 800; font-size: 13px; color: #f8fafc; }
+  #hosp-caso-resumo { font-size: 11.5px; line-height: 1.38; color: #cbd5e1; }
+  #hosp-caso-opcoes, #hosp-caso-perguntas { display: flex; flex-direction: column; gap: 4px; }
+  #hosp-caso-opcoes button, #hosp-caso-perguntas button {
+    text-align: left; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.26);
+    color: #e2e8f0; border-radius: 8px; padding: 6px 8px; font-size: 11.5px; cursor: pointer;
+  }
+  #hosp-caso-opcoes button:hover, #hosp-caso-perguntas button:hover {
+    border-color: #34d399; background: rgba(16, 185, 129, 0.16);
+  }
+
+  .esc-outras-materias {
+    margin-top: 6px; padding-top: 7px; border-top: 1px solid rgba(148, 163, 184, 0.22);
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .esc-outras-tit { font-size: 10.5px; font-weight: 800; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.04em; }
+  .esc-outras-row { display: flex; gap: 4px; flex-wrap: wrap; }
+  .esc-mat-btn {
+    flex: 1 1 auto; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(96, 165, 250, 0.34);
+    color: #e2e8f0; border-radius: 8px; padding: 5px 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .esc-mat-btn:hover { border-color: #60a5fa; background: rgba(37, 99, 235, 0.22); }
+  .esc-mat-btn.ok { border-color: #34d399; color: #6ee7b7; background: rgba(16, 185, 129, 0.16); }
+
+  #modal-desafio-escola {
+    position: fixed; inset: 0; z-index: 66; background: rgba(2, 6, 23, 0.8);
+    display: flex; align-items: center; justify-content: center; padding: 16px; pointer-events: auto;
+  }
+  #modal-desafio-escola.oculto { display: none !important; }
+  #mat-questoes { display: flex; flex-direction: column; gap: 14px; }
+
+  /* Prompt contextual posicionado rente à pílula compacta (e oculto quando o chat está aberto) */
+  body.ia-barra-visivel:not(.ia-chat-aberto) #prompt-acao { bottom: 56px; z-index: 27; }
+  body.ia-chat-aberto #prompt-acao { display: none !important; }
+  body.prompt-visivel #hud-ia-prox.compacto #ia-transcript { margin-bottom: 48px; }
+
+  /* Responsividade mobile, telas baixas e ?touch=1 */
+  @media (max-width: 900px), (pointer: coarse), (max-height: 540px) {
+    #btn-hud-mais { display: inline-flex; }
+    #hud-dir { flex-wrap: nowrap; gap: 4px; max-width: calc(100vw - 16px); }
+    #hud-dir:not(.expandido) .hud-sec { display: none !important; }
+    #hud-dir.expandido {
+      flex-wrap: wrap; max-width: min(320px, 92vw);
+      background: rgba(10, 17, 32, 0.92); padding: 6px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    #select-teleporte { max-width: 108px; }
+    .pill-extra { display: none !important; }
+    .mm-box { width: 78px; padding: 3px; }
+    #minimap { width: 72px; height: 72px; }
+    .mm-legenda { display: none; }
+    #hud-alvo-box { padding: 3px 7px; font-size: 9.5px; max-width: 124px; }
+    #hud-alvo-box .rot { font-size: 8.5px; }
+    #hud-fase { max-width: 165px; padding: 5px 8px; }
+    #hud-delegacia-casos.recolhido, #hud-escola-fisica.recolhido, #hud-hospital-plantao.recolhido { top: 44px; right: 8px; font-size: 11px; }
+    #hud-delegacia-casos:not(.recolhido), #hud-escola-fisica:not(.recolhido), #hud-hospital-plantao:not(.recolhido) {
+      left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%);
+      z-index: 56; width: min(360px, 92vw); max-height: 82vh; overflow-y: auto;
+      box-shadow: 0 18px 52px rgba(0, 0, 0, 0.78);
+    }
+    #prompt-acao { font-size: 11.5px; padding: 6px 12px; max-width: 84vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.prompt-visivel #hud-ia-prox.compacto #ia-transcript { margin-bottom: 44px; }
+    .folha-prova { padding: 14px 14px 14px 32px; max-height: 94vh; }
+    .folha-topo h2 { font-size: 15.5px; }
+    .folha-resposta { min-height: 48px; font-size: 12px; line-height: 20px; }
+  }
+  body.modo-touch #btn-hud-mais { display: inline-flex; }
+  body.modo-touch #hud-dir { flex-wrap: nowrap; gap: 4px; max-width: calc(100vw - 16px); }
+  body.modo-touch #hud-dir:not(.expandido) .hud-sec { display: none !important; }
+  body.modo-touch #hud-dir.expandido {
+    flex-wrap: wrap; max-width: min(320px, 92vw);
+    background: rgba(10, 17, 32, 0.92); padding: 6px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  body.modo-touch #select-teleporte { max-width: 108px; }
+  body.modo-touch .pill-extra { display: none !important; }
+  body.modo-touch .mm-box { width: 78px; padding: 3px; }
+  body.modo-touch #minimap { width: 72px; height: 72px; }
+  body.modo-touch .mm-legenda { display: none; }
+  body.modo-touch #hud-alvo-box { padding: 3px 7px; font-size: 9.5px; max-width: 124px; }
+  body.modo-touch #hud-fase { max-width: 165px; padding: 5px 8px; }
+  body.modo-touch #hud-delegacia-casos.recolhido, body.modo-touch #hud-escola-fisica.recolhido, body.modo-touch #hud-hospital-plantao.recolhido { top: 44px; right: 8px; }
+  body.modo-touch #hud-delegacia-casos:not(.recolhido), body.modo-touch #hud-escola-fisica:not(.recolhido), body.modo-touch #hud-hospital-plantao:not(.recolhido) {
+    left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%);
+    z-index: 56; width: min(360px, 92vw); max-height: 82vh; overflow-y: auto;
+    box-shadow: 0 18px 52px rgba(0, 0, 0, 0.78);
+  }
+  body.modo-touch #prompt-acao { font-size: 11.5px; padding: 6px 12px; max-width: 84vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.modo-touch.prompt-visivel #hud-ia-prox.compacto #ia-transcript { margin-bottom: 44px; }
+
+  @media (max-height: 540px) {
+    #hud-ia-prox:not(.compacto) #ia-transcript { max-height: 52px; }
+    #hud-ia-prox.compacto .ia-controles { max-width: calc(100vw - 320px); }
+    #hud-ia-prox.compacto .ia-mini-alvo { max-width: 165px; }
+  }
+  @media (min-width: 560px) {
+    body.modo-touch #hud-ia-prox.compacto .ia-controles { max-width: calc(100vw - 320px); }
+    body.modo-touch #hud-ia-prox.compacto .ia-mini-alvo { max-width: 165px; }
+  }
+  @media (max-width: 559px) {
+    #hud-dir { top: 8px; right: 8px; }
+    body.em-interior #hud-esq { top: 42px; left: 8px; gap: 4px; }
+    #hud-esq .pill { padding: 3px 6px; font-size: 9.5px; }
+    .vida-barra { width: 28px; }
+    #hud-delegacia-casos.recolhido, #hud-escola-fisica.recolhido, #hud-hospital-plantao.recolhido {
+      top: 42px; right: 8px; font-size: 10px; padding: 4px 8px !important;
+    }
+    body.modo-touch #hud-ia-prox.compacto { bottom: 222px; }
+    body.modo-touch.ia-barra-visivel:not(.ia-chat-aberto) #prompt-acao { bottom: 266px; }
+    #select-teleporte { max-width: 82px; padding: 4px 5px; font-size: 9.5px; }
+    .btn-hud { padding: 4px 6px; font-size: 10px; }
+  }
+  @media (max-width: 559px) and (pointer: coarse), (max-width: 559px) and (hover: none) {
+    #hud-ia-prox.compacto { bottom: 222px; }
+    body.ia-barra-visivel:not(.ia-chat-aberto) #prompt-acao { bottom: 266px; }
+  }
 </style>
 </head>
 <body>
@@ -845,7 +1339,7 @@
   <!-- Sala de entrada: personagem, veículo e local -->
   <div id="sala" class="oculto">
     <header class="sala-topo"><div class="logo-jogo">HRYZ <span>CITY</span></div><div class="sala-titulo">Escolha seu personagem — cada um tem uma fase e missão exclusivas</div></header>
-    <div id="sala-acoes"><button id="sala-tela" title="Tela cheia / modo horizontal">⛶<span> Horizontal</span></button><button id="sala-rever">↺ Ver a abertura</button></div>
+    <div id="sala-acoes"><button id="sala-config-ia" title="Configurar chave de API Gemini 4 Live">⚙️ IA</button><button id="sala-tela" title="Tela cheia / modo horizontal">⛶<span> Horizontal</span></button><button id="sala-rever">↺ Ver a abertura</button></div>
     <div class="sala-painel glass">
       <nav id="sala-abas"></nav>
       <div id="sala-grade"></div>
@@ -888,7 +1382,7 @@
       </div>
     </div>
     <div class="glass oculto" id="hud-fase">
-      <div class="fase-topo"><span id="fase-titulo">FASE</span><span id="fase-prog">0/0</span></div>
+      <div class="fase-topo" title="Recolher/expandir objetivos"><span id="fase-titulo">FASE</span><span id="fase-prog">0/0</span></div>
       <div id="fase-objs"></div>
     </div>
     <div class="glass oculto" id="hud-marte-terra">
@@ -909,8 +1403,8 @@
       <div id="hud-carga" class="oculto"><span>SUPER PULO</span><b><i></i></b></div>
       <div class="glass pill" id="hud-vida" title="Vida">❤️ <span class="vida-barra"><i></i></span><b>100</b></div>
       <div class="glass pill"><span class="dot-gold"></span><span id="hud-score">0 pts</span></div>
-      <div class="glass pill">🏎️ <span id="hud-maxvel">0 km/h</span></div>
-      <div class="glass pill"><span id="hud-fps">-- FPS</span></div>
+      <div class="glass pill pill-extra">🏎️ <span id="hud-maxvel">0 km/h</span></div>
+      <div class="glass pill pill-extra"><span id="hud-fps">-- FPS</span></div>
     </div>
   </div>
 
@@ -920,14 +1414,16 @@
       <option value="">🗺️ Ir para…</option>
     </select>
     <button class="btn-hud oculto" id="btn-sirene" title="Sirene / Giroflex (L)">🚨 Sirene</button>
-    <button class="btn-hud" id="btn-qualidade" title="Qualidade gráfica: Leve / Médio / Alto (Q)">⚡ Médio</button>
-    <button class="btn-hud" id="btn-noite" title="Alternar Dia/Noite (N)">🌙 Noite</button>
-    <button class="btn-hud" id="btn-chuva" title="Alternar Chuva (R)">🌧️ Chuva</button>
-    <button class="btn-hud" id="btn-cam" title="Trocar Câmera (V)">🎥 Câmera</button>
-    <button class="btn-hud" id="btn-tela" title="Tela cheia / Modo Horizontal no celular">⛶ Horizontal</button>
+    <button class="btn-hud hud-sec" id="btn-qualidade" title="Qualidade gráfica: Leve / Médio / Alto (Q)">⚡ Médio</button>
+    <button class="btn-hud hud-sec" id="btn-noite" title="Alternar Dia/Noite (N)">🌙 Noite</button>
+    <button class="btn-hud hud-sec" id="btn-chuva" title="Alternar Chuva (R)">🌧️ Chuva</button>
+    <button class="btn-hud hud-sec" id="btn-cam" title="Trocar Câmera (V)">🎥 Câmera</button>
+    <button class="btn-hud hud-sec" id="btn-tela" title="Tela cheia / Modo Horizontal no celular">⛶ Horizontal</button>
     <button class="btn-hud" id="btn-som" title="Ligar/Silenciar som (M)">🔊</button>
     <button class="btn-hud" id="btn-sala" title="Voltar à Sala para escolher outro personagem e fase (P)">🏠 Fases</button>
-    <button class="btn-hud" id="btn-ajuda" title="Controles (H)">?</button>
+    <button class="btn-hud" id="btn-config-ia" title="Configurações da IA Gemini 4 Live">⚙️<span class="ia-dot"></span></button>
+    <button class="btn-hud hud-sec" id="btn-ajuda" title="Controles (H)">?</button>
+    <button class="btn-hud" id="btn-hud-mais" title="Mais opções">⋯</button>
   </div>
 
   <!-- Aviso de modo horizontal no celular em retrato -->
@@ -1134,12 +1630,230 @@
         <kbd>V</kbd><span>Alternar câmera (3ª pessoa / Capô / Aérea)</span>
         <kbd>Q</kbd><span>Alternar qualidade gráfica (Leve / Médio / Alto)</span>
         <kbd>N / R</kbd><span>Alternar Dia/Noite e Chuva/Pista molhada</span>
+        <kbd>K</kbd><span>Ligar/desligar microfone para falar com NPCs de IA (&lt; 10 m)</span>
+        <kbd>⚙️</kbd><span>Configurações da chave de API do Gemini 4 Live</span>
         <kbd>Mouse</kbd><span>Arrastar para girar câmera · Roda para zoom</span>
       </div>
       <div class="ajuda-rodape">
         <span>Cidade Hryz · T. rex: Marcel Schanz (CC BY 4.0)</span>
         <a href="./mentoria.html">Página Mentoria Jarvis →</a>
       </div>
+    </div>
+  </div>
+
+  <!-- HUD Inferior de Proximidade com NPCs de IA (Raio <= 10 m) -->
+  <div id="hud-ia-prox" class="glass oculto compacto">
+    <div id="ia-transcript"></div>
+    <div class="ia-drawer">
+      <div class="ia-topo">
+        <span>🎙️ Conversa ao vivo · 10m</span>
+        <span id="ia-modelo-tag" style="color:#94a3b8;font-weight:700;">gemini-4-live</span>
+        <button type="button" id="ia-btn-chat-fechar" title="Recolher chat (Esc)">✕</button>
+      </div>
+      <div id="ia-npcs-row"></div>
+      <div id="ia-aviso-chave" class="oculto">
+        <span>⚠️ Sem chave API (prévia)</span>
+        <button type="button" id="ia-btn-config-inline">⚙️ Chave</button>
+      </div>
+    </div>
+    <div class="ia-controles">
+      <button type="button" id="ia-mini-alvo" class="ia-mini-alvo" title="Trocar NPC próximo"></button>
+      <button type="button" id="ia-btn-chat-toggle" class="ia-mini-btn" title="Abrir chat escrito">💬</button>
+      <button type="button" id="ia-btn-cfg-mini" class="ia-mini-btn ia-cfg-alerta oculto" title="Configurar chave Gemini API">⚙️</button>
+      <button type="button" id="ia-btn-mic" title="Falar pelo microfone (K)"><span id="ia-btn-mic-txt">🎤</span><span class="ia-mic-barra-wrap"><i id="ia-mic-nivel"></i></span></button>
+      <input id="ia-chat-input" type="text" placeholder="Pergunte ou fale qualquer coisa…" autocomplete="off" />
+      <button type="button" id="ia-btn-enviar">Enviar</button>
+    </div>
+  </div>
+
+  <!-- Painel de Casos Criminais da Delegacia Central -->
+  <div id="hud-delegacia-casos" class="glass oculto recolhido">
+    <div class="del-topo" title="Expandir/recolher casos da delegacia">
+      <span id="del-casos-label">📋 Casos</span>
+      <button type="button" id="del-casos-toggle" title="Abrir/fechar casos">▾</button>
+    </div>
+    <div id="del-casos-corpo" class="oculto">
+      <div id="del-casos-abas"></div>
+      <div id="del-caso-titulo"></div>
+      <div id="del-caso-resumo"></div>
+      <ul id="del-caso-pistas"></ul>
+      <div id="del-caso-status" class="del-status-box"></div>
+      <div id="del-caso-propostas"></div>
+      <div class="del-decisao-row">
+        <input id="del-decisao-input" type="text" placeholder="Ou escreva o plano decidido juntos…" autocomplete="off" />
+        <button type="button" id="del-decisao-enviar">✅ Decidir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Painel de Aula de Reforço & Prova de Física (Escola Hryz) -->
+  <div id="hud-escola-fisica" class="glass oculto recolhido">
+    <div class="del-topo" title="Expandir/recolher painel de Física">
+      <span id="esc-fisica-label" style="color:#fde047;">🔬 Física · Tema 1</span>
+      <div class="esc-topo-acoes">
+        <button type="button" id="esc-btn-prova-mini" title="Abrir Folha da Prova de Física">📝</button>
+        <button type="button" id="esc-fisica-toggle" title="Abrir/fechar painel de Física">▾</button>
+      </div>
+    </div>
+    <div id="esc-fisica-corpo" class="oculto">
+      <div id="esc-temas-abas"></div>
+      <div id="esc-tema-dif" class="esc-dif-badge"></div>
+      <div id="esc-tema-titulo"></div>
+      <ul id="esc-tema-resumo"></ul>
+      <div id="esc-tema-status" class="del-status-box"></div>
+      <div id="esc-tema-perguntas"></div>
+      <div class="esc-acoes-row">
+        <button type="button" id="esc-btn-reforco" class="esc-btn-sec">🎓 Reforço</button>
+        <button type="button" id="esc-btn-prova" class="esc-btn-prim">📝 Prova</button>
+      </div>
+      <div class="esc-outras-materias">
+        <div class="esc-outras-tit">📚 Outras Salas &amp; Desafios</div>
+        <div class="esc-outras-row">
+          <button type="button" id="esc-mat-biologia" class="esc-mat-btn">🧬 Biologia</button>
+          <button type="button" id="esc-mat-historia" class="esc-mat-btn">🏛️ História</button>
+          <button type="button" id="esc-mat-filosofia" class="esc-mat-btn">💭 Filosofia</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Folha Pautada da Prova Escrita de Física -->
+  <div id="modal-prova-fisica" class="oculto">
+    <div class="folha-prova">
+      <div class="folha-topo">
+        <div>
+          <span id="prova-tema-badge" class="prova-badge">TEMA 1/3</span>
+          <h2 id="prova-tema-titulo">Prova Escrita de Física</h2>
+          <div id="prova-subtitulo" class="folha-sub"></div>
+        </div>
+        <div class="folha-topo-dir">
+          <div id="prova-selo-nota" class="selo-nota oculto"></div>
+          <button type="button" id="prova-btn-fechar" class="folha-fechar" title="Fechar (Esc)">✕</button>
+        </div>
+      </div>
+
+      <div id="prova-feedback-geral" class="prova-fb-geral oculto"></div>
+      <div id="prova-questoes"></div>
+
+      <div class="folha-acoes">
+        <button type="button" id="prova-btn-entregar" class="folha-btn prim">📤 Entregar Folha para Prof. Henrique</button>
+        <button type="button" id="prova-btn-reforco" class="folha-btn sec">🎓 Debater no Reforço</button>
+        <button type="button" id="prova-btn-proximo" class="folha-btn prox oculto">🚀 Avançar Próximo Tema</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Painel de Plantão Médico de Emergência (Hospital Hryz) -->
+  <div id="hud-hospital-plantao" class="glass oculto recolhido">
+    <div class="del-topo" title="Expandir/recolher plantão médico">
+      <span id="hosp-plantao-label" style="color:#6ee7b7;">🏥 Plantão</span>
+      <div class="esc-topo-acoes">
+        <button type="button" id="hosp-btn-curar-mini" title="Check-up / Curar 100% da vida">❤️</button>
+        <button type="button" id="hosp-plantao-toggle" title="Abrir/fechar plantão">▾</button>
+      </div>
+    </div>
+    <div id="hosp-plantao-corpo" class="oculto">
+      <div id="hosp-casos-abas"></div>
+      <div id="hosp-caso-sinais" class="hosp-sinais-badge"></div>
+      <div id="hosp-caso-titulo"></div>
+      <div id="hosp-caso-resumo"></div>
+      <div id="hosp-caso-status" class="del-status-box"></div>
+      <div id="hosp-caso-opcoes"></div>
+      <div id="hosp-caso-perguntas"></div>
+      <div class="esc-acoes-row">
+        <button type="button" id="hosp-btn-consulta" class="esc-btn-sec">🩺 Consultar Dr. Gabriel</button>
+        <button type="button" id="hosp-btn-curar" class="esc-btn-prim">❤️ Curar 100%</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Folha de Desafio Escrito (Biologia, História & Filosofia) -->
+  <div id="modal-desafio-escola" class="oculto">
+    <div class="folha-prova">
+      <div class="folha-topo">
+        <div>
+          <span id="mat-badge" class="prova-badge">DESAFIO</span>
+          <h2 id="mat-titulo">Desafio Escrito</h2>
+          <div id="mat-subtitulo" class="folha-sub"></div>
+        </div>
+        <div class="folha-topo-dir">
+          <div id="mat-selo-nota" class="selo-nota oculto"></div>
+          <button type="button" id="mat-btn-fechar" class="folha-fechar" title="Fechar (Esc)">✕</button>
+        </div>
+      </div>
+
+      <div id="mat-fb-geral" class="prova-fb-geral oculto"></div>
+      <div id="mat-questoes"></div>
+
+      <div class="folha-acoes">
+        <button type="button" id="mat-btn-entregar" class="folha-btn prim">📤 Entregar Folha</button>
+        <button type="button" id="mat-btn-debater" class="folha-btn sec">🎙️ Debater com Professor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Configurações da IA (Engrenagem ⚙️) -->
+  <div id="modal-config-ia" class="oculto">
+    <div class="glass cfg-card">
+      <h2>
+        <span>⚙️ Configurações · Gemini 4 Live</span>
+        <button type="button" class="btn-hud" id="cfg-ia-fechar" title="Fechar (Esc)">✕</button>
+      </h2>
+
+      <div class="cfg-info-box">
+        🔊 <b>Áudio Espacial por Proximidade:</b> ao entrar no raio de <b>10 m</b> de qualquer NPC de IA, você já escuta o que ele está dizendo baixinho e o volume sobe suavemente até <b>100%</b> ao se aproximar (&le; 1,8 m).
+      </div>
+
+      <div class="cfg-campo">
+        <label for="cfg-gemini-key">
+          <span>Chave da API do Gemini (Google AI Studio)</span>
+          <span id="cfg-key-badge" style="color:#fbbf24;">Não configurada</span>
+        </label>
+        <div class="cfg-input-row">
+          <input id="cfg-gemini-key" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false" />
+          <button type="button" class="cfg-btn" id="cfg-key-vis" title="Mostrar/ocultar chave">👁️</button>
+        </div>
+      </div>
+
+      <div class="cfg-campo">
+        <label for="cfg-gemini-model">Modelo Realtime (Live API)</label>
+        <select id="cfg-gemini-model">
+          <option value="gemini-4-live">gemini-4-live (Padrão · Tempo Real)</option>
+          <option value="gemini-3.8-live">gemini-3.8-live</option>
+          <option value="gemini-2.5-flash-native-audio-latest">gemini-2.5-flash-native-audio-latest</option>
+          <option value="custom">Outro modelo personalizado…</option>
+        </select>
+        <input id="cfg-gemini-model-custom" type="text" class="oculto" placeholder="Ex.: gemini-4-live" autocomplete="off" style="margin-top:6px;" />
+      </div>
+
+      <div class="cfg-campo">
+        <label for="cfg-ia-vol">
+          <span>Volume Mestre das Vozes de IA</span>
+          <span id="cfg-ia-vol-txt">100%</span>
+        </label>
+        <input id="cfg-ia-vol" type="range" min="0" max="100" value="100" />
+      </div>
+
+      <div class="cfg-campo">
+        <label for="cfg-ia-mic">Modo do Microfone</label>
+        <select id="cfg-ia-mic">
+          <option value="toggle">Botão / Tecla K (Ligar e desligar manualmente)</option>
+          <option value="auto">Automático ao entrar no raio de 10 m</option>
+        </select>
+      </div>
+
+      <div class="cfg-checks">
+        <label><input type="checkbox" id="cfg-ia-debate" checked /> Policiais debatem casos automaticamente na Delegacia</label>
+        <label><input type="checkbox" id="cfg-ia-fallback" checked /> Usar voz local de prévia quando não houver chave API</label>
+      </div>
+
+      <div class="cfg-acoes">
+        <button type="button" class="cfg-btn ok" id="cfg-ia-salvar">💾 Salvar</button>
+        <button type="button" class="cfg-btn prim" id="cfg-ia-testar">🔌 Testar Conexão</button>
+        <button type="button" class="cfg-btn perigo" id="cfg-ia-limpar">🗑️ Limpar Chave</button>
+      </div>
+
+      <div id="cfg-ia-status">Pronto. Sua chave é salva apenas localmente no navegador (localStorage).</div>
     </div>
   </div>
 
