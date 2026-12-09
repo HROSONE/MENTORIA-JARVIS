@@ -20,7 +20,7 @@ Regras pedidas pelo dono do canal. Valem para todo vídeo novo.
 
 ## Som e texto
 - Sem música de fundo. Só efeitos sonoros reais de bibliotecas gratuitas (BigSoundBank, CC0, e Kenney, CC0).
-- Sem legendas, salvo pedido. O dono do canal grava a própria narração: entregar o roteiro com os tempos de cada fala.
+- Sem legendas, salvo pedido. **Sem narração, salvo pedido do dono (02/12).** Se ele pedir narração, entregar o roteiro com os tempos de cada fala.
 
 ## Formato
 - Shorts e Reels: vertical, 1080×1920. Vídeos longos do YouTube: 16:9, 1920×1080.

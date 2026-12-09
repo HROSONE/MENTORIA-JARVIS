@@ -10,3 +10,6 @@ Canal Hryz Animation. Os vídeos ficam em `videos/` e os modelos 3D reutilizáve
 
 ## Guia técnico do projeto
 A skill `.claude/skills/hryz-estudio/` explica como tudo é feito (vídeos 2D/3D, render rápido sem GPU com Mesa llvmpipe, Blender por script, elenco em Python, kit de veículos, jogo Hryz City) e guarda as descobertas. Ler antes de produzir ou otimizar.
+
+## Vídeo gerado por IA
+Quando o dono pedir decupagem e prompts para uma IA de imagem/vídeo (Seedance, Kling, Veo…), usar a skill `.claude/skills/decupagem-ia/` (padrão de qualidade: `videos/acaros_travesseiro/prompts_ia_v2.md`: história contínua com um protagonista, nunca uma compilação de planos soltos).

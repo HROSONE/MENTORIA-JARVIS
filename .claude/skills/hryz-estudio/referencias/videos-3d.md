@@ -54,3 +54,23 @@ bash montar.sh /tmp/quadros silencio.wav /tmp/saida.mp4
 - O dono descreveu a ação ("a câmara deitada, por cima do pneu, puxando por trás"): seguir exatamente a descrição física dele, depois
   conferir se não atravessa nada (a carenagem fica acima do pneu: entra pela frente, por baixo do bico).
 - Whip pan muito forte deixa alguns quadros só com o fundo: usar giro menor ou cortar no meio do giro.
+- Ilusão de ponto de vista (triângulo impossível): a câmera tem que ficar **exatamente** na linha que liga as duas pontas; para mostrar o vão,
+  a vista boa é **perpendicular** a essa linha e escolhida para que ela fique **vertical** na tela 9:16 (direção da câmera ⟂ linha e com a
+  projeção da linha = "para cima"). Vista de lado "comum" deixa a linha na diagonal e não cabe no vertical.
+- Órbita para testar hipóteses: girar em volta do **centro da peça naquele momento** (ex.: peça achatada fica no plano da ponta, não no centro
+  original), senão ela sai do quadro. Placa vista exatamente de lado some: parar o giro antes (~55°).
+- Texto/carimbo no chão fica espelhado quando a câmera passa para trás: esconder no plano que é visto de trás.
+- Mão de luva procedural (chave_quebrada): a pose de pinça foi achada por **busca em Node** (o `objetos.js` roda no Node com o three de
+  `videos/node_modules`; script fora da pasta não acha o pacote 'three', então importe só o módulo do projeto). Posicionar a mão pelo
+  ponto de pinça + eixo indicador→polegar + direção da palma (`segurar`), não pelo pulso.
+- Metal (cromo, latão) com o RoomEnvironment fica escuro num estúdio claro: gere o reflexo de uma cena própria (esfera em degradê claro +
+  caixas de luz brancas, `ambienteEstudio()`).
+- Furo que deixa ver o que está dentro (rasgo da chave): nenhuma peça cheia pode tapar por trás (a tampa do aro precisa ser anel);
+  túnel escuro curto com lado de dentro (BackSide) e o objeto de dentro na frente dele.
+- Correia de relógio (toro) atravessava o mostrador: conferir peças pequenas com um plano bem fechado antes do render.
+- **Ácaros (dez/2026), realismo com vários mundos numa cena só:** cada mundo (micro em mm, quarto, estúdio, lavanderia, varal) é um `Group` que liga por plano; a luz que fica dentro do grupo apagado não conta. `RoomEnvironment` (PMREM) num quarto realista **estoura tudo**: usar só em estúdio/objeto e baixar `envMapIntensity` (0,35) onde ficar; **exposição por plano** (`renderer.toneMappingExposure` num mapa por id) acerta o que a luz sozinha não acerta.
+- **Bicho que tapa a câmera:** esconder, a cada quadro, os figurantes a menos de X da câmera (atualizar os bichos *depois* de posicionar a câmera).
+- **Pessoa deitada sob edredom:** braços em A-pose furam tudo; levar as mãos por IK para o lado da pelve e **encolher as mãos (escala 0,01)** enquanto estão sob o pano; o edredom é um campo de altura das cápsulas dos ossos, desfocado e com folga (+3 cm). No `dobrar` do esqueleto `game_engine`, x positivo = flexão para a frente (queixo para baixo).
+- **Vidro de porta de máquina:** uma caixa inteira atrás do aro tampa o tambor; furar a frente (`ExtrudeGeometry` com `holes`) e usar vidro quase invisível (opacidade 0,07). `IcosahedronGeometry` não é indexada: depois de deformar, as normais ficam facetadas; usar `SphereGeometry`. Água de tambor: segmento de círculo (corda reta), não fatia de pizza.
+- **Render:** micro com GTAO + DOF a 1080×1920 ≈ 6 s/quadro por trabalhador (4 em paralelo ≈ 1,5 s/quadro efetivo).
+

@@ -81,7 +81,11 @@ export class Sala {
   _opcoesFiltradas(campo) {
     const p = this._persAtual();
     if (campo === 'local') {
-      if (p?.id === 'astronauta') return this.op.local.filter(o => ['marte', 'foguete', 'lua'].includes(o.id));
+      if (p?.id === 'astronauta') {
+        // Campanha em ordem: Terra (foguete) → Lua → Marte
+        const ordem = ['foguete', 'lua', 'marte'];
+        return this.op.local.filter(o => ordem.includes(o.id)).sort((a, b) => ordem.indexOf(a.id) - ordem.indexOf(b.id));
+      }
       if (p?.apenasLua) return this.op.local.filter(o => o.id === 'lua');
       return this.op.local.filter(o => o.id !== 'lua' && o.id !== 'marte');
     }

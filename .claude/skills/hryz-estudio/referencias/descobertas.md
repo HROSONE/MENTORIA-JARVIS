@@ -19,6 +19,11 @@ Registro do que funcionou e do que não funcionou, para não repetir erro. As re
     | Three.js (llvmpipe, 2 navegadores) | ~0,4–0,8 s |
 
   - Regra: vídeo inteiro no Three.js. Blender para modelar e para stills. Se o vídeo tiver que sair do Blender, usar Eevee (2× o Cycles).
+- **09/12 (floresta, Eevee em CPU com mata densa):** com muita sombra o Eevee deixa de ser rápido. Detalhes em `videos/biblioteca3d/cenarios/floresta/README.md`.
+  - O caro são as sombras virtuais do sol: cerca de 60 s por amostra em 640×360 contra 1 s sem sombra. Com `shadow_maximum_resolution = 0.02`, cai para cerca de 30 s.
+  - Ray tracing `SCREEN` + Fast GI custa ~1 s por amostra e é obrigatório em mata: sem ele o céu ilumina tudo por igual e a água reflete céu branco.
+  - Acertar a cor sem sombra (segundos por teste) e só ligar a sombra no render final.
+  - Ray tracing completo + névoa fina em 1600×900: cerca de 10 min por amostra (inviável).
 - **17/11 (T. rex):** vegetação instanciada era 93% do custo. A correção foi recorte por campo de visão, LOD e sombra só na janela da câmera (`trex_corrida/js/corte.js`).
 - **Blender Cycles no Colab (T4):** ~3 h para 1080 quadros 720p e com defeitos. Para vídeo inteiro, Three.js sai melhor.
 - **Jogo no celular:** limite de 60 qps, resolução dinâmica (piso por qualidade), sombra a cada 2 quadros, mescla de peças paradas por material e sem luzes pontuais permanentes.

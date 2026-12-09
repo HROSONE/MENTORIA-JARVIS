@@ -2537,6 +2537,9 @@ export class MissaoMarte {
           this.raiz.remove(a.obj);
           this.asteroides.splice(i, 1);
           this._aplicarImpactoNaNave(a.colosso ? 32 : (a.grande ? 24 : 16), a.colosso ? 14 : (a.grande ? 10 : 7));
+          // escudo zerado limpa todos os asteroides (reinicia o sub-setor): parar aqui, senão asteroides[i] vira undefined e o jogo trava
+          if (!this.asteroides.length) break;
+          i = Math.min(i, this.asteroides.length);
           continue;
         }
 

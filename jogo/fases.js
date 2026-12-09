@@ -25,10 +25,10 @@ export const FASES_PERSONAGEM = {
   },
   astronauta: {
     id: 'astronauta',
-    badge: '🪐 Exosfera & Terraformação de Marte',
-    titulo: 'Terraformação de Marte',
-    desc: 'Chegue voando na Exosfera de Marte, atravesse nuvens e montanhas, pouse e terraforme o planeta! (Terra e Lua disponíveis em Local).',
-    localPadrao: 'marte',
+    badge: '🚀 Rumo a Marte: Terra → Lua → Marte',
+    titulo: 'Rumo a Marte',
+    desc: 'Abasteça o foguete HRYZ-1 na Terra, explore a Lua e embarque na nave rumo a Marte para pousar e terraformar o planeta! (Para pular etapas, escolha Lua ou Marte em Local).',
+    localPadrao: 'foguete',
     veicPadrao: 'nenhum',
     permiteVeic: true,
     apenasLua: false,
@@ -228,6 +228,20 @@ export class GerenciadorFases {
     const tel = this.objs.find(o => o.id === 'telemetria');
     if (!comb || !tel) return true;
     return comb.atual >= comb.meta && tel.atual >= tel.meta;
+  }
+
+  /** a Nave Marte só decola depois da missão lunar (cristais, sensores e bandeira), como o foguete na Terra */
+  prontoParaMarteLua() {
+    if (this.ativa !== 'astronauta' || !this.lua.ativa) return true;
+    return ['cristais', 'sensores', 'bandeira'].every(id => {
+      const o = this.objs.find(x => x.id === id);
+      return !o || o.atual >= o.meta;
+    });
+  }
+
+  faltaNaLua() {
+    return ['cristais', 'sensores', 'bandeira'].map(id => this.objs.find(x => x.id === id)).filter(o => o && o.atual < o.meta)
+      .map(o => `${o.icone} ${o.meta - o.atual}`).join(' + ');
   }
 
   // ---- ETAPA 1 DO ASTRONAUTA: MISSÃO RÁPIDA NA TERRA (Base de Lançamento) ---------------------------

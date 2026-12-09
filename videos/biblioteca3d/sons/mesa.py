@@ -64,7 +64,7 @@ class Mesa:
         """coloca um som em t. pan: número (-1..1) ou (inicio, fim) para mover no estéreo. lp/hp: perspectiva (lp 900 = abafado/dentro;
         hp 300 = longe/fino). espaco: reverberação do ambiente. laco: repete até `ate` (leitos de ambiente de gravação longa)."""
         a = ler(som, ini, dur, vel) if isinstance(som, str) else som.copy()
-        if laco and ate is not None:
+        if laco and ate is not None and len(a):                          # (início além do fim do arquivo = vazio: sem isto o laço não acaba)
             while len(a) < (ate - t) * SR: a = np.concatenate([a, a])
         if ate is not None: a = a[:max(0, int((ate - t) * SR))]
         if not len(a): return
