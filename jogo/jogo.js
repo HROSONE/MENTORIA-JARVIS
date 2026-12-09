@@ -1708,6 +1708,12 @@ export async function iniciarJogo() {
     }
     const iMarte = marte.interacaoLua(jx, jz);
     if (iMarte) {
+      if (!fases.prontoParaMarteLua()) {
+        return {
+          texto: `[E] 🔒 Nave Marte (falta: ${fases.faltaNaLua()})`,
+          fazer: () => mostrarToast('🔒 Termine a missão lunar antes de partir para Marte: colete os 4 cristais 💎, ative os 2 sensores 📡 e finque a bandeira 🚩.'),
+        };
+      }
       return {
         texto: iMarte.texto,
         fazer: () => { fases._progresso?.('marte', 1); iMarte.fazer(); },
@@ -1851,7 +1857,7 @@ export async function iniciarJogo() {
     persAtual.inst.obj.visible = true; snapCam = true; atualizarHudModo();
     lua.fogLua()?.escotilha(1);
     fases.iniciar('astronauta');
-    mostrarToast('🌙 Fase Lunar! Explore a Lua ou embarque na Nave ao lado [E] para iniciar a Missão Marte!');
+    mostrarToast('🌙 Fase Lunar! Colete os cristais 💎, ative os sensores 📡 e finque a bandeira 🚩 para liberar a Nave Marte.');
   }
   /** fecha tudo de Marte (missão espacial, descida, vídeo do traje) e garante o astronauta visível */
   async function fecharMarteParaLua() {
@@ -1895,7 +1901,7 @@ export async function iniciarJogo() {
       jogador.y = alturaChao(jogador.x, jogador.z) ?? CALCADA; jogador.yPico = jogador.y;
       persAtual.inst.obj.visible = true; travado = false; snapCam = true;
       if (d === 'lua') fases.iniciar('astronauta');
-      mostrarToast(d === 'lua' ? '🌙 Você pousou na Lua! Explore ou embarque na Nave ao lado [E] rumo a Marte!' : '🏙️ De volta a Hryz City');
+      mostrarToast(d === 'lua' ? '🌙 Você pousou na Lua! Colete os cristais 💎, ative os sensores 📡 e finque a bandeira 🚩 para liberar a Nave Marte.' : '🏙️ De volta a Hryz City');
     });
   }
 
