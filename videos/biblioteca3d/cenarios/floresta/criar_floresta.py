@@ -6,7 +6,7 @@ Exporta para o Three.js e renderiza prévias em Cycles com raios de sol na névo
 Uso:
   python3 gerar_texturas.py                       (uma vez: pinta as texturas em gerado/)
   blender -b -P criar_floresta.py -- [--glb pasta] [--render pasta] [--amostras 64] [--vistas ponte,trilha,riacho,carvalho]
-                                     [--res 1600x900] [--sem-volume] [--blend arquivo.blend]
+                                     [--res 1600x900] [--sem-volume] [--eevee] [--blend arquivo.blend]
 Saída (--glb, padrão esta pasta):
   floresta_cena.glb        Terreno, Agua, Ponte (no lugar)
   floresta_plantas.glb     protótipos na origem (árvores, arbustos, samambaias, capim, flores, cogumelos, pedras, troncos)
@@ -22,7 +22,7 @@ arg = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 def opc(n, p=None): return arg[arg.index('--' + n) + 1] if '--' + n in arg else p
 SAIDA_GLB, SAIDA_R, AMOSTRAS = opc('glb', AQUI), opc('render'), int(opc('amostras', 64))
 VISTAS = opc('vistas', 'ponte,trilha,riacho,carvalho').split(','); RES = [int(v) for v in opc('res', '1600x900').split('x')]
-VOLUME = '--sem-volume' not in arg; BLEND = opc('blend')
+VOLUME = '--sem-volume' not in arg; BLEND = opc('blend'); EEVEE = '--eevee' in arg
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 cena = bpy.context.scene
@@ -941,6 +941,11 @@ if SAIDA_R or BLEND:
     cena.render.engine = 'CYCLES'; cy = cena.cycles; cy.device = 'CPU'; cy.samples = AMOSTRAS; cy.use_denoising = True
     cy.max_bounces = 6; cy.diffuse_bounces = 3; cy.glossy_bounces = 2; cy.transmission_bounces = 6; cy.transparent_max_bounces = 32; cy.volume_bounces = 1
     cy.caustics_reflective = False; cy.caustics_refractive = False; cy.blur_glossy = 1.0
+    if EEVEE:                                                # Eevee Next: sem GPU roda no Mesa (llvmpipe) por EGL
+        cena.render.engine = 'BLENDER_EEVEE_NEXT'; ee = cena.eevee; ee.taa_render_samples = max(16, AMOSTRAS // 2)
+        ee.use_shadows = True; ee.shadow_ray_count = 2; ee.shadow_step_count = 8; ee.use_volumetric_shadows = True
+        ee.volumetric_tile_size = '4'; ee.volumetric_samples = 96; ee.volumetric_end = 160; ee.volumetric_light_clamp = 0
+        ee.use_raytracing = True; ee.ray_tracing_options.resolution_scale = '2'; ee.fast_gi_method = 'GLOBAL_ILLUMINATION'
     cena.render.resolution_x, cena.render.resolution_y = RES; cena.render.image_settings.file_format = 'PNG'
     cena.view_settings.view_transform = 'AgX'; cena.view_settings.look = 'AgX - Medium High Contrast'; cena.view_settings.exposure = 0.95
     cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); cena.collection.objects.link(cam); cena.camera = cam; cam.data.clip_end = 600
@@ -949,5 +954,5 @@ if SAIDA_R or BLEND:
         os.makedirs(SAIDA_R, exist_ok=True)
         for nome_v in VISTAS:
             p, a, ln = CAMS[nome_v]; log('câmera', nome_v, p, a); cam.location = Vector(p); cam.rotation_euler = (Vector(a) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = ln
-            cena.render.filepath = os.path.join(SAIDA_R, f'floresta_{nome_v}.png'); bpy.ops.render.render(write_still=True); log('render', nome_v)
+            cena.render.filepath = os.path.join(SAIDA_R, f'floresta_{nome_v}{"_eevee" if EEVEE else ""}.png'); bpy.ops.render.render(write_still=True); log('render', nome_v)
 log('fim')
