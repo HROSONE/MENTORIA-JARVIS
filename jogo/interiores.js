@@ -115,6 +115,11 @@ export class GerenciadorInteriores {
     this._quadroTex = null;
     this._lousaCanvas = null;
     this._lousaTex = null;
+    this._ecgCanvas = null;
+    this._ecgTex = null;
+    this._ultimoTemaLousa = null;
+    this._ultimoProgressoLousa = null;
+    this._materiasStatusLousa = {};
   }
 
   async carregar() {
@@ -518,7 +523,7 @@ export class GerenciadorInteriores {
     grupo.add(canetaAzul);
 
     const placaProva = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.95, 0.26),
+      new THREE.PlaneGeometry(0.56, 0.16),
       new THREE.MeshBasicMaterial({
         map: criarCanvasTex(320, 88, (c, w, h) => {
           c.fillStyle = '#0f172a'; c.fillRect(0, 0, w, h);
@@ -529,7 +534,8 @@ export class GerenciadorInteriores {
         }),
       })
     );
-    placaProva.position.set(-4.6, 1.38, 0.45);
+    placaProva.position.set(-4.6, 0.92, 0.34);
+    placaProva.rotation.x = -0.22;
     grupo.add(placaProva);
 
     const anelProva = criarAnelPortal(0xf59e0b, 0.44, 0.62);
@@ -577,22 +583,29 @@ export class GerenciadorInteriores {
     };
   }
 
-  atualizarLousaEscola(tema = null, progresso = null) {
+  atualizarLousaEscola(tema = null, progresso = null, materiasStatus = null) {
+    if (tema) this._ultimoTemaLousa = tema;
+    if (progresso) this._ultimoProgressoLousa = progresso;
+    if (materiasStatus) this._materiasStatusLousa = { ...(this._materiasStatusLousa || {}), ...materiasStatus };
     if (!this._lousaCanvas || !this._lousaTex) return;
+
+    const temaEf = tema || this._ultimoTemaLousa;
+    const progEf = progresso || this._ultimoProgressoLousa;
+
     const c = this._lousaCanvas.getContext('2d');
     const w = this._lousaCanvas.width;
     const h = this._lousaCanvas.height;
 
-    const nivel = tema?.nivel ?? 1;
-    const titulo = tema?.titulo || 'Leis de Newton, Movimento e Energia';
-    const dif = tema?.dificuldade || 'Fundamental';
-    const formulas = tema?.formulasLousa || [
+    const nivel = temaEf?.nivel ?? 1;
+    const titulo = temaEf?.titulo || 'Leis de Newton, Movimento e Energia';
+    const dif = temaEf?.dificuldade || 'Fundamental';
+    const formulas = temaEf?.formulasLousa || [
       '1ª Lei: ΣF = 0 (Inércia)',
       '2ª Lei: F = m · a',
       '3ª Lei: Ação e Reação',
       'Ec = ½mv² · Ep = mgh',
     ];
-    const nota = tema && progresso?.notas?.[tema.id];
+    const nota = temaEf && progEf?.notas?.[temaEf.id];
     const quantico = nivel === 3;
 
     // Fundo de lousa verde-escura
@@ -674,14 +687,15 @@ export class GerenciadorInteriores {
     c.fillText(rodape, 30, h - 34, divX - 50);
 
     // Coluna direita: Biologia, História, Filosofia
+    const stM = this._materiasStatusLousa || {};
     const dirX = divX + 24;
-    c.fillStyle = '#4ade80'; c.font = '800 22px system-ui'; c.fillText('BIOLOGIA', dirX, 54);
+    c.fillStyle = '#4ade80'; c.font = '800 22px system-ui'; c.fillText(`BIOLOGIA${stM.biologia ? ' ✅' : ''}`, dirX, 54);
     c.fillStyle = '#e2f5ea'; c.font = '600 18px monospace'; c.fillText('DNA: A-T / C-G · ATP', dirX, 92, w - dirX - 20);
 
-    c.fillStyle = '#fb923c'; c.font = '800 22px system-ui'; c.fillText('HISTÓRIA', dirX, 174);
+    c.fillStyle = '#fb923c'; c.font = '800 22px system-ui'; c.fillText(`HISTÓRIA${stM.historia ? ' ✅' : ''}`, dirX, 174);
     c.fillStyle = '#e2f5ea'; c.font = '600 18px monospace'; c.fillText('Civilizações · Memória', dirX, 212, w - dirX - 20);
 
-    c.fillStyle = '#f472b6'; c.font = '800 22px system-ui'; c.fillText('FILOSOFIA', dirX, 294);
+    c.fillStyle = '#f472b6'; c.font = '800 22px system-ui'; c.fillText(`FILOSOFIA${stM.filosofia ? ' ✅' : ''}`, dirX, 294);
     c.fillStyle = '#e2f5ea'; c.font = '600 18px monospace'; c.fillText('"Conhece-te a ti mesmo"', dirX, 332, w - dirX - 20);
 
     this._lousaTex.needsUpdate = true;
@@ -753,20 +767,28 @@ export class GerenciadorInteriores {
     grupo.add(caixa(1.1, 0.2, 2.1, azulMedMat, 3.8, 0.6, -2.2));
     obst.push(obstaculo(O, 3.8, -2.2, 1.3, 2.35));
 
-    // Monitor ECG
+    // Monitor ECG ao vivo
+    const ecgC = document.createElement('canvas');
+    ecgC.width = 512;
+    ecgC.height = 320;
+    this._ecgCanvas = ecgC;
+    this._ecgTex = new THREE.CanvasTexture(ecgC);
+    this._ecgTex.colorSpace = THREE.SRGBColorSpace;
+    this._ecgTex.anisotropy = 4;
+
     const ecgMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.9, 0.6),
-      new THREE.MeshBasicMaterial({
-        map: criarCanvasTex(256, 180, (c, w, h) => {
-          c.fillStyle = '#020617'; c.fillRect(0, 0, w, h);
-          c.strokeStyle = '#22c55e'; c.lineWidth = 4;
-          c.beginPath(); c.moveTo(10, 95); c.lineTo(70, 95); c.lineTo(90, 40); c.lineTo(110, 140); c.lineTo(130, 95); c.lineTo(240, 95); c.stroke();
-          c.fillStyle = '#4ade80'; c.font = '800 22px monospace'; c.fillText('72 BPM · 99% O₂', 20, 30);
-        }),
-      })
+      new THREE.PlaneGeometry(1.15, 0.72),
+      new THREE.MeshBasicMaterial({ map: this._ecgTex })
     );
-    ecgMesh.position.set(3.8, 1.75, -P / 2 + 0.18);
+    ecgMesh.position.set(3.8, 1.78, -P / 2 + 0.18);
     grupo.add(ecgMesh);
+    this.atualizarMonitorHospital();
+
+    // Portal discreto ao lado da maca para abrir prontuário e check-up
+    const anelMaca = criarAnelPortal(0x14b8a6, 0.42, 0.58);
+    anelMaca.grupo.position.set(2.4, 0, -1.6);
+    grupo.add(anelMaca.grupo);
+    this._aneisAnim.push(anelMaca);
 
     const luz1 = new THREE.PointLight(0xf0fdfa, 24, 20, 1.25);
     luz1.position.set(0, H - 0.5, -0.5);
@@ -804,6 +826,67 @@ export class GerenciadorInteriores {
         obst,
       },
     };
+  }
+
+  atualizarMonitorHospital(caso = null, est = null) {
+    if (!this._ecgCanvas || !this._ecgTex) return;
+    const c = this._ecgCanvas.getContext('2d');
+    const w = this._ecgCanvas.width;
+    const h = this._ecgCanvas.height;
+
+    const resolvido = !!(caso && est?.resolvidos?.[caso.id]);
+    const sig = caso ? (resolvido ? caso.sinaisEstavel : caso.sinaisCriticos) : { bpm: 74, spo2: 99, pa: '120/80', detalhe: 'Prontuário Ativo' };
+    const corOnda = resolvido || !caso ? '#22c55e' : '#f87171';
+
+    c.fillStyle = '#020617';
+    c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+    c.lineWidth = 1;
+    for (let gx = 0; gx < w; gx += 32) { c.beginPath(); c.moveTo(gx, 0); c.lineTo(gx, h); c.stroke(); }
+    for (let gy = 0; gy < h; gy += 32) { c.beginPath(); c.moveTo(0, gy); c.lineTo(w, gy); c.stroke(); }
+
+    c.fillStyle = '#0f172a';
+    c.fillRect(0, 0, w, 46);
+    c.fillStyle = '#5eead4';
+    c.font = '900 20px system-ui, sans-serif';
+    c.fillText('MONITOR ECG · HOSPITAL HRYZ', 16, 29);
+
+    c.fillStyle = resolvido || !caso ? '#4ade80' : '#facc15';
+    c.font = '800 18px monospace';
+    c.textAlign = 'right';
+    c.fillText(resolvido ? '✅ ESTÁVEL' : (caso ? '⚠️ URGÊNCIA' : 'ONLINE'), w - 14, 29);
+    c.textAlign = 'left';
+
+    c.fillStyle = corOnda;
+    c.font = '900 32px monospace';
+    c.fillText(`${sig.bpm} BPM   SpO₂ ${sig.spo2}%   PA ${sig.pa}`, 18, 92);
+
+    // Traçado ECG
+    c.strokeStyle = corOnda;
+    c.lineWidth = 4;
+    c.beginPath();
+    const base = 178;
+    const amp = resolvido || !caso ? 42 : 66;
+    const ciclos = resolvido || !caso ? 3 : 5;
+    const step = (w - 32) / ciclos;
+    c.moveTo(16, base);
+    for (let i = 0; i < ciclos; i++) {
+      const x0 = 16 + i * step;
+      c.lineTo(x0 + step * 0.25, base);
+      c.lineTo(x0 + step * 0.34, base - amp * 0.28);
+      c.lineTo(x0 + step * 0.42, base + amp * 0.25);
+      c.lineTo(x0 + step * 0.50, base - amp);
+      c.lineTo(x0 + step * 0.58, base + amp * 0.45);
+      c.lineTo(x0 + step * 0.68, base);
+      c.lineTo(x0 + step, base);
+    }
+    c.stroke();
+
+    c.fillStyle = '#cbd5e1';
+    c.font = '700 18px system-ui, sans-serif';
+    c.fillText(caso ? `Paciente: ${caso.paciente} — ${sig.detalhe}` : 'Prontuário de Emergência & Check-up (aperte E na maca)', 18, 286, w - 36);
+
+    this._ecgTex.needsUpdate = true;
   }
 
   // ====================================================================================================
@@ -877,6 +960,23 @@ export class GerenciadorInteriores {
         const hz = sala.O.z - 3.2;
         if (Math.hypot(j.x - hx, j.z - hz) < 2.8) {
           return { texto: '[E] 🎓 Aula de Reforço com Prof. Henrique', fazer: () => this.jogo.iniciarReforcoFisica?.() };
+        }
+        if (Math.hypot(j.x - (sala.O.x - 1.8), j.z - (sala.O.z - 3.9)) < 2.35) {
+          return { texto: '[E] 🧬 Desafio & Debate de Biologia (Profa. Beatriz)', fazer: () => this.jogo.abrirMateriaEscola?.('biologia') };
+        }
+        if (Math.hypot(j.x - (sala.O.x + 1.8), j.z - (sala.O.z - 3.9)) < 2.35) {
+          return { texto: '[E] 🏛️ Desafio & Debate de História (Prof. Eduardo)', fazer: () => this.jogo.abrirMateriaEscola?.('historia') };
+        }
+        if (Math.hypot(j.x - (sala.O.x + 5.2), j.z - (sala.O.z - 3.6)) < 2.35) {
+          return { texto: '[E] 🦉 Desafio & Debate de Filosofia (Profa. Sofia)', fazer: () => this.jogo.abrirMateriaEscola?.('filosofia') };
+        }
+      }
+      if (this.localAtual === 'hospital') {
+        if (Math.hypot(j.x - (sala.O.x + 2.4), j.z - (sala.O.z - 1.6)) < 2.3) {
+          return { texto: '[E] 🏥 Prontuário de Emergência & Check-up', fazer: () => this.jogo.abrirPlantaoHospital?.() };
+        }
+        if (Math.hypot(j.x - (sala.O.x + 0.2), j.z - (sala.O.z - 2.2)) < 2.5) {
+          return { texto: '[E] 🩺 Consultar Dr. Gabriel', fazer: () => this.jogo.iniciarConsultaHospital?.() };
         }
       }
       return null;

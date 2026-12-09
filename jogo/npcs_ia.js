@@ -19,6 +19,8 @@ import {
 } from './ia_live.js';
 import { O_DELEGACIA, O_ESCOLA, O_HOSPITAL } from './interiores.js';
 import { GerenciadorEscolaFisica } from './escola_fisica.js';
+import { GerenciadorEscolaMaterias } from './escola_materias.js';
+import { CASOS_HOSPITAL, GerenciadorHospitalPlantao } from './hospital_plantao.js';
 
 const STORAGE_CASOS = 'hryz_delegacia_casos_v1';
 
@@ -273,8 +275,8 @@ function criarPlacaNomeSprite(nome, cargo, corHex = '#38bdf8') {
   const redesenhar = (falando = false, pctVol = 0) => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Fundo cápsula glass
-    ctx.fillStyle = falando ? 'rgba(12, 34, 62, 0.92)' : 'rgba(15, 23, 42, 0.82)';
+    // Fundo cápsula glass discreta
+    ctx.fillStyle = falando ? 'rgba(12, 34, 62, 0.85)' : 'rgba(15, 23, 42, 0.65)';
     const x = 24, y = 16, w = canvas.width - 48, h = canvas.height - 32, r = 24;
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -308,10 +310,10 @@ function criarPlacaNomeSprite(nome, cargo, corHex = '#38bdf8') {
   redesenhar(false, 0);
 
   const sprite = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })
+    new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.9, depthWrite: false })
   );
-  sprite.scale.set(1.26, 0.35, 1);
-  sprite.position.set(0, 2.08, 0);
+  sprite.scale.set(0.88, 0.23, 1);
+  sprite.position.set(0, 2.04, 0);
   sprite.userData.redesenhar = redesenhar;
   return sprite;
 }
@@ -342,7 +344,10 @@ export class GerenciadorNpcsIA {
     this._debateOradorIdx = 0;
     this._debatePreviewIdx = 0;
     this._debateUltimoTexto = '';
-    this._painelCasosAberto = true;
+    this._painelCasosAberto = false;
+    this._chatExpandido = false;
+    this._legendaTimer = 0;
+    this._legendaDuracao = 6.5;
 
     this._hudMsgs = [];
     this._uiBound = false;
@@ -359,11 +364,19 @@ export class GerenciadorNpcsIA {
     this.elBtnEnviar = document.getElementById('ia-btn-enviar');
     this.elAvisoChave = document.getElementById('ia-aviso-chave');
     this.elPainelCasos = document.getElementById('hud-delegacia-casos');
+    this.elMiniAlvo = document.getElementById('ia-mini-alvo');
+    this.elBtnChatToggle = document.getElementById('ia-btn-chat-toggle');
+    this.elBtnChatFechar = document.getElementById('ia-btn-chat-fechar');
+    this.elBtnCfgMini = document.getElementById('ia-btn-cfg-mini');
 
     this._bindUI();
     this.interiores?.atualizarQuadroCrimes?.(this.casos, this.casoAtivoId);
     this._escolaSaudouTema = null;
     this._escolaSaudacaoTimer = 1.0;
+    this._hospitalSaudouCaso = null;
+    this._hospitalSaudacaoTimer = 1.0;
+    this._pracaSaudouIds = new Set();
+    this._pracaSaudacaoTimer = 0.8;
     this.escolaFisica = new GerenciadorEscolaFisica({
       interiores: this.interiores,
       toast: this.toast,
@@ -372,6 +385,22 @@ export class GerenciadorNpcsIA {
       onPerguntaRapida: txt => this.enviarMensagem(txt, 'prof_fisica'),
       onResultadoProva: (tema, res, desbloqueou) => this._aoResultadoProvaFisica(tema, res, desbloqueou),
       onMudarTema: tema => this._aoMudarTemaFisica(tema),
+    });
+    this.escolaMaterias = new GerenciadorEscolaMaterias({
+      interiores: this.interiores,
+      toast: this.toast,
+      darPontos: opc.darPontos || (() => {}),
+      onIniciarDebate: (mat, fala) => this._aoIniciarDebateMateria(mat, fala),
+      onResultado: (mat, res) => this._aoResultadoMateria(mat, res),
+    });
+    this.hospitalPlantao = new GerenciadorHospitalPlantao({
+      interiores: this.interiores,
+      toast: this.toast,
+      darPontos: opc.darPontos || (() => {}),
+      curarJogador: opc.curarJogador || (() => {}),
+      onIniciarConsulta: (caso, fala) => this._aoIniciarConsultaHospital(caso, fala),
+      onPerguntaRapida: txt => this.enviarMensagem(txt, 'medico_gabriel'),
+      onCasoResolvido: (caso, res) => this._aoResolverHospital(caso, res),
     });
 
     ConfigIA.inscrever(cfg => {
@@ -460,6 +489,9 @@ export class GerenciadorNpcsIA {
     caso.status = 'Plano definido';
     this._salvarCasos();
     this.interiores?.atualizarQuadroCrimes?.(this.casos, this.casoAtivoId);
+    if (window.innerWidth <= 900 || window.innerHeight <= 540 || document.body.classList.contains('modo-touch')) {
+      this._painelCasosAberto = false;
+    }
     this._renderPainelCasos();
     this._registrarMsg('Decisão Conjunta', `✅ Plano para "${caso.titulo}": ${plano}`, '#4ade80');
     this.toast(`✅ Plano definido com a equipe: ${plano}`);
@@ -644,6 +676,31 @@ Seu papel na aula de reforço:
 - Diga naturalmente coisas como "Olha, esse vai ser o tema, vamos falar do assunto?" quando apresentar ou mudar de tema.
 - Ensine Física de verdade de maneira clara, com analogias e exemplos reais, sem entregar respostas decoradas palavra por palavra para copiar — ajude o aluno a entender de fato.
 - O aluno pode fazer literalmente QUALQUER pergunta sobre Física (do básico ao Mundo Quântico) ou qualquer outro assunto antes de escrever na folha da prova.`;
+    } else if (['prof_biologia', 'prof_historia', 'prof_filosofia'].includes(def.id) && this.escolaMaterias) {
+      const matMap = { prof_biologia: 'biologia', prof_historia: 'historia', filosofia: 'filosofia', prof_filosofia: 'filosofia' };
+      const matId = matMap[def.id];
+      const mat = this.escolaMaterias.obterMateria?.(matId);
+      const lousa = this.escolaMaterias.statusLousa?.() || {};
+      const concluida = !!lousa[matId];
+      base += `\n\nSALA DE ${matId.toUpperCase()} & DESAFIO ESCRITO (ESCOLA HRYZ):
+Matéria: ${mat?.nome ? `${mat.nome} — ${mat.tema}` : def.cargo}
+Status atual na lousa: ${concluida ? '✅ Desafio concluído e aprovado!' : 'Em aberto — aluno pode debater com você e preencher a folha de desafio.'}
+Seu papel: explique os conceitos reais de ${matId} com clareza e exemplos práticos antes e depois do desafio escrito, permitindo que o aluno tire qualquer dúvida livremente.`;
+    } else if (def.id === 'medico_gabriel' && this.hospitalPlantao) {
+      const caso = this.hospitalPlantao.obterCasoAtivo?.();
+      const lista = CASOS_HOSPITAL.map(c => `- ${c.titulo} [${this.hospitalPlantao.estadoSalvo?.resolvidos?.[c.id] ? 'Estabilizado' : 'Aguardando conduta'}]`).join('\n');
+      base += `\n\nPLANTÃO DE EMERGÊNCIA DO HOSPITAL HRYZ:
+Caso ativo no monitor e na maca: ${caso?.titulo || 'Triagem de Emergência'}
+Resumo clínico: ${caso?.resumo || 'Avaliação de emergência no pronto-socorro.'}
+Lista de ocorrências do plantão:
+${lista}
+Seu papel como Dr. Gabriel: oriente o jogador em medicina clínica segura, explique sinais vitais no monitor ECG e lembre que ele pode fazer check-up completo (curar vida 100%) e escolher a conduta na maca.`;
+    } else if (def.id === 'cidadao_lucas' || def.id === 'cidada_helena') {
+      const prog = this._resumoCidadeProgresso();
+      base += `\n\nVIDA NA PRAÇA CENTRAL DA CIDADE HRYZ:
+Você acompanha as notícias da cidade e sabe o progresso atual do jogador:
+${prog.texto}.
+Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.`;
     }
     return base;
   }
@@ -744,6 +801,13 @@ Seu papel na aula de reforço:
     this._localAnterior = novoLocal;
     this.garantirLocal(novoLocal);
 
+    document.body.classList.toggle('em-interior', novoLocal !== 'cidade');
+    this._chatExpandido = false;
+    this._painelCasosAberto = false;
+    this.escolaFisica?.fecharPainel?.();
+    this.escolaMaterias?.fecharDesafio?.();
+    this.hospitalPlantao?.fecharPainel?.();
+
     for (const npc of this.npcs.values()) {
       if (npc.def.local !== novoLocal) {
         npc.dentroRaio = false;
@@ -759,11 +823,17 @@ Seu papel na aula de reforço:
     }
     this._debateTimer = 1.4;
     this._escolaSaudacaoTimer = 1.0;
+    this._hospitalSaudacaoTimer = 1.0;
+    this._pracaSaudacaoTimer = 0.8;
     if (novoLocal === 'escola') this._escolaSaudouTema = null;
+    if (novoLocal === 'hospital') this._hospitalSaudouCaso = null;
+    if (novoLocal === 'cidade') this._pracaSaudouIds?.clear?.();
     this._hudMsgs = [];
+    this._legendaTimer = 0;
     this._renderTranscript();
     this._renderPainelCasos();
     this.escolaFisica?.definirNaEscola(novoLocal === 'escola');
+    this.hospitalPlantao?.definirNoHospital?.(novoLocal === 'hospital');
     this._renderHud(true);
   }
 
@@ -840,10 +910,13 @@ Seu papel na aula de reforço:
       if (diff < -Math.PI) diff += Math.PI * 2;
       npc.pers.obj.rotation.y += diff * Math.min(1, dt * 3.2);
 
-      // Atualiza anel no chão e placa sobre a cabeça
+      // Atualiza anel no chão e placa discreta sobre a cabeça (atenua à distância para não poluir)
       npc.anelChao.material.opacity = falando
         ? (0.55 + 0.35 * Math.sin(t * 7))
         : (npc.dentroRaio ? 0.32 : 0.08);
+      if (npc.placa?.material) {
+        npc.placa.material.opacity = d <= 5 ? 0.92 : Math.max(0.18, 0.92 - (d - 5) * 0.16);
+      }
       const pct = Math.round(ganho * 100);
       if (pct !== npc.ultimoPctPlaca || falando !== npc.ultimoFalandoPlaca) {
         npc.ultimoPctPlaca = pct;
@@ -885,6 +958,20 @@ Seu papel na aula de reforço:
       this._atualizarSaudacaoEscola(dt, noRaio);
     }
 
+    // Saudação proativa do Dr. Gabriel no Hospital Hryz
+    if (localAtual === 'hospital' && this.hospitalPlantao) {
+      this._atualizarSaudacaoHospital(dt, noRaio);
+    }
+
+    // Saudação sutil por proximidade (<= 4.8 m) na Praça Central
+    if (localAtual === 'cidade' && noRaio.length > 0) {
+      this._atualizarSaudacaoPraca(dt, noRaio);
+    }
+
+    // Auto-ocultação suave da legenda ao vivo após silêncio no modo pílula compacta
+    this._legendaTimer = Math.max(0, (this._legendaTimer || 0) - dt);
+    this.elTranscript?.classList.toggle('silencio', !this._chatExpandido && this._legendaTimer <= 0);
+
     // Atualiza HUD em ~10 Hz para não pesar no DOM
     if (t - this._ultHudRender > 0.1 || (noRaio.length > 0) !== !this.elHudProx?.classList.contains('oculto')) {
       this._ultHudRender = t;
@@ -914,6 +1001,70 @@ Seu papel na aula de reforço:
       this._escolaSaudouTema = tema.id;
       this.alvoNpcId = henrique.id;
       this._falarPreview(henrique, tema.falaAbertura, henrique.ganho);
+    }
+  }
+
+  _atualizarSaudacaoHospital(dt, noRaio) {
+    const caso = this.hospitalPlantao.obterCasoAtivo();
+    if (!caso || this._hospitalSaudouCaso === caso.id) return;
+    const gabriel = noRaio.find(n => n.id === 'medico_gabriel');
+    if (!gabriel) return;
+
+    this._hospitalSaudacaoTimer = (this._hospitalSaudacaoTimer ?? 1.0) - dt;
+    if (this._hospitalSaudacaoTimer > 0) return;
+
+    if (ConfigIA.temChave()) {
+      if (!gabriel.sessao?.pronta) {
+        this._hospitalSaudacaoTimer = 0.5;
+        return;
+      }
+      this._hospitalSaudouCaso = caso.id;
+      this.alvoNpcId = gabriel.id;
+      const cue = `[O jogador entrou no Hospital Hryz! Cumprimente como Dr. Gabriel, mencione a ocorrência atual ("${caso.titulo}") e avise que ele pode fazer um check-up completo ❤️ ou ajudar você na triagem clínica.]`;
+      gabriel.sessao.enviarTexto(cue);
+    } else {
+      this._hospitalSaudouCaso = caso.id;
+      this.alvoNpcId = gabriel.id;
+      const msg = caso.falaAbertura || `Plantão Hospital Hryz: chegou uma ocorrência de "${caso.titulo}"! Aproxime-se da maca [E] para ajudar na conduta médica ou clique em ❤️ para check-up 100%.`;
+      this._falarPreview(gabriel, msg, gabriel.ganho);
+    }
+  }
+
+  _atualizarSaudacaoPraca(dt, noRaio) {
+    const algumFalando = noRaio.some(n =>
+      this.motorAudio?.estaFalando(n.id) || n.tempoPreviewRestante > 0 || n.sessao?.emTurno
+    );
+    if (algumFalando) return;
+
+    const proximo = noRaio.find(n =>
+      (n.id === 'cidadao_lucas' || n.id === 'cidada_helena') &&
+      n.dist <= 4.8 &&
+      !this._pracaSaudouIds.has(n.id)
+    );
+    if (!proximo) return;
+
+    this._pracaSaudacaoTimer = (this._pracaSaudacaoTimer ?? 0.8) - dt;
+    if (this._pracaSaudacaoTimer > 0) return;
+
+    const prog = this._resumoCidadeProgresso();
+    if (ConfigIA.temChave()) {
+      if (!proximo.sessao?.pronta) {
+        this._pracaSaudacaoTimer = 0.5;
+        return;
+      }
+      this._pracaSaudouIds.add(proximo.id);
+      this._pracaSaudacaoTimer = 0.8;
+      this.alvoNpcId = proximo.id;
+      const cue = `[O jogador se aproximou de você na Praça Central da Cidade Hryz (${prog.texto}). Cumprimente-o em 1 a 2 frases espontâneas comentando o clima da cidade ou o progresso dele!]`;
+      proximo.sessao.enviarTexto(cue);
+    } else {
+      this._pracaSaudouIds.add(proximo.id);
+      this._pracaSaudacaoTimer = 0.8;
+      this.alvoNpcId = proximo.id;
+      const msg = proximo.id === 'cidadao_lucas'
+        ? `E aí! Som rolando aqui na Praça Central! Já soube do seu rolê na cidade (${prog.texto}). Quer trocar uma ideia?`
+        : `Olá, vizinho! A Praça Central está movimentada hoje (${prog.texto}). Como vai a patrulha e os estudos na Cidade Hryz?`;
+      this._falarPreview(proximo, msg, proximo.ganho);
     }
   }
 
@@ -991,6 +1142,15 @@ Seu papel na aula de reforço:
       let resp;
       if (alvo.id === 'prof_fisica' && this.escolaFisica) {
         resp = this.escolaFisica.responderReforcoPreview(texto);
+      } else if (['prof_biologia', 'prof_historia', 'prof_filosofia'].includes(alvo.id) && this.escolaMaterias) {
+        resp = this.escolaMaterias.responderPreview(alvo.id, texto);
+      } else if (alvo.id === 'medico_gabriel' && this.hospitalPlantao) {
+        resp = this.hospitalPlantao.responderConsultaPreview(texto);
+      } else if (alvo.id === 'cidadao_lucas' || alvo.id === 'cidada_helena') {
+        const prog = this._resumoCidadeProgresso();
+        resp = alvo.id === 'cidadao_lucas'
+          ? `Fala! Sobre "${texto.slice(0, 45)}": a cidade tá vibrando com seu rolê (${prog.texto})! Coloca sua chave Gemini em ⚙️ pra gente trocar ideia em áudio real!`
+          : `Que bom te ver por aqui! Sobre "${texto.slice(0, 45)}": todo mundo na praça tá comentando seu avanço (${prog.texto}). Se ativar a chave Gemini em ⚙️, batemos um papo completo ao vivo!`;
       } else if (alvo.def.local === 'delegacia') {
         resp = `Entendi sua visão sobre "${caso.titulo}"! Se quiser fechar "${texto.slice(0, 60)}" como nosso plano oficial, clique em Decidir Plano no painel ao lado. (Configure sua chave Gemini em ⚙️ para debater com IA real!)`;
       } else {
@@ -1079,9 +1239,36 @@ Seu papel na aula de reforço:
       }
     });
 
+    this.elBtnChatToggle?.addEventListener('click', () => {
+      this.definirChatExpandido(true);
+      this.elInput?.focus();
+      if (this.elTranscript) this.elTranscript.scrollTop = this.elTranscript.scrollHeight;
+    });
+
+    this.elBtnChatFechar?.addEventListener('click', () => {
+      this.definirChatExpandido(false);
+    });
+
+    this.elBtnCfgMini?.addEventListener('click', () => this.abrirConfig());
+
+    this.elMiniAlvo?.addEventListener('click', () => {
+      const local = this.interiores?.localAtual || 'cidade';
+      const noRaio = [...this.npcs.values()]
+        .filter(n => n.def.local === local && n.dentroRaio)
+        .sort((a, b) => a.dist - b.dist);
+      if (noRaio.length > 1) {
+        const idx = noRaio.findIndex(n => n.id === this.alvoNpcId);
+        const prox = noRaio[(idx + 1) % noRaio.length];
+        this.alvoNpcId = prox.id;
+        this._renderHud(true, noRaio);
+      } else {
+        this.definirChatExpandido(true);
+      }
+    });
+
     document.getElementById('ia-btn-config-inline')?.addEventListener('click', () => this.abrirConfig());
 
-    document.getElementById('del-casos-toggle')?.addEventListener('click', () => {
+    document.querySelector('#hud-delegacia-casos .del-topo')?.addEventListener('click', () => {
       this._painelCasosAberto = !this._painelCasosAberto;
       this._renderPainelCasos();
     });
@@ -1098,19 +1285,32 @@ Seu papel na aula de reforço:
     });
   }
 
+  definirChatExpandido(expandir) {
+    this._chatExpandido = !!expandir;
+    this.elHudProx?.classList.toggle('compacto', !this._chatExpandido);
+    if (this._chatExpandido) {
+      this._legendaTimer = this._legendaDuracao;
+      this.elTranscript?.classList.remove('silencio');
+    } else if (document.activeElement === this.elInput) {
+      this.elInput.blur();
+    }
+    this._renderHud(true);
+  }
+
   _atualizarBotaoMic() {
     if (!this.elBtnMic) return;
     this.elBtnMic.classList.toggle('mic-on', this.micAtivo);
     const txtEl = document.getElementById('ia-btn-mic-txt');
-    if (txtEl) txtEl.textContent = this.micAtivo ? '🎙️ Ouvindo… [K]' : '🎤 Falar [K]';
+    if (txtEl) txtEl.textContent = this.micAtivo ? '🔴 Ouvindo' : '🎤';
     if (!this.micAtivo && this.elMicBarra) {
       this.elMicBarra.style.transform = 'scaleX(0)';
     }
   }
 
   _atualizarAvisoChave() {
-    if (!this.elAvisoChave) return;
-    this.elAvisoChave.classList.toggle('oculto', ConfigIA.temChave());
+    const tem = ConfigIA.temChave();
+    this.elAvisoChave?.classList.toggle('oculto', tem);
+    this.elBtnCfgMini?.classList.toggle('oculto', tem);
   }
 
   _registrarMsg(autor, texto, cor = '#e2e8f0', combinarUltima = false) {
@@ -1120,6 +1320,8 @@ Seu papel na aula de reforço:
       this._hudMsgs.push({ id: null, autor, texto, cor });
       if (this._hudMsgs.length > 5) this._hudMsgs.shift();
     }
+    this._legendaTimer = this._legendaDuracao;
+    this.elTranscript?.classList.remove('silencio');
     this._renderTranscript();
   }
 
@@ -1132,6 +1334,8 @@ Seu papel na aula de reforço:
       this._hudMsgs.push({ id: npcId, autor, texto: textoAcum, cor, finalizada: finalizar });
       if (this._hudMsgs.length > 5) this._hudMsgs.shift();
     }
+    this._legendaTimer = this._legendaDuracao;
+    this.elTranscript?.classList.remove('silencio');
     this._renderTranscript();
   }
 
@@ -1149,7 +1353,7 @@ Seu papel na aula de reforço:
       div.append(b, span);
       this.elTranscript.appendChild(div);
     }
-    this.elTranscript.scrollTop = this.elTranscript.scrollHeight;
+    this.elTranscript.scrollTop = this._chatExpandido ? this.elTranscript.scrollHeight : 0;
   }
 
   _renderHud(forcar = false, noRaioPassado = null) {
@@ -1161,9 +1365,19 @@ Seu papel na aula de reforço:
 
     const visivel = noRaio.length > 0;
     this.elHudProx.classList.toggle('oculto', !visivel);
+    this.elHudProx.classList.toggle('compacto', !this._chatExpandido);
     document.body.classList.toggle('ia-em-conversa', visivel);
     this._atualizarAvisoChave();
     if (!visivel && !forcar) return;
+
+    if (this.elMiniAlvo && noRaio.length > 0) {
+      const ativo = noRaio.find(n => n.id === this.alvoNpcId) || noRaio[0];
+      const falandoAtivo = this.motorAudio?.estaFalando(ativo.id) || ativo.tempoPreviewRestante > 0;
+      const pct = Math.round(ativo.ganho * 100);
+      const extra = noRaio.length > 1 ? ` (+${noRaio.length - 1})` : '';
+      this.elMiniAlvo.textContent = `${falandoAtivo ? '🔊' : '🎙️'} ${ativo.def.nome} · ${pct}%${extra}`;
+      this.elMiniAlvo.title = `${ativo.def.nome} (${ativo.dist.toFixed(1)}m · ${pct}%) — ${noRaio.length > 1 ? 'Toque para alternar NPC' : 'Toque para abrir chat'}`;
+    }
 
     if (this.elNpcsRow) {
       this.elNpcsRow.innerHTML = '';
@@ -1177,7 +1391,7 @@ Seu papel na aula de reforço:
         chip.style.setProperty('--npc-cor', n.def.cor || '#38bdf8');
         chip.innerHTML = `
           <span class="ia-chip-nome">${falando ? '🔊 ' : ''}${n.def.nome}</span>
-          <span class="ia-chip-meta">${n.def.cargo} · ${n.dist.toFixed(1)}m · <b>${pct}%</b></span>
+          <span class="ia-chip-meta">${n.dist.toFixed(1)}m · <b>${pct}%</b></span>
           <span class="ia-vol-wrap"><i style="width:${pct}%"></i></span>
         `;
         chip.onclick = () => {
@@ -1195,10 +1409,18 @@ Seu papel na aula de reforço:
     this.elPainelCasos.classList.toggle('oculto', !dentroDel);
     if (!dentroDel) return;
 
+    this.elPainelCasos.classList.toggle('recolhido', !this._painelCasosAberto);
     const corpo = document.getElementById('del-casos-corpo');
     const toggleBtn = document.getElementById('del-casos-toggle');
+    const labelEl = document.getElementById('del-casos-label');
+    const abertos = this.casos.filter(c => !c.decisao).length;
+    if (labelEl) {
+      labelEl.textContent = this._painelCasosAberto
+        ? '📋 CASOS DA DELEGACIA'
+        : `📋 Casos (${abertos} aberto${abertos === 1 ? '' : 's'})`;
+    }
     if (corpo) corpo.classList.toggle('oculto', !this._painelCasosAberto);
-    if (toggleBtn) toggleBtn.textContent = this._painelCasosAberto ? '▾' : '▸';
+    if (toggleBtn) toggleBtn.textContent = this._painelCasosAberto ? '✕' : '▾';
 
     const abasEl = document.getElementById('del-casos-abas');
     if (abasEl) {
@@ -1281,6 +1503,7 @@ Seu papel na aula de reforço:
     if (henrique) {
       this.alvoNpcId = henrique.id;
       this._escolaSaudouTema = tema.id;
+      this.definirChatExpandido(true);
       if (ConfigIA.temChave()) {
         const cue = `[O aluno entrou na Aula de Reforço para o Tema ${tema.nivel}/3: "${tema.titulo}" (${tema.dificuldade}). Comece dizendo naturalmente algo como "Olha, esse vai ser o tema, vamos falar do assunto?", resuma brevemente a ideia principal e convide o aluno a perguntar literalmente qualquer dúvida antes de escrever na folha da prova.]`;
         this._falarComNpcLive(henrique, cue);
@@ -1313,6 +1536,123 @@ Seu papel na aula de reforço:
     this._renderHud(true);
   }
 
+  _resumoCidadeProgresso() {
+    const casosFechados = this.casos.filter(c => !!c.decisao).length;
+    const notasFisica = this.escolaFisica?.estadoSalvo?.notas || {};
+    const fisicaOk = Object.values(notasFisica).filter(n => typeof n === 'number' && n >= 6).length;
+    const lousaMat = this.escolaMaterias?.statusLousa?.() || {};
+    const materiasOk = ['biologia', 'historia', 'filosofia'].filter(k => !!lousaMat[k]).length;
+    const hospEst = this.hospitalPlantao?.estado?.() || {};
+    const hospOk = Array.isArray(hospEst.resolvidos) ? hospEst.resolvidos.length : 0;
+    const hospTotal = hospEst.totalCasos || CASOS_HOSPITAL.length;
+    return {
+      casosFechados,
+      casosTotal: this.casos.length,
+      fisicaOk,
+      materiasOk,
+      hospOk,
+      hospTotal,
+      texto: `Delegacia: ${casosFechados}/${this.casos.length} casos com plano; Escola: ${fisicaOk}/3 provas de Física e ${materiasOk}/3 outras matérias; Hospital: ${hospOk}/${hospTotal} emergências estabilizadas`,
+    };
+  }
+
+  _aoIniciarConsultaHospital(caso, falaAbertura) {
+    const gabriel = this.npcs.get('medico_gabriel');
+    if (!gabriel) return;
+    this.alvoNpcId = gabriel.id;
+    this._hospitalSaudouCaso = caso?.id || this._hospitalSaudouCaso;
+    this.definirChatExpandido(true);
+    if (ConfigIA.temChave()) {
+      const cue = `[O jogador iniciou uma consulta médica no Hospital Hryz sobre a ocorrência "${caso?.titulo || 'Atendimento de Emergência'}". Apresente rapidamente os sinais clínicos, dê orientações médicas seguras e pergunte como ele pretende estabilizar o paciente.]`;
+      this._falarComNpcLive(gabriel, cue);
+    } else {
+      const msg = falaAbertura || `Bem-vindo ao plantão do Hospital Hryz! Estamos com o caso "${caso?.titulo || 'Emergência'}". Me pergunte sobre os sinais vitais, conduta de emergência ou peça um check-up completo ❤️.`;
+      this._falarPreview(gabriel, msg, Math.max(0.6, gabriel.ganho || 0.85));
+    }
+    this._renderHud(true);
+    this.elInput?.focus();
+  }
+
+  _aoResolverHospital(caso, res) {
+    const gabriel = this.npcs.get('medico_gabriel');
+    const prog = this._resumoCidadeProgresso();
+    for (const id of ['cidadao_lucas', 'cidada_helena']) {
+      const n = this.npcs.get(id);
+      if (n?.sessao) n.sessao.atualizarSistema(this._montarInstrucao(n.def));
+    }
+    if (!gabriel || this.interiores?.localAtual !== 'hospital') return;
+    this.alvoNpcId = gabriel.id;
+
+    if (res?.checkup) {
+      if (ConfigIA.temChave()) {
+        this._falarComNpcLive(gabriel, '[O jogador acabou de fazer o check-up completo e recuperou 100% da vida. Comente brevemente e deseje bom plantão.]');
+      } else {
+        this._falarPreview(gabriel, 'Check-up finalizado! Sua vida voltou para 100% — agora você está pronto para continuar na Cidade Hryz!', Math.max(0.65, gabriel.ganho || 0.85));
+      }
+      this._renderHud(true);
+      return;
+    }
+
+    const acertou = res?.ok !== false;
+    if (ConfigIA.temChave()) {
+      const cue = acertou
+        ? `[O jogador estabilizou com sucesso o caso "${caso?.titulo || 'paciente'}" (${prog.hospOk}/${prog.hospTotal} emergências resolvidas)! Elogie a conduta médica em 2 frases.]`
+        : `[O jogador tentou uma conduta no caso "${caso?.titulo || 'paciente'}" que não foi a ideal. Explique brevemente em 2 frases o risco fisiológico e incentive a tentar a conduta certa.]`;
+      this._falarComNpcLive(gabriel, cue);
+    } else if (res?.opcao?.feedback) {
+      this._falarPreview(gabriel, res.opcao.feedback, Math.max(0.65, gabriel.ganho || 0.85));
+    }
+    this._renderHud(true);
+  }
+
+  _aoIniciarDebateMateria(mat, falaAbertura) {
+    const mapNpc = { biologia: 'prof_biologia', historia: 'prof_historia', filosofia: 'prof_filosofia' };
+    const npcId = mat?.npcId || mapNpc[mat?.id];
+    const npc = this.npcs.get(npcId);
+    if (!npc) return;
+    this.alvoNpcId = npc.id;
+    this.definirChatExpandido(true);
+    const labelMat = mat?.nome ? `${mat.nome} (${mat.tema || ''})` : npc.def.cargo;
+    if (ConfigIA.temChave()) {
+      const cue = `[O aluno iniciou um debate com você sobre ${labelMat} na Escola Hryz! Apresente o tema principal em 2 frases e convide o aluno a perguntar qualquer coisa antes de entregar a folha de desafio.]`;
+      this._falarComNpcLive(npc, cue);
+    } else {
+      const msg = falaAbertura || mat?.abertura || `Olá! Sou ${npc.def.nome}. Vamos debater ${labelMat} antes de preencher o desafio na folha!`;
+      this._falarPreview(npc, msg, Math.max(0.6, npc.ganho || 0.85));
+    }
+    this._renderHud(true);
+    this.elInput?.focus();
+  }
+
+  _aoResultadoMateria(mat, res) {
+    if (this.escolaMaterias && this.interiores?.atualizarLousaEscola) {
+      this.interiores.atualizarLousaEscola(null, null, this.escolaMaterias.statusLousa());
+    }
+    for (const id of ['cidadao_lucas', 'cidada_helena']) {
+      const n = this.npcs.get(id);
+      if (n?.sessao) n.sessao.atualizarSistema(this._montarInstrucao(n.def));
+    }
+    const mapNpc = { biologia: 'prof_biologia', historia: 'prof_historia', filosofia: 'prof_filosofia' };
+    const npcId = mat?.npcId || mapNpc[mat?.id];
+    const npc = this.npcs.get(npcId);
+    if (!npc || this.interiores?.localAtual !== 'escola') return;
+    this.alvoNpcId = npc.id;
+    const nota = typeof res?.notaTotal === 'number' ? res.notaTotal.toFixed(1) : '8.0';
+    const nomeMat = mat?.nome || npc.def.cargo;
+    if (ConfigIA.temChave()) {
+      const cue = res?.aprovado
+        ? `[O aluno tirou ${nota}/10 no desafio escrito de ${nomeMat} e ganhou ✅ na lousa! Parabenize-o com entusiasmo em 2 frases.]`
+        : `[O aluno tirou ${nota}/10 em ${nomeMat}. Incentive-o com calma e convide para debater aqui antes de refazer.]`;
+      this._falarComNpcLive(npc, cue);
+    } else {
+      const msg = res?.aprovado
+        ? `Excelente!! Nota ${nota}/10 em ${nomeMat}! Seu ✅ já apareceu na lousa da sala!`
+        : `Você tirou ${nota}/10 em ${nomeMat}. Vamos conversar mais um pouco sobre o tema para você gabaritar na próxima!`;
+      this._falarPreview(npc, msg, Math.max(0.65, npc.ganho || 0.85));
+    }
+    this._renderHud(true);
+  }
+
   estado() {
     const local = this.interiores?.localAtual || 'cidade';
     return {
@@ -1320,10 +1660,14 @@ Seu papel na aula de reforço:
       temChave: ConfigIA.temChave(),
       modelo: ConfigIA.obter().modelo,
       micAtivo: this.micAtivo,
+      chatExpandido: this._chatExpandido,
+      painelCasosAberto: this._painelCasosAberto,
       alvoNpcId: this.alvoNpcId,
       casoAtivoId: this.casoAtivoId,
       casos: this.casos.map(c => ({ id: c.id, titulo: c.titulo, status: c.status, decisao: c.decisao })),
       escolaFisica: this.escolaFisica?.estado?.() || null,
+      escolaMaterias: this.escolaMaterias?.estado?.() || null,
+      hospitalPlantao: this.hospitalPlantao?.estado?.() || null,
       npcsNoLocal: [...this.npcs.values()]
         .filter(n => n.def.local === local)
         .map(n => ({
