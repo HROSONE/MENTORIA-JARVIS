@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { CALCADA } from '../videos/biblioteca3d/cidade/kit.js';
 import { carregarCao } from '../videos/biblioteca3d/animais/caes/cao.js';
+import { mesclarEstaticos } from './otimizar.js';
 
 const COR_CHEIRO = {
   lixo: 0x4ade80,     // verde-dourado: comida no lixo
@@ -123,13 +124,32 @@ function criarPocaXixi(x, z) {
   return { grp, poca, anel, x, z };
 }
 
+let _MAT_PROPS = null;
+function matsProps() {
+  if (_MAT_PROPS) return _MAT_PROPS;
+  _MAT_PROPS = {
+    osso: new THREE.MeshLambertMaterial({ color: 0xf8f0dc }),
+    lixoCorpo: new THREE.MeshLambertMaterial({ color: 0x3f4f5c }),
+    lixoBorda: new THREE.MeshLambertMaterial({ color: 0x222c34 }),
+    lixoSaco: new THREE.MeshLambertMaterial({ color: 0x161b22 }),
+    pizza: new THREE.MeshLambertMaterial({ color: 0xf59e0b }),
+    salsicha: new THREE.MeshLambertMaterial({ color: 0xb91c1c }),
+    hidVerm: new THREE.MeshLambertMaterial({ color: 0xdc2626 }),
+    hidPrata: new THREE.MeshLambertMaterial({ color: 0xdbeafe }),
+    terra: new THREE.MeshLambertMaterial({ color: 0x6b4423 }),
+    bola: new THREE.MeshLambertMaterial({ color: 0xd9f99d, emissive: 0x65a30d, emissiveIntensity: 0.25 }),
+    bolaFaixa: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  };
+  return _MAT_PROPS;
+}
+
 function criarMalhaOsso(escala = 1) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: 0xf8f0dc, roughness: 0.45, metalness: 0.05 });
-  const haste = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.24, 10), mat);
+  const mat = matsProps().osso;
+  const haste = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.24, 8), mat);
   haste.rotation.z = Math.PI / 2;
   g.add(haste);
-  const sph = new THREE.SphereGeometry(0.048, 10, 8);
+  const sph = new THREE.SphereGeometry(0.048, 8, 6);
   for (const sx of [-0.12, 0.12]) {
     for (const sz of [-0.036, 0.036]) {
       const m = new THREE.Mesh(sph, mat);
@@ -137,6 +157,7 @@ function criarMalhaOsso(escala = 1) {
       g.add(m);
     }
   }
+  mesclarEstaticos(g);
   g.scale.setScalar(escala);
   return g;
 }
@@ -145,22 +166,20 @@ function criarLixeira3D(x, z) {
   const grp = new THREE.Group();
   grp.position.set(x, CALCADA, z);
 
-  const matCorpo = new THREE.MeshStandardMaterial({ color: 0x3f4f5c, roughness: 0.52, metalness: 0.42 });
-  const matBorda = new THREE.MeshStandardMaterial({ color: 0x222c34, roughness: 0.45, metalness: 0.55 });
-  const matSaco = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.72, metalness: 0.06 });
+  const mp = matsProps();
 
-  // Corpo cilíndrico com frisos
-  const corpo = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.29, 0.82, 16), matCorpo);
+  // Corpo cilíndrico com frisos (estáticos -> serão mesclados por material)
+  const corpo = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.29, 0.82, 14), mp.lixoCorpo);
   corpo.position.y = 0.41;
   grp.add(corpo);
 
-  const aro = new THREE.Mesh(new THREE.TorusGeometry(0.355, 0.028, 8, 18), matBorda);
+  const aro = new THREE.Mesh(new THREE.TorusGeometry(0.355, 0.028, 6, 16), mp.lixoBorda);
   aro.rotation.x = Math.PI / 2;
   aro.position.y = 0.82;
   grp.add(aro);
 
   // Saco de lixo interno saindo um pouco
-  const saco = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 1), matSaco);
+  const saco = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 1), mp.lixoSaco);
   saco.position.set(0.02, 0.78, -0.02);
   saco.scale.set(1.0, 0.72, 1.0);
   grp.add(saco);
@@ -168,54 +187,52 @@ function criarLixeira3D(x, z) {
   // Pivô da tampa articulada
   const pivoTampa = new THREE.Group();
   pivoTampa.position.set(0, 0.84, -0.34);
-  const tampa = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.06, 16), matBorda);
+  pivoTampa.userData.dinamico = true;
+  const tampa = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.06, 14), mp.lixoBorda);
   tampa.position.set(0, 0.03, 0.34);
   pivoTampa.add(tampa);
-  const alca = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.018, 6, 12, Math.PI), matBorda);
+  const alca = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.018, 6, 10, Math.PI), mp.lixoBorda);
   alca.position.set(0, 0.07, 0.34);
   pivoTampa.add(alca);
+  mesclarEstaticos(pivoTampa);
+  pivoTampa.traverse(o => { o.userData.dinamico = true; });
   grp.add(pivoTampa);
 
   // Comidinhas (pizza, osso e salsicha) que saltam ao revirar!
   const restos = new THREE.Group();
   restos.visible = false;
+  restos.userData.dinamico = true;
 
-  // Fatia de pizza
-  const pizza = new THREE.Mesh(
-    new THREE.ConeGeometry(0.16, 0.03, 3),
-    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 })
-  );
+  const pizza = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.03, 3), mp.pizza);
   pizza.rotation.y = 0.4;
   pizza.position.set(-0.18, 0.05, 0.56);
   restos.add(pizza);
 
-  // Osso suculento
   const osso = criarMalhaOsso(0.95);
   osso.position.set(0.22, 0.06, 0.62);
   osso.rotation.y = 0.8;
   restos.add(osso);
 
-  // Salsicha
-  const salsicha = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.036, 0.14, 6, 10),
-    new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.42 })
-  );
+  const salsicha = new THREE.Mesh(new THREE.CapsuleGeometry(0.036, 0.14, 4, 8), mp.salsicha);
   salsicha.rotation.z = Math.PI / 2;
   salsicha.rotation.y = -0.5;
   salsicha.position.set(0.02, 0.05, 0.72);
   restos.add(salsicha);
+  restos.traverse(o => { o.userData.dinamico = true; });
 
   grp.add(restos);
 
   // Anel luminoso de comida fresca (visível no modo faro)
   const anel = new THREE.Mesh(
-    new THREE.RingGeometry(0.46, 0.62, 24),
+    new THREE.RingGeometry(0.46, 0.62, 20),
     new THREE.MeshBasicMaterial({ color: COR_CHEIRO.lixo, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
   );
   anel.rotation.x = -Math.PI / 2;
   anel.position.y = 0.03;
+  anel.userData.dinamico = true;
   grp.add(anel);
 
+  mesclarEstaticos(grp);
   return { grp, pivoTampa, restos, anel, x, z, revirada: false, tampaAng: 0, sacudir: 0, respawnaEm: 0 };
 }
 
@@ -223,18 +240,19 @@ function criarHidrante3D(x, z) {
   const grp = new THREE.Group();
   grp.position.set(x, CALCADA, z);
 
-  const matVerm = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.36, metalness: 0.35 });
-  const matPrata = new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.28, metalness: 0.75 });
+  const mp = matsProps();
+  const matVerm = mp.hidVerm;
+  const matPrata = mp.hidPrata;
 
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.14, 12), matVerm);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.14, 10), matVerm);
   base.position.y = 0.07;
   grp.add(base);
 
-  const corpo = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.52, 12), matVerm);
+  const corpo = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.52, 10), matVerm);
   corpo.position.y = 0.38;
   grp.add(corpo);
 
-  const cupula = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), matVerm);
+  const cupula = new THREE.Mesh(new THREE.SphereGeometry(0.145, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.55), matVerm);
   cupula.position.y = 0.64;
   grp.add(cupula);
 
@@ -243,7 +261,7 @@ function criarHidrante3D(x, z) {
   grp.add(pino);
 
   for (const sx of [-0.17, 0.17]) {
-    const bico = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.09, 10), matPrata);
+    const bico = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.09, 8), matPrata);
     bico.rotation.z = Math.PI / 2;
     bico.position.set(sx, 0.48, 0);
     grp.add(bico);
@@ -251,13 +269,15 @@ function criarHidrante3D(x, z) {
 
   // Marca de território no chão (aparece depois de marcar!)
   const marca = new THREE.Mesh(
-    new THREE.CircleGeometry(0.56, 24),
+    new THREE.CircleGeometry(0.56, 20),
     new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.0, depthWrite: false })
   );
   marca.rotation.x = -Math.PI / 2;
   marca.position.y = 0.025;
+  marca.userData.dinamico = true;
   grp.add(marca);
 
+  mesclarEstaticos(grp);
   return { grp, marca, x, z, marcado: false };
 }
 
@@ -265,39 +285,38 @@ function criarMonteOsso3D(x, z) {
   const grp = new THREE.Group();
   grp.position.set(x, CALCADA, z);
 
-  const matTerra = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.92 });
-  const monte = new THREE.Mesh(new THREE.SphereGeometry(0.52, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), matTerra);
+  const matTerra = matsProps().terra;
+  const monte = new THREE.Mesh(new THREE.SphereGeometry(0.52, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), matTerra);
   monte.scale.set(1.15, 0.45, 1.0);
   grp.add(monte);
 
   // Pedrinhas ao redor
+  const pedGeo = new THREE.DodecahedronGeometry(0.075, 0);
   for (let i = 0; i < 5; i++) {
     const a = i * 1.26;
-    const ped = new THREE.Mesh(new THREE.DodecahedronGeometry(0.075, 0), matTerra);
+    const ped = new THREE.Mesh(pedGeo, matTerra);
     ped.position.set(Math.cos(a) * 0.46, 0.04, Math.sin(a) * 0.40);
     grp.add(ped);
   }
 
-  // Pontinha do osso aparecendo levemente
+  // Pontinha do osso aparecendo levemente (dinâmico porque gira/pula ao cavar)
   const osso = criarMalhaOsso(1.1);
   osso.position.set(0.06, 0.14, 0.04);
   osso.rotation.set(0.35, 0.4, 0.65);
+  osso.traverse(o => { o.userData.dinamico = true; });
+  osso.userData.dinamico = true;
   grp.add(osso);
 
+  mesclarEstaticos(grp);
   return { grp, monte, osso, x, z, cavado: false, ossoVoando: 0 };
 }
 
 function criarBolinha3D(x, z) {
   const grp = new THREE.Group();
-  const bola = new THREE.Mesh(
-    new THREE.SphereGeometry(0.11, 16, 12),
-    new THREE.MeshStandardMaterial({ color: 0xd9f99d, emissive: 0x65a30d, emissiveIntensity: 0.25, roughness: 0.65 })
-  );
+  const mp = matsProps();
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), mp.bola);
   grp.add(bola);
-  const faixa = new THREE.Mesh(
-    new THREE.TorusGeometry(0.111, 0.011, 6, 20),
-    new THREE.MeshBasicMaterial({ color: 0xffffff })
-  );
+  const faixa = new THREE.Mesh(new THREE.TorusGeometry(0.111, 0.011, 6, 16), mp.bolaFaixa);
   faixa.rotation.x = 0.65;
   grp.add(faixa);
   grp.position.set(x, CALCADA + 0.11, z);
@@ -1593,7 +1612,7 @@ export class VidaCachorro {
         npc.coracaoTopo.scale.setScalar(sc);
       }
       if (npc.emCena) {
-        npc.inst.atualizar(dt);
+        if (npc.inst.obj.visible) npc.inst.atualizar(dt);
         continue;
       }
 
@@ -1643,7 +1662,7 @@ export class VidaCachorro {
       npc.y = this.alturaChao ? (this.alturaChao(npc.x, npc.z) ?? CALCADA) : CALCADA;
       npc.inst.obj.position.set(npc.x, npc.y, npc.z);
       npc.inst.obj.rotation.y = npc.ry;
-      npc.inst.atualizar(dt);
+      if (npc.inst.obj.visible) npc.inst.atualizar(dt);
     }
   }
 
@@ -1673,7 +1692,7 @@ export class VidaCachorro {
       f.y = this.alturaChao ? (this.alturaChao(f.x, f.z) ?? CALCADA) : CALCADA;
       f.inst.obj.position.set(f.x, f.y, f.z);
       f.inst.obj.rotation.y = f.ry;
-      f.inst.atualizar(dt);
+      if (f.inst.obj.visible) f.inst.atualizar(dt);
     }
   }
 
@@ -1775,46 +1794,95 @@ export class VidaCachorro {
     }
   }
 
+  definirVisivel(v) {
+    if (this.raiz) this.raiz.visible = !!v;
+  }
+
+  cullar(vis, cx, cz, viewDist = 180) {
+    if (!this.raiz || !this.raiz.visible) return;
+    const dMax = Math.min(viewDist, 95);
+    const dMax2 = dMax * dMax;
+    for (let i = 0; i < this.lixeiras.length; i++) {
+      const l = this.lixeiras[i];
+      l.grp.visible = vis ? vis.esferaVisivel(l.x, CALCADA + 0.5, l.z, 1.3, dMax2, cx, cz, 3) : true;
+    }
+    for (let i = 0; i < this.hidrantes.length; i++) {
+      const h = this.hidrantes[i];
+      h.grp.visible = vis ? vis.esferaVisivel(h.x, CALCADA + 0.4, h.z, 0.9, dMax2, cx, cz, 3) : true;
+    }
+    for (let i = 0; i < this.ossos.length; i++) {
+      const o = this.ossos[i];
+      o.grp.visible = vis ? vis.esferaVisivel(o.x, CALCADA + 0.25, o.z, 1.0, dMax2, cx, cz, 3) : true;
+    }
+    const b = this.bolinha;
+    if (b?.grp) {
+      b.grp.visible = b.naBoca ? true : (vis ? vis.esferaVisivel(b.x, b.y, b.z, 0.5, dMax2, cx, cz, 2) : true);
+    }
+    for (let i = 0; i < this.caesNpc.length; i++) {
+      const c = this.caesNpc[i];
+      if (!c.inst?.obj) continue;
+      c.inst.obj.visible = c.emCena ? true : (vis ? vis.esferaVisivel(c.x, (c.y ?? CALCADA) + 0.45, c.z, 1.1, dMax2, cx, cz, 4) : true);
+    }
+    for (let i = 0; i < this.filhotes.length; i++) {
+      const f = this.filhotes[i];
+      if (!f.inst?.obj) continue;
+      f.inst.obj.visible = vis ? vis.esferaVisivel(f.x, (f.y ?? CALCADA) + 0.35, f.z, 0.8, dMax2, cx, cz, 3) : true;
+    }
+  }
+
   _atualizarHud() {
     if (!this.elHud) return;
-    if (this.elFomeBarra) {
-      this.elFomeBarra.style.transform = `scaleX(${(this.fome / 100).toFixed(3)})`;
-      this.elFomeBarra.style.background = this.fome > 40 ? '#22c55e' : (this.fome > 20 ? '#facc15' : '#ef4444');
+    const hc = this._hudCache || (this._hudCache = {});
+    const fomeInt = Math.round(this.fome);
+    if (this.elFomeBarra && hc.fomeInt !== fomeInt) {
+      hc.fomeInt = fomeInt;
+      this.elFomeBarra.style.transform = `scaleX(${(fomeInt / 100).toFixed(2)})`;
+      const corFome = fomeInt > 40 ? '#22c55e' : (fomeInt > 20 ? '#facc15' : '#ef4444');
+      if (hc.corFome !== corFome) { hc.corFome = corFome; this.elFomeBarra.style.background = corFome; }
+      if (this.elFomeVal) this.elFomeVal.textContent = `${fomeInt}%`;
     }
-    if (this.elFomeVal) this.elFomeVal.textContent = `${Math.round(this.fome)}%`;
-    const totalMatilha = this.caesNpc.filter(c => c.naMatilha).length + this.filhotes.length;
-    if (this.elMatilha) this.elMatilha.textContent = `${totalMatilha}/${this._definicoesNpc.length + this.filhotes.length}`;
+    const matCount = this.caesNpc.filter(c => c.naMatilha).length + this.filhotes.length;
+    const matTxt = `${matCount}/${this._definicoesNpc.length + this.filhotes.length}`;
+    if (this.elMatilha && hc.matTxt !== matTxt) {
+      hc.matTxt = matTxt;
+      this.elMatilha.textContent = matTxt;
+    }
 
     if (this.elFamilia) {
-      if (this.filhotesNascidos) {
-        this.elFamilia.classList.remove('oculto');
-        this.elFamilia.textContent = `🐶 Família: ${this.parceira?.nome || 'Luna'} + ${this.filhotes.length} filhotes!`;
-      } else if (this.parceira && this.gestacao > 0) {
-        this.elFamilia.classList.remove('oculto');
-        this.elFamilia.textContent = `🤰 ${this.parceira.nome} esperando filhotes: ${Math.ceil(this.gestacao)}s…`;
-      } else {
-        this.elFamilia.classList.add('oculto');
+      let famTxt = '';
+      if (this.filhotesNascidos) famTxt = `🐶 Família: ${this.parceira?.nome || 'Luna'} + ${this.filhotes.length} filhotes!`;
+      else if (this.parceira && this.gestacao > 0) famTxt = `🤰 ${this.parceira.nome} esperando filhotes: ${Math.ceil(this.gestacao)}s…`;
+      if (hc.famTxt !== famTxt) {
+        hc.famTxt = famTxt;
+        this.elFamilia.classList.toggle('oculto', !famTxt);
+        if (famTxt) this.elFamilia.textContent = famTxt;
       }
     }
 
-    const setObj = (el, atual, meta, texto) => {
+    const setObj = (k, el, atual, meta, texto) => {
       if (!el) return;
+      const chave = `${atual >= meta ? 1 : 0}:${Math.min(atual, meta)}/${meta}`;
+      if (hc[k] === chave) return;
+      hc[k] = chave;
       const ok = atual >= meta;
       el.classList.toggle('feito', ok);
       el.textContent = `${ok ? '✅' : '⬜'} ${texto} (${Math.min(atual, meta)}/${meta})`;
     };
-    setObj(this.elObjLixo, this.lixoRevirado, 3, '🗑️ Comida no lixo (faro)');
-    setObj(this.elObjSocial, this.caesSocializados, 2, '🐕 Cheirar cães (socializar)');
-    setObj(this.elObjTerr, this.territoriosMarcados, 3, '💦 Marcar território c/ xixi');
+    setObj('lixo', this.elObjLixo, this.lixoRevirado, 3, '🗑️ Comida no lixo (faro)');
+    setObj('social', this.elObjSocial, this.caesSocializados, 2, '🐕 Cheirar cães (socializar)');
+    setObj('terr', this.elObjTerr, this.territoriosMarcados, 3, '💦 Marcar território c/ xixi');
     if (this.elObjParceira) {
-      const ok = this.filhotesNascidos;
-      this.elObjParceira.classList.toggle('feito', ok);
-      this.elObjParceira.textContent = ok
+      const parcTxt = this.filhotesNascidos
         ? '✅ 💕 Parceira e 3 filhotes! (1/1)'
         : (this.parceira ? `⏳ 🤰 ${this.parceira.nome} esperando filhotes (${Math.ceil(this.gestacao)}s)` : '⬜ 💕 Encontrar parceira Luna (0/1)');
+      if (hc.parcTxt !== parcTxt) {
+        hc.parcTxt = parcTxt;
+        this.elObjParceira.classList.toggle('feito', this.filhotesNascidos);
+        this.elObjParceira.textContent = parcTxt;
+      }
     }
-    setObj(this.elObjOsso, this.ossosCavados, 2, '🦴 Desenterrar ossos');
-    setObj(this.elObjExtra, this.carinhosEBolinha, 1, '🎾 Bolinha / Carinho');
+    setObj('osso', this.elObjOsso, this.ossosCavados, 2, '🦴 Desenterrar ossos');
+    setObj('extra', this.elObjExtra, this.carinhosEBolinha, 1, '🎾 Bolinha / Carinho');
   }
 
   // Desenha marcadores da Vida de Cachorro no minimapa quando jogando com um cão!
