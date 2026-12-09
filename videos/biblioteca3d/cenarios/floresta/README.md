@@ -52,7 +52,7 @@ Uma floresta antiga autoral, feita toda por código. Nada foi baixado: as textur
 python3 gerar_texturas.py
 blender -b -P criar_floresta.py -- [--glb pasta] [--render pasta --res 1280x720 --amostras 8 --vistas ponte,trilha,riacho,carvalho] [--eevee] [--sem-volume] [--blend floresta.blend]
 ```
-- **Prévias em Eevee (`--eevee`):** as prévias desta pasta são Eevee Next, 1280×720 e 8 amostras. Sem GPU o Eevee roda em CPU pelo Mesa llvmpipe (4 núcleos), e cada vista leva cerca de 15 min.
+- **Prévias em Eevee (`--eevee`):** as prévias desta pasta são Eevee Next, 1280×720 e 8 amostras. Sem GPU o Eevee roda em CPU pelo Mesa llvmpipe (4 núcleos), e cada vista levou de 4 a 6 min (cerca de 19 min as quatro).
   - O que pesa são as sombras virtuais do sol: sem elas uma amostra leva cerca de 1 s; com texel de 2 cm (`shadow_maximum_resolution = 0.02`), cerca de 30 s em 640×360. Para acertar cor e luz, teste sem sombra e só ligue a sombra no fim.
   - Ray tracing só na tela (`SCREEN`) com Fast GI custa cerca de 1 s por amostra e é obrigatório: sem ele o céu ilumina tudo por igual (mata lavada, sombra das copas clara) e a água reflete o céu como se não houvesse árvores.
   - A água no Eevee é escura e só reflete (sem refração), o céu fica mais fraco (0,11) e a névoa mais rala (0,0028).
