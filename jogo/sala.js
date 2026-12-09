@@ -31,6 +31,8 @@ export class Sala {
     document.getElementById('sala-tela').addEventListener('click', () => document.getElementById('btn-tela').click());   // mesmo botão Horizontal do jogo
     this._tecla = e => {
       if (!this.aberta) return;
+      const ae = document.activeElement;
+      if ((ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) || !document.getElementById('modal-config-ia')?.classList.contains('oculto')) return;
       if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); e.stopImmediatePropagation(); this.elJogar.click(); }
       else if (e.code === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); const i = ABAS.findIndex(a => a.id === this.aba); this.mostrarAba(ABAS[(i + (e.shiftKey ? 2 : 1)) % 3].id); }
       else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(e.code)) {

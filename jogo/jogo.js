@@ -42,6 +42,9 @@ import { VidaCachorro } from './caes.js';
 import { GerenciadorFases, FASES_PERSONAGEM, obterFaseDef } from './fases.js';
 import { MissaoMarte } from './marte.js';
 import { SuperficieMarte, G_MARTE } from './superficie_marte.js';
+import { ConfigIA, MotorAudioEspacial, testarConexaoGeminiLive } from './ia_live.js';
+import { GerenciadorInteriores } from './interiores.js';
+import { GerenciadorNpcsIA } from './npcs_ia.js';
 
 const BASE_BIB = './videos/biblioteca3d';
 const clamp01 = x => Math.min(1, Math.max(0, x));
@@ -984,7 +987,8 @@ export async function iniciarJogo() {
   const mmCtx = elMinimap.getContext('2d');
 
   const som = new SomJogo();
-  const desbloquearSom = () => som.desbloquear();
+  const motorAudioIA = new MotorAudioEspacial();
+  const desbloquearSom = () => { som.desbloquear(); motorAudioIA.desbloquear(); };
   addEventListener('pointerdown', desbloquearSom, { passive: true });
   addEventListener('keydown', desbloquearSom, { passive: true });
 
@@ -1510,6 +1514,7 @@ export async function iniciarJogo() {
 
   // ---- Vida do jogador: desmaiou → acorda no hospital
   let travado = false;
+  let interiores = null, npcsIA = null;
   const vida = new VidaJogador({ aoMorrer: motivo => {
     sairMira(); armas.gatilho(false); armas.equipar(null);
     if (jogador.veiculo) sairSemAnimar();
@@ -1518,6 +1523,7 @@ export async function iniciarJogo() {
     setTimeout(() => comFade(() => {
       persAtual.inst.obj.rotation.x = 0; travado = false; vida.reviver();
       if (loja.dentro) { loja.dentro = false; loja.grupo.visible = false; }
+      interiores?.sairForcado(); npcsIA?.aoMudarLocal('cidade');
       irPara({ x: 150, z: 100.6, ry: Math.PI }, null);
       mostrarToast('Você acordou no Hospital Hryz. Cuidado lá fora!');
     }), 2600);
@@ -1549,6 +1555,7 @@ export async function iniciarJogo() {
     reviver: () => {
       persAtual.inst.obj.rotation.x = 0; travado = false; sairMira(); armas.gatilho(false);
       if (loja.dentro) { loja.dentro = false; loja.grupo.visible = false; }
+      interiores?.sairForcado(); npcsIA?.aoMudarLocal('cidade');
       const v = jogador.veiculo;
       if (v) {
         v.sirene = false; $('btn-sirene').classList.remove('ativo');
@@ -1575,6 +1582,53 @@ export async function iniciarJogo() {
     posicionar: pos => irPara(pos, jogador.plataforma),
   } });
   try { await missao.carregar(); await loja.carregar(); } catch (e) { console.warn('missão/loja não carregaram', e); }
+
+  // ---- Interiores Exploráveis (Delegacia Central, Escola, Hospital) + NPCs Gemini 4 Live
+  interiores = new GerenciadorInteriores({
+    scene,
+    jogo: {
+      jogador: () => jogador,
+      noVeiculo: () => !!jogador.veiculo,
+      toast: m => mostrarToast(m),
+      garantirCompleto: async () => { if (usandoPersLeve) await carregarPersonagem(persIdx); },
+      entrar: (pos, plat, id) => comFade(() => {
+        sairMira();
+        irPara(pos, plat);
+        npcsIA.aoMudarLocal(id);
+        mostrarToast(
+          id === 'delegacia'
+            ? '👮 Delegacia Central · aproxime-se até 10 m para ouvir o debate e decidir planos'
+            : id === 'escola'
+              ? '🏫 Escola Hryz · converse com Prof. Henrique (Reforço) e escreva na folha da Prova de Física'
+              : '🏥 Hospital Hryz · converse com o Dr. Gabriel'
+        );
+      }),
+      sair: pos => comFade(() => {
+        irPara(pos, null);
+        npcsIA.aoMudarLocal('cidade');
+      }),
+      aoMudarLocal: local => npcsIA.aoMudarLocal(local),
+      abrirQuadroCasos: () => npcsIA.abrirPainelCasos(),
+      abrirProvaFisica: () => npcsIA?.escolaFisica?.abrirFolhaProva(),
+      iniciarReforcoFisica: () => npcsIA?.escolaFisica?.iniciarReforco(),
+    },
+  });
+  npcsIA = new GerenciadorNpcsIA({
+    scene,
+    base: BASE_BIB,
+    interiores,
+    motorAudio: motorAudioIA,
+    toast: m => mostrarToast(m),
+    abrirConfig: () => abrirConfigIA(),
+    darPontos: pts => { score += pts; elScore.textContent = `${score} pts`; salvarProgresso(); },
+  });
+  try {
+    await interiores.carregar();
+    interiores.atualizarQuadroCrimes(npcsIA.casos, npcsIA.casoAtivoId);
+    interiores.atualizarLousaEscola(npcsIA.escolaFisica.obterTemaAtual(), npcsIA.escolaFisica.estadoSalvo);
+  } catch (e) { console.warn('interiores não carregaram', e); }
+  npcsIA.carregar().catch(e => console.warn('npcsIA não carregaram', e));
+
   armas.aoDisparoSniper = d => balacam.disparar(d);
   armas.aoAtirar = (ponto, id, obj) => { missao.aoTiroComum(ponto, id); danoPorTiro(obj, ponto, id); };
 
@@ -1721,7 +1775,7 @@ export async function iniciarJogo() {
     }
     const iFase = fases.obterInteracao(jx, jz);
     if (iFase) return iFase;
-    return loja.interacao() || missao.interacao() || interacaoFoguete();
+    return interiores.interacao() || loja.interacao() || missao.interacao() || interacaoFoguete();
   }
   function interacaoFoguete() {
     if (jogador.veiculo || lua.cineAtiva || !lua.perto(jogador.x, jogador.z, lua.ativa)) return null;
@@ -2369,6 +2423,8 @@ export async function iniciarJogo() {
     sairMira(); jogador.plataforma = null;
     if (lua.ativa && !lua.cineAtiva) ambienteLua(false);
     if (loja.dentro) { loja.dentro = false; loja.grupo.visible = false; }
+    interiores.sairForcado();
+    npcsIA.aoMudarLocal('cidade');
     if (jogador.veiculo) {
       const v = jogador.veiculo;
       v.x = pt.x; v.z = pt.z; v.ry = pt.ang; v.vel = 0; v.steer = 0;
@@ -2541,6 +2597,18 @@ export async function iniciarJogo() {
   }
 
   addEventListener('keydown', e => {
+    const ae = document.activeElement;
+    const emCampoTexto = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable));
+    const modalConfigAberto = !$('modal-config-ia')?.classList.contains('oculto');
+    const modalProvaAberto = !$('modal-prova-fisica')?.classList.contains('oculto');
+    if (emCampoTexto || modalConfigAberto || modalProvaAberto) {
+      if (e.code === 'Escape') {
+        if (emCampoTexto) ae.blur();
+        if (modalConfigAberto) fecharConfigIA();
+        if (modalProvaAberto) npcsIA?.escolaFisica?.fecharFolhaProva();
+      }
+      return;
+    }
     const code = e.code;
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'AltLeft', 'AltRight', 'Tab'].includes(code)) e.preventDefault();
     if (!teclas.has(code)) {
@@ -2557,6 +2625,7 @@ export async function iniciarJogo() {
         else if (code === 'KeyM') {
           som.mudo = !som.mudo;
           marte.som.mudo = som.mudo; if (supMarte?.elVideoPouso) supMarte.elVideoPouso.muted = som.mudo;
+          motorAudioIA.definirMudo(som.mudo);
           $('btn-som').textContent = som.mudo ? '🔇' : '🔊';
           mostrarToast(som.mudo ? 'Som silenciado' : 'Som ligado');
         }
@@ -2608,9 +2677,11 @@ export async function iniciarJogo() {
       else if (code === 'KeyM') {
         som.mudo = !som.mudo;
         marte.som.mudo = som.mudo; if (supMarte?.elVideoPouso) supMarte.elVideoPouso.muted = som.mudo;
+        motorAudioIA.definirMudo(som.mudo);
         $('btn-som').textContent = som.mudo ? '🔇' : '🔊';
         mostrarToast(som.mudo ? 'Som silenciado' : 'Som ligado');
       }
+      else if (code === 'KeyK') npcsIA.alternarMicrofone();
       else if (code === 'KeyH') $('modal-ajuda').classList.toggle('oculto');
       else if (code === 'Tab') alternarMapa();
       else if (code === 'Escape' && mapaAberto) fecharMapa();
@@ -2693,9 +2764,148 @@ export async function iniciarJogo() {
     jogador.veiculo.sirene = !jogador.veiculo.sirene;
     $('btn-sirene').classList.toggle('ativo', jogador.veiculo.sirene);
   };
-  $('btn-som').onclick = () => { som.mudo = !som.mudo; $('btn-som').textContent = som.mudo ? '🔇' : '🔊'; };
+  $('btn-som').onclick = () => {
+    som.mudo = !som.mudo;
+    marte.som.mudo = som.mudo;
+    motorAudioIA.definirMudo(som.mudo);
+    $('btn-som').textContent = som.mudo ? '🔇' : '🔊';
+  };
   $('btn-ajuda').onclick = () => $('modal-ajuda').classList.toggle('oculto');
   $('fechar-ajuda').onclick = () => $('modal-ajuda').classList.add('oculto');
+
+  // ---- Engrenagem de Configurações (⚙️ Gemini 4 Live API)
+  const elModalCfg = $('modal-config-ia');
+  const elCfgKey = $('cfg-gemini-key');
+  const elCfgModel = $('cfg-gemini-model');
+  const elCfgModelCustom = $('cfg-gemini-model-custom');
+  const elCfgVol = $('cfg-ia-vol');
+  const elCfgVolTxt = $('cfg-ia-vol-txt');
+  const elCfgMic = $('cfg-ia-mic');
+  const elCfgDebate = $('cfg-ia-debate');
+  const elCfgFallback = $('cfg-ia-fallback');
+  const elCfgStatus = $('cfg-ia-status');
+  const elCfgBadge = $('cfg-key-badge');
+  const elBtnConfigIA = $('btn-config-ia');
+  const elSalaConfigIA = $('sala-config-ia');
+
+  function atualizarIndicadorChaveIA() {
+    const ok = ConfigIA.temChave();
+    const cfg = ConfigIA.obter();
+    elBtnConfigIA?.classList.toggle('chave-ok', ok);
+    if (elSalaConfigIA) elSalaConfigIA.textContent = ok ? '⚙️ IA ✓' : '⚙️ IA';
+    if (elCfgBadge) {
+      elCfgBadge.textContent = ok ? 'Configurada ✓' : 'Não configurada';
+      elCfgBadge.style.color = ok ? '#4ade80' : '#fbbf24';
+    }
+    const elModTag = $('ia-modelo-tag');
+    if (elModTag) elModTag.textContent = cfg.modelo;
+  }
+
+  function definirStatusCfg(msg, tipo = '') {
+    if (!elCfgStatus) return;
+    elCfgStatus.textContent = msg;
+    elCfgStatus.className = tipo;
+  }
+
+  function preencherModalCfg() {
+    const cfg = ConfigIA.obter();
+    if (elCfgKey) elCfgKey.value = cfg.apiKey || '';
+    const opcoes = ['gemini-4-live', 'gemini-3.8-live', 'gemini-2.5-flash-native-audio-latest'];
+    if (opcoes.includes(cfg.modelo)) {
+      if (elCfgModel) elCfgModel.value = cfg.modelo;
+      elCfgModelCustom?.classList.add('oculto');
+    } else {
+      if (elCfgModel) elCfgModel.value = 'custom';
+      if (elCfgModelCustom) {
+        elCfgModelCustom.value = cfg.modelo;
+        elCfgModelCustom.classList.remove('oculto');
+      }
+    }
+    const pctVol = Math.round((cfg.volumeMestre ?? 1) * 100);
+    if (elCfgVol) elCfgVol.value = String(pctVol);
+    if (elCfgVolTxt) elCfgVolTxt.textContent = `${pctVol}%`;
+    if (elCfgMic) elCfgMic.value = cfg.modoMic || 'toggle';
+    if (elCfgDebate) elCfgDebate.checked = cfg.debateAuto !== false;
+    if (elCfgFallback) elCfgFallback.checked = cfg.vozFallback !== false;
+    atualizarIndicadorChaveIA();
+  }
+
+  function obterModeloSelecionado() {
+    if (elCfgModel?.value === 'custom') {
+      return (elCfgModelCustom?.value || '').trim() || 'gemini-4-live';
+    }
+    return elCfgModel?.value || 'gemini-4-live';
+  }
+
+  function abrirConfigIA() {
+    teclas.clear();
+    preencherModalCfg();
+    definirStatusCfg(ConfigIA.temChave()
+      ? 'Chave ativa no navegador. Você pode testar ou atualizar abaixo.'
+      : 'Cole sua chave do Google AI Studio para ativar voz ao vivo com Gemini 4 Live.');
+    elModalCfg?.classList.remove('oculto');
+  }
+
+  function fecharConfigIA() {
+    elModalCfg?.classList.add('oculto');
+    teclas.clear();
+  }
+
+  elBtnConfigIA && (elBtnConfigIA.onclick = abrirConfigIA);
+  elSalaConfigIA && (elSalaConfigIA.onclick = abrirConfigIA);
+  $('cfg-ia-fechar') && ($('cfg-ia-fechar').onclick = fecharConfigIA);
+  elModalCfg?.addEventListener('click', e => { if (e.target === elModalCfg) fecharConfigIA(); });
+
+  elCfgModel?.addEventListener('change', () => {
+    elCfgModelCustom?.classList.toggle('oculto', elCfgModel.value !== 'custom');
+  });
+  elCfgVol?.addEventListener('input', () => {
+    if (elCfgVolTxt) elCfgVolTxt.textContent = `${elCfgVol.value}%`;
+  });
+  $('cfg-key-vis')?.addEventListener('click', () => {
+    if (!elCfgKey) return;
+    elCfgKey.type = elCfgKey.type === 'password' ? 'text' : 'password';
+  });
+
+  $('cfg-ia-salvar')?.addEventListener('click', () => {
+    motorAudioIA.desbloquear();
+    const salvo = ConfigIA.salvar({
+      apiKey: elCfgKey?.value || '',
+      modelo: obterModeloSelecionado(),
+      volumeMestre: Number(elCfgVol?.value ?? 100) / 100,
+      modoMic: elCfgMic?.value || 'toggle',
+      debateAuto: !!elCfgDebate?.checked,
+      vozFallback: !!elCfgFallback?.checked,
+    });
+    atualizarIndicadorChaveIA();
+    definirStatusCfg(
+      salvo.apiKey ? `Configurações salvas! Modelo: ${salvo.modelo}.` : 'Preferências salvas (sem chave API).',
+      salvo.apiKey ? 'ok' : ''
+    );
+    mostrarToast(salvo.apiKey ? '⚙️ Chave Gemini 4 Live salva!' : '⚙️ Configurações de IA salvas');
+  });
+
+  $('cfg-ia-limpar')?.addEventListener('click', () => {
+    if (elCfgKey) elCfgKey.value = '';
+    ConfigIA.salvar({ apiKey: '' });
+    atualizarIndicadorChaveIA();
+    definirStatusCfg('Chave removida do navegador.', '');
+    mostrarToast('🗑️ Chave da API removida');
+  });
+
+  $('cfg-ia-testar')?.addEventListener('click', async () => {
+    const chave = (elCfgKey?.value || '').trim();
+    const mod = obterModeloSelecionado();
+    definirStatusCfg(`⏳ Testando conexão em tempo real com ${mod}…`, '');
+    const res = await testarConexaoGeminiLive(chave, mod);
+    if (res.ok) {
+      definirStatusCfg(`✅ Conectado ao ${res.modelo} em ${res.ms} ms! Clique em Salvar para aplicar.`, 'ok');
+    } else {
+      definirStatusCfg(`❌ ${res.erro}`, 'err');
+    }
+  });
+
+  atualizarIndicadorChaveIA();
 
   const selTp = $('select-teleporte');
   for (const pt of PONTOS_TELEPORTE) {
@@ -2849,6 +3059,7 @@ export async function iniciarJogo() {
     const [tx, tz] = toMM(trexState.x, trexState.z);                                // T. rex
     iconeMapa(ctx, tx, tz, '#ef4444', '', 4.5 + Math.sin(performance.now() / 200), W, H, false);
     missao.desenharMinimapa(ctx, toMM, W, H);
+    interiores.desenharMinimapa(ctx, toMM, W, H);
     fases.desenharMinimapa(ctx, toMM, W, H);
     if (!missaoEmCurso()) {                                                          // checkpoint ativo, preso na borda quando longe
       const cp = CHECKPOINTS[cpIdx], [cx, cz] = toMM(cp.x, cp.z);
@@ -3128,6 +3339,13 @@ export async function iniciarJogo() {
   function entrarSala() {
     sairMira(); jogador.plataforma = null; travado = false; persAtual.inst.obj.rotation.x = 0;
     if (loja.dentro) { loja.dentro = false; loja.grupo.visible = false; }
+    interiores.sairForcado();
+    npcsIA.aoMudarLocal('cidade');
+    if (npcsIA.micAtivo) npcsIA.alternarMicrofone(false);
+    $('hud-ia-prox')?.classList.add('oculto');
+    $('hud-delegacia-casos')?.classList.add('oculto');
+    $('hud-escola-fisica')?.classList.add('oculto');
+    npcsIA?.escolaFisica?.fecharFolhaProva();
     marte.encerrar();
     if (supMarte.ativa) ambienteMarteSolo(false);
     if (lua.ativa) ambienteLua(false);
@@ -3141,6 +3359,13 @@ export async function iniciarJogo() {
     aplicarEscolha(sala.escolha);
   }
   function iniciarAbertura() {
+    interiores.sairForcado();
+    npcsIA.aoMudarLocal('cidade');
+    if (npcsIA.micAtivo) npcsIA.alternarMicrofone(false);
+    $('hud-ia-prox')?.classList.add('oculto');
+    $('hud-delegacia-casos')?.classList.add('oculto');
+    $('hud-escola-fisica')?.classList.add('oculto');
+    npcsIA?.escolaFisica?.fecharFolhaProva();
     sairSemAnimar();
     for (const v of veiculos) colocarVeiculo(v, v.vaga.x, v.vaga.z, v.vaga.ry);
     persAtual.inst.obj.visible = false;
@@ -3284,6 +3509,7 @@ export async function iniciarJogo() {
     if (modo === 'sala') cine = atualizarCamSala(dt);
     if (rBala) cine = { foco: rBala.foco, trexAlvo: [jogador.x, jogador.y, jogador.z] };
     const rLoja = loja.atualizar(dtReal, tTotal);
+    interiores.atualizar(dtReal, tTotal);
     if (rLoja) cine = { foco: rLoja.foco, trexAlvo: [1e5, 0, 1e5] };
     const rMis = modo === 'jogo' ? missao.camCena() : null;
     if (rMis) { if (mira.ativa) sairMira(); camera.position.copy(rMis.p); camera.lookAt(rMis.a); const fv = rMis.fov || 46; if (camera.fov !== fv) { camera.fov = fv; camera.updateProjectionMatrix(); } cine = { foco: { x: rMis.a.x, z: rMis.a.z }, trexAlvo: [jogador.x, jogador.y, jogador.z] }; }
@@ -3546,7 +3772,7 @@ export async function iniciarJogo() {
           }
           const col = jogador.plataforma ? moverNaPlataforma(nx, nz, 0.38) : resolverColisoes(nx, nz, 0.42, ehKael() ? jogador.y : -1e9);
           const dReal = Math.hypot(col.x - jogador.x, col.z - jogador.z);
-          if (lua.ativa || supMarte.ativa) {
+          if (lua.ativa || supMarte.ativa || jogador.plataforma) {
             jogador.x = col.x;
             jogador.z = col.z;
           } else {
@@ -3815,13 +4041,19 @@ export async function iniciarJogo() {
       if (camera.fov !== mira.fov || camera.near !== 2.5) { camera.fov = mira.fov; camera.near = 2.5; camera.updateProjectionMatrix(); }
       snapCam = true;
     } else if (camModo === 0) {
+      const pl = jogador.plataforma;
       let d = jogador.veiculo ? Math.max(camDist, jogador.veiculo.camDist) : (ehCao() ? Math.min(camDist, 3.8) : camDist);
-      if (jogador.plataforma?.interior) d = Math.min(d, 3.0);                   // dentro da loja a câmera fica perto (paredes)
+      if (pl?.interior) d = Math.min(d, pl.camDistMax ?? 3.4);                   // dentro da sala a câmera fica perto (paredes)
       const h = (jogador.veiculo ? jogador.veiculo.camAlt : (ehCao() ? 1.28 : 1.7)) + Math.sin(camPitch) * d * 0.72;
       const hDist = Math.cos(camPitch) * d;
       const cxCam = focoX - Math.sin(camYaw) * hDist, czCam = focoZ - Math.cos(camYaw) * hDist;
-      const chaoCam = alturaChao(cxCam, czCam) ?? 0;
+      const chaoCam = pl?.interior ? pl.y : (alturaChao(cxCam, czCam) ?? 0);
       posCamDesejada.set(cxCam, Math.max(chaoCam + (ehCao() ? 0.55 : 0.85), focoY + h - 1.1), czCam);
+      if (pl?.interior) {
+        posCamDesejada.x = THREE.MathUtils.clamp(posCamDesejada.x, pl.minX + 0.15, pl.maxX - 0.15);
+        posCamDesejada.z = THREE.MathUtils.clamp(posCamDesejada.z, pl.minZ + 0.15, pl.maxZ - 0.15);
+        posCamDesejada.y = THREE.MathUtils.clamp(posCamDesejada.y, pl.y + 0.85, (pl.teto ?? 3.8) - 0.35);
+      }
       const ombro = armas.ativa && !jogador.veiculo ? 0.62 : 0;                       // armado: câmera sobre o ombro direito
       if (ombro) posCamDesejada.add(new THREE.Vector3(-Math.cos(camYaw) * ombro, 0, Math.sin(camYaw) * ombro));
       if (snapCam) { camera.position.copy(posCamDesejada); snapCam = false; }
@@ -3849,6 +4081,10 @@ export async function iniciarJogo() {
       if (snapCam) { camera.position.copy(posCamDesejada); snapCam = false; }
       else camera.position.lerp(posCamDesejada, Math.min(1, dt * 5));
       camera.lookAt(focoX, focoY - 1, focoZ);
+    }
+
+    if (modo === 'jogo' && !lua.ativa && !supMarte.ativa) {
+      npcsIA.atualizar(dtReal, tTotal, jogador, camera, interiores.localAtual);
     }
 
     // ---- Culling exato pela Câmera (Frustum Culling): renderiza SOMENTE o que está no campo de visão!
@@ -3957,7 +4193,8 @@ export async function iniciarJogo() {
       queimados: veiculos.filter(v => v.queimado).map(v => v.id), hp: veiculos.filter(v => v.hp < 100).map(v => [v.id, Math.round(v.hp)]), trex: trexState.hp }),
     danoTrex: n => danoTrex(n),
     veiculo: id => veiculos.find(v => v.id === id),
-    missao, loja, balacam, marte, supMarte, supMarteInfo: () => supMarte.info(), fasesObj: fases, mira: () => ({ ...mira }),
+    missao, loja, interiores, npcsIA, escolaFisica: npcsIA?.escolaFisica, configIA: ConfigIA, audioIA: motorAudioIA, abrirConfigIA, fecharConfigIA,
+    balacam, marte, supMarte, supMarteInfo: () => supMarte.info(), fasesObj: fases, mira: () => ({ ...mira }),
     persVisivel: () => !!persAtual?.inst?.obj?.visible,
     persAtualId: () => persAtual?.def?.id || null,
     fases: () => fases.estado(),

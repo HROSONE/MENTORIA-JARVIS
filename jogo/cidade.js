@@ -235,6 +235,8 @@ export const SELVA_INFO = {
 
 export const PONTOS_TELEPORTE = [
   { id: 'delegacia',  nome: 'Delegacia',        x: 146,   z: 166.2, ang: Math.PI / 2 },
+  { id: 'escola',     nome: '🏫 Escola Hryz',   x: 168,   z: 170.5, ang: 0 },
+  { id: 'hospital',   nome: '🏥 Hospital Hryz', x: 144,   z: 99.5,  ang: 0 },
   { id: 'selva',      nome: '🦖 Selva (T. rex)', x: 446,   z: 270,   ang: Math.PI / 2 - 0.10 },
   { id: 'praca',      nome: 'Praça Central',    x: 216,   z: 166.2, ang: 0 },
   { id: 'rotatoria',  nome: 'Rotatória',        x: 252,   z: 222,   ang: Math.PI },
