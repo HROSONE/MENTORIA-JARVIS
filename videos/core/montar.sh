@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Monta o MP4 final a partir dos quadros JPEG (f00000.jpg...) e do áudio.
 # Uso:
-#   bash montar.sh [--acabamento bloom|padrao|vivo] [--fps 30] [--crf 22] [--bitrate 2550k] [--maxrate 3400k] [--bufsize 8000k] [--audio 160k] <pasta_dos_quadros> <som> <saida.mp4>
+#   bash montar.sh [--acabamento bloom|padrao|vivo|claro] [--fps 30] [--crf 22] [--bitrate 2550k] [--maxrate 3400k] [--bufsize 8000k] [--audio 160k] <pasta_dos_quadros> <som> <saida.mp4>
 #
 # Perfis de acabamento:
 #   bloom  (padrão): bloom em dois raios + cor viva + vinheta + grão (usado em chuva_peixes e vulcao_milharal)
 #   padrao         : contraste/saturação leves + vinheta + grão (usado em sono_militar, todos_pulando, viagem_futuro, elevador, anurag)
 #   vivo           : cores mais saturadas + vinheta + grão (usado em mestres_gravidade)
+#   claro          : sem vinheta nem contraste, só um grão leve: mantém fundos claros (estúdio azul-claro com grade)
 set -euo pipefail
 
 ACABAMENTO="bloom"
@@ -62,8 +63,14 @@ case "$ACABAMENTO" in
       -c:v libx264 -preset slow "${RATE_ARGS[@]}" -profile:v high -movflags +faststart \
       -c:a aac -b:a "$AUDIO" -shortest "$OUT"
     ;;
+  claro)
+    ffmpeg -y -loglevel error -framerate "$FPS" -i "$Q/f%05d.jpg" -i "$SOM" \
+      -vf "noise=alls=2:allf=t,format=yuv420p" \
+      -c:v libx264 -preset slow "${RATE_ARGS[@]}" -profile:v high -movflags +faststart \
+      -c:a aac -b:a "$AUDIO" -shortest "$OUT"
+    ;;
   *)
-    echo "Acabamento inválido: $ACABAMENTO (use bloom, padrao ou vivo)" >&2
+    echo "Acabamento inválido: $ACABAMENTO (use bloom, padrao, vivo ou claro)" >&2
     exit 2
     ;;
 esac

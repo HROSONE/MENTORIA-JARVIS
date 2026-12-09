@@ -31,7 +31,7 @@ import { criarTrex } from './trex.js';
 import { Armas } from './armas.js';
 import { Abertura } from './abertura.js';
 import { Sala } from './sala.js';
-import { Missao, TORRE } from './missao.js';
+import { Missao, TORRE, CENA } from './missao.js';
 import { BalaCam } from './balacam.js';
 import { Loja } from './loja.js';
 import { PoderesKael } from './poderes.js';
@@ -365,7 +365,7 @@ const QUALIDADES = {
     pixelRatio: 1.0, anisotropy: 4,
     pbr: true, mostrarDecor: true, fillLight: true,
     viaturaCompleta: true, personagemCompleto: true,
-    sombras: true, sombraRes: 1024, sombraRaio: 40,
+    sombras: true, sombraRes: 1024, sombraRaio: 32,
     sombraPrincipal: true, sombraDetalhe: false,
     viewDist: 96, camFar: 155, fogNear: 52, fogFar: 130,
     npcsMax: 3, npcDist: 50, trafegoMax: 10,
@@ -376,7 +376,7 @@ const QUALIDADES = {
     pixelRatio: 1.35, anisotropy: 8,
     pbr: true, mostrarDecor: true, fillLight: true,
     viaturaCompleta: true, personagemCompleto: true,
-    sombras: true, sombraRes: 2048, sombraRaio: 58,
+    sombras: true, sombraRes: 2048, sombraRaio: 42,
     sombraPrincipal: true, sombraDetalhe: true,
     viewDist: 225, camFar: 310, fogNear: 135, fogFar: 295,
     npcsMax: 5, npcDist: 70, trafegoMax: 14,
@@ -1567,7 +1567,7 @@ export async function iniciarJogo() {
           console.warn('Animações universais fallback:', e);
         }
       }
-      inst.obj.traverse(m => { if (m.isMesh && m.geometry?.type !== 'PlaneGeometry') { m.castShadow = qualAtual.sombraDetalhe; m.receiveShadow = true; } });
+      inst.obj.traverse(m => { if (m.isMesh && m.geometry?.type !== 'PlaneGeometry') { m.castShadow = qualAtual.sombraDetalhe; m.receiveShadow = false; } });
       inst.obj.visible = false;
       scene.add(inst.obj);
       cachePers.set(def.id, { inst, def });
@@ -2279,7 +2279,12 @@ export async function iniciarJogo() {
   const teclas = new Set();
   const touch = { mx: 0, mz: 0, acel: false, freio: false, esq: false, dir: false, drift: false, correr: false, pular: false };
 
-  let camModo = 0; // 0 = 3ª pessoa, 1 = capô/1ª pessoa, 2 = aérea
+  let camModo = 0; // 0 = 3ª pessoa, 1 = 1ª pessoa (a pé: olhos do personagem; veículo: do motorista/capô), 2 = aérea
+  let camPitchFP = 0;                                  // 1ª pessoa: ângulo do olhar (+ = para cima)
+  let camRoll = 0;                                     // inclinação da câmera (curva do carro, passada)
+  let bobFase = 0, bobAmp = 0;                         // balanço da cabeça a pé (1ª pessoa)
+  const camOff = new THREE.Vector3(); let camOffOk = false;   // 3ª pessoa dirigindo: posição da câmera relativa ao veículo
+  let fpOculto = null;                                 // { obj, osso }: o que foi escondido para o olho não ficar dentro da cabeça
   let camYaw = -0.35;
   let camPitch = 0.22;
   let camDist = 5.6;
@@ -2724,8 +2729,23 @@ export async function iniciarJogo() {
     if (avisar) mostrarToast(`Qualidade: ${q.rotulo}${q.id === 'leve' ? ' (Máximo FPS)' : ''}`);
   }
 
+  function ciclarCamera() {
+    camModo = (camModo + 1) % 3; camPitchFP = 0; camRoll = 0; camOffOk = false; snapCam = true; tempoSemMouse = 0;
+    if (camModo === 1 && !jogador.veiculo) camYaw = jogador.ry;                       // 1ª pessoa a pé: já olha para onde o personagem olha
+    mostrarToast(['Câmera: 3ª Pessoa', 'Câmera: 1ª Pessoa (arraste para olhar)', 'Câmera: Aérea (Drone)'][camModo]);
+  }
+  // 1ª pessoa: a cabeça (com chapéu e cabelo, que são filhos do osso) encolhe a zero para o olho não ficar dentro dela; sem esqueleto o corpo some
+  function esconderCabecaFP(ligar) {
+    const obj = persAtual?.inst?.obj;
+    if (!ligar) { if (fpOculto) { if (fpOculto.osso) fpOculto.osso.scale.setScalar(1); else if (!jogador.veiculo) fpOculto.obj.visible = true; fpOculto = null; } return; }
+    if (!obj) return;
+    if (fpOculto && fpOculto.obj !== obj) esconderCabecaFP(false);
+    if (!fpOculto) { let osso = null; obj.traverse(o => { if (!osso && o.isBone && /^(head|Head|Cabeca|cabeca|mixamorigHead)$/.test(o.name)) osso = o; }); fpOculto = { obj, osso }; }
+    if (fpOculto.osso) fpOculto.osso.scale.setScalar(0.001); else obj.visible = false;
+  }
   function ciclarQualidade() {
     const i = ORDEM_QUAL.indexOf(qualAtual.id);
+    limiteQps = 60; janelasRuins = 0; semAutoAte = performance.now() + 15000;
     aplicarQualidade(ORDEM_QUAL[(i + 1) % ORDEM_QUAL.length], true);
   }
 
@@ -2890,7 +2910,7 @@ export async function iniciarJogo() {
       else if (code === 'KeyX') armas.recarregar();
       else if (code === 'KeyN') { ehNoite = !ehNoite; aplicarClima(); mostrarToast(ehNoite ? 'Modo Noite ativado' : 'Modo Dia ativado'); }
       else if (code === 'KeyR') { ehChuva = !ehChuva; rainLines.visible = ehChuva; aplicarClima(); mostrarToast(ehChuva ? 'Chuva e pista molhada' : 'Tempo limpo'); }
-      else if (code === 'KeyV') { camModo = (camModo + 1) % 3; mostrarToast(['Câmera: 3ª Pessoa', 'Câmera: Capô / 1ª Pessoa', 'Câmera: Aérea (Drone)'][camModo]); }
+      else if (code === 'KeyV') ciclarCamera();
       else if (code === 'KeyL' && jogador.veiculo?.temSirene) {
         jogador.veiculo.sirene = !jogador.veiculo.sirene;
         $('btn-sirene').classList.toggle('ativo', jogador.veiculo.sirene);
@@ -2966,7 +2986,8 @@ export async function iniciarJogo() {
       return;
     }
     camYaw -= dx * 0.0055;
-    camPitch = Math.max(0.06, Math.min(1.15, camPitch + dy * 0.0045));
+    if (camModo === 1) camPitchFP = Math.max(-1.35, Math.min(1.25, camPitchFP - dy * 0.0045));   // 1ª pessoa: arrastar para baixo olha para baixo
+    else camPitch = Math.max(0.06, Math.min(1.15, camPitch + dy * 0.0045));
     tempoSemMouse = 0;
   });
   const soltarCam = e => {
@@ -2989,8 +3010,7 @@ export async function iniciarJogo() {
   $('btn-chuva').onclick = () => { ehChuva = !ehChuva; rainLines.visible = ehChuva; aplicarClima(); };
   $('btn-cam').onclick = () => {
     if (marte.ativa) { marte.ciclarCamera(); return; }
-    camModo = (camModo + 1) % 3;
-    mostrarToast(['Câmera: 3ª Pessoa', 'Câmera: Capô / 1ª Pessoa', 'Câmera: Aérea'][camModo]);
+    ciclarCamera();
   };
   $('btn-tela').onclick = alternarTelaCheiaHorizontal;
   $('btn-ativar-horizontal').onclick = () => { $('aviso-girar').classList.add('dispensado'); alternarTelaCheiaHorizontal(); };
@@ -3265,13 +3285,25 @@ export async function iniciarJogo() {
   const fundoMapa = (() => {
     const c = document.createElement('canvas'); c.width = (MAPA.x1 - MAPA.x0) * MAPA.px; c.height = (MAPA.z1 - MAPA.z0) * MAPA.px;
     const g = c.getContext('2d'), P = MAPA.px, X = x => (x - MAPA.x0) * P, Z = z => (z - MAPA.z0) * P, info = cidade.mapaInfo;
-    g.fillStyle = '#1d3a2a'; g.fillRect(0, 0, c.width, c.height);                                   // campo
-    g.fillStyle = '#2f4f3a'; g.fillRect(X(2.5 * TILE), Z(1.5 * TILE), 31.5 * TILE * P, 33.5 * TILE * P);   // bairros
-    g.fillStyle = '#4b5563';                                                                           // ruas (células de 12 m)
-    for (const cel of info.RUA) { const [gx, gz] = cel.split(',').map(Number); g.fillRect(X(gx * TILE - TILE / 2), Z(gz * TILE - TILE / 2), TILE * P + 1, TILE * P + 1); }
-    g.beginPath(); g.arc(X(info.ROT[0] * TILE), Z(info.ROT[1] * TILE), 1.5 * TILE * P, 0, 7); g.fill();
-    g.fillStyle = '#2f4f3a'; g.beginPath(); g.arc(X(info.ROT[0] * TILE), Z(info.ROT[1] * TILE), 0.7 * TILE * P, 0, 7); g.fill();
-    g.fillStyle = '#374151'; g.fillRect(X(info.RX - 16), Z(-260), 32 * P, 1020 * P);                // rodovia
+    g.fillStyle = '#15281e'; g.fillRect(0, 0, c.width, c.height);                                   // campo
+    g.fillStyle = '#1f3a2a'; g.fillRect(X(2.5 * TILE), Z(1.5 * TILE), 31.5 * TILE * P, 33.5 * TILE * P);   // bairros
+    // ruas (células de 12 m): primeiro o contorno escuro (1,2 m para cada lado), depois o asfalto claro, depois a faixa central amarela tracejada
+    const cels = [...info.RUA].map(cel => cel.split(',').map(Number)), ruaSet = info.RUA, rotCx = X(info.ROT[0] * TILE), rotCz = Z(info.ROT[1] * TILE);
+    g.fillStyle = '#0a1410';
+    for (const [gx, gz] of cels) g.fillRect(X(gx * TILE - TILE / 2) - 3, Z(gz * TILE - TILE / 2) - 3, TILE * P + 7, TILE * P + 7);
+    g.beginPath(); g.arc(rotCx, rotCz, 1.5 * TILE * P + 3, 0, 7); g.fill();
+    g.fillStyle = '#9aa5b5';
+    for (const [gx, gz] of cels) g.fillRect(X(gx * TILE - TILE / 2), Z(gz * TILE - TILE / 2), TILE * P + 1, TILE * P + 1);
+    g.beginPath(); g.arc(rotCx, rotCz, 1.5 * TILE * P, 0, 7); g.fill();
+    g.fillStyle = '#1f3a2a'; g.beginPath(); g.arc(rotCx, rotCz, 0.7 * TILE * P, 0, 7); g.fill();       // ilha da rotatória
+    g.strokeStyle = 'rgba(250,204,21,0.85)'; g.lineWidth = 1.6; g.setLineDash([7, 6]); g.beginPath();
+    for (const [gx, gz] of cels) {
+      if (ruaSet.has((gx + 1) + ',' + gz)) { g.moveTo(X(gx * TILE), Z(gz * TILE)); g.lineTo(X((gx + 1) * TILE), Z(gz * TILE)); }
+      if (ruaSet.has(gx + ',' + (gz + 1))) { g.moveTo(X(gx * TILE), Z(gz * TILE)); g.lineTo(X(gx * TILE), Z((gz + 1) * TILE)); }
+    }
+    g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#0a1410'; g.fillRect(X(info.RX - 16) - 3, Z(-260), 32 * P + 6, 1020 * P);
+    g.fillStyle = '#8e99a9'; g.fillRect(X(info.RX - 16), Z(-260), 32 * P, 1020 * P);                // rodovia
     g.strokeStyle = '#facc15'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(info.RX), Z(-260)); g.lineTo(X(info.RX), Z(760)); g.stroke();
     g.fillStyle = '#6b7280'; g.fillRect(X(60), Z(info.PISTA - 16), 480 * P, 32 * P);                // pista do aeroporto
     g.strokeStyle = '#e5e7eb'; g.setLineDash([14, 10]); g.beginPath(); g.moveTo(X(70), Z(info.PISTA)); g.lineTo(X(530), Z(info.PISTA)); g.stroke(); g.setLineDash([]);
@@ -3316,7 +3348,62 @@ export async function iniciarJogo() {
       iconeMapa(ctx, cx, cz, '#facc15', '★', 7, W, H, true);
     }
   }
+  // ---- GPS: rota pelas ruas até o alvo (busca em largura nas células de rua) e nome do lugar
+  const RUAS = cidade.mapaInfo.RUA, elZona = $('mm-zona');
+  const gps = { rota: null, x: 0, z: 0, ax: 1e9, az: 1e9, t: 0, dist: 0, alvo: null };
+  function celRuaPerto(x, z, max = 3) {
+    const cx = Math.round(x / TILE), cz = Math.round(z / TILE); let melhor = null, md = 1e9;
+    for (let dz = -max; dz <= max; dz++) for (let dx = -max; dx <= max; dx++) {
+      const gx = cx + dx, gz = cz + dz; if (!RUAS.has(gx + ',' + gz)) continue;
+      const d = Math.hypot(gx * TILE - x, gz * TILE - z); if (d < md) { md = d; melhor = [gx, gz]; }
+    }
+    return melhor;
+  }
+  function rotaPelasRuas(x0, z0, x1, z1) {
+    const a = celRuaPerto(x0, z0), b = celRuaPerto(x1, z1); if (!a || !b) return null;
+    const kb = b[0] + ',' + b[1], veio = new Map([[a[0] + ',' + a[1], null]]), fila = [a];
+    for (let i = 0; i < fila.length; i++) {
+      const [gx, gz] = fila[i], k = gx + ',' + gz; if (k === kb) break;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = (gx + dx) + ',' + (gz + dz); if (veio.has(n) || !RUAS.has(n)) continue; veio.set(n, k); fila.push([gx + dx, gz + dz]); }
+    }
+    if (!veio.has(kb)) return null;
+    const pts = []; for (let k = kb; k; k = veio.get(k)) { const [gx, gz] = k.split(',').map(Number); pts.push([gx * TILE, gz * TILE]); }
+    pts.reverse(); pts.unshift([x0, z0]); pts.push([x1, z1]); return pts;
+  }
+  /** para onde o jogador deve ir agora: item da fase, cena da missão do refém ou o checkpoint (null na Lua/Marte, no cachorro e na missão em intro/fim) */
+  function alvoGPS() {
+    if (lua.ativa || supMarte.ativa || ehCao()) return null;
+    if (fases.ativa && fases.ativa !== 'exploracao') {
+      let melhor = null, md = 1e9; for (const it of fases.itens) { if (it.feito) continue; const d = Math.hypot(it.x - jogador.x, it.z - jogador.z); if (d < md) { md = d; melhor = it; } }
+      return melhor ? { x: melhor.x, z: melhor.z, cor: '#38bdf8' } : null;
+    }
+    if (missao.estado === 'ativa' || missao.estado === 'percebeu') return { x: CENA.x, z: CENA.z, cor: '#ef4444' };
+    if (missaoEmCurso()) return null;
+    const cp = CHECKPOINTS[cpIdx]; return { x: cp.x, z: cp.z, cor: '#facc15' };
+  }
+  function zonaNome(x, z) {
+    const info = cidade.mapaInfo, sv = info.selva;
+    if (sv && x > sv.minX && x < sv.maxX && z > sv.minZ && z < sv.maxZ) return '🦖 Selva do T. rex';
+    if (Math.abs(x - info.RX) < 20) return 'Rodovia';
+    if (z > info.PISTA - 60 && x > 40 && x < 560) return 'Aeroporto';
+    let melhor = null, md = 1e9; for (const p of PONTOS_TELEPORTE) { const d = Math.hypot(p.x - x, p.z - z); if (d < md) { md = d; melhor = p; } }
+    if (melhor && md < 70) return melhor.nome;
+    return x > 2.5 * TILE && x < 34 * TILE && z > 1.5 * TILE && z < 35 * TILE ? 'Cidade Hryz' : 'Campo';
+  }
+  function tracarRota(ctx, toMM, S) {
+    const r = gps.rota; if (!r || r.length < 2) return;
+    ctx.save(); ctx.lineJoin = ctx.lineCap = 'round'; ctx.beginPath();
+    r.forEach(([wx, wz], i) => { const [mx, my] = toMM(wx, wz); if (i) ctx.lineTo(mx, my); else ctx.moveTo(mx, my); });
+    ctx.strokeStyle = 'rgba(8,12,24,0.9)'; ctx.lineWidth = 7 * S; ctx.stroke();
+    ctx.strokeStyle = gps.alvo?.cor || '#38bdf8'; ctx.lineWidth = 4 * S; ctx.stroke();
+    ctx.restore();
+  }
+  const mmAnt = { x: 1e9, z: 1e9, yaw: 9, t: 0 };
   function desenharMinimapa(px, pz) {
+    const agoraMM = performance.now();
+    // parado e sem girar a câmera, o desenho não muda: refaz só a cada 0,45 s (poupa o celular)
+    if (Math.abs(px - mmAnt.x) < 0.12 && Math.abs(pz - mmAnt.z) < 0.12 && Math.abs(anguloDiff(mmAnt.yaw, camYaw)) < 0.004 && agoraMM - mmAnt.t < 450) return;
+    mmAnt.x = px; mmAnt.z = pz; mmAnt.yaw = camYaw; mmAnt.t = agoraMM;
     const W = elMinimap.width, H = elMinimap.height, ctx = mmCtx;
     const vel = Math.abs(jogador.veiculo?.vel || 0);
     const esc = (W / 150) * THREE.MathUtils.lerp(1.05, 0.5, Math.min(1, vel / 35));   // px por metro: afasta quando corre
@@ -3331,6 +3418,24 @@ export async function iniciarJogo() {
     ctx.drawImage(fundoMapa, MAPA.x0, MAPA.z0, MAPA.x1 - MAPA.x0, MAPA.z1 - MAPA.z0);
     ctx.restore();
     if (ehNoite) { ctx.fillStyle = 'rgba(2,6,23,0.35)'; ctx.fillRect(0, 0, W, H); }
+    const S = W / 150;
+    // cone de visão: para onde a câmera olha (o mapa gira com ela, então aponta sempre para cima)
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.moveTo(W / 2, H / 2); ctx.arc(W / 2, H / 2, W * 0.4, -Math.PI / 2 - 0.62, -Math.PI / 2 + 0.62); ctx.closePath(); ctx.fill();
+    // rota até o alvo, pelas ruas
+    const alvo = alvoGPS(); gps.alvo = alvo;
+    if (alvo) {
+      if (!gps.rota || Math.hypot(px - gps.ax, pz - gps.az) > 14 || Math.hypot(alvo.x - gps.x, alvo.z - gps.z) > 1 || agoraMM - gps.t > 4000) {
+        gps.rota = rotaPelasRuas(px, pz, alvo.x, alvo.z) || [[px, pz], [alvo.x, alvo.z]]; gps.x = alvo.x; gps.z = alvo.z; gps.ax = px; gps.az = pz; gps.t = agoraMM;
+      }
+      gps.rota[0] = [px, pz]; gps.dist = Math.hypot(alvo.x - px, alvo.z - pz);
+      tracarRota(ctx, toMM, S);
+      const [tx, ty] = toMM(alvo.x, alvo.z), ddx = tx - W / 2, ddy = ty - H / 2, R = W / 2 - 13 * S;
+      if (Math.hypot(ddx, ddy) > R) {                                                    // alvo fora do mapa: seta na borda apontando para ele
+        const ang = Math.atan2(ddy, ddx), ex = W / 2 + Math.cos(ang) * R, ey = H / 2 + Math.sin(ang) * R;
+        ctx.save(); ctx.translate(ex, ey); ctx.rotate(ang); ctx.fillStyle = alvo.cor; ctx.strokeStyle = '#0b1220'; ctx.lineWidth = 2 * S;
+        ctx.beginPath(); ctx.moveTo(9 * S, 0); ctx.lineTo(-5 * S, -7 * S); ctx.lineTo(-2 * S, 0); ctx.lineTo(-5 * S, 7 * S); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore();
+      }
+    } else gps.rota = null;
     marcadoresMapa(ctx, toMM, W, H, esc, true);
     vidaCao?.desenharMinimapa(ctx, toMM, W, H, W / 150);
     // jogador no centro, apontando para onde ele (ou o veículo) olha em relação à câmera
@@ -3343,7 +3448,14 @@ export async function iniciarJogo() {
     const [nx, ny] = [W / 2 + (0 * rx - 1 * rz) * (W / 2 - 10 * s), H / 2 - (0 * fx - 1 * fz) * (W / 2 - 10 * s)];
     iconeMapa(ctx, nx, ny, 'rgba(15,23,42,0.85)', '', 8 * s, W, H, false);
     ctx.fillStyle = '#f8fafc'; ctx.font = `900 ${Math.round(10 * s)}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('N', nx, ny + 0.5);
+    if (alvo) {                                                                          // distância até o alvo (embaixo, dentro do círculo)
+      const txt = gps.dist >= 1000 ? (gps.dist / 1000).toFixed(1) + ' km' : Math.round(gps.dist / 5) * 5 + ' m';
+      ctx.font = `800 ${Math.round(9.5 * s)}px system-ui`; const tw = ctx.measureText(txt).width + 10 * s;
+      ctx.fillStyle = 'rgba(11,18,32,0.82)'; ctx.beginPath(); (ctx.roundRect ? ctx.roundRect.bind(ctx) : ctx.rect.bind(ctx))(W / 2 - tw / 2, H - 25 * s, tw, 14 * s, 7 * s); ctx.fill();
+      ctx.fillStyle = alvo.cor; ctx.fillText(txt, W / 2, H - 17.5 * s);
+    }
     ctx.restore();
+    if (elZona) { const z = zonaNome(px, pz); if (elZona.textContent !== z) elZona.textContent = z; }
     ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(W / 2, H / 2, W / 2 - 1, 0, Math.PI * 2); ctx.stroke();
   }
   // mapa grande (norte para cima) com os pontos de teleporte clicáveis
@@ -3358,6 +3470,7 @@ export async function iniciarJogo() {
     const toMM = (wx, wz) => [ox + (wx - MAPA.x0) * esc, oz + (wz - MAPA.z0) * esc];
     ctx.fillStyle = '#1d3a2a'; ctx.fillRect(0, 0, W, H);
     ctx.drawImage(fundoMapa, ox, oz, (MAPA.x1 - MAPA.x0) * esc, (MAPA.z1 - MAPA.z0) * esc);
+    if (gps.rota) tracarRota(ctx, toMM, dpr * 0.8);
     marcadoresMapa(ctx, toMM, W, H, esc, false);
     const [jx, jz] = toMM(jogador.veiculo ? jogador.veiculo.x : jogador.x, jogador.veiculo ? jogador.veiculo.z : jogador.z), a = jogador.veiculo ? jogador.veiculo.ry : jogador.ry;
     ctx.save(); ctx.translate(jx, jz); ctx.rotate(-a + Math.PI); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#0b1220'; ctx.lineWidth = 2.5 * dpr; const k = 1.6 * dpr;
@@ -3879,7 +3992,8 @@ export async function iniciarJogo() {
       // Esterçamento suave dependente da velocidade
       const maxSteer = v.moto ? 0.62 / (1 + Math.abs(v.vel) * 0.06) * (1 - 0.6 * clamp01((v.grau || 0) + (v.babalu || 0))) : 0.56 / (1 + Math.abs(v.vel) * 0.032);
       const steerAlvo = dirInput * maxSteer;
-      v.steer += (steerAlvo - v.steer) * Math.min(1, dt * 10);
+      const voltando = Math.abs(steerAlvo) < Math.abs(v.steer) || steerAlvo * v.steer < 0;       // soltando ou invertendo a curva: o volante volta mais rápido
+      v.steer += (steerAlvo - v.steer) * Math.min(1, dt * (voltando ? 14 : 8.5));
 
       const fatorDrift = espaco && Math.abs(v.vel) > 8 ? 1.55 : 1.0;
       const entreeixos = v.moto ? 1.375 : 2.9;
@@ -3932,10 +4046,12 @@ export async function iniciarJogo() {
         v.api?.suspensao?.(THREE.MathUtils.clamp(v.arf * 1.5, -0.06, 0.06));
       } else {
         // Inclinação leve de suspensão na curva e na aceleração
-        const roll = -v.steer * Math.min(Math.abs(v.vel) / 25, 1) * 0.08;
-        const pitch = (gas > 0.1 ? -0.015 : (gas < -0.1 && v.vel > 2 ? 0.024 : 0));
-        v.obj.rotation.z = roll;
-        v.obj.rotation.x = pitch;
+        const rollAlvo = -v.steer * Math.min(Math.abs(v.vel) / 22, 1) * 0.11;
+        const g2 = v.gasS || 0, pitchAlvo = (g2 > 0.1 && v.vel > -0.5 ? -0.022 * g2 : (g2 < -0.1 && v.vel > 2 ? -0.04 * g2 : 0));
+        v.rolS = (v.rolS || 0) + (rollAlvo - (v.rolS || 0)) * Math.min(1, dt * 7);
+        v.arfS = (v.arfS || 0) + (pitchAlvo - (v.arfS || 0)) * Math.min(1, dt * 7);
+        v.obj.rotation.z = v.rolS;
+        v.obj.rotation.x = v.arfS;
       }
 
       // ferramentas da máquina de obra: 1/2 primeiro eixo, 3/4 segundo, 5/6 terceiro, 7/8 quarto (no celular: ▲ ▼ e o eixo escolhido)
@@ -3997,9 +4113,10 @@ export async function iniciarJogo() {
       if (kmh > maxVelKmh) { maxVelKmh = kmh; elMaxVel.textContent = `${maxVelKmh} km/h`; }
 
       // Auto-alinha câmera atrás do carro ao dirigir sem mexer no mouse
-      if (!arrastando && tempoSemMouse > 1.2 && Math.abs(v.vel) > 1.2) {
-        const alvoYaw = v.vel >= 0 ? v.ry : v.ry + Math.PI;
-        camYaw += anguloDiff(camYaw, alvoYaw) * Math.min(1, dt * 3.2);
+      v.tRe = v.vel < -2 ? (v.tRe || 0) + dt : 0;                                       // tempo seguido de ré
+      if (!arrastando && tempoSemMouse > 0.7 && Math.abs(v.vel) > 1.2) {
+        const alvoYaw = v.tRe > 0.8 ? v.ry + Math.PI : v.ry;                            // só vira para trás se estiver de ré de verdade (0,8 s seguidos): o quique de uma batida não gira a câmera
+        camYaw += anguloDiff(camYaw, alvoYaw) * Math.min(1, dt * (2.6 + 3.2 * clamp01(velAbs / Math.max(1, v.velMax))));
       }
       setPrompt('');
     } else {
@@ -4046,14 +4163,19 @@ export async function iniciarJogo() {
         const col = jogador.plataforma ? moverNaPlataforma(nx, nz, 0.38) : resolverColisoes(nx, nz, 0.42);
         jogador.x = col.x; jogador.z = col.z;
         velAbs = velRolar;
-      } else if (movendo || (ehCiber && jogador.velCiber > 9.5)) {
+      } else if (movendo || (ehCiber && jogador.velCiber > 9.5) || (jogador.acPe || 0) > 0.04) {
         if (movendo) jogador.ry += anguloDiff(jogador.ry, dirMundo) * Math.min(1, dt * (ehCiber && jogador.velCiber > VEL_200 ? 7.5 : 11));
-        const dirMover = movendo ? dirMundo : jogador.ry;
+        // aceleração a pé: ~0,1 s para chegar à velocidade e ~0,07 s para parar (antes era instantâneo: o personagem arrancava e parava seco)
+        jogador.acPe = (jogador.acPe || 0) + ((movendo ? 1 : 0) - (jogador.acPe || 0)) * Math.min(1, dt * (movendo ? 11 : 15));
+        if (movendo) jogador.dirPe = dirMundo;
+        const veloz = ehCiber && jogador.velCiber > 9.5;
+        const fAc = veloz ? 1 : jogador.acPe;
+        const dirMover = movendo ? dirMundo : (veloz ? jogador.ry : (jogador.dirPe ?? jogador.ry));
         const multAr = (ehKael() && !jogador.noChao ? 2.2 : (supMarte.jetpackUsando ? 1.9 : 1));
         const velPadrao = (jogador.agachado ? 1.95 : (sprint ? 6.5 * velMult : (mag > 0.62 ? 3.85 * Math.min(velMult, 1.18) : 2.45))) * multAr;
         const velBase = (ehCiber && jogador.velCiber > velPadrao) ? jogador.velCiber : velPadrao;
         const fatorGolpe = jogador.golpeando > 0 ? 0.35 : 1;
-        const passo = velBase * fatorGolpe * (movendo ? Math.min(1, mag) : 1) * dt;
+        const passo = velBase * fatorGolpe * (movendo ? Math.min(1, mag) : 1) * dt * fAc;
         const pl = jogador.plataforma;
 
         // Sub-stepping anti-tunneling: a 2.000 km/h o herói percorre ~9 m/quadro, então dividimos em sub-passos de até 1,1 m!
@@ -4086,7 +4208,7 @@ export async function iniciarJogo() {
           const ddx = jogador.x - o.x, ddz = jogador.z - o.z, d = Math.hypot(ddx, ddz), min = o.raio * 0.78 + 0.35;
           if (d < min && d > 1e-3) { jogador.x = o.x + ddx / d * min; jogador.z = o.z + ddz / d * min; }
         }
-        velAbs = velBase * fatorGolpe * (movendo ? Math.min(1, mag) : 1);
+        velAbs = velBase * fatorGolpe * (movendo ? Math.min(1, mag) : 1) * fAc;
       }
 
       // Estouro Sônico (Mach 1 = 1.235 km/h) + Recorde de Velocidade do Velocista!
@@ -4187,7 +4309,7 @@ export async function iniciarJogo() {
 
       if (lua.ativa) lua.atualizarJogador(dt, jogador, movendo, jogador.noChao, 0);
       if (mira.ativa) jogador.ry = mira.yaw;
-      else if (armas.ativa && jogador.rolando <= 0) jogador.ry += anguloDiff(jogador.ry, camYaw) * Math.min(1, dt * 14);   // armado: o corpo vira para onde a câmera mira
+      else if ((armas.ativa || camModo === 1) && jogador.rolando <= 0) jogador.ry += anguloDiff(jogador.ry, camYaw) * Math.min(1, dt * 14);   // armado ou em 1ª pessoa: o corpo vira para onde a câmera olha
       if (!vidaCao.emCena()) {
         persAtual.inst.obj.position.set(jogador.x, jogador.y, jogador.z);
         persAtual.inst.obj.rotation.y = jogador.ry;
@@ -4317,13 +4439,20 @@ export async function iniciarJogo() {
 
     // ---- Câmera (abertura/sala já posicionaram a câmera; senão 3ª pessoa / Capô / Aérea)
     const ciberKmhCam = (!jogador.veiculo && persAtual?.def?.id === 'ciber_heroi') ? (jogador.velCiber || 0) * 3.6 : 0;
-    const fovDesejado = ciberKmhCam > 40 ? 56 + Math.min(1, ciberKmhCam / 2000) * 28 : 56;
-    const nearDesejado = supMarte.ativa ? 0.35 : 0.4;
+    const veicCam = jogador.veiculo;
+    const kvCam = veicCam ? clamp01(Math.abs(veicCam.vel) / Math.max(1, veicCam.velMax)) : 0;       // 0..1: fração da velocidade máxima
+    const correndoCam = !veicCam && sprint && velAbs > 3;
+    let fovDesejado = ciberKmhCam > 40 ? 56 + Math.min(1, ciberKmhCam / 2000) * 28 : 56;
+    if (veicCam) fovDesejado = (camModo === 1 ? 68 : 56) + 14 * kvCam * kvCam;                      // o campo abre com a velocidade: sensação de corrida
+    else if (camModo === 1) fovDesejado = 72 + (correndoCam ? 5 : 0);
+    else if (correndoCam) fovDesejado += 4;
+    const nearDesejado = supMarte.ativa ? 0.35 : (camModo === 1 ? 0.12 : 0.4);
     if (!cine && !mira.ativa && (Math.abs(camera.fov - fovDesejado) > 0.08 || camera.near !== nearDesejado)) {
       camera.fov += (fovDesejado - camera.fov) * Math.min(1, dt * 8);
       camera.near = nearDesejado;
       camera.updateProjectionMatrix();
     }
+    if (fpOculto && (cine || mira.ativa || camModo !== 1)) esconderCabecaFP(false);
     if (cine) {
       // nada: a câmera da cena já foi posicionada
     } else if (mira.ativa) {
@@ -4338,10 +4467,12 @@ export async function iniciarJogo() {
       if (camera.fov !== mira.fov || camera.near !== 2.5) { camera.fov = mira.fov; camera.near = 2.5; camera.updateProjectionMatrix(); }
       snapCam = true;
     } else if (camModo === 0) {
+      const veic = jogador.veiculo;
       const pl = jogador.plataforma;
-      let d = jogador.veiculo ? Math.max(camDist, jogador.veiculo.camDist) : (ehCao() ? Math.min(camDist, 3.8) : camDist);
+      let d = veic ? Math.max(camDist, veic.camDist) : (ehCao() ? Math.min(camDist, 3.8) : camDist);
+      if (veic) d += kvCam * (veic.moto ? 0.9 : 1.7);                                    // afasta um pouco com a velocidade
       if (pl?.interior) d = Math.min(d, pl.camDistMax ?? 3.4);                   // dentro da sala a câmera fica perto (paredes)
-      const h = (jogador.veiculo ? jogador.veiculo.camAlt : (ehCao() ? 1.28 : 1.7)) + Math.sin(camPitch) * d * 0.72;
+      const h = (veic ? veic.camAlt : (ehCao() ? 1.28 : 1.7)) + Math.sin(camPitch) * d * 0.72;
       const hDist = Math.cos(camPitch) * d;
       const cxCam = focoX - Math.sin(camYaw) * hDist, czCam = focoZ - Math.cos(camYaw) * hDist;
       const chaoCam = pl?.interior ? pl.y : (alturaChao(cxCam, czCam) ?? 0);
@@ -4351,29 +4482,64 @@ export async function iniciarJogo() {
         posCamDesejada.z = THREE.MathUtils.clamp(posCamDesejada.z, pl.minZ + 0.15, pl.maxZ - 0.15);
         posCamDesejada.y = THREE.MathUtils.clamp(posCamDesejada.y, pl.y + 0.85, (pl.teto ?? 3.8) - 0.35);
       }
-      const ombro = armas.ativa && !jogador.veiculo ? 0.62 : 0;                       // armado: câmera sobre o ombro direito
+      const ombro = armas.ativa && !veic ? 0.62 : 0;                       // armado: câmera sobre o ombro direito
       if (ombro) posCamDesejada.add(_vCamTmp.set(-Math.cos(camYaw) * ombro, 0, Math.sin(camYaw) * ombro));
-      if (snapCam) { camera.position.copy(posCamDesejada); snapCam = false; }
-      else {
+      if (snapCam) { camera.position.copy(posCamDesejada); snapCam = false; camOffOk = false; }
+      else if (veic && ciberKmhCam === 0) {
+        // dirigindo: a câmera anda COLADA ao veículo (antes ela ficava 4–6 m para trás em alta velocidade, porque seguia a posição com atraso);
+        // só o giro e a altura são suavizados
+        if (!camOffOk) { camOff.set(camera.position.x - focoX, camera.position.y - focoY, camera.position.z - focoZ); camOffOk = true; }
+        const k = Math.min(1, dt * (8 + 5 * kvCam));
+        camOff.x += (posCamDesejada.x - focoX - camOff.x) * k;
+        camOff.y += (posCamDesejada.y - focoY - camOff.y) * k;
+        camOff.z += (posCamDesejada.z - focoZ - camOff.z) * k;
+        camera.position.set(focoX + camOff.x, focoY + camOff.y, focoZ + camOff.z);
+        const chaoC = alturaChao(camera.position.x, camera.position.z) ?? 0;
+        if (camera.position.y < chaoC + 0.5) camera.position.y = chaoC + 0.5;
+      } else {
+        camOffOk = false;
         const lerpCam = ciberKmhCam > 150 ? Math.min(1, dt * (18 + (ciberKmhCam / 2000) * 35)) : Math.min(1, dt * 9);
         camera.position.lerp(posCamDesejada, lerpCam);
       }
-      alvoCam.set(focoX, focoY + (jogador.veiculo ? 0.5 : 0.1), focoZ);
+      alvoCam.set(focoX, focoY + (veic ? 0.5 : 0.1), focoZ);
+      if (veic && kvCam > 0.05) { const sg = veic.vel < 0 ? -1 : 1; alvoCam.x += Math.sin(veic.ry) * kvCam * 2.6 * sg; alvoCam.z += Math.cos(veic.ry) * kvCam * 2.6 * sg; }   // olha um pouco à frente na velocidade
       if (ombro) alvoCam.add(_vCamTmp.set(-Math.cos(camYaw) * ombro + Math.sin(camYaw) * 3, 0.15, Math.sin(camYaw) * ombro + Math.cos(camYaw) * 3));
       camera.lookAt(alvoCam);
+      camRoll += ((veic ? (veic.steer || 0) * kvCam * 0.3 : 0) - camRoll) * Math.min(1, dt * 4);      // inclina para dentro da curva (esquerda = esterço positivo)
+      if (Math.abs(camRoll) > 0.0008) camera.rotateZ(camRoll);
       if (tremor > 0.005) { camera.position.add(_vCamTmp.set((Math.random() - 0.5) * tremor, (Math.random() - 0.5) * tremor, (Math.random() - 0.5) * tremor)); }
     } else if (camModo === 1) {
-      snapCam = false;
+      // ---- 1ª pessoa
+      snapCam = false; camOffOk = false;
       if (jogador.veiculo) {
         const v = jogador.veiculo;
         const vyBase = alturaChao(v.x, v.z) ?? 0;
-        camera.position.set(v.x + Math.sin(v.ry) * v.capoZ, vyBase + v.capoY, v.z + Math.cos(v.ry) * v.capoZ);
-        camera.lookAt(v.x + Math.sin(v.ry) * 35, vyBase + v.capoY - 0.25, v.z + Math.cos(v.ry) * 35);
+        // olhar livre dentro do veículo (arrastar): até ~130° para os lados; soltou, a câmera volta a olhar para a frente
+        if (!arrastando && tempoSemMouse > 1.4) { camYaw += anguloDiff(camYaw, v.ry) * Math.min(1, dt * 4); camPitchFP *= Math.max(0, 1 - dt * 3); }
+        const yawO = v.ry + Math.max(-2.3, Math.min(2.3, anguloDiff(v.ry, camYaw)));
+        const pit = Math.max(-0.7, Math.min(0.7, camPitchFP)) - 0.03, cpv = Math.cos(pit);
+        const vib = (Math.sin(tTotal * 43) * 0.0035 + Math.sin(tTotal * 27) * 0.0025) * kvCam;     // trepidação da pista
+        camera.position.set(v.x + Math.sin(v.ry) * v.capoZ, vyBase + v.capoY + vib, v.z + Math.cos(v.ry) * v.capoZ);
+        camera.lookAt(camera.position.x + Math.sin(yawO) * cpv * 30, camera.position.y + Math.sin(pit) * 30, camera.position.z + Math.cos(yawO) * cpv * 30);
+        camRoll += ((v.obj.rotation.z || 0) * (v.moto ? 0.5 : 0.8) - camRoll) * Math.min(1, dt * 6);   // acompanha a inclinação do carro (e da moto, pela metade)
+        if (Math.abs(camRoll) > 0.0008) camera.rotateZ(camRoll);
+        if (v.moto) esconderCabecaFP(true); else if (fpOculto) esconderCabecaFP(false);       // o piloto da moto aparece: sem a cabeça dele na frente do olho
       } else {
-        camera.position.set(jogador.x - Math.sin(camYaw) * 1.1, jogador.y + 1.65, jogador.z - Math.cos(camYaw) * 1.1);
-        camera.lookAt(jogador.x + Math.sin(camYaw) * 18, jogador.y + 1.55 - camPitch * 6, jogador.z + Math.cos(camYaw) * 18);
+        esconderCabecaFP(true);
+        const olho = jogador.y + jogador.focoAlt + (ehCao() ? 0.12 : 0.17);
+        const vP = Math.min(velAbs, 8);
+        bobAmp += ((jogador.noChao && jogador.rolando <= 0 && vP > 0.3 ? Math.min(1, vP / 6) : 0) - bobAmp) * Math.min(1, dt * 8);
+        bobFase += dt * (3.0 + vP * 1.1);                                                   // ~2 passos/s andando, ~4/s correndo
+        const bY = Math.sin(bobFase * 2) * 0.03 * bobAmp, bX = Math.cos(bobFase) * 0.02 * bobAmp;
+        const sy = Math.sin(camYaw), cy = Math.cos(camYaw), cp = Math.cos(camPitchFP);
+        camera.position.set(jogador.x + sy * 0.16 + cy * bX, olho + bY, jogador.z + cy * 0.16 - sy * bX);
+        camera.lookAt(camera.position.x + sy * cp * 10, camera.position.y + Math.sin(camPitchFP) * 10, camera.position.z + cy * cp * 10);
+        camRoll += (Math.cos(bobFase) * 0.006 * bobAmp - camRoll) * Math.min(1, dt * 8);        // balança de leve para o lado da passada
+        if (Math.abs(camRoll) > 0.0004) camera.rotateZ(camRoll);
       }
+      if (tremor > 0.005) { camera.position.add(new THREE.Vector3((Math.random() - 0.5) * tremor, (Math.random() - 0.5) * tremor, (Math.random() - 0.5) * tremor)); }
     } else {
+      camOffOk = false;
       posCamDesejada.set(focoX - Math.sin(camYaw) * 28, focoY + 46, focoZ - Math.cos(camYaw) * 28);
       if (snapCam) { camera.position.copy(posCamDesejada); snapCam = false; }
       else camera.position.lerp(posCamDesejada, Math.min(1, dt * 5));
@@ -4474,19 +4640,19 @@ export async function iniciarJogo() {
         if (mapaAberto && (tMapaG += qualAtual.minimapInterval) > 0.5) { tMapaG = 0; desenharMapaGrande(); }
       }
     }
-    // sombras: o mapa de sombra é redesenhado a cada 3 quadros quando calmo (1 a cada quadro em movimento rápido; desativado dentro de interiores)
+    // sombras: o raio do sol é curto (Médio 32 m, Alto 42 m), então o passe custa pouco e é refeito A CADA QUADRO enquanto algo se mexe (a pé, veículo, pulo, golpe):
+    // refazer a cada 2 quadros deixava a sombra um quadro atrasada (corpo "fantasma" piscando no Alto) e o custo alternava leve/pesado (quadros desiguais).
+    // Parado, a cada 4 quadros basta.
     const rapido = (jogador.veiculo && Math.abs(jogador.veiculo.vel) > 3) || !jogador.noChao || lua.cineAtiva;
+    const algoSeMexe = rapido || velAbs > 0.15 || jogador.rolando > 0 || jogador.golpeando > 0 || !!jogador.veiculo;
     if (!semRender) {
       if (qualAtual.sombras) {
         renderer.shadowMap.autoUpdate = false;
         if (emInterior) {
           renderer.shadowMap.needsUpdate = false;
-        } else {
-          const cadSombra = rapido ? 1 : 3;
-          if ((quadroSombra = (quadroSombra + 1) % cadSombra) === 0 || snapSombra) {
-            renderer.shadowMap.needsUpdate = true;
-            snapSombra = false;
-          }
+        } else if ((quadroSombra = (quadroSombra + 1) % (algoSeMexe ? 1 : 4)) === 0 || snapSombra) {
+          renderer.shadowMap.needsUpdate = true;
+          snapSombra = false;
         }
       }
       renderer.render(scene, camera);
@@ -4497,11 +4663,14 @@ export async function iniciarJogo() {
   // ---- Laço com limite de 60 quadros/s (celulares de 120 Hz desenhavam o dobro) e resolução dinâmica:
   //      se o aparelho não segura ~50 qps, a resolução interna baixa um pouco (até um piso por qualidade) e volta quando sobra folga.
   let quadroSombra = 0, ultimoQuadro = 0, janelaT = 0, janelaN = 0, boasSeguidas = 0;
-  const PISO_PR = { leve: 0.55, medio: 0.65, alto: 0.85 };
+  // Aparelho que não segura: depois de ~6 s abaixo de 38 qps JÁ no piso de resolução, o jogo desce uma qualidade sozinho (e no Leve passa a 30 qps fixos:
+  // 30 estáveis são mais suaves e esquentam menos que 35 oscilando). Mexer na qualidade à mão dá 15 s de folga e volta aos 60 qps.
+  let limiteQps = 60, janelasRuins = 0, semAutoAte = 0;
+  const PISO_PR = { leve: 0.6, medio: 0.75, alto: 0.85 };
   function loop(agora = performance.now()) {
     requestAnimationFrame(loop);
     if (pausado) return;
-    if (agora - ultimoQuadro < 1000 / 60 - 4) return;                               // no máximo ~60 qps (em tela de 120 Hz pula 1 de 2; em 60 Hz nunca pula)
+    if (agora - ultimoQuadro < 1000 / limiteQps - 4) return;                        // no máximo 60 qps (30 no modo econômico); em tela de 120 Hz pula 1 de 2, em 60 Hz nunca pula
     const dtq = ultimoQuadro ? agora - ultimoQuadro : 16.7; ultimoQuadro = agora;
     passo();
     janelaT += dtq; janelaN++;
@@ -4513,6 +4682,14 @@ export async function iniciarJogo() {
       if (qps < 46 && prAtual > piso) { novo = Math.max(piso, prAtual - 0.12); boasSeguidas = -3; }    // depois de descer, espera ~12 s para tentar subir
       else if (boasSeguidas >= 3 && prAtual < teto) { novo = Math.min(teto, prAtual + 0.06); boasSeguidas = 0; }
       if (Math.abs(novo - prAtual) > 0.01) { prAtual = novo; renderer.setPixelRatio(prAtual); }
+      const sofrendo = qps < 38 && limiteQps === 60 && prAtual <= piso + 0.01 && modo === 'jogo' && !abertura.ativa && !lua.cineAtiva && !balacam.ativa && missao.estado !== 'intro';
+      janelasRuins = sofrendo ? janelasRuins + 1 : 0;
+      if (janelasRuins >= 3 && agora > semAutoAte) {
+        janelasRuins = 0; semAutoAte = agora + 8000;
+        const i = ORDEM_QUAL.indexOf(qualAtual.id);
+        if (i > 0) { aplicarQualidade(ORDEM_QUAL[i - 1], false); mostrarToast(`📱 Aparelho no limite: qualidade ${qualAtual.rotulo} (menos calor)`); }
+        else { limiteQps = 30; mostrarToast('🔋 Modo econômico: 30 quadros por segundo (menos calor)'); }
+      }
     }
   }
   window.__jogo = {
@@ -4575,6 +4752,9 @@ export async function iniciarJogo() {
     abertura: { duracao: abertura.duracao, marcos: () => abertura.linha.map(s => [s.t0, s.t1, s.loc.id]), irPara: t => abertura.irPara(t), pular: () => abertura.pular(), iniciar: () => iniciarAbertura() },
     sala: { escolher: (campo, id) => sala.escolher(campo, id), jogar: () => document.getElementById('sala-jogar').click(), abrir: () => entrarSala() },
     passo: (dt, semRender = false) => passo(dt, semRender),
+    camInfo: () => ({ yaw: +camYaw.toFixed(3), modo: camModo, pitchFP: +camPitchFP.toFixed(3), ryVeic: jogador.veiculo ? +jogador.veiculo.ry.toFixed(3) : null, vel: jogador.veiculo ? +jogador.veiculo.vel.toFixed(1) : null, fov: +camera.fov.toFixed(1), off: [camOff.x, camOff.y, camOff.z].map(n => +n.toFixed(2)), arrastando, sem: +tempoSemMouse.toFixed(2) }),
+    render: () => ({ chamadas: renderer.info.render.calls, triangulos: renderer.info.render.triangles, geometrias: renderer.info.memory.geometries, texturas: renderer.info.memory.textures, pr: +renderer.getPixelRatio().toFixed(2), qualidade: qualAtual.id }),
+    qualidade: id => aplicarQualidade(id, false),
     entrar: () => { entrarOuSairVeiculo(); snapCam = true; },
     teleportar: id => { const pt = PONTOS_TELEPORTE.find(p => p.id === id); if (pt) teleportar(pt); },
     irPara: (x, z, ang = 0) => teleportar({ id: 'custom', nome: 'Custom', x, z, ang }),

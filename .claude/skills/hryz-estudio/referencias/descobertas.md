@@ -82,7 +82,30 @@ Registro do que funcionou e do que não funcionou, para não repetir erro. As re
 - **Sincronia:** o `voz.py` gera o `tempos.json` com o tempo de cada palavra (Whisper `word_timestamps`) e o `envelope.json`. As batidas da animação usam `P('palavra')`; o orbe-narrador pulsa com o envelope.
 - **Mixagem:** a voz entra como base na `Mesa` (`m.por(array, 0)`), com efeitos curtos de −17 a −27 dB, e o `finalizar(media=-19.5)`.
 
+## Avião de cordão torcido (estúdio azul em grade)
+- **Cor do shader de grade:** `ShaderMaterial` não converte para sRGB sozinho. Sem `#include <colorspace_fragment>` antes do `fog_fragment`, o chão sai bem mais escuro que o fundo (`scene.background`). Com ele o azul fica realmente claro e o horizonte funde com a névoa (módulo `biblioteca3d/cenarios/estudio_azul/`).
+- **Câmera que segue um voo:** posição suavizada com filtro de fase zero (para frente e para trás, só em Node/cena, pré-calculado), mas a **mira vai no avião real**; se a mira usar a posição suavizada, o avião foge do quadro vertical estreito. Mira com avanço de no máximo ~0,02·distância (o quadro 9:16 tem só ~10° de meio-campo horizontal).
+- **Mão que abre os dedos sem o braço girar:** `segurar(mao, ponto, eixo, palma, pose, poseRef)` orienta o braço pela pose de referência e só depois aplica a pose atual. Resolver a orientação a cada pose faz o braço trocar de lado quando a pinça abre.
+- **Simulação que vira vídeo:** voo pré-calculado em passos de 1/240 s, lido por `estadoEm(voo, s)`; o mesmo módulo puro roda no Node para gerar `eventos.json` e sincronizar o som (rotação da hélice → frequência das pás).
+- **Desempenho:** 1080×1920 com sombra e 5 subquadros nos voos custa ~0,6 s/quadro com 2 trabalhadores (1031 quadros ≈ 6 min).
+
 ## Processo
 - Antes de prometer tempo, renderizar 3 quadros e cronometrar.
 - Stills em 540×960 para revisar e folha de contato; teste de 4 s antes do vídeo inteiro.
 - Commit e push a cada etapa (o hook de Stop cobra). PR só quando pedido; merge só com o "sim" do dono.
+
+
+## Jogo: por que o celular esquentava (medido em 9/12)
+Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e triângulos do `renderer.info`); o que importa é a **proporção**, não o tempo.
+- No começo da cidade (polícia, 146,166): **Leve 696 chamadas / 713 mil triângulos; Médio 1671 / 1,85 milhão; Alto 2211 / 2,2 milhões** por quadro. Para celular o razoável é < 500 chamadas.
+- O maior vilão eram **modelos de elenco com 55–96 mil triângulos usados como figurantes** (6 pedestres + 5 policiais ≈ 500 mil) e a moto do Blender (156 mil). Veja `personagens/elenco/npc/README.md`.
+- O passe de sombra do sol desenha de novo todas as malhas que projetam sombra dentro do raio (`sombraRaio`): Alto tinha 771 malhas / 873 mil triângulos. Raio menor (Médio 32 m, Alto 42 m) corta isso e deixa a sombra mais nítida.
+- **Sombra refeita a cada 2 quadros = corpo "fantasma piscando" no Alto** (a sombra mostra a pose do quadro anterior) e custo alternando leve/pesado. Agora refaz a cada quadro enquanto algo se mexe e a cada 4 parado; o personagem do jogador não recebe a própria sombra (`receiveShadow = false`).
+- O jogo desce a qualidade sozinho se ficar < 38 qps por ~6 s já no piso de resolução e, no Leve, passa a 30 qps fixos (`limiteQps`). Mexer na qualidade à mão dá 15 s de folga.
+- Reduza triângulos de GLB com `gltf-transform` + `meshoptimizer` (`simplify`), **sem `prune`**. Não tem GPU aqui: valide pelo número de chamadas/triângulos e por fotos, e peça o FPS real no celular.
+
+## Jogo: câmera, movimentação e minimapa (9/12)
+- **Câmeras** (`camModo` 0/1/2, tecla V ou botão Câmera): 0 = 3ª pessoa, 1 = **1ª pessoa de verdade** (a pé: olho do personagem com balanço de passada, a cabeça é encolhida a zero no osso `head` para o olho não ficar dentro dela, arrastar olha para cima/baixo; veículo: olho do motorista/capô, arrastar olha ao redor até ~130°, volta sozinho ao soltar, tremor da pista e inclinação do carro; moto esconde a cabeça do piloto), 2 = aérea.
+- **3ª pessoa dirigindo**: a câmera anda *colada* ao veículo (`camOff`, posição relativa) e só o giro/altura são suavizados. Antes seguia a posição em coordenadas do mundo com `lerp`, o que a deixava 4–6 m para trás em alta velocidade. O campo de visão abre de 56° a 70° com a velocidade, a câmera olha um pouco à frente e inclina para dentro da curva. De ré, só vira a câmera depois de 0,8 s seguidos (o quique de uma batida girava a câmera 180°).
+- **Movimento**: o esterço volta ao centro mais rápido do que gira; balanço e arfagem do carro são suavizados (antes davam degraus); a pé o personagem acelera/freia em ~0,1 s (`jogador.acPe`) em vez de arrancar e parar seco.
+- **Minimapa**: ruas claras com contorno escuro e faixa central amarela tracejada; cone de visão; **rota GPS pelas ruas** até o alvo (busca em largura nas células de rua `cidade.mapaInfo.RUA`; sem rua por perto vira linha reta), seta na borda quando o alvo está fora, distância em metros, nome do lugar (`#mm-zona`, pelo ponto de teleporte mais próximo). O alvo é: item da fase ativa → cena do refém → checkpoint. O desenho só é refeito se o jogador andou/girou (ou a cada 0,45 s): poupa celular.

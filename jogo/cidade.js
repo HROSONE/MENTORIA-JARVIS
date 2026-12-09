@@ -1661,9 +1661,13 @@ export async function construirCidade({
         const d = NPCS_DEFS[i];
         const url = `${BASE_BIB}/personagens/elenco/${d.arq}.glb`;
         try {
+          // pedestres usam a versão leve (~8 mil triângulos, gerada de elenco/*.glb por videos/biblioteca3d/personagens/elenco/npc/README.md):
+          // os modelos completos têm 55–95 mil triângulos cada e 6 pedestres somavam metade do quadro (celular lento e quente).
+          // O arquivo é carregado uma vez por personagem (cache de promessas) e cada pedestre recebe um clone.
           let prom = npcGlbProms.get(url);
           if (!prom) {
-            prom = Personagem.carregar(url);
+            prom = Personagem.carregar(`${BASE_BIB}/personagens/elenco/npc/${d.arq}.glb`)
+              .catch(() => Personagem.carregar(url));
             npcGlbProms.set(url, prom);
           }
           const base = await prom;
