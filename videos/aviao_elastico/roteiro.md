@@ -28,7 +28,7 @@ HRYZ ANIMATION: pintada na **asa** (face de cima, lida de trás para a frente, n
 
 ## Cenas e arquivos
 `js/voos.js` linha do tempo e voos (puro); `js/cena.js` cena, câmeras e mãos; `eventos.mjs` → `eventos.json` (instantes e rotação da hélice para o som); `sfx.py` som; `render.js`, `quadros.js`, `montar.sh`.
-Render: `node render.js --trabalhadores 2` (~6 min, 1031 quadros), `W=540 H=960 node quadros.js <pasta>/q t1 t2 …` para conferir quadros; `bash montar.sh quadros som.wav aviao_elastico.mp4`.
+Render: `node render.js --trabalhadores 2` (~6 min, 1031 quadros), `W=540 H=960 node quadros.js <pasta>/q t1 t2 …` para conferir quadros; `bash montar.sh quadros som.wav aviao_elastico.mp4` (acabamento `claro`: sem vinheta nem contraste, para manter o azul-claro).
 
 ## Som (só gravações reais CC0 da biblioteca)
 Ranger do cordão (0322, 0616), argolas de arame encaixando (qubodupImpactMetal + 0445), luva e manga (0576 abafado), ar da mão ao lançar (1800), toque da balsa no chão (qubodupImpactWood) e deslize (0576). A hélice usa a gravação de ar 1486 filtrada e modulada na frequência das pás, seguindo a rotação do `eventos.json` (cai quando o cordão desenrola; some quando a ponta toca o chão).
