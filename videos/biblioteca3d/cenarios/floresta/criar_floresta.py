@@ -720,7 +720,7 @@ for i, a in enumerate(ARV): kd_arv.insert(Vector((a[0], a[1], 0)), i)
 kd_arv.balance()
 def _sombra(x, y):
     s = 0.0
-    for (p, i, d) in kd_arv.find_range(Vector((x, y, 0)), 14):
+    for (p, i, d) in sorted(kd_arv.find_range(Vector((x, y, 0)), 14), key=lambda t: t[1]):   # ordem fixa: a soma em ordem variável mudava o último bit e o sorteio desandava
         cr = ARV[i][3]; s += math.exp(-(d / max(2.5, cr * 0.8)) ** 2)
     return min(1.0, s)
 SOMB = np.array([[_sombra(x, y) for x in np.arange(-90, 91, 2.0)] for y in np.arange(-90, 91, 2.0)])   # grade de 2 m
