@@ -1600,7 +1600,7 @@ export async function iniciarJogo() {
             ? '👮 Delegacia Central · aproxime-se até 10 m para ouvir o debate e decidir planos'
             : id === 'escola'
               ? '🏫 Escola Hryz · converse com Prof. Henrique (Reforço) e escreva na folha da Prova de Física'
-              : '🏥 Hospital Hryz · converse com o Dr. Gabriel'
+              : '🏥 Hospital Hryz · converse com Dr. Gabriel, examine a maca [E] ou faça check-up ❤️'
         );
       }),
       sair: pos => comFade(() => {
@@ -1611,6 +1611,9 @@ export async function iniciarJogo() {
       abrirQuadroCasos: () => npcsIA.abrirPainelCasos(),
       abrirProvaFisica: () => npcsIA?.escolaFisica?.abrirFolhaProva(),
       iniciarReforcoFisica: () => npcsIA?.escolaFisica?.iniciarReforco(),
+      abrirMateriaEscola: matId => npcsIA?.escolaMaterias?.abrirDesafio(matId),
+      abrirPlantaoHospital: () => npcsIA?.hospitalPlantao?.abrirPainel(),
+      iniciarConsultaHospital: () => npcsIA?.hospitalPlantao?.iniciarConsulta(),
     },
   });
   npcsIA = new GerenciadorNpcsIA({
@@ -1620,12 +1623,14 @@ export async function iniciarJogo() {
     motorAudio: motorAudioIA,
     toast: m => mostrarToast(m),
     abrirConfig: () => abrirConfigIA(),
+    curarJogador: () => vida.curar(100),
     darPontos: pts => { score += pts; elScore.textContent = `${score} pts`; salvarProgresso(); },
   });
   try {
     await interiores.carregar();
     interiores.atualizarQuadroCrimes(npcsIA.casos, npcsIA.casoAtivoId);
-    interiores.atualizarLousaEscola(npcsIA.escolaFisica.obterTemaAtual(), npcsIA.escolaFisica.estadoSalvo);
+    interiores.atualizarLousaEscola(npcsIA.escolaFisica.obterTemaAtual(), npcsIA.escolaFisica.estadoSalvo, npcsIA.escolaMaterias.statusLousa());
+    interiores.atualizarMonitorHospital(npcsIA.hospitalPlantao.obterCasoAtivo(), npcsIA.hospitalPlantao.estadoSalvo);
   } catch (e) { console.warn('interiores não carregaram', e); }
   npcsIA.carregar().catch(e => console.warn('npcsIA não carregaram', e));
 
@@ -2601,11 +2606,14 @@ export async function iniciarJogo() {
     const emCampoTexto = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable));
     const modalConfigAberto = !$('modal-config-ia')?.classList.contains('oculto');
     const modalProvaAberto = !$('modal-prova-fisica')?.classList.contains('oculto');
-    if (emCampoTexto || modalConfigAberto || modalProvaAberto) {
+    const modalDesafioAberto = !$('modal-desafio-escola')?.classList.contains('oculto');
+    if (emCampoTexto || modalConfigAberto || modalProvaAberto || modalDesafioAberto) {
       if (e.code === 'Escape') {
         if (emCampoTexto) ae.blur();
+        if (ae?.id === 'ia-chat-input') npcsIA?.definirChatExpandido?.(false);
         if (modalConfigAberto) fecharConfigIA();
         if (modalProvaAberto) npcsIA?.escolaFisica?.fecharFolhaProva();
+        if (modalDesafioAberto) npcsIA?.escolaMaterias?.fecharDesafio();
       }
       return;
     }
@@ -2684,7 +2692,14 @@ export async function iniciarJogo() {
       else if (code === 'KeyK') npcsIA.alternarMicrofone();
       else if (code === 'KeyH') $('modal-ajuda').classList.toggle('oculto');
       else if (code === 'Tab') alternarMapa();
-      else if (code === 'Escape' && mapaAberto) fecharMapa();
+      else if (code === 'Escape') {
+        if (mapaAberto) fecharMapa();
+        else if (npcsIA?._chatExpandido) npcsIA.definirChatExpandido(false);
+        else if (npcsIA?._painelCasosAberto) { npcsIA._painelCasosAberto = false; npcsIA._renderPainelCasos(); }
+        else if (npcsIA?.escolaFisica?._painelAberto) npcsIA.escolaFisica.fecharPainel();
+        else if (npcsIA?.hospitalPlantao?._painelAberto) npcsIA.hospitalPlantao.fecharPainel();
+        else if ($('hud-dir')?.classList.contains('expandido')) $('hud-dir').classList.remove('expandido');
+      }
     }
     teclas.add(code);
   });
@@ -2772,6 +2787,20 @@ export async function iniciarJogo() {
   };
   $('btn-ajuda').onclick = () => $('modal-ajuda').classList.toggle('oculto');
   $('fechar-ajuda').onclick = () => $('modal-ajuda').classList.add('oculto');
+
+  $('btn-hud-mais')?.addEventListener('click', e => {
+    e.stopPropagation();
+    $('hud-dir')?.classList.toggle('expandido');
+  });
+  document.querySelectorAll('#hud-dir .hud-sec').forEach(btn => {
+    btn.addEventListener('click', () => $('hud-dir')?.classList.remove('expandido'));
+  });
+  document.querySelector('#hud-fase .fase-topo')?.addEventListener('click', () => {
+    $('hud-fase')?.classList.toggle('compacto');
+  });
+  if (innerWidth <= 900 || innerHeight <= 540 || document.body.classList.contains('modo-touch') || matchMedia('(pointer: coarse)').matches) {
+    $('hud-fase')?.classList.add('compacto');
+  }
 
   // ---- Engrenagem de Configurações (⚙️ Gemini 4 Live API)
   const elModalCfg = $('modal-config-ia');
@@ -3345,7 +3374,10 @@ export async function iniciarJogo() {
     $('hud-ia-prox')?.classList.add('oculto');
     $('hud-delegacia-casos')?.classList.add('oculto');
     $('hud-escola-fisica')?.classList.add('oculto');
+    $('hud-hospital-plantao')?.classList.add('oculto');
     npcsIA?.escolaFisica?.fecharFolhaProva();
+    npcsIA?.escolaMaterias?.fecharDesafio();
+    document.body.classList.remove('em-interior');
     marte.encerrar();
     if (supMarte.ativa) ambienteMarteSolo(false);
     if (lua.ativa) ambienteLua(false);
@@ -3365,7 +3397,10 @@ export async function iniciarJogo() {
     $('hud-ia-prox')?.classList.add('oculto');
     $('hud-delegacia-casos')?.classList.add('oculto');
     $('hud-escola-fisica')?.classList.add('oculto');
+    $('hud-hospital-plantao')?.classList.add('oculto');
     npcsIA?.escolaFisica?.fecharFolhaProva();
+    npcsIA?.escolaMaterias?.fecharDesafio();
+    document.body.classList.remove('em-interior');
     sairSemAnimar();
     for (const v of veiculos) colocarVeiculo(v, v.vaga.x, v.vaga.z, v.vaga.ry);
     persAtual.inst.obj.visible = false;
@@ -4193,7 +4228,7 @@ export async function iniciarJogo() {
       queimados: veiculos.filter(v => v.queimado).map(v => v.id), hp: veiculos.filter(v => v.hp < 100).map(v => [v.id, Math.round(v.hp)]), trex: trexState.hp }),
     danoTrex: n => danoTrex(n),
     veiculo: id => veiculos.find(v => v.id === id),
-    missao, loja, interiores, npcsIA, escolaFisica: npcsIA?.escolaFisica, configIA: ConfigIA, audioIA: motorAudioIA, abrirConfigIA, fecharConfigIA,
+    missao, loja, interiores, npcsIA, escolaFisica: npcsIA?.escolaFisica, escolaMaterias: npcsIA?.escolaMaterias, hospitalPlantao: npcsIA?.hospitalPlantao, danoJogador: n => vida.dano(n), configIA: ConfigIA, audioIA: motorAudioIA, abrirConfigIA, fecharConfigIA,
     balacam, marte, supMarte, supMarteInfo: () => supMarte.info(), fasesObj: fases, mira: () => ({ ...mira }),
     persVisivel: () => !!persAtual?.inst?.obj?.visible,
     persAtualId: () => persAtual?.def?.id || null,

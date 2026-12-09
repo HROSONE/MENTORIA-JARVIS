@@ -248,7 +248,7 @@ export class GerenciadorEscolaFisica {
     this.onMudarTema = opc.onMudarTema || (() => {});
 
     this.estadoSalvo = this._carregar();
-    this._painelAberto = true;
+    this._painelAberto = false;
     this._naEscola = false;
     this._corrigindo = false;
     this._ultimoResultado = null;
@@ -322,6 +322,16 @@ export class GerenciadorEscolaFisica {
     } else {
       this.interiores?.atualizarLousaEscola?.(this.obterTemaAtual(), this.estadoSalvo);
     }
+    this._renderPainel();
+  }
+
+  abrirPainel() {
+    this._painelAberto = true;
+    this._renderPainel();
+  }
+
+  fecharPainel() {
+    this._painelAberto = false;
     this._renderPainel();
   }
 
@@ -623,12 +633,24 @@ export class GerenciadorEscolaFisica {
   // Renderização UI (Painel da Escola + Modal Folha Pautada)
   // ====================================================================================================
   _bindUI() {
-    document.getElementById('esc-fisica-toggle')?.addEventListener('click', () => {
+    document.querySelector('#hud-escola-fisica .del-topo')?.addEventListener('click', e => {
+      if (e.target.closest('#esc-btn-prova-mini')) return;
       this._painelAberto = !this._painelAberto;
       this._renderPainel();
     });
-    document.getElementById('esc-btn-reforco')?.addEventListener('click', () => this.iniciarReforco());
-    document.getElementById('esc-btn-prova')?.addEventListener('click', () => this.abrirFolhaProva());
+    document.getElementById('esc-btn-prova-mini')?.addEventListener('click', e => {
+      e.stopPropagation();
+      this.fecharPainel();
+      this.abrirFolhaProva();
+    });
+    document.getElementById('esc-btn-reforco')?.addEventListener('click', () => {
+      this.fecharPainel();
+      this.iniciarReforco();
+    });
+    document.getElementById('esc-btn-prova')?.addEventListener('click', () => {
+      this.fecharPainel();
+      this.abrirFolhaProva();
+    });
 
     document.getElementById('prova-btn-fechar')?.addEventListener('click', () => this.fecharFolhaProva());
     this.elModalProva?.addEventListener('click', e => {
@@ -652,10 +674,16 @@ export class GerenciadorEscolaFisica {
     this.elPainel.classList.toggle('oculto', !this._naEscola);
     if (!this._naEscola) return;
 
+    this.elPainel.classList.toggle('recolhido', !this._painelAberto);
     const corpo = document.getElementById('esc-fisica-corpo');
     const toggleBtn = document.getElementById('esc-fisica-toggle');
+    const labelEl = document.getElementById('esc-fisica-label');
+    const tema = this.obterTemaAtual();
+    if (labelEl) {
+      labelEl.textContent = `🔬 Física · Tema ${tema.nivel}/3${tema.nivel === 3 ? ' ⚛️' : ''}`;
+    }
     if (corpo) corpo.classList.toggle('oculto', !this._painelAberto);
-    if (toggleBtn) toggleBtn.textContent = this._painelAberto ? '▾' : '▸';
+    if (toggleBtn) toggleBtn.textContent = this._painelAberto ? '✕' : '▾';
 
     const abasEl = document.getElementById('esc-temas-abas');
     if (abasEl) {
@@ -674,7 +702,6 @@ export class GerenciadorEscolaFisica {
       });
     }
 
-    const tema = this.obterTemaAtual();
     const titEl = document.getElementById('esc-tema-titulo');
     const difEl = document.getElementById('esc-tema-dif');
     const resEl = document.getElementById('esc-tema-resumo');
@@ -701,7 +728,10 @@ export class GerenciadorEscolaFisica {
         b.type = 'button';
         b.className = 'esc-perg-btn';
         b.textContent = `💬 ${p}`;
-        b.onclick = () => this.onPerguntaRapida(p);
+        b.onclick = () => {
+          this.fecharPainel();
+          this.onPerguntaRapida(p);
+        };
         pergsEl.appendChild(b);
       }
     }
@@ -811,6 +841,7 @@ export class GerenciadorEscolaFisica {
     const tema = this.obterTemaAtual();
     return {
       naEscola: this._naEscola,
+      painelAberto: this._painelAberto,
       temaAtualIdx: this.estadoSalvo.temaAtualIdx,
       temaDesbloqueado: this.estadoSalvo.temaDesbloqueado,
       temaAtual: {
