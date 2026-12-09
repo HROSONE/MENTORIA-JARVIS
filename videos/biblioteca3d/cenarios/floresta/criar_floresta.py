@@ -667,9 +667,10 @@ for i in range(2): proto(toco(f'Toco{i}', 110 + i))
 log('protótipos ok', len(PROTOS))
 
 # ---------------------------------------------------------------------------- onde vai cada coisa
+ROT_INST = random.Random(670)                               # giro das instâncias sem gerador próprio (antes usava o random global: cada execução saía diferente)
 INST = {k: [] for k in PROTOS}
 def poe(nome, x, y, z=None, rot=None, s=1.0, r=None):
-    INST[nome].append((x, y, chao(x, y) if z is None else z, (r or random).uniform(0, 6.283) if rot is None else rot, s))
+    INST[nome].append((x, y, chao(x, y) if z is None else z, (r or ROT_INST).uniform(0, 6.283) if rot is None else rot, s))
 
 CAMS = {'trilha': ((1.2, -30.5, 1.65), (9.0, 12.0, 4.2), 22), 'riacho': ((xs(Y_POCO - 7) - 0.5, Y_POCO - 7.0, 0.9), (PC.x - 1.0, Y_PONTE, 2.0), 24),
         'ponte': ((xs(0.5) - 4.0, 0.5, 1.5), (PC.x - 1.0, PC.y, 2.3), 20), 'carvalho': ((0.5, 3.5, 1.3), (-8.0, 14.0, 3.2), 22)}
@@ -909,13 +910,31 @@ def grupo_instancias():
 
 if SAIDA_R or BLEND:
     preparar_render(); ng, sid = grupo_instancias()
-    for nome, lista in INST.items():
-        if not lista: continue
-        me = bpy.data.meshes.new('pts_' + nome); me.from_pydata([(x, y, z) for (x, y, z, rz, s) in lista], [], [])
-        a = me.attributes.new('rot', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', [c for (x, y, z, rz, s) in lista for c in (0, 0, rz)])
-        e = me.attributes.new('esc', 'FLOAT', 'POINT'); e.data.foreach_set('value', [s for (x, y, z, rz, s) in lista])
-        ob = bpy.data.objects.new('inst_' + nome, me); cena.collection.objects.link(ob)
-        md = ob.modifiers.new('inst', 'NODES'); md.node_group = ng; md[sid] = PROTOS[nome]
+
+    def instancias(vista=None):
+        """pontos das instâncias; com uma vista, só o que a câmera (ou a sombra) pode ver: no Eevee sem GPU
+        cada amostra redesenha toda a geometria, então cortar o resto deixa o render várias vezes mais rápido"""
+        for o in [o for o in cena.objects if o.name.startswith('inst_')]:
+            me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
+        if vista:
+            p, a, ln = vista; cp = Vector(p); fw = (Vector(a) - cp); fw.z = 0; fw.normalize()
+            meia = math.atan(18 / ln) + math.radians(40)            # meio campo horizontal + folga p/ sombras vindas de fora
+        for nome, lista in INST.items():
+            if vista:
+                grande = nome.startswith(('Carvalho', 'Arvoreta'))
+                lim = 170 if grande else 60
+                def ve(x, y):
+                    d = Vector((x - cp.x, y - cp.y, 0)); n = d.length
+                    if n < (14 if grande else 4): return True
+                    return n < lim and d.normalized().dot(fw) > math.cos(meia)
+                lista = [t for t in lista if ve(t[0], t[1])]
+            if not lista: continue
+            me = bpy.data.meshes.new('pts_' + nome); me.from_pydata([(x, y, z) for (x, y, z, rz, s) in lista], [], [])
+            a = me.attributes.new('rot', 'FLOAT_VECTOR', 'POINT'); a.data.foreach_set('vector', [c for (x, y, z, rz, s) in lista for c in (0, 0, rz)])
+            e = me.attributes.new('esc', 'FLOAT', 'POINT'); e.data.foreach_set('value', [s for (x, y, z, rz, s) in lista])
+            ob = bpy.data.objects.new('inst_' + nome, me); cena.collection.objects.link(ob)
+            md = ob.modifiers.new('inst', 'NODES'); md.node_group = ng; md[sid] = PROTOS[nome]
+    instancias()
     for o in PROTOS.values(): o.hide_render = True
     w = bpy.data.worlds.new('Ceu'); cena.world = w; w.use_nodes = True; nt = w.node_tree
     sky = nt.nodes.new('ShaderNodeTexSky'); sky.sky_type = 'NISHITA'; sky.sun_disc = False; sky.sun_elevation = SOL_EL
@@ -942,10 +961,20 @@ if SAIDA_R or BLEND:
     cy.max_bounces = 6; cy.diffuse_bounces = 3; cy.glossy_bounces = 2; cy.transmission_bounces = 6; cy.transparent_max_bounces = 32; cy.volume_bounces = 1
     cy.caustics_reflective = False; cy.caustics_refractive = False; cy.blur_glossy = 1.0
     if EEVEE:                                                # Eevee Next: sem GPU roda no Mesa (llvmpipe) por EGL
-        cena.render.engine = 'BLENDER_EEVEE_NEXT'; ee = cena.eevee; ee.taa_render_samples = max(16, AMOSTRAS // 2)
-        ee.use_shadows = True; ee.shadow_ray_count = 2; ee.shadow_step_count = 8; ee.use_volumetric_shadows = True
-        ee.volumetric_tile_size = '4'; ee.volumetric_samples = 96; ee.volumetric_end = 160; ee.volumetric_light_clamp = 0
-        ee.use_raytracing = True; ee.ray_tracing_options.resolution_scale = '2'; ee.fast_gi_method = 'GLOBAL_ILLUMINATION'
+        # Sem GPU o Eevee roda em CPU (Mesa llvmpipe). O que pesa são as sombras virtuais do sol (~60 s/amostra em 640x360
+        # na resolução padrão); com texel de 2 cm cai pela metade. Sem sombra uma amostra leva ~1 s, ótimo para testar o visual.
+        # Ray tracing só na tela (SCREEN) + Fast GI custa ~1 s/amostra e dá a oclusão que falta (sem ela o céu clareia tudo).
+        cena.render.engine = 'BLENDER_EEVEE_NEXT'; ee = cena.eevee; ee.taa_render_samples = AMOSTRAS
+        ee.use_shadows = True; ee.shadow_ray_count = 1; ee.shadow_step_count = 4; ee.use_volumetric_shadows = True
+        ee.volumetric_tile_size = '8'; ee.volumetric_samples = 48; ee.volumetric_end = 140; ee.volumetric_light_clamp = 0
+        ee.use_raytracing = True; ee.ray_tracing_method = 'SCREEN'; ee.ray_tracing_options.resolution_scale = '2'
+        ee.fast_gi_method = 'GLOBAL_ILLUMINATION'; ee.fast_gi_distance = 4.0
+        sol.data.shadow_maximum_resolution = 0.02
+        # sem refração por ray tracing: água escura que só reflete; céu e névoa mais fracos que no Cycles
+        b = AGUA.node_tree.nodes['Principled BSDF']; b.inputs['Transmission Weight'].default_value = 0.0
+        b.inputs['Base Color'].default_value = (0.022, 0.04, 0.03, 1); b.inputs['Roughness'].default_value = 0.18; b.inputs['Specular IOR Level'].default_value = 0.2
+        cena.world.node_tree.nodes['Background'].inputs[1].default_value = 0.11
+        if VOLUME: bpy.data.materials['Nevoa'].node_tree.nodes['Principled Volume'].inputs['Density'].default_value = 0.0028
     cena.render.resolution_x, cena.render.resolution_y = RES; cena.render.image_settings.file_format = 'PNG'
     cena.view_settings.view_transform = 'AgX'; cena.view_settings.look = 'AgX - Medium High Contrast'; cena.view_settings.exposure = 0.95
     cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); cena.collection.objects.link(cam); cena.camera = cam; cam.data.clip_end = 600
@@ -953,6 +982,8 @@ if SAIDA_R or BLEND:
     if SAIDA_R:
         os.makedirs(SAIDA_R, exist_ok=True)
         for nome_v in VISTAS:
-            p, a, ln = CAMS[nome_v]; log('câmera', nome_v, p, a); cam.location = Vector(p); cam.rotation_euler = (Vector(a) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = ln
-            cena.render.filepath = os.path.join(SAIDA_R, f'floresta_{nome_v}{"_eevee" if EEVEE else ""}.png'); bpy.ops.render.render(write_still=True); log('render', nome_v)
+            p, a, ln = CAMS[nome_v]; log('câmera', nome_v, p, a)
+            if EEVEE: instancias(CAMS[nome_v]); log('instâncias visíveis', sum(len(o.data.vertices) for o in cena.objects if o.name.startswith('inst_')))
+            cam.location = Vector(p); cam.rotation_euler = (Vector(a) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = ln
+            cena.render.filepath = os.path.join(SAIDA_R, f'floresta_{nome_v}{"_eevee" if EEVEE else ""}.png'); exec(open(os.environ['FLO_EXTRA']).read()) if os.environ.get('FLO_EXTRA') else None; bpy.ops.render.render(write_still=True); log('render', nome_v)
 log('fim')
