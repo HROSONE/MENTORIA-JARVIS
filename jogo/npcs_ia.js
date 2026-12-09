@@ -524,11 +524,8 @@ export class GerenciadorNpcsIA {
   // Carregamento dos NPCs 3D (com cache e agrupamento por local)
   // ====================================================================================================
   async carregar() {
-    // Carrega primeiro Delegacia e Cidade (início imediato), depois Escola e Hospital
-    await this.garantirLocal('delegacia');
-    this.garantirLocal('cidade').catch(() => {});
-    this.garantirLocal('escola').catch(() => {});
-    this.garantirLocal('hospital').catch(() => {});
+    // Carrega só os cidadãos da Praça no boot; Delegacia, Escola e Hospital carregam sob demanda ao entrar
+    await this.garantirLocal('cidade');
   }
 
   garantirLocal(local) {
@@ -544,19 +541,37 @@ export class GerenciadorNpcsIA {
     return [...this.npcs.values()].filter(n => n.def.local === local);
   }
 
+  _garantirSombraContato() {
+    if (this._sombraContatoMat && this._sombraContatoGeo) return;
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(32, 32, 3, 32, 32, 30);
+    gr.addColorStop(0, 'rgba(0,0,0,0.42)');
+    gr.addColorStop(0.58, 'rgba(0,0,0,0.16)');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    this._sombraContatoGeo = new THREE.PlaneGeometry(0.86, 0.86);
+    this._sombraContatoGeo.rotateX(-Math.PI / 2);
+    this._sombraContatoMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+  }
+
   async _carregarNpc(def) {
     if (this.npcs.has(def.id)) return this.npcs.get(def.id);
 
     const url = `${this.base}/personagens/elenco/${def.modeloGlb}`;
     let pers;
     try {
-      if (this._cacheGlb.has(url)) {
-        pers = this._cacheGlb.get(url).clonar();
-      } else {
-        const basePers = await Personagem.carregar(url);
-        this._cacheGlb.set(url, basePers);
-        pers = basePers;
+      let prom = this._cacheGlb.get(url);
+      if (!prom) {
+        prom = Personagem.carregar(url);
+        this._cacheGlb.set(url, prom);
       }
+      const basePers = await prom;
+      pers = basePers.clonar();
       await instalarAnimacoesUniversal(pers, { preCarregar: ['ParadoPro', 'ConversarEmPe'] });
     } catch (err) {
       console.warn(`[NPC IA] Falha ao carregar ${def.id} (${def.modeloGlb}):`, err);
@@ -574,13 +589,20 @@ export class GerenciadorNpcsIA {
     pers.obj.rotation.y = def.ry || 0;
     pers.obj.traverse(m => {
       if (m.isMesh) {
-        m.castShadow = true;
-        m.receiveShadow = true;
+        m.castShadow = false;
+        m.receiveShadow = false;
+        m.frustumCulled = true;
       }
     });
     pers.tocar('ParadoPro');
     pers.piscarAuto(true);
     pers.rosto({ expressao: def.expressao || 'neutro', forca: 0.55 });
+
+    this._garantirSombraContato();
+    const sombraContato = new THREE.Mesh(this._sombraContatoGeo, this._sombraContatoMat);
+    sombraContato.position.set(0, 0.025, 0);
+    sombraContato.renderOrder = 1;
+    pers.obj.add(sombraContato);
 
     // Anel sutil no chão indicando alcance de voz
     const anelChao = new THREE.Mesh(
@@ -599,6 +621,11 @@ export class GerenciadorNpcsIA {
     const placa = criarPlacaNomeSprite(def.nome, def.cargo, def.cor || '#38bdf8');
     pers.obj.add(placa);
 
+    const localAtivo = this.interiores?.localAtual || 'cidade';
+    const visInicial = def.local === localAtivo;
+    pers.obj.visible = visInicial;
+    anelChao.visible = visInicial;
+
     const pai3D = sala ? sala.grupo : this.scene;
     pai3D.add(pers.obj);
     pai3D.add(anelChao);
@@ -611,6 +638,7 @@ export class GerenciadorNpcsIA {
       pers,
       placa,
       anelChao,
+      sombraContato,
       wx,
       wz,
       lx,
@@ -618,6 +646,7 @@ export class GerenciadorNpcsIA {
       ryBase: def.ry || 0,
       dist: 999,
       ganho: 0,
+      _ultGanho: 0,
       pan: 0,
       dentroRaio: false,
       sessao: null,
@@ -628,6 +657,8 @@ export class GerenciadorNpcsIA {
       acaoAtual: 'ParadoPro',
       ultimoPctPlaca: -1,
       ultimoFalandoPlaca: false,
+      _ultPlacaT: -1,
+      _ultBoca: -1,
     };
 
     this.npcs.set(def.id, npc);
@@ -809,9 +840,14 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
     this.hospitalPlantao?.fecharPainel?.();
 
     for (const npc of this.npcs.values()) {
-      if (npc.def.local !== novoLocal) {
+      const mesmoLocal = npc.def.local === novoLocal;
+      if (npc.pers?.obj) npc.pers.obj.visible = mesmoLocal;
+      if (npc.anelChao) npc.anelChao.visible = mesmoLocal;
+      if (npc.sombraContato) npc.sombraContato.visible = mesmoLocal;
+      if (!mesmoLocal) {
         npc.dentroRaio = false;
         npc.ganho = 0;
+        npc._ultGanho = 0;
         npc.tempoPreviewRestante = 0;
         this.motorAudio?.atualizarEspacial(npc.id, 0, 0);
         this.motorAudio?.interromperNpc(npc.id);
@@ -840,7 +876,7 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
   // ====================================================================================================
   // Loop por Quadro (Distância, Áudio Espacial 0..10m, Animação Facial, Debate da Delegacia)
   // ====================================================================================================
-  atualizar(dt, t, jogador, camera, localAtual = 'cidade') {
+  atualizar(dt, t, jogador, camera, localAtual = 'cidade', vis = null) {
     if (localAtual !== this._localAnterior) {
       this.aoMudarLocal(localAtual);
     }
@@ -855,7 +891,12 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
 
     const noRaio = [];
     for (const npc of this.npcs.values()) {
-      if (npc.def.local !== localAtual) continue;
+      if (npc.def.local !== localAtual) {
+        if (npc.pers?.obj?.visible) npc.pers.obj.visible = false;
+        if (npc.anelChao?.visible) npc.anelChao.visible = false;
+        if (npc.sombraContato?.visible) npc.sombraContato.visible = false;
+        continue;
+      }
 
       const d = Math.hypot(jogador.x - npc.wx, jogador.z - npc.wz);
       npc.dist = d;
@@ -865,7 +906,10 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
       const pan = calcularPanEstereo(jogador, { x: npc.wx, z: npc.wz }, camRight);
       npc.ganho = ganho;
       npc.pan = pan;
-      this.motorAudio?.atualizarEspacial(npc.id, ganho, pan);
+      if (ganho > 0 || npc._ultGanho) {
+        npc._ultGanho = ganho;
+        this.motorAudio?.atualizarEspacial(npc.id, ganho, pan);
+      }
 
       if (npc.dentroRaio) {
         noRaio.push(npc);
@@ -877,7 +921,7 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
         npc.sessao = null;
       }
 
-      // Boca & fala em tempo real (Gemini Live audio RMS ou preview timer)
+      // Timer do preview precisa decair mesmo se fora do cone da câmera
       if (npc.tempoPreviewRestante > 0) {
         npc.tempoPreviewRestante = Math.max(0, npc.tempoPreviewRestante - dt);
         npc.bocaPreview = npc.tempoPreviewRestante > 0 ? (0.35 + 0.45 * Math.abs(Math.sin(t * 14))) : 0;
@@ -885,15 +929,27 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
         npc.bocaPreview = 0;
       }
 
+      const visCam = (vis && localAtual === 'cidade')
+        ? vis.esferaVisivel(npc.wx, 1.0, npc.wz, 1.35, 65 * 65, vis.cx, vis.cz, 12)
+        : true;
+      npc.pers.obj.visible = visCam;
+      npc.anelChao.visible = visCam;
+      if (npc.sombraContato) npc.sombraContato.visible = visCam;
+      if (!visCam) continue;
+
       const nivelLive = this.motorAudio?.medirNivelBoca(npc.id) || 0;
       const falandoLive = this.motorAudio?.estaFalando(npc.id) || false;
       const falando = falandoLive || npc.tempoPreviewRestante > 0;
       const boca = Math.max(nivelLive, npc.bocaPreview);
 
-      npc.pers.rosto({
-        boca: Math.min(1, boca * 1.15),
-        expressao: npc.def.expressao || 'neutro',
-      });
+      const bocaNorm = Math.min(1, boca * 1.15);
+      if (Math.abs(bocaNorm - (npc._ultBoca ?? -1)) > 0.025) {
+        npc._ultBoca = bocaNorm;
+        npc.pers.rosto({
+          boca: bocaNorm,
+          expressao: npc.def.expressao || 'neutro',
+        });
+      }
 
       const clipAlvo = falando ? 'ConversarEmPe' : 'ParadoPro';
       if (npc.acaoAtual !== clipAlvo) {
@@ -910,18 +966,21 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
       if (diff < -Math.PI) diff += Math.PI * 2;
       npc.pers.obj.rotation.y += diff * Math.min(1, dt * 3.2);
 
-      // Atualiza anel no chão e placa discreta sobre a cabeça (atenua à distância para não poluir)
+      // Atualiza anel no chão e placa discreta sobre a cabeça (atenua à distância e quantiza em degraus de 5%)
       npc.anelChao.material.opacity = falando
         ? (0.55 + 0.35 * Math.sin(t * 7))
         : (npc.dentroRaio ? 0.32 : 0.08);
       if (npc.placa?.material) {
         npc.placa.material.opacity = d <= 5 ? 0.92 : Math.max(0.18, 0.92 - (d - 5) * 0.16);
       }
-      const pct = Math.round(ganho * 100);
+      const pct = Math.min(100, Math.round((ganho * 100) / 5) * 5);
       if (pct !== npc.ultimoPctPlaca || falando !== npc.ultimoFalandoPlaca) {
-        npc.ultimoPctPlaca = pct;
-        npc.ultimoFalandoPlaca = falando;
-        npc.placa.userData.redesenhar?.(falando, pct);
+        if (falando !== npc.ultimoFalandoPlaca || (t - (npc._ultPlacaT ?? -1)) > 0.15) {
+          npc.ultimoPctPlaca = pct;
+          npc.ultimoFalandoPlaca = falando;
+          npc._ultPlacaT = t;
+          npc.placa.userData.redesenhar?.(falando, pct);
+        }
       }
     }
 
@@ -970,10 +1029,14 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
 
     // Auto-ocultação suave da legenda ao vivo após silêncio no modo pílula compacta
     this._legendaTimer = Math.max(0, (this._legendaTimer || 0) - dt);
-    this.elTranscript?.classList.toggle('silencio', !this._chatExpandido && this._legendaTimer <= 0);
+    const sil = !this._chatExpandido && this._legendaTimer <= 0;
+    if (this._ultSilencio !== sil) {
+      this._ultSilencio = sil;
+      this.elTranscript?.classList.toggle('silencio', sil);
+    }
 
-    // Atualiza HUD em ~10 Hz para não pesar no DOM
-    if (t - this._ultHudRender > 0.1 || (noRaio.length > 0) !== !this.elHudProx?.classList.contains('oculto')) {
+    // Atualiza HUD em ~10 Hz apenas quando há mudança real
+    if (t - this._ultHudRender > 0.1 || (noRaio.length > 0) !== !!this._hudVisivel) {
       this._ultHudRender = t;
       this._renderHud(false, noRaio);
     }
@@ -1309,6 +1372,8 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
 
   _atualizarAvisoChave() {
     const tem = ConfigIA.temChave();
+    if (this._ultAvisoChave === tem) return;
+    this._ultAvisoChave = tem;
     this.elAvisoChave?.classList.toggle('oculto', tem);
     this.elBtnCfgMini?.classList.toggle('oculto', tem);
   }
@@ -1364,9 +1429,16 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
       .sort((a, b) => a.dist - b.dist);
 
     const visivel = noRaio.length > 0;
-    this.elHudProx.classList.toggle('oculto', !visivel);
-    this.elHudProx.classList.toggle('compacto', !this._chatExpandido);
-    document.body.classList.toggle('ia-em-conversa', visivel);
+    const chatAberto = visivel && !!this._chatExpandido;
+    if (forcar || this._hudVisivel !== visivel || this._hudChatAberto !== chatAberto) {
+      this._hudVisivel = visivel;
+      this._hudChatAberto = chatAberto;
+      this.elHudProx.classList.toggle('oculto', !visivel);
+      this.elHudProx.classList.toggle('compacto', !this._chatExpandido);
+      document.body.classList.toggle('ia-em-conversa', visivel);
+      document.body.classList.toggle('ia-barra-visivel', visivel);
+      document.body.classList.toggle('ia-chat-aberto', chatAberto);
+    }
     this._atualizarAvisoChave();
     if (!visivel && !forcar) return;
 
@@ -1375,11 +1447,24 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
       const falandoAtivo = this.motorAudio?.estaFalando(ativo.id) || ativo.tempoPreviewRestante > 0;
       const pct = Math.round(ativo.ganho * 100);
       const extra = noRaio.length > 1 ? ` (+${noRaio.length - 1})` : '';
-      this.elMiniAlvo.textContent = `${falandoAtivo ? '🔊' : '🎙️'} ${ativo.def.nome} · ${pct}%${extra}`;
-      this.elMiniAlvo.title = `${ativo.def.nome} (${ativo.dist.toFixed(1)}m · ${pct}%) — ${noRaio.length > 1 ? 'Toque para alternar NPC' : 'Toque para abrir chat'}`;
+      const txtMini = `${falandoAtivo ? '🔊' : '🎙️'} ${ativo.def.nome} · ${pct}%${extra}`;
+      if (forcar || this._ultMiniTexto !== txtMini) {
+        this._ultMiniTexto = txtMini;
+        this.elMiniAlvo.textContent = txtMini;
+        this.elMiniAlvo.title = `${ativo.def.nome} (${ativo.dist.toFixed(1)}m · ${pct}%) — ${noRaio.length > 1 ? 'Toque para alternar NPC' : 'Toque para abrir chat'}`;
+      }
     }
 
     if (this.elNpcsRow) {
+      const assin = noRaio.map(n => {
+        const pct = Math.round(n.ganho * 100);
+        const fal = (this.motorAudio?.estaFalando(n.id) || n.tempoPreviewRestante > 0) ? 1 : 0;
+        const dm = Math.round(n.dist * 2);
+        return `${n.id}:${pct}:${fal}:${dm}:${n.id === this.alvoNpcId ? 1 : 0}`;
+      }).join('|');
+      if (!forcar && assin === this._ultRowAssin) return;
+      this._ultRowAssin = assin;
+
       this.elNpcsRow.innerHTML = '';
       for (const n of noRaio) {
         const pct = Math.round(n.ganho * 100);

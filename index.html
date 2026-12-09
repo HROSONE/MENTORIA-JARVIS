@@ -233,9 +233,8 @@
   }
   .tbtn {
     width: 60px; height: 60px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.32);
-    background: rgba(15, 23, 42, 0.78); color: #fff; font-weight: 800; font-size: 11px;
+    background: rgba(15, 23, 42, 0.88); color: #fff; font-weight: 800; font-size: 11px;
     display: flex; align-items: center; justify-content: center; text-align: center; touch-action: none;
-    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
   }
   .tbtn.ativo, .tbtn.travado, .tbtn:active {
@@ -897,8 +896,7 @@
 
   #hud-ia-prox.compacto .ia-controles {
     pointer-events: auto; padding: 4px 6px; border-radius: 999px;
-    background: rgba(10, 17, 32, 0.78); border: 1px solid rgba(56, 189, 248, 0.42);
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    background: rgba(10, 17, 32, 0.88); border: 1px solid rgba(56, 189, 248, 0.42);
     width: fit-content; max-width: calc(100vw - 24px); gap: 5px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   }
@@ -1221,9 +1219,9 @@
   #mat-questoes { display: flex; flex-direction: column; gap: 14px; }
 
   /* Prompt contextual posicionado rente à pílula compacta (e oculto quando o chat está aberto) */
-  body:has(#hud-ia-prox.compacto:not(.oculto)) #prompt-acao { bottom: 56px; z-index: 27; }
-  body:has(#hud-ia-prox:not(.compacto):not(.oculto)) #prompt-acao { display: none !important; }
-  body:has(#prompt-acao:not(.oculto)) #hud-ia-prox.compacto #ia-transcript { margin-bottom: 48px; }
+  body.ia-barra-visivel:not(.ia-chat-aberto) #prompt-acao { bottom: 56px; z-index: 27; }
+  body.ia-chat-aberto #prompt-acao { display: none !important; }
+  body.prompt-visivel #hud-ia-prox.compacto #ia-transcript { margin-bottom: 48px; }
 
   /* Responsividade mobile, telas baixas e ?touch=1 */
   @media (max-width: 900px), (pointer: coarse), (max-height: 540px) {
@@ -1249,7 +1247,7 @@
       box-shadow: 0 18px 52px rgba(0, 0, 0, 0.78);
     }
     #prompt-acao { font-size: 11.5px; padding: 6px 12px; max-width: 84vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    body:has(#prompt-acao:not(.oculto)) #hud-ia-prox.compacto #ia-transcript { margin-bottom: 44px; }
+    body.prompt-visivel #hud-ia-prox.compacto #ia-transcript { margin-bottom: 44px; }
     .folha-prova { padding: 14px 14px 14px 32px; max-height: 94vh; }
     .folha-topo h2 { font-size: 15.5px; }
     .folha-resposta { min-height: 48px; font-size: 12px; line-height: 20px; }
@@ -1275,7 +1273,7 @@
     box-shadow: 0 18px 52px rgba(0, 0, 0, 0.78);
   }
   body.modo-touch #prompt-acao { font-size: 11.5px; padding: 6px 12px; max-width: 84vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  body.modo-touch:has(#prompt-acao:not(.oculto)) #hud-ia-prox.compacto #ia-transcript { margin-bottom: 44px; }
+  body.modo-touch.prompt-visivel #hud-ia-prox.compacto #ia-transcript { margin-bottom: 44px; }
 
   @media (max-height: 540px) {
     #hud-ia-prox:not(.compacto) #ia-transcript { max-height: 52px; }
@@ -1295,13 +1293,13 @@
       top: 42px; right: 8px; font-size: 10px; padding: 4px 8px !important;
     }
     body.modo-touch #hud-ia-prox.compacto { bottom: 222px; }
-    body.modo-touch:has(#hud-ia-prox.compacto:not(.oculto)) #prompt-acao { bottom: 266px; }
+    body.modo-touch.ia-barra-visivel:not(.ia-chat-aberto) #prompt-acao { bottom: 266px; }
     #select-teleporte { max-width: 82px; padding: 4px 5px; font-size: 9.5px; }
     .btn-hud { padding: 4px 6px; font-size: 10px; }
   }
   @media (max-width: 559px) and (pointer: coarse), (max-width: 559px) and (hover: none) {
     #hud-ia-prox.compacto { bottom: 222px; }
-    body:has(#hud-ia-prox.compacto:not(.oculto)) #prompt-acao { bottom: 266px; }
+    body.ia-barra-visivel:not(.ia-chat-aberto) #prompt-acao { bottom: 266px; }
   }
 </style>
 </head>

@@ -14,16 +14,47 @@ export function mesclarEstaticos(raiz) {
   return { antes, depois };
 }
 
+function assinaturaMaterial(mat) {
+  if (
+    mat.userData?.dinamico ||
+    mat.map || mat.normalMap || mat.roughnessMap || mat.metalnessMap ||
+    mat.emissiveMap || mat.alphaMap || mat.bumpMap || mat.envMap ||
+    Object.hasOwn(mat, 'onBeforeCompile') || Object.hasOwn(mat, 'customProgramCacheKey')
+  ) {
+    return mat.uuid;
+  }
+  const cor = mat.color ? mat.color.getHexString() : 'none';
+  const em = mat.emissive ? mat.emissive.getHexString() : '000000';
+  return [
+    mat.type,
+    cor,
+    em,
+    +(mat.emissiveIntensity ?? 1).toFixed(2),
+    +(mat.roughness ?? 1).toFixed(2),
+    +(mat.metalness ?? 0).toFixed(2),
+    Math.round(mat.shininess ?? 30),
+    mat.transparent ? 1 : 0,
+    +(mat.opacity ?? 1).toFixed(2),
+    mat.side ?? 0,
+    mat.depthWrite === false ? 0 : 1,
+    mat.vertexColors ? 1 : 0,
+    mat.flatShading ? 1 : 0,
+  ].join('|');
+}
+
 function mesclarFilhos(raiz) {
   raiz.updateMatrix(); raiz.updateMatrixWorld(true);
   const porMat = new Map();
   for (const m of [...raiz.children]) {
-    if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || Array.isArray(m.material) || m.children.length || m.userData.dinamico || !m.visible) continue;
+    if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh || Array.isArray(m.material) || m.children.length || m.userData.dinamico || m.material?.userData?.dinamico || !m.visible) continue;
     if (m.material.transparent && m.material.opacity < 1 && m.renderOrder) continue;          // decalques com ordem própria
-    const lista = porMat.get(m.material) || []; lista.push(m); porMat.set(m.material, lista);
+    const sig = m.userData.matPbr ? `${assinaturaMaterial(m.material)}#pbr` : assinaturaMaterial(m.material);
+    let bucket = porMat.get(sig);
+    if (!bucket) { bucket = { mat: m.material, lista: [] }; porMat.set(sig, bucket); }
+    bucket.lista.push(m);
   }
   let antes = 0, depois = 0;
-  for (const [mat, lista] of porMat) {
+  for (const { mat, lista } of porMat.values()) {
     antes += lista.length;
     if (lista.length < 2) { depois += lista.length; continue; }
     const geos = [];
@@ -41,6 +72,8 @@ function mesclarFilhos(raiz) {
     if (!junta) { depois += lista.length; continue; }
     const nova = new THREE.Mesh(junta, mat);
     nova.castShadow = lista.some(m => m.castShadow); nova.receiveShadow = lista.some(m => m.receiveShadow);
+    if (lista[0].userData.matPbr) nova.userData.matPbr = lista[0].userData.matPbr;
+    if (lista[0].userData.matLeve) nova.userData.matLeve = lista[0].userData.matLeve;
     nova.name = 'mesclado';
     for (const m of lista) raiz.remove(m);
     raiz.add(nova); depois += 1;

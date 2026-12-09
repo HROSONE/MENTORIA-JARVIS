@@ -612,19 +612,21 @@ export class GerenciadorFases {
     }
   }
 
+  definirVisivel(v) {
+    if (this.grupo) this.grupo.visible = !!v;
+  }
+
   atualizar(dt, ctx) {
     if (!this.ativa) return;
     this.t += dt;
-    const { jogador, velCiberKmh, trexHp, maxVelKmh, frustum } = ctx;
+    const { jogador, velCiberKmh, trexHp, maxVelKmh, frustum, vis } = ctx;
     const jx = jogador.veiculo ? jogador.veiculo.x : jogador.x;
     const jz = jogador.veiculo ? jogador.veiculo.z : jogador.z;
 
-    // Animação + frustum culling + coleta por proximidade dos itens 3D da fase
+    // Animação + culling em 4 camadas + coleta por proximidade dos itens 3D da fase
     const sph = _sphFase;
     for (const it of this.itens) {
       if (it.tipo === 'celula_foguete' && !it.feito) {
-        it.anim.rotation.y += dt * 2.1;
-        it.anim.position.y = Math.sin(this.t * 3.2 + it.z) * 0.14;
         if (Math.hypot(jx - it.x, jz - it.z) < it.raio) {
           it.feito = true;
           it.g.visible = false;
@@ -639,8 +641,6 @@ export class GerenciadorFases {
           continue;
         }
       } else if (it.tipo === 'cristal' && !it.feito) {
-        it.anim.rotation.y += dt * 1.8;
-        it.anim.position.y = 0.9 + Math.sin(this.t * 3 + it.x) * 0.18;
         if (Math.hypot(jx - it.x, jz - it.z) < it.raio) {
           it.feito = true;
           it.g.visible = false;
@@ -650,7 +650,6 @@ export class GerenciadorFases {
           continue;
         }
       } else if (it.tipo === 'portal' && !it.feito) {
-        it.anim.rotation.z += dt * 1.5;
         if (Math.hypot(jx - it.x, jz - it.z) < it.raio) {
           it.feito = true;
           it.g.visible = false;
@@ -659,17 +658,33 @@ export class GerenciadorFases {
           this._progresso('portais', 1, true);
           continue;
         }
-      } else if (it.tipo === 'fogo' && !it.feito) {
-        const s = 0.9 + 0.18 * Math.sin(this.t * 14 + it.x);
-        it.chamaExt.scale.set(1, s, 1);
-        it.chamaInt.scale.set(1, 1.15 - (s - 0.9), 1);
       }
 
-      // Frustum culling dos objetos 3D da fase (renderiza só o visível na câmera!)
-      if (!it.feito && frustum && it.g) {
-        sph.center.set(it.x, it.g.position.y + 3, it.z);
-        sph.radius = 9;
-        it.g.visible = frustum.intersectsSphere(sph);
+      if (!it.feito && it.g) {
+        let visItem = true;
+        if (vis) {
+          visItem = vis.esferaVisivel(it.x, it.g.position.y + 3, it.z, 9, 40000, vis.cx, vis.cz, 0);
+        } else if (frustum) {
+          sph.center.set(it.x, it.g.position.y + 3, it.z);
+          sph.radius = 9;
+          visItem = frustum.intersectsSphere(sph);
+        }
+        it.g.visible = visItem;
+        if (visItem) {
+          if (it.tipo === 'celula_foguete') {
+            it.anim.rotation.y += dt * 2.1;
+            it.anim.position.y = Math.sin(this.t * 3.2 + it.z) * 0.14;
+          } else if (it.tipo === 'cristal') {
+            it.anim.rotation.y += dt * 1.8;
+            it.anim.position.y = 0.9 + Math.sin(this.t * 3 + it.x) * 0.18;
+          } else if (it.tipo === 'portal') {
+            it.anim.rotation.z += dt * 1.5;
+          } else if (it.tipo === 'fogo') {
+            const s = 0.9 + 0.18 * Math.sin(this.t * 14 + it.x);
+            it.chamaExt.scale.set(1, s, 1);
+            it.chamaInt.scale.set(1, 1.15 - (s - 0.9), 1);
+          }
+        }
       }
     }
 

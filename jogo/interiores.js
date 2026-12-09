@@ -4,6 +4,7 @@
 // - Hospital Hryz (recepção, maca, monitor cardíaco e consultório médico)
 
 import * as THREE from 'three';
+import { mesclarEstaticos } from './otimizar.js';
 
 export const DELEGACIA_PORTA = { x: 138, z: 162.4, saidaX: 138, saidaZ: 164.2, saidaRy: 0 };
 export const ESCOLA_PORTA    = { x: 168, z: 173.4, saidaX: 168, saidaZ: 171.4, saidaRy: Math.PI };
@@ -27,14 +28,14 @@ function criarCanvasTex(w, h, desenhar) {
 function caixa(sx, sy, sz, mat, x, y, z) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
   m.position.set(x, y, z);
-  m.castShadow = m.receiveShadow = true;
+  m.castShadow = m.receiveShadow = false;
   return m;
 }
 
 function cilindro(rT, rB, h, mat, x, y, z, segs = 12) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(rT, rB, h, segs), mat);
   m.position.set(x, y, z);
-  m.castShadow = m.receiveShadow = true;
+  m.castShadow = m.receiveShadow = false;
   return m;
 }
 
@@ -85,7 +86,9 @@ function montarCascoSala(grupo, { L, P, H, pisoMat, paredeMat, rodapeMat, tetoMa
   grupo.add(caixa(lat, H, 0.24, paredeMat, -(vao / 2 + lat / 2), H / 2, P / 2));
   grupo.add(caixa(lat, H, 0.24, paredeMat, (vao / 2 + lat / 2), H / 2, P / 2));
   grupo.add(caixa(vao, H - 2.5, 0.24, paredeMat, 0, 2.5 + (H - 2.5) / 2, P / 2));
-  grupo.add(caixa(vao - 0.1, 2.48, 0.06, vidroMat, 0, 1.24, P / 2));
+  const portaVidro = caixa(vao - 0.1, 2.48, 0.06, vidroMat, 0, 1.24, P / 2);
+  portaVidro.userData.dinamico = true;
+  grupo.add(portaVidro);
 
   // Rodapé / Faixa decorativa nas 3 paredes fechadas
   if (rodapeMat) {
@@ -111,6 +114,8 @@ export class GerenciadorInteriores {
     this.localAtual = 'cidade'; // 'cidade' | 'delegacia' | 'escola' | 'hospital'
     this.salas = {};
     this._aneisAnim = [];
+    this.grupoExternos = null;
+    this._itensExternos = [];
     this._quadroCanvas = null;
     this._quadroTex = null;
     this._lousaCanvas = null;
@@ -162,18 +167,18 @@ export class GerenciadorInteriores {
     pisoTex.wrapS = pisoTex.wrapT = THREE.RepeatWrapping;
     pisoTex.repeat.set(4, 3);
 
-    const pisoMat = new THREE.MeshStandardMaterial({ map: pisoTex, roughness: 0.72, metalness: 0.08 });
-    const paredeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.88 });
-    const rodapeMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.75 });
-    const tetoMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.95 });
+    const pisoMat = new THREE.MeshLambertMaterial({ map: pisoTex });
+    const paredeMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
+    const rodapeMat = new THREE.MeshLambertMaterial({ color: 0x1e3a5f });
+    const tetoMat = new THREE.MeshLambertMaterial({ color: 0xcbd5e1 });
     const vidroMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.08, transparent: true, opacity: 0.28 });
     const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xdbeafe, emissiveIntensity: 1.8 });
-    const madeiraMat = new THREE.MeshStandardMaterial({ color: 0x5c3d28, roughness: 0.58 });
-    const madeiraEscMat = new THREE.MeshStandardMaterial({ color: 0x3b2618, roughness: 0.48 });
-    const metalMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.75 });
+    const madeiraMat = new THREE.MeshLambertMaterial({ color: 0x5c3d28 });
+    const madeiraEscMat = new THREE.MeshLambertMaterial({ color: 0x3b2618 });
+    const metalMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
     const telaMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x1d4ed8, emissiveIntensity: 0.6 });
-    const papelMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9 });
-    const pastaMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.7 });
+    const papelMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+    const pastaMat = new THREE.MeshLambertMaterial({ color: 0xd97706 });
 
     montarCascoSala(grupo, { L, P, H, pisoMat, paredeMat, rodapeMat, tetoMat, vidroMat, lampMat });
 
@@ -194,6 +199,7 @@ export class GerenciadorInteriores {
     });
     const banner = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 0.78), new THREE.MeshBasicMaterial({ map: bannerTex }));
     banner.position.set(0, 3.45, -P / 2 + 0.16);
+    banner.userData.dinamico = true;
     grupo.add(banner);
 
     // Quadro de Investigações Dinâmico na parede norte
@@ -211,6 +217,7 @@ export class GerenciadorInteriores {
       new THREE.MeshBasicMaterial({ map: this._quadroTex })
     );
     quadroMesh.position.set(0, 2.02, -P / 2 + 0.21);
+    quadroMesh.userData.dinamico = true;
     grupo.add(quadroMesh);
 
     // Mesa central de briefing / investigação (-0.3, -1.2)
@@ -220,8 +227,8 @@ export class GerenciadorInteriores {
     grupo.add(caixa(0.42, 0.04, 0.32, pastaMat, -1.0, 0.84, -1.2));
     grupo.add(caixa(0.42, 0.04, 0.32, pastaMat, 0.15, 0.84, -1.05));
     grupo.add(caixa(0.32, 0.03, 0.25, papelMat, 0.8, 0.84, -1.35));
-    grupo.add(cilindro(0.055, 0.05, 0.11, new THREE.MeshStandardMaterial({ color: 0xdc2626 }), -0.45, 0.88, -0.8));
-    grupo.add(cilindro(0.055, 0.05, 0.11, new THREE.MeshStandardMaterial({ color: 0x0284c7 }), 0.65, 0.88, -0.9));
+    grupo.add(cilindro(0.055, 0.05, 0.11, new THREE.MeshLambertMaterial({ color: 0xdc2626 }), -0.45, 0.88, -0.8));
+    grupo.add(cilindro(0.055, 0.05, 0.11, new THREE.MeshLambertMaterial({ color: 0x0284c7 }), 0.65, 0.88, -0.9));
     obst.push(obstaculo(O, -0.3, -1.2, 3.4, 1.85));
 
     // Mesa do Delegado (oeste-norte)
@@ -240,6 +247,7 @@ export class GerenciadorInteriores {
       })
     );
     placaDel.position.set(-6.2, 0.94, -3.96);
+    placaDel.userData.dinamico = true;
     grupo.add(placaDel);
     obst.push(obstaculo(O, -6.2, -4.6, 2.7, 1.3));
 
@@ -270,24 +278,18 @@ export class GerenciadorInteriores {
       })
     );
     placaCela.position.set(6.95, 3.22, -1.0);
+    placaCela.userData.dinamico = true;
     grupo.add(placaCela);
     obst.push(obstaculo(O, 6.9, -4.0, 4.2, 6.0));
-
-    // Iluminação interna (ligada só dentro)
-    const luz1 = new THREE.PointLight(0xeef6ff, 26, 22, 1.25);
-    luz1.position.set(0, H - 0.55, -1.2);
-    const luz2 = new THREE.PointLight(0xe0f2fe, 18, 18, 1.35);
-    luz2.position.set(-5.2, H - 0.55, 1.8);
-    const luz3 = new THREE.PointLight(0xfff1d6, 16, 18, 1.35);
-    luz3.position.set(5.2, H - 0.55, 1.8);
-    luz1.visible = luz2.visible = luz3.visible = false;
-    grupo.add(luz1, luz2, luz3);
 
     // Portal de saída
     const saida = criarAnelPortal(0x38bdf8, 0.5, 0.72);
     saida.grupo.position.set(0, 0, P / 2 - 1.0);
+    saida.grupo.traverse(o => { o.userData.dinamico = true; });
     grupo.add(saida.grupo);
-    this._aneisAnim.push(saida);
+    this._aneisAnim.push({ ...saida, local: 'delegacia' });
+
+    mesclarEstaticos(grupo);
 
     this.salas.delegacia = {
       id: 'delegacia',
@@ -297,7 +299,7 @@ export class GerenciadorInteriores {
       P,
       H,
       grupo,
-      luzes: [luz1, luz2, luz3],
+      luzes: [],
       entradaJogador: { x: O.x, z: O.z + P / 2 - 1.75, ry: Math.PI },
       saidaPortalLocal: { x: 0, z: P / 2 - 1.0 },
       portaExterna: DELEGACIA_PORTA,
@@ -438,14 +440,14 @@ export class GerenciadorInteriores {
     pisoTex.wrapS = pisoTex.wrapT = THREE.RepeatWrapping;
     pisoTex.repeat.set(4, 3);
 
-    const pisoMat = new THREE.MeshStandardMaterial({ map: pisoTex, roughness: 0.72 });
-    const paredeMat = new THREE.MeshStandardMaterial({ color: 0xfaf5e8, roughness: 0.88 });
-    const rodapeMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.8 });
-    const tetoMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.95 });
+    const pisoMat = new THREE.MeshLambertMaterial({ map: pisoTex });
+    const paredeMat = new THREE.MeshLambertMaterial({ color: 0xfaf5e8 });
+    const rodapeMat = new THREE.MeshLambertMaterial({ color: 0x0f766e });
+    const tetoMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
     const vidroMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, roughness: 0.08, transparent: true, opacity: 0.28 });
     const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfffbeb, emissiveIntensity: 1.7 });
-    const madeiraMat = new THREE.MeshStandardMaterial({ color: 0x7c4a26, roughness: 0.55 });
-    const metalMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45, metalness: 0.6 });
+    const madeiraMat = new THREE.MeshLambertMaterial({ color: 0x7c4a26 });
+    const metalMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
 
     montarCascoSala(grupo, { L, P, H, pisoMat, paredeMat, rodapeMat, tetoMat, vidroMat, lampMat });
 
@@ -463,6 +465,7 @@ export class GerenciadorInteriores {
     });
     const faixa = new THREE.Mesh(new THREE.PlaneGeometry(9.2, 0.68), new THREE.MeshBasicMaterial({ map: faixaTex }));
     faixa.position.set(0, 3.45, -P / 2 + 0.16);
+    faixa.userData.dinamico = true;
     grupo.add(faixa);
 
     // Lousa Verde Dinâmica (atualiza conforme o tema de Física progride até o Mundo Quântico!)
@@ -477,6 +480,7 @@ export class GerenciadorInteriores {
     grupo.add(caixa(9.4, 2.24, 0.08, madeiraMat, 0, 2.0, -P / 2 + 0.16));
     const lousa = new THREE.Mesh(new THREE.PlaneGeometry(9.1, 2.02), new THREE.MeshBasicMaterial({ map: this._lousaTex }));
     lousa.position.set(0, 2.0, -P / 2 + 0.21);
+    lousa.userData.dinamico = true;
     grupo.add(lousa);
 
     // Estantes nas paredes laterais
@@ -513,12 +517,12 @@ export class GerenciadorInteriores {
       c.font = '900 18px system-ui, sans-serif';
       c.fillText('PROVA DE FÍSICA', 42, 30);
     });
-    const folhaMat = new THREE.MeshStandardMaterial({ map: folhaTex, roughness: 0.75 });
+    const folhaMat = new THREE.MeshLambertMaterial({ map: folhaTex });
     const folhaProva3D = caixa(0.42, 0.015, 0.54, folhaMat, -4.6, 0.78, 0.6);
     folhaProva3D.rotation.y = 0.08;
     grupo.add(folhaProva3D);
 
-    const canetaAzul = cilindro(0.014, 0.012, 0.24, new THREE.MeshStandardMaterial({ color: 0x1d4ed8 }), -4.3, 0.79, 0.64, 8);
+    const canetaAzul = cilindro(0.014, 0.012, 0.24, new THREE.MeshLambertMaterial({ color: 0x1d4ed8 }), -4.3, 0.79, 0.64, 8);
     canetaAzul.rotation.set(Math.PI / 2, 0.35, 0);
     grupo.add(canetaAzul);
 
@@ -536,26 +540,22 @@ export class GerenciadorInteriores {
     );
     placaProva.position.set(-4.6, 0.92, 0.34);
     placaProva.rotation.x = -0.22;
+    placaProva.userData.dinamico = true;
     grupo.add(placaProva);
 
     const anelProva = criarAnelPortal(0xf59e0b, 0.44, 0.62);
     anelProva.grupo.position.set(-4.6, 0, 1.55);
+    anelProva.grupo.traverse(o => { o.userData.dinamico = true; });
     grupo.add(anelProva.grupo);
-    this._aneisAnim.push(anelProva);
-
-    const luz1 = new THREE.PointLight(0xfffbeb, 26, 22, 1.25);
-    luz1.position.set(0, H - 0.55, -1.0);
-    const luz2 = new THREE.PointLight(0xfef9c3, 18, 18, 1.35);
-    luz2.position.set(-4.8, H - 0.55, 2.0);
-    const luz3 = new THREE.PointLight(0xfef9c3, 18, 18, 1.35);
-    luz3.position.set(4.8, H - 0.55, 2.0);
-    luz1.visible = luz2.visible = luz3.visible = false;
-    grupo.add(luz1, luz2, luz3);
+    this._aneisAnim.push({ ...anelProva, local: 'escola' });
 
     const saida = criarAnelPortal(0xfacc15, 0.5, 0.72);
     saida.grupo.position.set(0, 0, P / 2 - 1.0);
+    saida.grupo.traverse(o => { o.userData.dinamico = true; });
     grupo.add(saida.grupo);
-    this._aneisAnim.push(saida);
+    this._aneisAnim.push({ ...saida, local: 'escola' });
+
+    mesclarEstaticos(grupo);
 
     this.salas.escola = {
       id: 'escola',
@@ -565,7 +565,7 @@ export class GerenciadorInteriores {
       P,
       H,
       grupo,
-      luzes: [luz1, luz2, luz3],
+      luzes: [],
       entradaJogador: { x: O.x, z: O.z + P / 2 - 1.75, ry: Math.PI },
       saidaPortalLocal: { x: 0, z: P / 2 - 1.0 },
       portaExterna: ESCOLA_PORTA,
@@ -725,15 +725,15 @@ export class GerenciadorInteriores {
     pisoTex.wrapS = pisoTex.wrapT = THREE.RepeatWrapping;
     pisoTex.repeat.set(3, 3);
 
-    const pisoMat = new THREE.MeshStandardMaterial({ map: pisoTex, roughness: 0.45 });
-    const paredeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
-    const rodapeMat = new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.7 });
-    const tetoMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.95 });
+    const pisoMat = new THREE.MeshLambertMaterial({ map: pisoTex });
+    const paredeMat = new THREE.MeshLambertMaterial({ color: 0xf8fafc });
+    const rodapeMat = new THREE.MeshLambertMaterial({ color: 0x0d9488 });
+    const tetoMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
     const vidroMat = new THREE.MeshStandardMaterial({ color: 0xa5f3fc, roughness: 0.08, transparent: true, opacity: 0.28 });
     const lampMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 1.8 });
-    const brancoMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-    const azulMedMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.6 });
-    const metalMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.8 });
+    const brancoMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const azulMedMat = new THREE.MeshLambertMaterial({ color: 0x0284c7 });
+    const metalMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
 
     montarCascoSala(grupo, { L, P, H, pisoMat, paredeMat, rodapeMat, tetoMat, vidroMat, lampMat });
 
@@ -751,6 +751,7 @@ export class GerenciadorInteriores {
       })
     );
     banner.position.set(0, 3.18, -P / 2 + 0.16);
+    banner.userData.dinamico = true;
     grupo.add(banner);
 
     // Cruz vermelha na parede norte (ao lado esquerdo do médico para destacar bem)
@@ -781,26 +782,24 @@ export class GerenciadorInteriores {
       new THREE.MeshBasicMaterial({ map: this._ecgTex })
     );
     ecgMesh.position.set(3.8, 1.78, -P / 2 + 0.18);
+    ecgMesh.userData.dinamico = true;
     grupo.add(ecgMesh);
     this.atualizarMonitorHospital();
 
     // Portal discreto ao lado da maca para abrir prontuário e check-up
     const anelMaca = criarAnelPortal(0x14b8a6, 0.42, 0.58);
     anelMaca.grupo.position.set(2.4, 0, -1.6);
+    anelMaca.grupo.traverse(o => { o.userData.dinamico = true; });
     grupo.add(anelMaca.grupo);
-    this._aneisAnim.push(anelMaca);
-
-    const luz1 = new THREE.PointLight(0xf0fdfa, 24, 20, 1.25);
-    luz1.position.set(0, H - 0.5, -0.5);
-    const luz2 = new THREE.PointLight(0xe0f2fe, 16, 16, 1.35);
-    luz2.position.set(0, H - 0.5, 3.0);
-    luz1.visible = luz2.visible = false;
-    grupo.add(luz1, luz2);
+    this._aneisAnim.push({ ...anelMaca, local: 'hospital' });
 
     const saida = criarAnelPortal(0x10b981, 0.5, 0.72);
     saida.grupo.position.set(0, 0, P / 2 - 1.0);
+    saida.grupo.traverse(o => { o.userData.dinamico = true; });
     grupo.add(saida.grupo);
-    this._aneisAnim.push(saida);
+    this._aneisAnim.push({ ...saida, local: 'hospital' });
+
+    mesclarEstaticos(grupo);
 
     this.salas.hospital = {
       id: 'hospital',
@@ -810,7 +809,7 @@ export class GerenciadorInteriores {
       P,
       H,
       grupo,
-      luzes: [luz1, luz2],
+      luzes: [],
       entradaJogador: { x: O.x, z: O.z + P / 2 - 1.7, ry: Math.PI },
       saidaPortalLocal: { x: 0, z: P / 2 - 1.0 },
       portaExterna: HOSPITAL_PORTA,
@@ -893,6 +892,11 @@ export class GerenciadorInteriores {
   // Portais e Letreiros Externos na Cidade
   // ====================================================================================================
   _montarPortaisExternos() {
+    this.grupoExternos = new THREE.Group();
+    this.grupoExternos.name = 'PortaisInterioresExternos';
+    this.scene.add(this.grupoExternos);
+    this._itensExternos = [];
+
     const portais = [
       { id: 'delegacia', porta: DELEGACIA_PORTA, cor: 0x38bdf8 },
       { id: 'escola',    porta: ESCOLA_PORTA,    cor: 0xfacc15 },
@@ -901,8 +905,10 @@ export class GerenciadorInteriores {
     for (const p of portais) {
       const anel = criarAnelPortal(p.cor, 0.58, 0.82);
       anel.grupo.position.set(p.porta.x, 0.16, p.porta.z);
-      this.scene.add(anel.grupo);
-      this._aneisAnim.push(anel);
+      anel.grupo.traverse(o => { o.userData.dinamico = true; });
+      this.grupoExternos.add(anel.grupo);
+      this._aneisAnim.push({ ...anel, local: 'cidade' });
+      this._itensExternos.push({ g: anel.grupo, x: p.porta.x, z: p.porta.z, r: 1.6, isAnel: true });
     }
 
     // Letreiro luminoso "ESCOLA HRYZ" na fachada do prédio em (168, 180) voltado para Avenida Hryz (-Z)
@@ -925,7 +931,23 @@ export class GerenciadorInteriores {
     );
     placaEscola.position.set(ESCOLA_PORTA.x, 4.7, 174.42);
     placaEscola.rotation.y = Math.PI;
-    this.scene.add(placaEscola);
+    placaEscola.userData.dinamico = true;
+    this.grupoExternos.add(placaEscola);
+    this._itensExternos.push({ g: placaEscola, x: ESCOLA_PORTA.x, z: 174.42, r: 4.5, isAnel: false });
+  }
+
+  definirExternosVisiveis(v) {
+    if (this.grupoExternos) this.grupoExternos.visible = !!v;
+  }
+
+  cullarExternos(vis, cx, cz, viewDist = 180) {
+    if (!this.grupoExternos || !this.grupoExternos.visible || !this._itensExternos) return;
+    const dMax = Math.min(viewDist, 140);
+    const dMax2 = dMax * dMax;
+    for (let i = 0; i < this._itensExternos.length; i++) {
+      const it = this._itensExternos[i];
+      it.g.visible = vis ? vis.esferaVisivel(it.x, 1.8, it.z, it.r, dMax2, cx, cz, 2) : true;
+    }
   }
 
   // ====================================================================================================
@@ -1002,6 +1024,7 @@ export class GerenciadorInteriores {
     this.localAtual = id;
     sala.grupo.visible = true;
     for (const l of sala.luzes) l.visible = true;
+    this.definirExternosVisiveis(false);
     this.jogo.entrar(sala.entradaJogador, sala.plataforma, id);
   }
 
@@ -1019,12 +1042,16 @@ export class GerenciadorInteriores {
       for (const l of s.luzes) l.visible = false;
     }
     this.localAtual = 'cidade';
+    this.definirExternosVisiveis(true);
     if (avisarJogo) this.jogo.aoMudarLocal?.('cidade');
   }
 
   atualizar(dt, t) {
+    const loc = this.localAtual;
     for (let i = 0; i < this._aneisAnim.length; i++) {
       const a = this._aneisAnim[i];
+      if (a.local && a.local !== loc) continue;
+      if (!a.grupo.visible) continue;
       a.anel.rotation.z += dt * 1.1;
       a.centro.material.opacity = 0.14 + 0.08 * Math.sin(t * 2.8 + i);
     }
