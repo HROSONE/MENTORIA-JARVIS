@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Floresta Encantada</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #cfc8a8; overflow: hidden; font: 14px system-ui, sans-serif; }
+  canvas { display: block; }
+  #ui { position: fixed; left: 12px; top: 12px; display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 24px); }
+  #ui button { border: 0; border-radius: 6px; padding: 7px 11px; background: rgba(20, 28, 14, 0.62); color: #f4ecd2; cursor: pointer; }
+  #ui button.on { background: rgba(196, 150, 60, 0.9); color: #1d1a10; }
+  #dica { position: fixed; left: 12px; bottom: 10px; color: #f4ecd2; text-shadow: 0 1px 3px #000; opacity: 0.85; }
+  #carregando { position: fixed; inset: 0; display: grid; place-items: center; color: #3a3420; font-size: 18px; background: #cfc8a8; }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="carregando">Carregando a floresta…</div>
+<div id="ui"></div>
+<div id="dica">Arraste para girar · roda para aproximar · “Passear”: WASD + arrastar</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { carregarFloresta } from './floresta.js';
+
+const params = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: params.has('foto') });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const cena = new THREE.Scene();
+const NEVOA = new THREE.Color(0xc9c4a2);
+cena.fog = new THREE.FogExp2(NEVOA, 0.021);
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 900);
+
+// céu: azul claro em cima, névoa dourada no horizonte (vira também o ambiente das reflexões)
+const ceu = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { cTopo: { value: new THREE.Color(0x9cc4e4) }, cHor: { value: NEVOA.clone() } },
+  vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: 'uniform vec3 cTopo; uniform vec3 cHor; varying vec3 vP; void main(){ float t = smoothstep(-0.05, 0.6, vP.y); gl_FragColor = vec4(mix(cHor, cTopo, t), 1.0); }',
+}));
+cena.add(ceu);
+const pm = new THREE.PMREMGenerator(renderer); const amb = new THREE.Scene(); amb.add(ceu.clone());
+cena.environment = pm.fromScene(amb, 0.04).texture;
+
+cena.add(new THREE.HemisphereLight(0xd7e6f2, 0x4b4a2c, 0.85));
+const luzSol = new THREE.DirectionalLight(0xffdcaa, 2.8);
+luzSol.castShadow = true; luzSol.shadow.mapSize.set(2048, 2048); luzSol.shadow.bias = -0.0004; luzSol.shadow.normalBias = 0.04;
+Object.assign(luzSol.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 220 });
+cena.add(luzSol, luzSol.target);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(cena, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.32, 0.55, 0.82));
+composer.addPass(new OutputPass());
+
+const floresta = await carregarFloresta({ base: './', cena, renderer, densidade: params.has('leve') ? 0.4 : 1 });
+document.getElementById('carregando').remove();
+const SOL = floresta.sol;
+
+// ---------------------------------------------------------------- câmeras
+const ctl = new OrbitControls(camera, renderer.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.53;
+function vista(nome) {
+  const c = floresta.meta.cameras[nome];
+  camera.position.set(...c.pos); ctl.target.set(...c.alvo);
+  const fovH = 2 * Math.atan(18 / c.lente_mm); camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(fovH / 2) / camera.aspect));
+  camera.updateProjectionMatrix(); ctl.update(); passeio = false; marcar(nome);
+}
+const ui = document.getElementById('ui'); const botoes = {};
+function marcar(n) { for (const [k, b] of Object.entries(botoes)) b.classList.toggle('on', k === n); }
+for (const nome of [...Object.keys(floresta.meta.cameras), 'passear']) {
+  const b = document.createElement('button'); b.textContent = nome === 'passear' ? 'Passear' : nome[0].toUpperCase() + nome.slice(1);
+  b.onclick = () => (nome === 'passear' ? iniciarPasseio() : vista(nome)); ui.appendChild(b); botoes[nome] = b;
+}
+
+// passeio em primeira pessoa pela trilha (chão pela grade de altura)
+let passeio = false, guinada = 0, arfagem = 0; const teclas = {};
+addEventListener('keydown', (e) => (teclas[e.code] = true)); addEventListener('keyup', (e) => (teclas[e.code] = false));
+function iniciarPasseio() {
+  const c = floresta.meta.cameras.trilha; camera.position.set(...c.pos);
+  const d = new THREE.Vector3(...c.alvo).sub(camera.position); guinada = Math.atan2(-d.x, -d.z); arfagem = 0;
+  camera.fov = 70; camera.updateProjectionMatrix(); passeio = true; marcar('passear');
+}
+let arrastando = false, ux = 0, uy = 0;
+renderer.domElement.addEventListener('pointerdown', (e) => { arrastando = true; ux = e.clientX; uy = e.clientY; });
+addEventListener('pointerup', () => (arrastando = false));
+addEventListener('pointermove', (e) => {
+  if (!passeio || !arrastando) return;
+  guinada -= (e.clientX - ux) * 0.004; arfagem = Math.max(-1.2, Math.min(1.2, arfagem - (e.clientY - uy) * 0.004)); ux = e.clientX; uy = e.clientY;
+});
+function andar(dt) {
+  const v = (teclas.ShiftLeft ? 6 : 2.6) * dt, f = new THREE.Vector3(-Math.sin(guinada), 0, -Math.cos(guinada)), l = new THREE.Vector3(-f.z, 0, f.x);
+  if (teclas.KeyW || teclas.ArrowUp) camera.position.addScaledVector(f, v);
+  if (teclas.KeyS || teclas.ArrowDown) camera.position.addScaledVector(f, -v);
+  if (teclas.KeyD || teclas.ArrowRight) camera.position.addScaledVector(l, v);
+  if (teclas.KeyA || teclas.ArrowLeft) camera.position.addScaledVector(l, -v);
+  camera.position.y = floresta.altura(camera.position.x, camera.position.z) + 1.7;
+  camera.rotation.set(arfagem, guinada, 0, 'YXZ');
+}
+
+// ---------------------------------------------------------------- laço
+const relogio = new THREE.Clock();
+function quadro() {
+  const dt = Math.min(0.05, relogio.getDelta());
+  if (passeio) { ctl.enabled = false; andar(dt); } else { ctl.enabled = true; ctl.update(); }
+  const alvo = passeio ? camera.position : ctl.target;            // sombra acompanha onde se olha
+  luzSol.target.position.copy(alvo); luzSol.position.copy(alvo).addScaledVector(SOL, 120);
+  ceu.position.copy(camera.position);
+  floresta.atualizar(dt, camera);
+  composer.render();
+}
+if (!params.has('foto')) renderer.setAnimationLoop(quadro);
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+});
+vista(params.get('vista') || 'ponte');
+if (params.has('foto')) { for (let k = 0; k < 3; k++) { relogio.getDelta(); floresta.atualizar(0.5, camera); } ctl.update(); quadro(); }   // um quadro só (captura)
+window.__pronto = true;
+</script>
+</body>
+</html>
