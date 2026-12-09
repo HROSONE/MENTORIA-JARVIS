@@ -82,6 +82,13 @@ Registro do que funcionou e do que não funcionou, para não repetir erro. As re
 - **Sincronia:** o `voz.py` gera o `tempos.json` com o tempo de cada palavra (Whisper `word_timestamps`) e o `envelope.json`. As batidas da animação usam `P('palavra')`; o orbe-narrador pulsa com o envelope.
 - **Mixagem:** a voz entra como base na `Mesa` (`m.por(array, 0)`), com efeitos curtos de −17 a −27 dB, e o `finalizar(media=-19.5)`.
 
+## Avião de cordão torcido (estúdio azul em grade)
+- **Cor do shader de grade:** `ShaderMaterial` não converte para sRGB sozinho. Sem `#include <colorspace_fragment>` antes do `fog_fragment`, o chão sai bem mais escuro que o fundo (`scene.background`). Com ele o azul fica realmente claro e o horizonte funde com a névoa (módulo `biblioteca3d/cenarios/estudio_azul/`).
+- **Câmera que segue um voo:** posição suavizada com filtro de fase zero (para frente e para trás, só em Node/cena, pré-calculado), mas a **mira vai no avião real**; se a mira usar a posição suavizada, o avião foge do quadro vertical estreito. Mira com avanço de no máximo ~0,02·distância (o quadro 9:16 tem só ~10° de meio-campo horizontal).
+- **Mão que abre os dedos sem o braço girar:** `segurar(mao, ponto, eixo, palma, pose, poseRef)` orienta o braço pela pose de referência e só depois aplica a pose atual. Resolver a orientação a cada pose faz o braço trocar de lado quando a pinça abre.
+- **Simulação que vira vídeo:** voo pré-calculado em passos de 1/240 s, lido por `estadoEm(voo, s)`; o mesmo módulo puro roda no Node para gerar `eventos.json` e sincronizar o som (rotação da hélice → frequência das pás).
+- **Desempenho:** 1080×1920 com sombra e 5 subquadros nos voos custa ~0,6 s/quadro com 2 trabalhadores (1031 quadros ≈ 6 min).
+
 ## Processo
 - Antes de prometer tempo, renderizar 3 quadros e cronometrar.
 - Stills em 540×960 para revisar e folha de contato; teste de 4 s antes do vídeo inteiro.
