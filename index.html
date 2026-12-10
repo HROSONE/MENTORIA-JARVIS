@@ -7,7 +7,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#091124">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23091124'/><text x='32' y='46' font-size='38' text-anchor='middle'>🦖</text></svg>">
+<link rel="icon" type="image/png" sizes="48x48" href="/jogo/pwa/icone-48.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/jogo/pwa/icone-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hryz City">
+<link rel="preload" as="image" href="/jogo/pwa/capa-carregamento-960.webp" fetchpriority="high">
+<script src="/jogo/pwa.js"></script>
 <title>HRYZ CITY — Mundo Aberto 3D</title>
 <meta name="description" content="Explore a Cidade Hryz em 3D: caminhe com o elenco, dirija a Viatura Crown Victoria P71 e outros veículos pela cidade, rodovia, estádio e aeroporto.">
 <script type="importmap">
@@ -36,9 +44,34 @@
   /* Tela de carregamento */
   #tela-carga {
     position: fixed; inset: 0; z-index: 100;
-    background: radial-gradient(circle at 50% 35%, #172554 0%, #090d1a 75%);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background:
+      linear-gradient(180deg, rgba(5, 8, 20, 0.15) 0%, rgba(5, 8, 20, 0.05) 45%, rgba(5, 8, 20, 0.88) 100%),
+      url('/jogo/pwa/capa-carregamento-960.webp') center 30% / cover no-repeat, #090d1a;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px;
+    padding: 0 16px max(28px, env(safe-area-inset-bottom));
     transition: opacity 0.45s ease;
+  }
+  @media (min-width: 1100px) {
+    #tela-carga { background:
+      linear-gradient(180deg, rgba(5, 8, 20, 0.15) 0%, rgba(5, 8, 20, 0.05) 45%, rgba(5, 8, 20, 0.88) 100%),
+      url('/jogo/pwa/capa-carregamento.webp') center 30% / cover no-repeat, #090d1a; }
+  }
+  @media (orientation: portrait) and (max-width: 700px) {
+    #tela-carga { background:
+      linear-gradient(180deg, rgba(5, 8, 20, 0.1) 0%, rgba(5, 8, 20, 0.05) 45%, rgba(5, 8, 20, 0.9) 100%),
+      url('/jogo/pwa/capa-carregamento-retrato.webp') center top / cover no-repeat, #090d1a; }
+  }
+  #tela-carga .logo-jogo, #tela-carga .sub-jogo, #texto-carga { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9); }
+  .btn-instalar {
+    padding: 9px 18px; border-radius: 999px; border: 1px solid rgba(125, 211, 252, 0.7);
+    background: linear-gradient(90deg, #0ea5e9, #6366f1); color: #fff; font-size: 13px; font-weight: 900;
+    letter-spacing: 0.4px; cursor: pointer; box-shadow: 0 6px 22px rgba(14, 165, 233, 0.45); pointer-events: auto;
+  }
+  #sala-acoes .btn-instalar { padding: 8px 14px; font-size: 12px; }
+  #aviso-instalar {
+    position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 120;
+    width: min(420px, 92vw); padding: 12px 16px; border-radius: 12px; background: rgba(10, 17, 32, 0.95);
+    border: 1px solid rgba(56, 189, 248, 0.5); color: #e2e8f0; font-size: 13px; line-height: 1.45; text-align: center;
   }
   #tela-carga.oculto { opacity: 0; pointer-events: none; display: flex !important; }
   .logo-jogo { font-size: clamp(32px, 6vw, 56px); font-weight: 900; letter-spacing: 3px; text-transform: uppercase; }
@@ -1346,7 +1379,7 @@
   <!-- Sala de entrada: personagem, veículo e local -->
   <div id="sala" class="oculto">
     <header class="sala-topo"><div class="logo-jogo">HRYZ <span>CITY</span></div><div class="sala-titulo">Escolha seu personagem — cada um tem uma fase e missão exclusivas</div></header>
-    <div id="sala-acoes"><button id="sala-config-ia" title="Configurar chave de API Gemini 4 Live">⚙️ IA</button><button id="sala-tela" title="Tela cheia / modo horizontal">⛶<span> Horizontal</span></button><button id="sala-rever">↺ Ver a abertura</button></div>
+    <div id="sala-acoes"><button type="button" class="btn-instalar oculto" title="Instalar o Hryz City no celular">📲 Instalar</button><button id="sala-config-ia" title="Configurar chave de API Gemini 4 Live">⚙️ IA</button><button id="sala-tela" title="Tela cheia / modo horizontal">⛶<span> Horizontal</span></button><button id="sala-rever">↺ Ver a abertura</button></div>
     <div class="sala-painel glass">
       <nav id="sala-abas"></nav>
       <div id="sala-grade"></div>
@@ -1358,9 +1391,10 @@
   <!-- Tela de Carregamento -->
   <div id="tela-carga">
     <div class="logo-jogo">HRYZ <span>CITY</span></div>
-    <div class="sub-jogo">Mundo Aberto 3D · Delegacia · Rodovia · Estádio · Aeroporto · Selva (T. rex)</div>
+    <div class="sub-jogo">Explorações Interespaciais · Cidade · Lua · Marte</div>
     <div class="barra-wrap"><div id="barra-carga"></div></div>
     <div id="texto-carga">Inicializando motor 3D…</div>
+    <button type="button" class="btn-instalar oculto" title="Instalar o Hryz City no celular">📲 Instalar o jogo</button>
   </div>
 
   <!-- HUD Topo Esquerdo: Minimapa e Objetivos -->

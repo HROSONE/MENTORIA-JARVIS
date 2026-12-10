@@ -126,3 +126,8 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Gemini TTS descartado no bandido:** demora 3 a 6 s por fala e falha muito; quando falha cai na voz do navegador. Fica o Gemini Live (o TTS só liga com `?tts`).
 - **Atuação:** `ATUACAO_VOZ` (em `npcs_ia.js`) entra no fim da instrução de TODO NPC de IA: ficar no papel, emoção na voz (ritmo, respiração, volume), português coloquial, interjeições, nada de fala de atendente, não ler colchetes nem dizer a emoção em palavras. O bandido e os policiais têm ainda um "como você soa" próprio em `negociacao.js`.
 - **Tela cheia:** no emulador os botões funcionam; no celular real o canto superior direito (borda arredondada, câmera, faixa que puxa a barra do sistema) engole o toque. Em tela cheia o `body` ganha `tela-cheia` e o `#hud-dir` desce e entra (≥18 px do topo, ≥30 px da direita), com botões maiores.
+
+### PWA do jogo (10/12)
+- `manifest.webmanifest` e `sw.js` ficam na raiz (escopo `/`); ícones e capa em `jogo/pwa/`. O app abre em tela cheia, deitado (`orientation: landscape`).
+- `jogo/pwa.js` é script comum no `<head>` (pega o `beforeinstallprompt` antes do jogo carregar) e liga os botões `.btn-instalar` (tela de carregamento e sala). No iPhone o botão mostra o passo a passo (Compartilhar → Adicionar à Tela de Início). `?semsw` desliga o service worker.
+- Service worker: código (HTML/JS) vem da rede primeiro, cache só offline; modelos, imagens, sons e o Three.js do CDN vêm do cache primeiro. **Ao trocar um GLB ou imagem mantendo o nome, suba `VERSAO` em `sw.js`**, senão quem instalou continua com o arquivo velho. MP4 e pedidos com `Range` não passam pelo cache.
