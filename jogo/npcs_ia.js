@@ -328,12 +328,26 @@ export const ATUACAO_VOZ = `COMO ATUAR (muito importante): você é um ator dubl
 - Use pausas, hesitações e interjeições naturais (ahn, pô, ei, olha, caramba, putz, hã?) quando combinar com o momento, sem exagerar em toda frase.
 - Nada de formalidade: sem "prezado", "certamente", "compreendo sua preocupação", "estou à disposição", nem resumos ou explicações didáticas. Reaja ao que ouviu, como numa conversa.
 - Respostas curtas e vivas, uma ou duas frases na maioria das vezes, a menos que o personagem precise explicar algo.
-- Texto entre colchetes [assim] é informação do jogo: use para ajustar a emoção, mas nunca leia em voz alta. Também não leia emojis nem descreva suas emoções em palavras ("estou com raiva"): mostre na voz.
+- Texto entre colchetes [assim] é informação do jogo: use para ajustar a emoção, mas nunca leia em voz alta. Também não leia emojis.
+- NÃO ANUNCIE O QUE SENTE: nada de "tô nervoso", "tô com medo", "fico aliviado", "falo com calma", "estou com raiva". Ninguém narra a própria emoção; ela aparece só no jeito de falar (ritmo, volume, respiração, voz falhando).
+- SEM PALAVRÕES nem xingamentos, nunca, nem leves (o jogo é para todas as idades). No lugar, use "pô", "droga", "caramba", "putz", "nossa".
 - NUNCA fale nem escreva rubricas ou indicações de cena: nada de "[suaviza o tom]", "(risos)", "*suspira*", "tom compreensivo", "pausa". Diga só as palavras que o personagem fala; a emoção vai inteira no jeito de falar.`;
 
 // Tira da legenda rubricas que escaparem do modelo: [suaviza o tom], (risos), *suspira* — inclusive um colchete ainda aberto no meio do streaming.
+const TROCA_PALAVROES = [
+  [/\bputa que (?:o )?pariu\b/gi, 'putz'], [/\bpqp\b/gi, 'putz'], [/\bcaralh\w*/gi, 'caramba'], [/\bporra\b/gi, 'pô'],
+  [/\bmerd\w*/gi, 'droga'], [/\bfoda-?se\b/gi, 'que se dane'], [/\bfod\w*/gi, 'ferr…'], [/\bcacete\b/gi, 'caramba'],
+  [/\bdesgra[çc]\w*/gi, 'droga'], [/\bfilh[oa] da puta\b/gi, 'safado'], [/\barrombad\w*/gi, 'safado'], [/\bcuz[aã]o\b/gi, 'safado'],
+  [/\bviad\w*/gi, 'cara'], [/\bput[ao]s?\b/gi, 'droga'], [/\bbost\w*/gi, 'droga'], [/\bvagabund\w*/gi, 'safado'],
+];
+export function filtrarPalavroes(t) {
+  if (!t) return t;
+  for (const [re, troca] of TROCA_PALAVROES) t = t.replace(re, m => (m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase()) ? troca[0].toUpperCase() + troca.slice(1) : troca);
+  return t;
+}
 export function limparRubricas(t) {
   if (!t) return t;
+  t = filtrarPalavroes(t);
   return t.replace(/\[[^\]]*\]/g, ' ').replace(/\[[^\]]*$/, ' ')
     .replace(/\*[^*]{1,60}\*/g, ' ')
     .replace(/\((?:[^()0-9]{0,40}\b(?:risos?|risada|suspir\w*|pausa|tom|ri|rindo|sorri\w*|tosse|baixinho|sussurr\w*|grita\w*|gritando|nervos\w*|irritad\w*|calm\w*|compreensiv\w*|suaviz\w*)\b[^()0-9]{0,40})\)/gi, ' ')
