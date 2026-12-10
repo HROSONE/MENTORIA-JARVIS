@@ -1,0 +1,24 @@
+{
+  "id": "/?app=hryz-city",
+  "name": "Hryz City — Explorações Interespaciais",
+  "short_name": "Hryz City",
+  "description": "Mundo aberto 3D: cidade, Lua e Marte, com NPCs que conversam por voz.",
+  "lang": "pt-BR",
+  "start_url": "/?app=pwa",
+  "scope": "/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#090d1a",
+  "theme_color": "#091124",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/jogo/pwa/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/jogo/pwa/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/jogo/pwa/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/jogo/pwa/tela-larga.webp", "sizes": "1280x720", "type": "image/webp", "form_factor": "wide", "label": "Hryz City" },
+    { "src": "/jogo/pwa/capa-carregamento-retrato.webp", "sizes": "552x900", "type": "image/webp", "label": "Hryz City" }
+  ]
+}
