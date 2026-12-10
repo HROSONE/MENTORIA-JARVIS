@@ -191,15 +191,16 @@ export function respostaBandido(neg, res, giro = 0) {
   return pick(grupo.base, giro);
 }
 
-/** direção de voz para o TTS (como a frase deve soar), pelo estado da conversa. `res` = retorno de Negociacao.aplicar(). */
+/** direção de voz para o TTS (como a frase deve SOAR), pelo estado da conversa. Em inglês de propósito: o TTS separa melhor
+ *  a instrução (inglês) do texto a falar (português) e não lê a instrução em voz alta. `res` = retorno de Negociacao.aplicar(). */
 export function tomBandido(neg, res = {}) {
-  if (res.evento === 'rendeu') return 'com a voz quebrada, chorando baixinho, aliviado e derrotado, devagar';
-  if (res.evento === 'panico') return 'gritando em desespero, voz rasgada e ofegante';
-  if (res.ameaca || res.insulto) return neg.nivel >= 2 ? 'magoado e furioso, voz trêmula subindo de volume' : 'gritando de raiva, voz rouca e agressiva';
-  return ['com raiva contida, voz rouca, tensa e ofegante, frases secas',
-    'desconfiado e hesitante, voz tensa, engolindo seco entre as palavras',
-    'cansado, voz baixa e trêmula, quase sussurrando, como quem quer acreditar',
-    'voz embargada e vulnerável, à beira das lágrimas, falando devagar'][neg.nivel] || '';
+  if (res.evento === 'rendeu') return 'broken voice, crying quietly, relieved and defeated, slow';
+  if (res.evento === 'panico') return 'screaming in desperation, torn raspy voice, out of breath';
+  if (res.ameaca || res.insulto) return neg.nivel >= 2 ? 'hurt and furious, trembling voice getting louder' : 'shouting in anger, rough aggressive voice';
+  return ['tense and angry, raspy voice, short clipped sentences',
+    'wary and hesitant, strained voice, swallowing between words',
+    'tired, low trembling voice, almost whispering, wanting to believe',
+    'shaky and vulnerable, close to tears, speaking slowly'][neg.nivel] || '';
 }
 
 // ------------------------------------------------------------------------------------------------ policiais
@@ -238,7 +239,7 @@ export function respostaPolicial(texto, neg, giro = 0) {
 // ------------------------------------------------------------------------------------------------ roteiros para o Gemini Live
 export function instrucaoBandido() {
   return `Você é Jorge Matos, 34 anos, ex-motorista de aplicativo, desempregado há oito meses e endividado. Tentou assaltar a farmácia da rotatória de Hryz City para pagar o aluguel e o remédio da sua filha Bia, de 6 anos, que tem asma. O alarme tocou, a polícia chegou e, em pânico, você pegou uma mulher, a Ana, como refém. Neste momento você está na rua da rotatória, com uma pistola encostada na cabeça dela, cercado de viaturas. Você NÃO quer machucar ninguém: tem medo de ir preso por muito tempo e de perder a guarda da Bia. Pediu um carro e que ninguém o siga, mas no fundo só quer sair vivo.
-Você fala português do Brasil, em tom tenso, rápido, com frases curtas, voz trêmula, como quem está no limite. Nunca use listas nem leia emojis.
+COMO VOCÊ SOA: um homem comum de periferia no pior dia da vida dele, não um vilão de filme. Ofegante, voz alta e trêmula, atropelando as palavras, às vezes gritando ("Para! Para aí!"), às vezes quase chorando quando lembra da Bia. Fala gíria e palavrão leve (porra, caralho, mano, tá ligado, sai fora). Repete palavras quando está nervoso ("não, não, não"). Interrompe a si mesmo, respira fundo, solta um riso nervoso. Conforme a confiança sobe, a voz vai baixando, fica cansada, mais lenta, com pausas e suspiros; perto de se render ele fala quase sussurrando, com a voz embargada. Nunca use listas nem leia emojis.
 COMO VOCÊ REAGE ao jogador (um policial que veio conversar):
 - Você é teimoso e desconfiado. Promessas vazias da polícia não valem nada para você. Não se renda na primeira frase bonita: só se convença depois de várias trocas em que o jogador seja realmente convincente.
 - O que te amolece: calma de verdade, ser chamado pelo nome, o jogador reconhecer o seu medo, falar da Bia com respeito, garantir que ninguém vai atirar, oferecer uma saída concreta (acordo, advogado, pena menor) e pedir com jeito para soltar a refém e baixar a arma.
@@ -253,6 +254,7 @@ export function instrucaoPolicial(def) {
   return `${def.personalidade}
 SITUAÇÃO (você faz parte do cerco policial na Rotatória de Hryz City): um assaltante, Jorge Matos, 34 anos, ex-motorista de aplicativo, está com uma refém, a Ana, na rua da rotatória, com uma pistola na cabeça dela. Ele tentou assaltar a farmácia da rotatória e se desesperou quando o alarme tocou. Tem uma filha de seis anos, a Bia, que tem asma. Pediu um carro e que ninguém o siga. Não parece querer machucar ninguém, está tremendo e com medo de ser preso por muito tempo.
 O jogador é um policial que pode negociar com ele ou resolver de longe com a sniper do terraço da torre residencial (último recurso). Você NÃO tem ângulo de tiro seguro.
+Fale como policial de verdade numa ocorrência tensa, no rádio e no meio do cerco: tom baixo e urgente, gíria policial leve (QAP, positivo, meliante, o elemento, tá no visual), nada de fala de atendente. Mostre a tensão do momento na voz.
 Ajude o jogador de forma direta, em UMA ou DUAS frases por vez: responda o que ele perguntar sobre o bandido, a refém e o cerco, e dê dicas de negociação quando ele pedir ajuda, sem entregar tudo de uma vez. Dicas boas: chamar o Jorge pelo nome, falar com calma, reconhecer o medo dele, falar da filha com respeito, garantir que ninguém vai atirar (só prometendo o que for cumprir), oferecer uma saída (acordo, advogado, pena menor) e só no fim pedir que solte a refém e baixe a arma. Ameaça e xingamento pioram tudo.`;
 }
 

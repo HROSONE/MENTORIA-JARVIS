@@ -396,6 +396,13 @@
   body.em-cine #hud-esq, body.em-cine #prompt-acao, body.em-cine #mira, body.em-cine #hud-arma,
   body.em-cine #hud-base-dir, body.em-cine #controles-touch, body.em-cine #aviso-girar, body.em-cine #toast { display: none !important; }
   /* nas telas de cinema (abertura, sala, cenas) só o botão Horizontal/tela cheia continua, no alto e no centro */
+  /* Tela cheia no celular: os cantos da tela (bordas arredondadas, câmera e a faixa que puxa a barra do sistema)
+     engolem o toque, então a barra de botões desce e entra um pouco, e os botões ficam maiores. */
+  body.tela-cheia:not(.em-cine) #hud-dir {
+    top: max(18px, calc(env(safe-area-inset-top) + 12px)) !important;
+    right: max(30px, calc(env(safe-area-inset-right) + 18px)) !important;
+  }
+  body.tela-cheia #hud-dir .btn-hud { min-width: 34px; min-height: 32px; }
   body.em-cine #hud-dir { z-index: 70; left: 50%; right: auto; transform: translateX(-50%); top: max(10px, env(safe-area-inset-top)); max-width: none; }
   body.em-cine #hud-dir > :not(#btn-tela) { display: none !important; }
   body.na-sala #hud-dir { display: none !important; }
