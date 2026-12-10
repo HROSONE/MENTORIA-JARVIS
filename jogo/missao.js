@@ -1,14 +1,18 @@
 // MISSÃO "Refém na Rotatória" do Hryz City.
-// Um assaltante faz uma mulher de refém na rua que chega à rotatória, cercado pela polícia. O jogador precisa achar uma arma no mapa,
-// mas só a SNIPER salva a refém: subir no terraço da torre residencial e acertar o bandido (qualquer parte do corpo ou a arma dele).
-// Se o jogador chegar perto (menos de RAIO_ALERTA no chão), atirar com outra arma por perto ou ligar a sirene perto, o bandido percebe:
-// atira na refém, a polícia atira nele e também em quem estiver perto. O tiro de sniper vira a câmera da bala (balacam.js).
+// Um assaltante faz uma mulher de refém na rua que chega à rotatória, cercado pela polícia. Há dois caminhos:
+//  1) CONVERSAR: o jogador pode chegar perto do bandido (sem limite de aproximação) e falar com ele, por voz ou por texto, e também com os
+//     policiais do cerco (que dão dicas). Se convencer o bandido (negociacao.js), ele solta a refém e se entrega, sem um tiro.
+//  2) SNIPER: achar a arma no mapa, subir no terraço da torre residencial e acertar o bandido (qualquer parte do corpo ou a arma dele).
+// Atirar com outra arma por perto ou ligar a sirene perto assusta o bandido: ele atira na refém e a polícia atira nele e em quem estiver
+// perto. Ameaçar ou xingar também o tira do sério. O tiro de sniper vira a câmera da bala (balacam.js).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Personagem } from '../videos/biblioteca3d/personagens/elenco/elenco.js';
 import { ik2 } from './armas.js';
+import { Negociacao, respostaBandido, tomBandido, respostaPolicial, instrucaoBandido, instrucaoPolicial, POLICIAIS_CERCO } from './negociacao.js';
+const Q = new URLSearchParams(location.search);
 
-export const RAIO_ALERTA = 38;
+const RAIO_VOZ = 10;                                          // alcance da conversa (igual ao dos NPCs de IA)
 export const CENA = { x: 252, z: 212 };                         // onde o bandido está (rua que chega à rotatória pelo norte)
 // torre residencial de 12 andares (264, 156): porta ao sul; terraço da cobertura a 37,8 m com mureta de 0,9 m (medido por raio)
 export const TORRE = {
@@ -135,6 +139,7 @@ export class Missao {
     this.texClarao = texBrilho('rgba(255,220,140,1)');
     this._montarCena();
     this._mostrar(false);
+    this.pronta = true;          // só agora a cena inteira existe (bandido, viaturas, armas, marcadores)
     })();
     return this._promCarga;
   }
@@ -184,11 +189,13 @@ export class Missao {
   }
 
   iniciar(comIntro = true) {
-    if (!this.bandido) return this.carregar().then(() => this.iniciar(comIntro));
+    if (!this.pronta) return this.carregar().then(() => this.iniciar(comIntro));
     if (this.estado !== 'inativa' && this.estado !== 'falha') return;
     this.t = 0; this.acoes = []; this.tFala = 2; this.iFala = 0; this.graca = 3;   // alguns segundos sem detecção ao (re)começar
     this._limparFalas?.();
     this._montarCena(); this._mostrar(true);
+    this.neg = new Negociacao(); this._ultConversa = -99; this._giro = 0; this._convenceu = false;
+    this._registrarFalantes();
     if (comIntro) return this._intro();
     this.estado = 'ativa';
     this._cardInicio();
@@ -203,10 +210,11 @@ export class Missao {
     }
     this.estado = 'inativa';
     this.acoes = [];
+    this._removerFalantes();
     this._limparFalas?.();
     this._fecharCard();
     this.el.dano?.classList.remove('visivel');
-    if (this.bandido) this._mostrar(false);
+    if (this.pronta) this._mostrar(false);
     this.jogo?.hud?.('', '');
   }
 
@@ -226,10 +234,11 @@ export class Missao {
   }
   _cardInicio() {
     this._card('MISSÃO: REFÉM NA ROTATÓRIA',
-      `Um assaltante faz uma mulher de <b>refém</b> na rua que chega à <b>Rotatória</b>. A polícia cercou, mas não tem ângulo de tiro.<br><br>
-       Só um tiro de longe salva a refém: pegue a <b class="c-s">SNIPER (S)</b>, suba no <b class="c-t">terraço da torre (▲)</b> e acerte o bandido: no corpo ou na arma dele.<br><br>
-       ⚠️ Chegou a menos de ${RAIO_ALERTA} m dele, atirou com outra arma ou ligou a sirene por perto? Ele percebe, atira na refém e a polícia atira em todo mundo que estiver perto.<br><br>
-       A sniper vem com <b>1 bala</b>. Mais balas só na <b class="c-l">Loja de Munição ($)</b>. Pistola (P) e metralhadora (M) também estão no mapa.`,
+      `Um assaltante, <b>Jorge</b>, faz uma mulher de <b>refém</b> na rua que chega à <b>Rotatória</b>. A polícia cercou, mas não tem ângulo de tiro.<br><br>
+       <b>Dois caminhos:</b><br>
+       🗣️ <b>Convença-o.</b> Pode chegar perto à vontade. Fale com os policiais do cerco (eles dão dicas) e com o bandido, pelo microfone (tecla <b>K</b>) ou pelo chat 💬. Se ele confiar em você, solta a refém e se entrega, sem um tiro.<br>
+       🎯 <b>Sniper.</b> Pegue a <b class="c-s">SNIPER (S)</b>, suba no <b class="c-t">terraço da torre (▲)</b> e acerte o bandido: no corpo ou na arma dele. Mais balas só na <b class="c-l">Loja de Munição ($)</b>.<br><br>
+       ⚠️ Atirar com outra arma por perto, ligar a sirene ou ameaçar e xingar o bandido o deixa em pânico: ele atira na refém e a polícia abre fogo.`,
       'Entendi', () => this._fecharCard());
   }
 
@@ -324,7 +333,7 @@ export class Missao {
 
   // ------------------------------------------------------------------------------------------- laço
   atualizar(dt, t) {
-    if (!this.bandido) return;
+    if (!this.pronta) return;
     if (this._visivelExterno === false) return;
     this.t += dt;
     for (const s of (this.giros || [])) { const k = (Math.sin(t * 9 + s.position.x) > 0) ? 1 : 0.15; s.material.opacity = k; }
@@ -343,7 +352,8 @@ export class Missao {
     if (this.estado === 'ativa') {
       this.tFala -= dt;
       const perto = Math.hypot(j.x - CENA.x, j.z - CENA.z) < 170 || this.camera.fov < 25;
-      if (this.tFala <= 0 && perto) {
+      const conversando = this.t - (this._ultConversa ?? -99) < 14;                  // enquanto você conversa, ele não fica gritando as falas de cena
+      if (this.tFala <= 0 && perto && !conversando) {
         const ordem = ['bandido', 'refem', 'bandido', 'policia'], quem = ordem[this.iFala % 4], lista = FALAS[quem];
         this._falar(quem, lista[Math.floor(this.iFala / 4) % lista.length], 3.2); this.iFala++; this.tFala = 4.5 + Math.random() * 2.5;
       }
@@ -369,17 +379,13 @@ export class Missao {
       this.nervoso = Math.max(0, this.nervoso - dt); this.graca = Math.max(0, (this.graca || 0) - dt);
       if (this.nervoso <= 0 && this.bandido._estadoRosto !== 'raiva') { this.bandido.rosto({ expressao: 'raiva', forca: 0.9 }); this.bandido._estadoRosto = 'raiva'; }
       const d = Math.hypot(j.x - CENA.x, j.z - CENA.z);
-      if (this.graca > 0) { /* acabou de recomeçar */ }
-      else if (!this.jogo.noTerraco() && d < RAIO_ALERTA) this._falhar(this.jogo.noVeiculo() ? 'O bandido viu o carro chegando.' : 'O bandido viu você chegando.');
-      else if (this.jogo.sireneLigada() && d < 90) this._falhar('A sirene assustou o bandido.');
+      // (não há mais "limite de aproximação": dá para chegar perto e conversar. Só a sirene ligada por perto ainda o assusta.)
+      if (this.graca <= 0 && this.jogo.sireneLigada() && d < 90) this._falhar('A sirene assustou o bandido.');
     }
     // ações programadas (sequências de vitória/derrota)
     this.acoes = this.acoes.filter(a => { if (this.t >= a.t) { a.f(); return false; } return true; });
     this._hud(j);
   }
-
-  /** sirenes tocando perto do cerco */
-  sireneProxima(x, z) { return ['intro', 'ativa', 'percebeu'].includes(this.estado) && Math.hypot(x - CENA.x, z - CENA.z) < 120; }
 
   _animarHeli(dt, t) {
     const h = this.heli; if (!h?.visible) return;
@@ -394,15 +400,19 @@ export class Missao {
     this.holofote.material.opacity = this.jogo.noite?.() ? 0.2 : 0.09;
   }
 
-  _falar(quem, texto, dur = 3) {
+  /** balão de fala sobre a cabeça. `atorForcado`/`nome`: quando fala um policial específico do cerco (senão fala o negociador) */
+  _falar(quem, texto, dur = 3, atorForcado = null, nome = null) {
     const el = document.getElementById('baloes-missao'); if (!el) return;
-    const ator = quem === 'bandido' ? this.bandido : quem === 'refem' ? this.refem : this.policiais[1];
+    const ator = atorForcado || (quem === 'bandido' ? this.bandido : quem === 'refem' ? this.refem : this.policiais[1]);
     if (ator._caido) return;
-    for (const f of this.falas || []) if (f.quem === quem) f.vida = 0;
+    const chave = atorForcado ? `p${this.policiais.indexOf(atorForcado)}` : quem;
+    for (const f of this.falas || []) if (f.chave === chave) f.vida = 0;
     const d = document.createElement('div'); d.className = `balao b-${quem}`;
-    d.innerHTML = `<span class="b-nome">${{ bandido: 'Bandido', refem: 'Refém', policia: 'Negociador' }[quem]}</span><span class="b-txt"></span>`;
+    const rotulo = nome || { bandido: 'Bandido', refem: 'Refém', policia: 'Negociador' }[quem];
+    d.innerHTML = `<span class="b-nome"></span><span class="b-txt"></span>`;
+    d.querySelector('.b-nome').textContent = rotulo;
     el.appendChild(d);
-    (this.falas ||= []).push({ quem, ator, el: d, txt: texto, t: 0, vida: dur });
+    (this.falas ||= []).push({ quem, chave, ator, el: d, txt: texto, t: 0, vida: dur });
   }
   _atualizarFalas(dt) {
     if (!this.falas?.length) return;
@@ -424,13 +434,19 @@ export class Missao {
     if (this.estado === 'ativa') {
       const temS = this.armas.possui.has('sniper'), balas = temS ? this.armas.estado.sniper.municao + this.armas.reserva.sniper : 0;
       let alvo, txt;
-      if (!temS) { alvo = PONTOS_ARMA[2]; txt = 'Pegue a SNIPER (S no mapa)'; }
+      const dCena = Math.hypot(j.x - CENA.x, j.z - CENA.z);
+      if (!this.jogo.noTerraco() && dCena < 60) {
+        const c = Math.round(this.neg?.confianca || 0), barra = '▰'.repeat(Math.round(c / 10)) + '▱'.repeat(10 - Math.round(c / 10));
+        this.jogo.hud('MISSÃO · REFÉM NA ROTATÓRIA', dCena > RAIO_VOZ + 1 ? `Chegue a ${RAIO_VOZ} m do bandido para conversar (${Math.round(dCena)} m) · ou use a sniper` : `Fale com ele (K ou 💬) · confiança ${barra} ${c}%`);
+        return;
+      }
+      if (!temS) { alvo = PONTOS_ARMA[2]; txt = 'Pegue a SNIPER (S no mapa) ou vá negociar com o bandido'; }
       else if (balas <= 0) { alvo = LOJA_PORTA; txt = 'Sem balas: vá à Loja de Munição ($)'; }
       else if (!this.jogo.noTerraco()) { alvo = TORRE.porta; txt = 'Suba no terraço da torre (▲)'; }
       else { alvo = CENA; txt = 'Botão direito (ou Z / Mirar): luneta · clique: atirar'; }
       const d = Math.round(Math.hypot(j.x - alvo.x, j.z - alvo.z));
       this.jogo.hud('MISSÃO · REFÉM NA ROTATÓRIA', `${txt}${this.jogo.noTerraco() && temS && balas > 0 ? '' : ` · ${d} m`}`);
-    } else if (this.estado === 'vitoria' || this.estado === 'concluida') this.jogo.hud('MISSÃO CUMPRIDA', 'Refém salva! Explore Hryz City.');
+    } else if (this.estado === 'vitoria' || this.estado === 'concluida') this.jogo.hud('MISSÃO CUMPRIDA', this._convenceu ? 'Você convenceu o bandido! Refém salva.' : 'Refém salva! Explore Hryz City.');
     else if (this.estado === 'percebeu' || this.estado === 'falha') this.jogo.hud('MISSÃO FRACASSADA', 'O bandido percebeu você.');
   }
 
@@ -496,6 +512,7 @@ export class Missao {
   _falhar(motivo, { refemAtingida = false } = {}) {
     if (this.estado !== 'ativa') return;
     this.estado = 'percebeu'; this.tFalha = this.t; document.body.classList.add('em-cine');
+    this._removerFalantes();
     this.jogo.toast('⚠️ ' + motivo);
     const b = this.bandido, r = this.refem, j0 = this.jogo.jogador();
     const perto = !this.jogo.noTerraco() && Math.hypot(j0.x - CENA.x, j0.z - CENA.z) < 50;
@@ -510,13 +527,13 @@ export class Missao {
     }));
     this._depois(perto ? 4.2 : 3.6, () => {
       this.estado = 'falha'; document.body.classList.remove('em-cine');
-      this._card('MISSÃO FRACASSADA', `${motivo}<br><br>${refemAtingida ? 'Mire com calma: a cabeça do bandido fica logo atrás da dela.' : 'O bandido atirou na refém e a polícia abriu fogo.'}${perto ? '<br><b>Você estava perto demais e também foi atingido.</b>' : ''}<br><br>Lembre: só a <b class="c-s">sniper</b>, de cima do <b class="c-t">terraço da torre</b>, sem chegar a menos de ${RAIO_ALERTA} m.`,
+      this._card('MISSÃO FRACASSADA', `${motivo}<br><br>${refemAtingida ? 'Mire com calma: a cabeça do bandido fica logo atrás da dela.' : 'O bandido atirou na refém e a polícia abriu fogo.'}${perto ? '<br><b>Você estava perto demais e também foi atingido.</b>' : ''}<br><br>Dica: converse com calma (fale do nome dele, da filha, garanta que ninguém atira e ofereça uma saída), ou use a <b class="c-s">sniper</b> de cima do <b class="c-t">terraço da torre</b>.`,
         'Tentar de novo', () => { this._fecharCard(); this.el.dano.classList.remove('visivel'); this.jogo.reviver(); this.iniciar(false); this._fecharCard(); });   // recomeça sempre longe da cena
     });
   }
 
   _vitoria(res) {
-    this.estado = 'vitoria';
+    this.estado = 'vitoria'; this._removerFalantes();
     const b = this.bandido, r = this.refem;
     if (res.tipo === 'arma') {
       const dir = res.dir.clone().setY(0).normalize();
@@ -543,6 +560,107 @@ export class Missao {
     });
   }
 
+
+  // ------------------------------------------------------------------------------------------- conversa e rendição
+  /** põe o bandido e os policiais do cerco no sistema de conversa dos NPCs de IA (chat, microfone K, voz do Gemini) */
+  _registrarFalantes() {
+    const ia = this.npcsIA;
+    if (!ia?.registrarNpcExterno || this._falantes || !this.pronta) return;
+    this._falantes = [];
+    const b = this.bandido;
+    ia.registrarNpcExterno({ id: 'cerco_bandido', nome: 'Bandido Jorge', cargo: 'Assaltante', voz: 'Fenrir', vozTts: Q.get('vozbandido') || 'Algenib', ttsAvancado: true, cor: '#ef4444', pitch: 0.8, instrucao: () => instrucaoBandido() }, b, {
+      posicao: () => ({ x: b.obj.position.x, z: b.obj.position.z }),
+      ativo: () => this.estado === 'ativa' || ((this.estado === 'vitoria' || this.estado === 'concluida') && this._convenceu),   // na rendição ele ainda fala (antes o áudio zerava ao mudar o estado)
+      aoFalaJogador: (txt, npc, viaVoz) => this._aoFalaParaBandido(txt, viaVoz),
+      aoFalaNpc: txt => this._aoFalaDoBandido(txt),
+      aoBoca: v => b.rosto({ boca: v }),
+      respostaPadrao: () => 'Eu não tô entendendo… fala direito comigo.',
+    });
+    this._falantes.push('cerco_bandido');
+    for (const d of POLICIAIS_CERCO) {
+      const p = this.policiais[d.indice]; if (!p) continue;
+      ia.registrarNpcExterno({ ...d, instrucao: () => instrucaoPolicial(d) }, p, {
+        posicao: () => ({ x: p.obj.position.x, z: p.obj.position.z }),
+        ativo: () => this.estado === 'ativa',
+        aoFalaJogador: () => { this._ultConversa = this.t; return null; },
+        aoFalaNpc: txt => this._falar('policia', txt, Math.min(7, 2.4 + txt.length * 0.05), p, d.nome),
+        aoBoca: v => p.rosto({ boca: v }),
+        respostaPadrao: txt => respostaPolicial(txt, this.neg, this._giro++),
+      });
+      this._falantes.push(d.id);
+    }
+  }
+  _removerFalantes() {
+    if (!this._falantes) return;
+    for (const id of this._falantes) this.npcsIA?.removerNpcExterno?.(id);
+    this._falantes = null;
+  }
+  /** linha de contexto que acompanha as mensagens escritas para o modelo (o jogo sabe o quanto o bandido confia) */
+  _estadoParaModelo() { return `[Confiança do bandido ${Math.round(this.neg?.confianca || 0)}%]`; }
+
+  /** o jogador falou com o bandido (digitando ou por voz): mede o quanto convenceu */
+  _aoFalaParaBandido(txt, viaVoz = false) {
+    if (this.estado !== 'ativa' || !this.neg) return null;
+    this._ultConversa = this.t;
+    const r = this.neg.aplicar(txt, this.t);
+    if (r.palavras < 2) return null;
+    const b = this.bandido;
+    if (r.ameaca || r.insulto) {
+      this.nervoso = 5; b.rosto({ expressao: 'grito', forca: 0.8 }); b._estadoRosto = 'grito';
+      this.jogo.toast('😠 Ele não gosta de ameaça nem de xingamento: a confiança despencou!');
+    } else if (r.depois > r.antes + 0.5) {
+      this.jogo.toast(`🤝 Confiança ${Math.round(r.antes)}% → ${Math.round(r.depois)}%`);
+    }
+    this._ajustarRostoBandido();
+    const resposta = respostaBandido(this.neg, r, this._giro++), tom = tomBandido(this.neg, r);
+    if (r.evento === 'panico') { this._depois(1.2, () => this._falhar('Você o provocou demais e ele perdeu a cabeça.')); return { resposta, tom, direto: true }; }   // direto: sem esperar o modelo escrever
+    if (r.evento === 'rendeu') {
+      const cue = '[Você foi convencido pelo jogador: solte a refém e se renda agora. Diga isso em uma ou duas frases.]';
+      this._rendicao();
+      if (viaVoz) this.npcsIA?.dizerComoNpc?.('cerco_bandido', cue, resposta, tom);
+      return { resposta, tom, prefixo: cue };
+    }
+    return { resposta, tom, prefixo: `${this._estadoParaModelo()} [Estado emocional: ${tom}]` };
+  }
+  /** o bandido falou (voz do Gemini ou frase pronta): balão sobre a cabeça e, se o modelo disse que se rende, vale (com um mínimo de confiança) */
+  _aoFalaDoBandido(txt) {
+    if (!txt) return;
+    if (this.estado === 'ativa') this._falar('bandido', txt, Math.min(8, 2.6 + txt.length * 0.05));
+    const t = ' ' + txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z ]+/g, ' ') + ' ';
+    if (this.estado === 'ativa' && this.neg && this.neg.confianca >= 45
+      && / (me rendo|me entrego|vou soltar ela|vou soltar a refem|solto ela|solto a refem|estou largando a arma|largo a arma) /.test(t)
+      && !/ nao (me rendo|me entrego|vou soltar|solto|largo) /.test(t)) {
+      this.neg.confianca = 100; this.neg.estado = 'rendeu'; this._rendicao();
+    }
+  }
+  _ajustarRostoBandido() {
+    const b = this.bandido, n = this.neg.nivel, ex = n === 0 ? 'raiva' : n === 1 ? 'neutro' : 'medo';
+    if (b._estadoRosto !== ex && this.nervoso <= 0) { b.rosto({ expressao: ex, forca: n === 3 ? 0.5 : 0.8 }); b._estadoRosto = ex; }
+  }
+
+  /** ele foi convencido: baixa a arma, solta a refém e se entrega */
+  _rendicao() {
+    if (this.estado !== 'ativa') return;
+    this.estado = 'vitoria'; this._convenceu = true;      // o bandido continua na conversa: a fala de rendição dele sai depois (voz do Gemini ou TTS)
+    const b = this.bandido, r = this.refem;
+    this.jogo.toast('🤝 Você o convenceu! Ele está se rendendo.');
+    b._miraPolicia = false; b._estadoRosto = 'medo'; b.rosto({ expressao: 'medo', forca: 0.7 }); b.piscarAuto(true);
+    b._arma = { v: V(0.5, 0.8, 0.8), w: 5 }; b._maosAlto = 0.001;                              // a pistola cai da mão e ele levanta as mãos
+    this._depois(0.5, () => { r.rosto({ expressao: 'surpresa', forca: 1 }); r._anda = { x: 252, z: 233, vel: 2.6, fim: 'Assustado' }; r.tocar('Correr'); r.obj.rotation.x = 0; });
+    this.policiais.forEach((p, i) => this._depois(1.8 + i * 0.25, () => {
+      if (i === 1) return;
+      p._anda = { x: CENA.x + (i - 1) * 1.6, z: CENA.z + 2.4, vel: 2.2, fim: 'Parado' }; p.tocar('Correr');
+    }));
+    this._depois(1.6, () => this._falar('policia', 'Mãos na cabeça, Jorge. Você fez a escolha certa.', 3));
+    this._depois(3.6, () => this._falar('refem', 'Obrigada… obrigada!', 2.4));
+    this._depois(12, () => { if (this._convenceu) this._removerFalantes(); });          // dá tempo de ele terminar de falar
+    this._depois(6.4, () => {
+      this.estado = 'concluida';
+      this._card('MISSÃO CUMPRIDA, SEM UM TIRO!', `Você convenceu <b>Jorge</b> a soltar a refém e se entregar, só na conversa (${this.neg.rodadas} falas).<br><br>A refém está salva e ele vai responder pelo que fez, com um advogado, como você prometeu. 🤝<br><br>Agora a cidade é sua: dirija, explore a Selva ou volte à loja.`,
+        'Continuar', () => this._fecharCard());
+    });
+  }
+
   _card(titulo, html, botao, aoClicar) {
     this.el.titulo.textContent = titulo; this.el.texto.innerHTML = html; this.el.botao.textContent = botao; this._botaoCard = aoClicar;
     this.el.card.classList.remove('oculto');
@@ -562,8 +680,8 @@ export class Missao {
     };
     if (this.estado === 'ativa' || this.estado === 'percebeu') {
       const [cx, cy] = toMM(CENA.x, CENA.z), [x1, y1] = toMM(CENA.x + 1, CENA.z), esc = Math.hypot(x1 - cx, y1 - cy);
-      ctx.fillStyle = 'rgba(239,68,68,0.18)'; ctx.strokeStyle = 'rgba(239,68,68,0.8)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.arc(cx, cy, Math.max(2, RAIO_ALERTA * esc), 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(56,189,248,0.14)'; ctx.strokeStyle = 'rgba(56,189,248,0.7)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;       // alcance da conversa
+      ctx.beginPath(); ctx.arc(cx, cy, Math.max(2, RAIO_VOZ * esc), 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
     }
     for (const p of this.pegaveis) if (p.g.visible) icone(p.x, p.z, p.cor, p.letra);
     icone(LOJA_PORTA.x, LOJA_PORTA.z, '#facc15', '$');

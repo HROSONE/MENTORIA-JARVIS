@@ -621,8 +621,14 @@ export async function construirCidade({
   const CARROS_ESTAC = ['sedan', 'suv', 'taxi'];
   const CARROS_TRAF = ['sedan', 'sedan-sports', 'suv', 'taxi', 'van', 'delivery'];
   const PESADOS = ['truck', 'delivery', 'van'];
-  const carro = (nome, x, z, ry, y = 0) =>
+  // Regra do dono: no mapa só ficam os carros que dá para usar (os da frota dirigível do jogo.js). Carro estacionado
+  // e trânsito da rodovia eram só enfeite (não dá para entrar), então ficam desligados. As sorteios continuam
+  // acontecendo para a cidade sair idêntica (mesma semente), só não se coloca o modelo.
+  const CARROS_DE_ENFEITE = new URLSearchParams(location.search).has('carrosenfeite');   // ?carrosenfeite religa (para comparar)
+  const carro = (nome, x, z, ry, y = 0) => {
+    if (!CARROS_DE_ENFEITE) return;
     modelo(`${BASE_BIB}/veiculos/${nome}.glb`, x, z, ry, y, ESCALA_VEICULO, { colisor: false, sombra: 'detalhe', decor: true });
+  };
 
   // ====================================================================================================
   // 1. Rede de Ruas
@@ -936,9 +942,10 @@ export async function construirCidade({
     const [lx, sent, vel] = faixa;
     const nome = Math.abs(lx) > 12 ? escolha(PESADOS) : escolha(CARROS_TRAF);
     const z0 = -260 + R() * 980;
-    const url = `${BASE_BIB}/veiculos/${nome}.glb`;
+    const url = `${BASE_BIB}/veiculos/${nome}.glb`, velReal = vel * (0.85 + R() * 0.3);
+    if (!CARROS_DE_ENFEITE) continue;
     solicitarTemplateGlb(url);
-    trafegoDefs.push({ url, x: RX + lx, z: z0, ry: sent > 0 ? 0 : Math.PI, sent, vel: vel * (0.85 + R() * 0.3) });
+    trafegoDefs.push({ url, x: RX + lx, z: z0, ry: sent > 0 ? 0 : Math.PI, sent, vel: velReal });
   }
 
   // ====================================================================================================
