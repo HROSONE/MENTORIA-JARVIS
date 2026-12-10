@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#222}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { criarLucasReal, URL_REAL } from '../lucas_poder/js/lucasreal.js';
+import { encaixarAnatomia } from '../biblioteca3d/anatomia/anatomia.js';
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 900), H = +(Q.get('h') || 1200);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); document.body.appendChild(r.domElement);
+const sc = new THREE.Scene(); sc.background = new THREE.Color(0x30343a);
+sc.add(new THREE.HemisphereLight(0xffffff, 0x404040, 1.6)); const d = new THREE.DirectionalLight(0xffffff, 2); d.position.set(2, 3, 4); sc.add(d);
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 50);
+const ator = await criarLucasReal({ url: URL_REAL('falecido') }); sc.add(ator.grupo);
+const an = await encaixarAnatomia(ator);
+const xray = +(Q.get('xray') ?? 0.25);
+ator.malhas.forEach(m => { const ms = Array.isArray(m.material) ? m.material : [m.material]; ms.forEach(mt => { mt.transparent = true; mt.opacity = xray; mt.depthWrite = false; }); });
+window.__ver = (vista) => {
+  ator.reset(); ator.grupo.rotation.set(0, 0, 0); ator.grupo.position.set(0, 0, 0); ator.grupo.updateMatrixWorld(true);
+  if (vista === 'deitado' || vista === 'deitado_cima') {
+    ator.grupo.rotation.set(-Math.PI / 2, 0, 0); ator.grupo.position.set(0, 0.3, 0); ator.grupo.updateMatrixWorld(true);
+    for (const s of ['l', 'r']) { const sg = s === 'l' ? 1 : -1; const quad = ator.pos('thigh_' + s);
+      ator.ik('upperarm_' + s, 'lowerarm_' + s, 'hand_' + s, quad.clone().add(new THREE.Vector3(sg * 0.07, -0.06, -0.06)), new THREE.Vector3(0, -0.3, -1)); }
+    if (vista === 'deitado') { cam.position.set(1.9, 1.3, -0.4); cam.lookAt(0, 0.3, -0.85); } else { cam.position.set(0, 3.0, -0.9); cam.lookAt(0, 0.3, -0.9); }
+  } else if (vista === 'cabeca') { cam.position.set(0.35, 1.62, 0.55); cam.lookAt(0, 1.55, 0.05); }
+  else { cam.position.set(vista === 'lado' ? 3.6 : 0.4, 1.0, vista === 'lado' ? 0.2 : 3.6); cam.lookAt(0, 0.9, 0); }
+  cam.updateProjectionMatrix(); r.render(sc, cam); return r.domElement.toDataURL('image/jpeg', 0.9);
+};
+window.__ready = true;
+</script></body></html>

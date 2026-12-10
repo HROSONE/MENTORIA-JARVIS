@@ -1,0 +1,6 @@
+{ "nome": "falecido", "descricao": "Senhor de uns 72 anos no caixão: magro, pálido, terno preto com camisa branca e gravata (textura original do MakeHuman), cabelo grisalho curto",
+  "corpo": { "genero": 1, "idade": 72, "musculo": 0.35, "peso": 0.42, "altura": 0.5 },
+  "pele": { "textura": "old_lightskinned_male_diffuse", "tom": [0.98, 0.97, 0.97], "palidez": 0.45, "clarear": 0.03, "rugosidade": 0.55 },
+  "olhos": [0.32, 0.30, 0.26],
+  "roupa": { "suit": "male_elegantsuit01", "manga": "longa", "perna": "longa", "original": true, "escurecer": 0.85, "cores": { "cima": [0.06, 0.06, 0.07], "baixo": [0.06, 0.06, 0.07] } },
+  "cabelo": { "tipo": "short02", "cor": [0.62, 0.61, 0.60] }, "sobrancelha": "eyebrow009" }

@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const L = new GLTFLoader();
+const [h, a] = await Promise.all([L.loadAsync('../biblioteca3d/personagens/realistas/falecido.glb'), L.loadAsync('../biblioteca3d/anatomia/anatomia.glb')]);
+h.scene.updateMatrixWorld(true); a.scene.updateMatrixWorld(true);
+const bb = o => { const b = new THREE.Box3().setFromObject(o); return [b.min.toArray().map(v => +v.toFixed(3)), b.max.toArray().map(v => +v.toFixed(3))]; };
+const out = { humano: bb(h.scene), anatomia: bb(a.scene), ossosMH: {}, partes: {}, morphs: [] };
+h.scene.traverse(o => { if (o.isBone && /pelvis|head$|neck_01|upperarm|lowerarm|hand_|thigh|calf|foot_|spine_03|clavicle/.test(o.name)) out.ossosMH[o.name] = o.getWorldPosition(new THREE.Vector3()).toArray().map(v => +v.toFixed(3));
+  if (o.morphTargetDictionary && !out.morphs.length) out.morphs = Object.keys(o.morphTargetDictionary); if (o.isMesh && !o.isSkinnedMesh) {} });
+const alvo = /frontal_bone|mandible|left_femur|right_femur|left_humerus|right_humerus|left_radius|left_tibia|left_talus|sacrum|left_hip_bone|right_hip_bone|left_scapula|manubrium|orgao__cerebro|orgao__estomago|orgao__coracao|left_clavicle|right_clavicle|left_ulna|right_radius|left_capitate|right_capitate/;
+a.scene.traverse(o => { if (o.isMesh && alvo.test(o.name)) out.partes[o.name] = bb(o); });
+const nomesMalhas = []; h.scene.traverse(o => { if (o.isMesh) nomesMalhas.push(o.name + (o.isSkinnedMesh ? '*' : '')); }); out.malhasMH = nomesMalhas;
+window.__sonda = out;
+</script></body></html>

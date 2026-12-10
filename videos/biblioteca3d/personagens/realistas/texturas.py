@@ -104,6 +104,9 @@ ao_c = f'{src}/{SUIT}_ao.png'
 ao = np.asarray(Image.open(ao_c).convert('L').resize((N, N)), np.float32) / 255 if os.path.exists(ao_c) else np.ones((N, N), np.float32)
 fio = np.random.default_rng(5).normal(0, 0.03, (N, N)); fio = (fio + np.roll(fio, 1, 0) + np.roll(fio, 1, 1) + np.roll(fio, 2, 1)) / 4
 out = base * (0.50 + 0.50 * ao[..., None]) * (1 + fio[..., None])
+if R_.get('original'):   # mantém a textura do MakeHuman (camisa, gravata, botões, sapatos), só escurece/tinge
+    orig = np.asarray(Image.open(f'{src}/{SUIT}_diffuse.png').convert('RGB').resize((N, N)), np.float32) / 255
+    out = orig * R_.get('escurecer', 1.0) * (1 + fio[..., None])
 Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, 'roupa.jpg'), quality=92)
 
 # ---- cabelo (proxy do MakeHuman), sobrancelhas, cílios, sapatos: recoloridos mantendo o alfa
