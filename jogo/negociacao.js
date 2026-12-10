@@ -191,15 +191,16 @@ export function respostaBandido(neg, res, giro = 0) {
   return pick(grupo.base, giro);
 }
 
-/** direção de voz para o TTS (como a frase deve soar), pelo estado da conversa. `res` = retorno de Negociacao.aplicar(). */
+/** direção de voz para o TTS (como a frase deve SOAR), pelo estado da conversa. Em inglês de propósito: o TTS separa melhor
+ *  a instrução (inglês) do texto a falar (português) e não lê a instrução em voz alta. `res` = retorno de Negociacao.aplicar(). */
 export function tomBandido(neg, res = {}) {
-  if (res.evento === 'rendeu') return 'com a voz quebrada, chorando baixinho, aliviado e derrotado, devagar';
-  if (res.evento === 'panico') return 'gritando em desespero, voz rasgada e ofegante';
-  if (res.ameaca || res.insulto) return neg.nivel >= 2 ? 'magoado e furioso, voz trêmula subindo de volume' : 'gritando de raiva, voz rouca e agressiva';
-  return ['com raiva contida, voz rouca, tensa e ofegante, frases secas',
-    'desconfiado e hesitante, voz tensa, engolindo seco entre as palavras',
-    'cansado, voz baixa e trêmula, quase sussurrando, como quem quer acreditar',
-    'voz embargada e vulnerável, à beira das lágrimas, falando devagar'][neg.nivel] || '';
+  if (res.evento === 'rendeu') return 'broken voice, crying quietly, relieved and defeated, slow';
+  if (res.evento === 'panico') return 'screaming in desperation, torn raspy voice, out of breath';
+  if (res.ameaca || res.insulto) return neg.nivel >= 2 ? 'hurt and furious, trembling voice getting louder' : 'shouting in anger, rough aggressive voice';
+  return ['tense and angry, raspy voice, short clipped sentences',
+    'wary and hesitant, strained voice, swallowing between words',
+    'tired, low trembling voice, almost whispering, wanting to believe',
+    'shaky and vulnerable, close to tears, speaking slowly'][neg.nivel] || '';
 }
 
 // ------------------------------------------------------------------------------------------------ policiais

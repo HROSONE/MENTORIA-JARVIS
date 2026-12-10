@@ -620,7 +620,8 @@ export class Missao {
       if (viaVoz) this.npcsIA?.dizerComoNpc?.('cerco_bandido', cue, resposta, tom);
       return { resposta, tom, prefixo: cue };
     }
-    return { resposta, tom, prefixo: `${this._estadoParaModelo()} [Estado emocional: ${tom}]` };
+    // prefixo (voz do Gemini Live) leva só a confiança; o estado emocional só vai para o modelo de texto do TTS, senão o Live pode ler em voz alta
+    return { resposta, tom, prefixo: this._estadoParaModelo(), prefixoTts: `${this._estadoParaModelo()} [Estado emocional: ${tom}]` };
   }
   /** o bandido falou (voz do Gemini ou frase pronta): balão sobre a cabeça e, se o modelo disse que se rende, vale (com um mínimo de confiança) */
   _aoFalaDoBandido(txt) {

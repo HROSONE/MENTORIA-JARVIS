@@ -9,6 +9,7 @@
 // Custo: duas chamadas por fala (texto ~1 s + voz ~2-4 s), então responde mais devagar que o Live. Em troca, o tom
 // de cada frase é decidido pelo texto (e pelo jogo: confiança, ameaça, rendição), não pela sorte do modelo.
 //
+// EXPERIMENTAL e DESLIGADO por padrão (a voz do bandido é a do Gemini Live). Liga com ?tts (ou `vozAvancada: true` na config).
 // Se algo falhar (sem rede, modelo errado, limite de uso), quem chama usa a frase pronta + voz do navegador.
 // A chave vai só no cabeçalho `x-goog-api-key`, nunca na URL.
 
@@ -22,7 +23,7 @@ const REGRA_SAIDA = `
 
 FORMATO DA RESPOSTA (obrigatório): um JSON com dois campos.
 - "fala": o que você diz em voz alta, em português do Brasil. Uma ou duas frases curtas. Sem emojis, sem aspas, sem rubricas.
-- "tom": como a frase deve SOAR, em até 12 palavras, em português, na forma de direção de voz (exemplos: "sussurrando, com a voz embargada", "gritando de raiva, voz rouca", "devagar, cansado, quase sem fôlego", "desconfiado, engolindo seco entre as palavras"). Varie o tom conforme o que você sente e o que está dizendo.`;
+- "tom": como a frase deve SOAR, escrito em INGLÊS, em até 10 palavras, como direção de voz (exemplos: "whispering, voice breaking", "shouting in anger, raspy voice", "slow, exhausted, out of breath", "wary, swallowing between words"). Varie conforme o que você sente e o que está dizendo. Nunca escreva o tom dentro da "fala".`;
 
 export class VozAvancada {
   constructor(motorAudio) {
@@ -39,7 +40,7 @@ export class VozAvancada {
     this.stats = { texto: 0, tts: 0, cache: 0, ultimoTextoMs: 0, ultimoTtsMs: 0 };
   }
 
-  get ligada() { return !Q.has('semtts') && ConfigIA.obter().vozAvancada !== false; }
+  get ligada() { return !Q.has('semtts') && (Q.has('tts') || ConfigIA.obter().vozAvancada === true); }
   disponivel() { return this.ligada && ConfigIA.temChave() && performance.now() >= this.pausaAte; }
 
   _falhou(e) {
@@ -117,23 +118,39 @@ export class VozAvancada {
 
   _limparTom(t) { return String(t || '').replace(/["“”:\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); }
 
-  /** devolve o áudio em base64 (PCM 16 bits, 24 kHz, mono) */
+  /** quanto tempo, em segundos, tem um áudio PCM 16 bits / 24 kHz / mono em base64 */
+  static duracao(b64) { return (b64.length * 0.75) / 48000; }
+
+  /**
+   * Devolve o áudio em base64 (PCM 16 bits, 24 kHz, mono).
+   * O texto que vai ao TTS é só a fala, com a direção de voz separada em inglês. Mesmo assim o TTS às vezes LÊ a direção
+   * em voz alta ("diga que você está com raiva..."); o sinal é o áudio ser bem mais longo do que a fala pede. Nesse caso
+   * refaz SEM direção de voz (só o texto), que nunca lê instrução.
+   */
   async sintetizar(fala, { tom = '', voz = 'Fenrir' } = {}) {
     const chave = `${voz}|${tom}|${fala}`;
     if (this.cache.has(chave)) { this.stats.cache++; return this.cache.get(chave); }
-    const t0 = performance.now();
-    const montar = vozNome => () => ({
-      contents: [{ parts: [{ text: `Diga em português do Brasil${this._limparTom(tom) ? ', ' + this._limparTom(tom) : ''}: ${fala}` }] }],
+    const t0 = performance.now(), dir = this._limparTom(tom);
+    const prompt = comTom => comTom && dir
+      ? `# DIRECTOR'S NOTES\nStyle: ${dir}\nAccent: Brazilian Portuguese\nPerform only the transcript. Never say these notes aloud.\n\n# TRANSCRIPT\n${fala}`
+      : fala;
+    const montar = (vozNome, comTom) => () => ({
+      contents: [{ parts: [{ text: prompt(comTom) }] }],
       generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: vozNome } } } },
     });
     const extrair = j => (j.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data)?.inlineData || null;
+    const longoDemais = b64 => VozAvancada.duracao(b64) > fala.length / 9 + 2;     // fala normal ≈ 12-16 caracteres por segundo; chorando/sussurrando ≈ 8
     try {
-      let a = null;
-      for (let tent = 0; tent < 2 && !a; tent++) {            // o TTS às vezes devolve só texto/vazio: uma segunda tentativa resolve
-        try { a = extrair(await this._chamar('tts', montar(voz), 20000)); }
-        catch (e) { if (tent === 1 || ![400, 500, 503].includes(e.status)) throw e; if (e.status === 400 && voz !== 'Fenrir') voz = 'Fenrir'; }   // 400: talvez o nome da voz
+      let a = null, comTom = !!dir;
+      for (let tent = 0; tent < 2 && !a; tent++) {            // o TTS às vezes devolve só texto/vazio: tenta de novo
+        try {
+          const r = extrair(await this._chamar('tts', montar(voz, comTom), 20000));
+          if (r && comTom && longoDemais(r.data)) { this.stats.leuInstrucao = (this.stats.leuInstrucao || 0) + 1; comTom = false; continue; }   // leu a direção: refaz sem ela
+          a = r;
+        } catch (e) { if (tent === 1 || ![400, 500, 503].includes(e.status)) throw e; if (e.status === 400 && voz !== 'Fenrir') voz = 'Fenrir'; else comTom = false; }   // 400: talvez o nome da voz
       }
-      if (!a) throw new Error('o TTS não devolveu áudio');
+      if (!a) throw new Error('o TTS não devolveu áudio utilizável');
+      if (longoDemais(a.data)) throw new Error('o TTS leu texto a mais');
       const taxa = +((a.mimeType || '').match(/rate=(\d+)/) || [])[1] || 24000;
       if (taxa !== 24000) throw new Error(`taxa de áudio inesperada (${taxa} Hz)`);
       this.stats.tts++; this.stats.ultimoTtsMs = Math.round(performance.now() - t0); this._ok();

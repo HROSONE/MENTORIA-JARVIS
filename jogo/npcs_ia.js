@@ -1320,6 +1320,16 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
   /** frase reconhecida pelo navegador (sem chave): vira mensagem para o NPC mais adequado dentro do alcance */
   _aoFalaReconhecida(txt) {
     if (![...this.npcs.values()].some(n => n.dentroRaio)) return;   // ninguém por perto: ignora em silêncio
+    if (this._reconhecedorTTS) {
+      // NPC de voz avançada: o microfone ouve a voz DELE saindo do alto-falante e o reconhecimento transcreve isso como se fosse você,
+      // o que cortava a resposta no meio. Então, enquanto ele pensa ou fala, o que chega é descartado; e os pedaços de uma mesma
+      // frase (o reconhecimento solta uma parte a cada pausa) são juntados antes de enviar.
+      if (this._vozAvancadaOcupada()) return;
+      this._recAcum = ((this._recAcum || '') + ' ' + txt).trim();
+      clearTimeout(this._recTimer);
+      this._recTimer = setTimeout(() => { const t = this._recAcum; this._recAcum = ''; if (t && !this._vozAvancadaOcupada()) this.enviarMensagem(t); }, 1100);
+      return;
+    }
     this.enviarMensagem(txt);
   }
 
@@ -1380,15 +1390,22 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
    * `direto` pula a etapa do texto (ex.: o grito de pânico não pode esperar o modelo).
    */
   async _responderComTTS(npc, texto, ctx = null) {
-    const va = this.vozAvancada;
     const seq = npc._ttsSeq = (npc._ttsSeq || 0) + 1;                 // uma fala mais nova cancela a anterior
+    npc._ttsPendente = true;                                          // gerando a resposta: o microfone do navegador fica de fora (ver _aoFalaReconhecida)
+    try { await this._responderComTTSInterno(npc, texto, ctx, seq); }
+    finally { if (npc._ttsSeq === seq) npc._ttsPendente = false; }
+  }
+
+  async _responderComTTSInterno(npc, texto, ctx, seq) {
+    const va = this.vozAvancada;
     this.motorAudio?.interromperNpc(npc.id);
     try { window.speechSynthesis?.cancel(); } catch (_) {}
     this._atualizarLinhaAoVivo(npc.id, npc.def.nome, '…', npc.def.cor);
     let fala = null, tom = ctx?.tom || '';
     if (!ctx?.direto) {
       try {
-        const usuario = `${ctx?.prefixo ? ctx.prefixo + ' ' : ''}${texto}`;
+        const pre = ctx?.prefixoTts ?? ctx?.prefixo;
+        const usuario = `${pre ? pre + ' ' : ''}${texto}`;
         const r = await va.gerarFala({ instrucao: this._montarInstrucao(npc.def), historico: npc._hist || [], usuario });
         fala = r.fala; tom = r.tom || tom;
         (npc._hist = npc._hist || []).push({ role: 'user', parts: [{ text: usuario }] }, { role: 'model', parts: [{ text: JSON.stringify({ fala, tom }) }] });
@@ -1407,6 +1424,14 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
     this._atualizarLinhaAoVivo(npc.id, npc.def.nome, fala, npc.def.cor, true);
     try { npc.hooks?.aoFalaNpc?.(fala, npc); } catch (_) {}
     this.motorAudio?.enfileirarPcm24k(npc.id, b64);
+    npc._ttsFalaAte = performance.now() + VozAvancada.duracao(b64) * 1000 + 900;      // enquanto ele fala (e um instante depois), nada que o microfone ouvir vale
+  }
+
+  /** algum NPC de voz avançada está pensando ou falando? Então o que o reconhecimento de voz captar é o eco dele, não você. */
+  _vozAvancadaOcupada() {
+    const agora = performance.now();
+    for (const n of this.npcs.values()) if (n.externo && n.def.ttsAvancado && (n._ttsPendente || agora < (n._ttsFalaAte || 0))) return true;
+    return false;
   }
 
   /** o jogo faz o NPC dizer algo: com a chave, manda uma deixa para o modelo falar; sem chave, fala a frase pronta */
