@@ -328,7 +328,17 @@ export const ATUACAO_VOZ = `COMO ATUAR (muito importante): você é um ator dubl
 - Use pausas, hesitações e interjeições naturais (ahn, pô, ei, olha, caramba, putz, hã?) quando combinar com o momento, sem exagerar em toda frase.
 - Nada de formalidade: sem "prezado", "certamente", "compreendo sua preocupação", "estou à disposição", nem resumos ou explicações didáticas. Reaja ao que ouviu, como numa conversa.
 - Respostas curtas e vivas, uma ou duas frases na maioria das vezes, a menos que o personagem precise explicar algo.
-- Texto entre colchetes [assim] é informação do jogo: use para ajustar a emoção, mas nunca leia em voz alta. Também não leia emojis nem descreva suas emoções em palavras ("estou com raiva"): mostre na voz.`;
+- Texto entre colchetes [assim] é informação do jogo: use para ajustar a emoção, mas nunca leia em voz alta. Também não leia emojis nem descreva suas emoções em palavras ("estou com raiva"): mostre na voz.
+- NUNCA fale nem escreva rubricas ou indicações de cena: nada de "[suaviza o tom]", "(risos)", "*suspira*", "tom compreensivo", "pausa". Diga só as palavras que o personagem fala; a emoção vai inteira no jeito de falar.`;
+
+// Tira da legenda rubricas que escaparem do modelo: [suaviza o tom], (risos), *suspira* — inclusive um colchete ainda aberto no meio do streaming.
+export function limparRubricas(t) {
+  if (!t) return t;
+  return t.replace(/\[[^\]]*\]/g, ' ').replace(/\[[^\]]*$/, ' ')
+    .replace(/\*[^*]{1,60}\*/g, ' ')
+    .replace(/\((?:[^()0-9]{0,40}\b(?:risos?|risada|suspir\w*|pausa|tom|ri|rindo|sorri\w*|tosse|baixinho|sussurr\w*|grita\w*|gritando|nervos\w*|irritad\w*|calm\w*|compreensiv\w*|suaviz\w*)\b[^()0-9]{0,40})\)/gi, ' ')
+    .replace(/\s{2,}/g, ' ').replace(/^\s+([,.!?])/, '$1').trim();
+}
 
 export class GerenciadorNpcsIA {
   constructor(opc) {
@@ -776,11 +786,13 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
         }
       },
       onTranscricaoSaida: (chunk, acumulado) => {
+        acumulado = limparRubricas(acumulado);
         npc.textoAtual = acumulado;
         npc.ultimaFalaT = performance.now() / 1000;
         this._atualizarLinhaAoVivo(npc.id, npc.def.nome, acumulado, npc.def.cor);
       },
       onFimTurno: finalTxt => {
+        finalTxt = limparRubricas(finalTxt);
         if (finalTxt) {
           this._debateUltimoTexto = finalTxt;
           this._atualizarLinhaAoVivo(npc.id, npc.def.nome, finalTxt, npc.def.cor, true);
