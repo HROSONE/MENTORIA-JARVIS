@@ -90,7 +90,7 @@ function camera(t) {
     case 'gancho': { const k = sai(u); return olhar(V(-0.15 + w, yb + 0.35 - 0.05 * k, Zf(3.3 - 0.8 * k)), V(-0.2, yb + 0.02, CX.zc), 32); }
     case 'grua': { const k = suave(u); return olhar(V(lerp(4.6, 2.3, k) + w, lerp(3.6, 1.05, k), lerp(6.4, 3.5, k)), V(0, lerp(1.0, 0.35, k), lerp(-1.1, -0.5, k)), lerp(52, 44, k)); }
     case 'cova': { const k = suave(u), cy = caixaoY(t); return olhar(V(lerp(1.05, 0.95, k) + w, lerp(0.75, 0.2, k), lerp(0.1, 0.05, k)), V(-0.15, cy + 0.4, -0.45), 50); }
-    case 'terra': { const k = suave(u); return olhar(V(0.15 + w, lerp(-0.35, -0.55, k), Zf(lerp(9.2, 8.2, k))), V(0.1, -1.05, CX.zc), 32); }
+    case 'terra': { const k = suave(u); return olhar(V(0.1 + w, lerp(-0.55, -0.85, k), Zf(lerp(6.4, 5.4, k))), V(0.05, lerp(-0.95, -1.25, k), CX.zc), 32); }
     case 'rosto': { const k = suave(u); return olhar(V(lerp(-0.58, -0.66, k) + w, yb + 0.19, Zf(lerp(0.95, 0.72, k))), V(-0.70, yb + 0.05, CX.zc), 30); }
     case 'barriga': { const k = suave(u); return olhar(V(lerp(0.25, -0.05, k) + w, yb + 0.38, Zf(lerp(1.7, 1.45, k))), V(-0.18, yb + 0.03, CX.zc), 32); }
     case 'cabeca': { const k = suave(u); return olhar(V(lerp(-0.42, -0.58, k) + w, yb + 0.26 + w2, Zf(lerp(0.95, 0.8, k))), V(-0.74, yb + 0.02, CX.zc), 32); }
@@ -116,10 +116,10 @@ function estado(t) {
   } else if (t < 17) {                // terra sobre a tampa
     const u = (t - 13) / 4;
     o.nivel = lerp(COVA.fundo, 0, suave(faixa(u, 0.08, 0.95))); o.monte = 0.22 * suave(faixa(u, 0.8, 1));
-    o.descarga = faixa(u, 0.02, 0.98); o.retroAlvo = V(0.1, 1.55, CX.zc + 0.05); o.origemTerra = 1.35;
+    o.descarga = faixa(u, 0.02, 0.98); o.retroAlvo = V(0.1, 1.55, CX.zc + 0.05); o.origemTerra = 1.6; o.retro = false;
   } else { o.retroAlvo = V(0.1, 1.8, -1.5); }
   if (p.id === 'gancho') { o.caixaoY = Y_PISO; o.nivel = 0; o.monte = 0.22; o.cintas = 0; o.retroAlvo = V(0.1, 1.8, -1.5); }
-  if (s > 0.01 || p.id === 'gancho') o.retro = false;
+  if (s > 0.01 || p.id === 'gancho' || p.id === 'terra') o.retro = false;
   o.tampaAfunda = faixa(s, 0.80, 0.92) * 0.9;
   o.eraCx = faixa(s, 0.3, 0.8);
   if (p.id === 'dentes') o.luzLapide = faixa(t, 55.5, 57);

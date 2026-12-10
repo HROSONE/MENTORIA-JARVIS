@@ -122,8 +122,10 @@ vec4 cor = vec4(cB, 1.0);
 if (cova) {
   bool dentroCx = uCxOn > 0.5 && vPw.x > uCx.x && vPw.x < uCx.z && vPw.y > uCx.y && vPw.y < uCx.w;
   bool miolo = dentroCx && vPw.x > uCx.x + uCxT && vPw.x < uCx.z - uCxT && vPw.y > uCx.y + uCxT && vPw.y < uCx.w - uCxT * 1.2;
-  if (miolo) discard;
-  if (dentroCx) { cor.rgb = texture2D(uMog, vec2(vPw.x * 0.5, vPw.y * 2.0)).rgb * mix(1.0, 0.35, uEra); }
+  bool colchao = miolo && vPw.y < uCx.y + uCxT + 0.05 && uEra < 0.5;
+  if (miolo && !colchao) discard;
+  if (colchao) { cor.rgb = vec3(0.86, 0.84, 0.80) * (0.85 + 0.15 * sin(vPw.x * 90.0)); }
+  else if (dentroCx) { cor.rgb = texture2D(uMog, vec2(vPw.x * 0.5, vPw.y * 2.0)).rgb * mix(1.0, 0.35, uEra); }
   else if (vPw.y < uNivel || vPw.y > 0.0) { cor.rgb = texture2D(uRev, vPw.xy * vec2(0.38, 0.45) + 0.5).rgb; }
   else discard;
 }
@@ -257,8 +259,8 @@ diffuseColor *= cor;`);
   const chuva = new Chuva(W, { n: 2600, caixa: [10, 7, 10], vel: 8.5, comp: 0.25, op: 0.28 }); chuva.obj.material.clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)];
 
   // ------------------------------------------------------------------------------------------------ terra que cai (torrões da caçamba)
-  const NT = 260, mTorrao = new THREE.MeshStandardMaterial({ map: tRev.map, roughness: 1, color: 0xbba18a });
-  const torroes = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.045, 0), mTorrao, NT); torroes.castShadow = true; torroes.frustumCulled = false; W.add(torroes);
+  const NT = 420, mTorrao = new THREE.MeshStandardMaterial({ map: tRev.map, roughness: 1, color: 0xe8cdb0 });
+  const torroes = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.06, 1), mTorrao, NT); torroes.castShadow = true; torroes.frustumCulled = false; W.add(torroes);
   const dadosT = Array.from({ length: NT }, () => ({ t: rnd(), x: (rnd() - 0.5) * 2.1, z: COVA.z0 + 0.1 + rnd() * (ZC - COVA.z0 - 0.15), s: 0.5 + rnd() * 1.4, r: rnd() * 6 }));
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = V(), _p = V();
   function cairTerra(prog, nivelAtual, origemY) {      // prog 0..1 da descarga

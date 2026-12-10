@@ -1,9 +1,9 @@
 # "O que sobra de você" — plano de cenas e decupagem (proposta, aguardando o dono)
 
-**Formato proposto:** Short vertical 1080×1920, 30 fps, ~58 s. Sem narração e sem música (regras do canal); o dono narra por cima.
-Texto na tela só diegético: um contador de tempo gravado na madeira da cabeceira do caixão (brilho fraco) e uma etiqueta pequena com o nome da parte que some.
+**Formato (escolhido pelo dono):** Short vertical 1080×1920, 30 fps, 58 s. Sem narração, sem etiquetas e sem música.
+Único texto na tela: o contador de tempo no topo (serifa com brilho laranja), que aparece a partir do plano 4.
 **Visual:** terror noturno, chuva fina e névoa, terra em corte lateral (como uma vitrine de solo: camadas, raízes, pedras, minhocas), luz de lua fria + luz quente das velas/lanternas. Nada de nojo nem deformação: cada parte **se desfaz em poeira/partículas** e some limpa; o corpo por fora fica intacto até a fase da pele.
-**Corpo:** homem de uns 70 anos de paletó escuro, gravata, mãos cruzadas no peito com uma flor, algodão nas narinas e nos ouvidos, boca fechada, olhos fechados. Gerado no MakeHuman/Blender (biblioteca `realistas`). Órgãos e esqueleto anatômicos (BodyParts3D, CC BY-SA, crédito no fim, ou modelados por script se o download for bloqueado).
+**Corpo:** homem de uns 70 anos de paletó escuro, gravata, braços ao longo do corpo e buquê de rosas brancas no peito, algodão nas narinas e nos ouvidos, boca fechada, olhos fechados. Gerado no MakeHuman/Blender (biblioteca `realistas`). Órgãos e esqueleto anatômicos (BodyParts3D, CC BY-SA, crédito no fim, ou modelados por script se o download for bloqueado).
 **Sem outras pessoas:** só a retroescavadeira (biblioteca) baixando o caixão com cintas. Marca "HRYZ ANIMATION" pintada na porta da máquina.
 
 ## Ordem que o vídeo mostra (fatos e fontes)
@@ -41,3 +41,9 @@ Chuva e grilos/coruja reais de biblioteca (baixo), motor e corrente da retroesca
 
 ## Antes do render completo
 Teste de 4–5 s (planos 4 e 6) para o dono aprovar o visual.
+
+## Crédito obrigatório (colar na descrição do vídeo)
+Órgãos e esqueleto: BodyParts3D, © The Database Center for Life Science (DBCLS), licensed under CC Attribution-Share Alike 2.1 Japan.
+
+## Como gerar
+`node render.js --saida <quadros> --trabalhadores 4` (≈9 s por quadro por trabalhador, 1740 quadros), `python3 sfx.py <som.wav>`, `bash montar.sh <quadros> <som.wav> saida/o_que_sobra_de_voce.mp4`.

@@ -33,26 +33,13 @@ export async function criarCorpo(pai, caixao) {
   ator.grupo.rotation.set(-Math.PI / 2, Math.PI / 2, 0, 'YXZ');
   ator.grupo.position.set(0.86, CX.T + 0.20, 0);
   caixao.add(raizCorpo); raizCorpo.updateMatrixWorld(true);
-  // braços: mãos cruzadas sobre a barriga
-  const sp = ator.pos('spine_01'), cima = V(0, 1, 0);
-  const tmpW = new THREE.Vector3();
+  // braços ao longo do corpo (mãos ao lado das coxas) e pés juntos
   for (const s of ['l', 'r']) {
     const sg = s === 'l' ? -1 : 1;                                  // esquerda do morto = −z (longe da câmera)
-    const alvo = sp.clone().add(cima.clone().multiplyScalar(0.135)).add(V(s === 'l' ? -0.05 : 0.03, 0, sg * -0.03));
-    ator.ik('upperarm_' + s, 'lowerarm_' + s, 'hand_' + s, alvo, V(0.3, -0.5, sg * 1));
-  }
-  // mãos deitadas sobre a barriga: dedos apontando para o outro lado do corpo e um pouco para os pés, palma para baixo
-  ator.grupo.updateMatrixWorld(true);
-  const _qa = new THREE.Quaternion(), _qp = new THREE.Quaternion();
-  for (const s of ['l', 'r']) {
-    const h = ator.ossos['hand_' + s], ponta = ator.ossos['middle_01_' + s]; if (!h || !ponta) continue;
-    const sg = s === 'l' ? -1 : 1;
-    const atual = ator.pos('middle_01_' + s).sub(ator.pos('hand_' + s)).normalize();
-    const quer = V(0.35, -0.12, -sg).normalize();
-    _qa.setFromUnitVectors(atual, quer);
-    const wq = h.getWorldQuaternion(new THREE.Quaternion()); const nova = _qa.multiply(wq);
-    h.parent.getWorldQuaternion(_qp); h.quaternion.copy(_qp.invert().multiply(nova)); h.updateMatrixWorld(true);
-    for (const d of ['index', 'middle', 'ring', 'pinky']) for (const k of ['01', '02', '03']) { const o = ator.ossos[`${d}_${k}_${s}`]; if (o) o.rotateX(0.18); }
+    const coxa = ator.pos('thigh_' + s);
+    ator.ik('upperarm_' + s, 'lowerarm_' + s, 'hand_' + s, coxa.clone().add(V(0.10, -0.03, sg * 0.075)), V(-0.2, -0.3, sg * 1));
+    const pe = ator.pos('foot_' + s);
+    ator.ik('thigh_' + s, 'calf_' + s, 'foot_' + s, V(pe.x - 0.01, pe.y, CX.zc + sg * 0.085), V(0, 1, 0));
   }
   ator.grupo.updateMatrixWorld(true);
   // rosto: olhos e boca fechados, sem expressão
@@ -107,13 +94,13 @@ export async function criarCorpo(pai, caixao) {
   const flor = new THREE.Group();
   const mPet = new THREE.MeshStandardMaterial({ color: 0xf1ece2, roughness: 0.55, side: THREE.DoubleSide }), mCaule = new THREE.MeshStandardMaterial({ color: 0x2e4a24, roughness: 0.7 });
   const uFlor = [preparar(mPet, { escala: 30, velhoCor: 0x3a2a18 }), preparar(mCaule, { escala: 30, velhoCor: 0x2a2014 })];
-  const mao = ator.pos('hand_r');
+  const peito = ator.pos('spine_03');
   for (let i = 0; i < 3; i++) {
     const r = rosa(mPet, 0.03); r.position.set(-0.22 - i * 0.03, 0.05 + i * 0.006, (i - 1) * 0.045); r.rotation.z = Math.PI / 2 - 0.35; flor.add(r);
     const caule = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, 0.36, 5), mCaule); caule.rotation.z = Math.PI / 2 - 0.1; caule.position.set(-0.05 - i * 0.02, 0.035, (i - 1) * 0.03); flor.add(caule);
   }
   for (let i = 0; i < 5; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 4), mCaule); f.scale.set(1, 0.1, 0.4); f.position.set(-0.12 - i * 0.025, 0.04, (i % 2 ? 1 : -1) * 0.04); f.rotation.y = i; flor.add(f); }
-  pai.add(flor); flor.position.copy(caixao.worldToLocal(mao.clone())).add(V(0.05, 0.035, 0.0)); caixao.add(flor);
+  pai.add(flor); flor.position.copy(caixao.worldToLocal(peito.clone())).add(V(0.12, 0.13, 0.0)); caixao.add(flor);
   flor.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
 
   // ---------------------------------------------------------------- poeiras (geradas na pose final)
