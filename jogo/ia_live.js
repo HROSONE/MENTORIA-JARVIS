@@ -433,6 +433,72 @@ export class CaptadorMicrofone {
 }
 
 // ====================================================================================================
+// Reconhecimento de voz do próprio navegador (Web Speech API, pt-BR): é o que faz o NPC te "ouvir" quando não há chave do Gemini.
+// Cada frase reconhecida chega como texto, igual a uma mensagem digitada.
+// ====================================================================================================
+export class ReconhecedorFala {
+  constructor() {
+    this.ativo = false;
+    this.rec = null;
+    this.nivelAtual = 0;
+    this._falhas = 0;
+  }
+
+  static suportado() {
+    return typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  }
+
+  /** onTexto(frase) a cada frase final; onEstado(texto) para avisos (ex.: permissão negada) */
+  iniciar(onTexto, onEstado) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return { ok: false, erro: 'Este navegador não tem reconhecimento de voz. Use o Chrome, o chat escrito ou configure a chave do Gemini em ⚙️.' };
+    if (this.ativo) { this.onTexto = onTexto; return { ok: true }; }
+    this.ativo = true; this.onTexto = onTexto; this.onEstado = onEstado; this._falhas = 0;
+    const abrir = () => {
+      if (!this.ativo) return;
+      let rec;
+      try { rec = new SR(); } catch (_) { this.ativo = false; return; }
+      rec.lang = 'pt-BR'; rec.continuous = true; rec.interimResults = false; rec.maxAlternatives = 1;
+      rec.onstart = () => { this.nivelAtual = 0.35; };
+      rec.onresult = ev => {
+        this._falhas = 0;
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          if (!ev.results[i].isFinal) continue;
+          const t = (ev.results[i][0]?.transcript || '').trim();
+          if (t) { this.nivelAtual = 1; try { this.onTexto?.(t); } catch (_) {} }
+        }
+      };
+      rec.onerror = ev => {
+        if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+          this.ativo = false;
+          this.onEstado?.('Permissão de microfone negada. Libere o microfone no navegador ou use o chat escrito.');
+        } else if (ev.error === 'network') {
+          this._falhas++;
+          if (this._falhas === 2) this.onEstado?.('O reconhecimento de voz do navegador precisa de internet. Se não funcionar, use o chat escrito.');
+        }
+      };
+      // o Chrome encerra o reconhecimento sozinho depois de uns segundos de silêncio: reabre enquanto o microfone estiver ligado
+      rec.onend = () => {
+        this.nivelAtual = 0;
+        if (this.ativo) setTimeout(abrir, Math.min(4000, 250 + this._falhas * 600));
+      };
+      this.rec = rec;
+      try { rec.start(); } catch (_) { setTimeout(abrir, 800); }
+    };
+    abrir();
+    return { ok: true };
+  }
+
+  parar() {
+    this.ativo = false;
+    this.nivelAtual = 0;
+    this.onTexto = null;
+    try { this.rec?.abort?.(); } catch (_) {}
+    this.rec = null;
+  }
+}
+
+// ====================================================================================================
 // Sessão WebSocket Bidirecional Gemini 4 Live (1 sessão por NPC ativo)
 // ====================================================================================================
 export class SessaoGeminiLive {
@@ -458,6 +524,25 @@ export class SessaoGeminiLive {
     this._handle = null;
     this._filaTextos = [];
     this._textoTurno = '';
+    this._falhasSeguidas = 0;     // quedas sem nenhuma conexão boa no meio (zera quando a sessão fica pronta)
+    this._proximaTentativa = 0;   // performance.now() a partir do qual pode tentar de novo
+  }
+
+  /**
+   * Garante que a sessão está conectada ou conectando. Se a conexão caiu (rede do celular, tempo ocioso, erro do servidor),
+   * reconecta com espera crescente (2,5 s, 5 s, 10 s, 20 s, 30 s). Sem isto a sessão ficava "morta" e o microfone parava de chegar ao NPC.
+   * @returns {boolean} true se já está pronta
+   */
+  garantirConexao() {
+    if (this.encerrada) return false;
+    if (this.pronta && this.ws && this.ws.readyState === 1) return true;
+    if (this.ws) return false;                                    // ainda conectando
+    const agora = performance.now();
+    if (agora < this._proximaTentativa) return false;
+    this._proximaTentativa = agora + Math.min(30000, 2500 * Math.pow(2, this._falhasSeguidas));
+    this._falhasSeguidas++;
+    this.conectar();
+    return false;
   }
 
   conectar() {
@@ -518,6 +603,7 @@ export class SessaoGeminiLive {
 
       if (msg.setupComplete !== undefined) {
         this.pronta = true;
+        this._falhasSeguidas = 0; this._proximaTentativa = 0;
         this.onStatus('conectada');
         this.onPronta();
         while (this._filaTextos.length > 0 && this.pronta) {

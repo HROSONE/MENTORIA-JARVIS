@@ -1800,6 +1800,7 @@ export async function iniciarJogo() {
     interiores.atualizarLousaEscola(npcsIA.escolaFisica.obterTemaAtual(), npcsIA.escolaFisica.estadoSalvo, npcsIA.escolaMaterias.statusLousa());
     interiores.atualizarMonitorHospital(npcsIA.hospitalPlantao.obterCasoAtivo(), npcsIA.hospitalPlantao.estadoSalvo);
   } catch (e) { console.warn('interiores não carregaram', e); }
+  missao.npcsIA = npcsIA;                                                           // a missão do refém põe o bandido e os policiais para conversar
   npcsIA.carregar().catch(e => console.warn('npcsIA não carregaram', e));
 
   armas.aoDisparoSniper = d => balacam.disparar(d);
@@ -4386,7 +4387,7 @@ export async function iniciarJogo() {
     som.atualizar(tTotal, {
       dirigindo: !!jogador.veiculo,
       velAbs,
-      sireneAtiva: !emInterior && (missao.sireneProxima(focoX, focoZ) || !!jogador.veiculo?.sirene || veiculos.some(v => v.sirene && Math.hypot(v.x - focoX, v.z - focoZ) < 45)),
+      sireneAtiva: !emInterior && (!!jogador.veiculo?.sirene || veiculos.some(v => v.sirene && Math.hypot(v.x - focoX, v.z - focoZ) < 45)),
     });
 
     // ---- Checkpoint (exclusivo da fase Explorador / Tour Hryz)

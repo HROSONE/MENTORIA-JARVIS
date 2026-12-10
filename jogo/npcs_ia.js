@@ -13,10 +13,12 @@ import {
   RAIO_AUDIO_NPC,
   ConfigIA,
   CaptadorMicrofone,
+  ReconhecedorFala,
   SessaoGeminiLive,
   calcularGanhoProximidade,
   calcularPanEstereo,
 } from './ia_live.js';
+import { VozAvancada } from './voz_tts.js';
 import { O_DELEGACIA, O_ESCOLA, O_HOSPITAL } from './interiores.js';
 import { GerenciadorEscolaFisica } from './escola_fisica.js';
 import { GerenciadorEscolaMaterias } from './escola_materias.js';
@@ -336,6 +338,10 @@ export class GerenciadorNpcsIA {
     this.alvoNpcId = null;
 
     this.microfone = new CaptadorMicrofone();
+    this.reconhecedor = new ReconhecedorFala();   // sem chave do Gemini: o navegador transcreve a sua voz
+    this.vozAvancada = new VozAvancada(this.motorAudio);   // NPCs com `ttsAvancado` (o bandido): texto + tom do modelo, voz do Gemini TTS
+    this._reconhecedorTTS = false;                  // o reconhecedor do navegador está ouvindo para um NPC de voz avançada (mesmo com chave)
+    this._alvoManualAte = 0;                       // depois de escolher o NPC à mão, o alvo automático espera alguns segundos
     this.micAtivo = false;
     this._autoMicDisparado = false;
 
@@ -406,6 +412,7 @@ export class GerenciadorNpcsIA {
     ConfigIA.inscrever(cfg => {
       this.motorAudio?.definirVolumeMestre(cfg.volumeMestre);
       this._atualizarAvisoChave();
+      if (this.micAtivo && !this._reconhecedorTTS && (this.reconhecedor.ativo === ConfigIA.temChave() || (!ConfigIA.temChave() && this.microfone.ativo))) this.alternarMicrofone(false);
       // Se chave foi removida, encerra sessões abertas; se adicionada, permite reconexão natural
       if (!ConfigIA.temChave()) {
         for (const npc of this.npcs.values()) {
@@ -676,6 +683,7 @@ export class GerenciadorNpcsIA {
   // Instrução de Sistema por NPC (com contexto vivo da Delegacia)
   // ====================================================================================================
   _montarInstrucao(def) {
+    if (def.instrucao) return `${def.instrucao()}\nImportante: responda sempre falando em português do Brasil de modo natural, sem listas em markdown e sem emojis lidos em voz alta.`;
     let base = `${def.personalidade}\nImportante: responda sempre falando em português do Brasil de modo natural, sem listas em markdown e sem emojis lidos em voz alta.`;
     if (def.local === 'delegacia') {
       const caso = this.obterCasoAtivo();
@@ -738,7 +746,8 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
 
   _garantirSessaoLive(npc) {
     if (!ConfigIA.temChave()) return null;
-    if (npc.sessao && !npc.sessao.encerrada) return npc.sessao;
+    if (this._usaVozAvancada(npc)) return null;     // quem fala por TTS não abre sessão de áudio ao vivo (senão responderia duas vezes)
+    if (npc.sessao && !npc.sessao.encerrada) { npc.sessao.garantirConexao(); return npc.sessao; }   // se a conexão caiu, volta a abrir (antes ficava morta e o NPC nunca mais te ouvia)
     const cfg = ConfigIA.obter();
     const sessao = new SessaoGeminiLive({
       npcId: npc.id,
@@ -753,6 +762,7 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
       onTranscricaoEntrada: txt => {
         if (txt && txt.trim()) {
           this._registrarMsg('Você (🎤)', txt.trim(), '#7dd3fc', true);
+          if (npc.externo) this._acumularFalaVoz(npc, txt);
         }
       },
       onTranscricaoSaida: (chunk, acumulado) => {
@@ -766,6 +776,7 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
           this._atualizarLinhaAoVivo(npc.id, npc.def.nome, finalTxt, npc.def.cor, true);
         }
         npc.textoAtual = '';
+        if (finalTxt && npc.externo) { try { npc.hooks.aoFalaNpc?.(finalTxt, npc); } catch (_) {} }
         if (npc.def.local === 'delegacia') {
           this._debateTimer = Math.max(this._debateTimer, 2.8);
         }
@@ -796,6 +807,7 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
     npc.tempoPreviewRestante = Math.max(2.6, Math.min(6.5, texto.length * 0.055));
     this._debateUltimoTexto = texto;
     this._registrarMsg(npc.def.nome, texto, npc.def.cor);
+    if (npc.externo) { try { npc.hooks.aoFalaNpc?.(texto, npc); } catch (_) {} }
 
     const cfg = ConfigIA.obter();
     if (cfg.vozFallback && !this.motorAudio?.mudo && typeof window.speechSynthesis !== 'undefined') {
@@ -817,7 +829,7 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
           cidadao_lucas: 1.05,
           cidada_helena: 1.12,
         };
-        ut.pitch = pitches[npc.id] ?? 1.0;
+        ut.pitch = npc.def.pitch ?? pitches[npc.id] ?? 1.0;
         ut.rate = 1.06;
         window.speechSynthesis.speak(ut);
       } catch (_) {}
@@ -841,7 +853,7 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
 
     for (const npc of this.npcs.values()) {
       const mesmoLocal = npc.def.local === novoLocal;
-      if (npc.pers?.obj) npc.pers.obj.visible = mesmoLocal;
+      if (npc.pers?.obj && !npc.externo) npc.pers.obj.visible = mesmoLocal;
       if (npc.anelChao) npc.anelChao.visible = mesmoLocal;
       if (npc.sombraContato) npc.sombraContato.visible = mesmoLocal;
       if (!mesmoLocal) {
@@ -891,6 +903,7 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
 
     const noRaio = [];
     for (const npc of this.npcs.values()) {
+      if (npc.externo) { this._atualizarExterno(npc, localAtual, dt, t, jogador, camRight, noRaio); continue; }
       if (npc.def.local !== localAtual) {
         if (npc.pers?.obj?.visible) npc.pers.obj.visible = false;
         if (npc.anelChao?.visible) npc.anelChao.visible = false;
@@ -915,6 +928,8 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
         noRaio.push(npc);
         if (ConfigIA.temChave() && !npc.sessao && d <= 9.6) {
           this._garantirSessaoLive(npc);
+        } else if (npc.sessao) {
+          npc.sessao.garantirConexao();                       // sessão que caiu volta sozinha, com espera crescente
         }
       } else if (d > 14.0 && npc.sessao) {
         npc.sessao.encerrar();
@@ -986,9 +1001,12 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
 
     noRaio.sort((a, b) => a.dist - b.dist);
 
-    // Seleciona alvo automático se atual saiu do raio
+    // Seleciona alvo automático se atual saiu do raio; e passa para quem ficou bem mais perto (a não ser que o jogador tenha escolhido à mão)
     if (!this.alvoNpcId || !noRaio.some(n => n.id === this.alvoNpcId)) {
       this.alvoNpcId = noRaio[0]?.id || null;
+    } else if (noRaio.length > 1 && performance.now() > this._alvoManualAte) {
+      const atual = noRaio.find(n => n.id === this.alvoNpcId);
+      if (noRaio[0] !== atual && noRaio[0].dist + 2 < atual.dist) this.alvoNpcId = noRaio[0].id;
     }
 
     // Modo microfone automático ao entrar no raio de 10 m
@@ -1004,7 +1022,9 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
 
     // Atualiza barra visual de volume do microfone
     if (this.elMicBarra && this.micAtivo) {
-      this.elMicBarra.style.transform = `scaleX(${this.microfone.nivelAtual.toFixed(2)})`;
+      if (this.reconhecedor.ativo) this.reconhecedor.nivelAtual = Math.max(0.3, this.reconhecedor.nivelAtual - dt * 1.5);
+      const nv = ConfigIA.temChave() ? this.microfone.nivelAtual : this.reconhecedor.nivelAtual;
+      this.elMicBarra.style.transform = `scaleX(${nv.toFixed(2)})`;
     }
 
     // Debate ao vivo entre os policiais dentro da Delegacia Central
@@ -1195,11 +1215,18 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
     }
 
     this.alvoNpcId = alvo.id;
+    this._alvoManualAte = performance.now() + 4000;
     this._registrarMsg(`Você → ${alvo.def.nome}`, texto, '#f8fafc');
     this._debateTimer = 12.0;
+    const ctxExt = alvo.externo ? (alvo.hooks.aoFalaJogador?.(texto, alvo) || null) : null;   // ex.: a missão do refém avalia o quanto você convenceu
 
-    if (ConfigIA.temChave()) {
-      this._falarComNpcLive(alvo, texto);
+    if (ConfigIA.temChave() && this._usaVozAvancada(alvo)) {
+      this._responderComTTS(alvo, texto, ctxExt);        // sem await: a conversa segue enquanto a voz é gerada
+    } else if (ConfigIA.temChave()) {
+      this._falarComNpcLive(alvo, ctxExt?.prefixo ? `${ctxExt.prefixo} ${texto}` : texto);
+    } else if (alvo.externo) {
+      const resp = ctxExt?.resposta ?? alvo.hooks.respostaPadrao?.(texto, alvo);
+      if (resp) this._falarPreview(alvo, resp, Math.max(0.25, alvo.ganho));
     } else {
       const caso = this.obterCasoAtivo();
       let resp;
@@ -1230,14 +1257,10 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
     const ligar = forcar === null ? !this.micAtivo : !!forcar;
     if (!ligar) {
       this.microfone.parar();
+      this.reconhecedor.parar();
+      this._reconhecedorTTS = false;
       this.micAtivo = false;
       this._atualizarBotaoMic();
-      return false;
-    }
-
-    if (!ConfigIA.temChave()) {
-      this.toast('⚙️ Configure sua chave da API Gemini na engrenagem para falar por voz ao vivo!');
-      this.abrirConfig();
       return false;
     }
 
@@ -1247,11 +1270,32 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
       return false;
     }
 
+    if (!ConfigIA.temChave() || this._usaVozAvancada(alvo)) {
+      // sem chave do Gemini (ou falando com um NPC de voz avançada, que não tem sessão de áudio): o reconhecimento de voz do navegador
+      // transcreve o que você fala e o NPC responde como se você tivesse digitado
+      this._reconhecedorTTS = ConfigIA.temChave();
+      await this.motorAudio?.desbloquear();
+      const rec = this.reconhecedor.iniciar(txt => this._aoFalaReconhecida(txt), msg => this.toast(msg));
+      if (!rec.ok) {
+        this._reconhecedorTTS = false;
+        this.toast(ConfigIA.temChave() ? `${rec.erro} Para falar com ${alvo.def.nome}, use o chat 💬.` : rec.erro);
+        if (!ConfigIA.temChave()) this.abrirConfig();      // com chave não adianta abrir a configuração: o problema é o navegador
+        return false;
+      }
+      this.micAtivo = true;
+      this._atualizarBotaoMic();
+      this.toast(ConfigIA.temChave() ? `🎤 Ouvindo você · falando com ${alvo.def.nome} (voz avançada).` : `🎤 Ouvindo você · falando com ${alvo.def.nome}. Para voz de IA completa, coloque a chave do Gemini em ⚙️.`);
+      return true;
+    }
+
     await this.motorAudio?.desbloquear();
     const res = await this.microfone.iniciar(b64 => {
       const atual = this.npcs.get(this.alvoNpcId);
-      if (atual?.dentroRaio) {
-        const s = this._garantirSessaoLive(atual);
+      if (atual?.dentroRaio && this._usaVozAvancada(atual)) {
+        if (!this.reconhecedor.ativo) { this._reconhecedorTTS = true; this.reconhecedor.iniciar(txt => this._aoFalaReconhecida(txt), msg => this.toast(msg)); }
+      } else if (atual?.dentroRaio) {
+        if (this._reconhecedorTTS) { this.reconhecedor.parar(); this._reconhecedorTTS = false; }   // voltou a falar com um NPC do Live: o áudio vai direto para ele
+        const s = this._garantirSessaoLive(atual);   // reabre a conexão se ela tiver caído
         if (s?.pronta) {
           // Barge-in suave se o NPC estava falando no modo preview
           s.enviarAudio16k(b64);
@@ -1271,6 +1315,140 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
     this._atualizarBotaoMic();
     this.toast(`🎤 Microfone ligado · falando com ${alvo.def.nome}`);
     return true;
+  }
+
+  /** frase reconhecida pelo navegador (sem chave): vira mensagem para o NPC mais adequado dentro do alcance */
+  _aoFalaReconhecida(txt) {
+    if (![...this.npcs.values()].some(n => n.dentroRaio)) return;   // ninguém por perto: ignora em silêncio
+    this.enviarMensagem(txt);
+  }
+
+  /** fala por voz com a chave do Gemini: o texto chega em pedaços; avalia quando você para de falar */
+  _acumularFalaVoz(npc, txt) {
+    npc._vozAcum = (npc._vozAcum || '') + txt;
+    clearTimeout(npc._vozTimer);
+    npc._vozTimer = setTimeout(() => {
+      const fala = (npc._vozAcum || '').trim(); npc._vozAcum = '';
+      if (fala) { try { npc.hooks.aoFalaJogador?.(fala, npc, true); } catch (_) {} }
+    }, 1300);
+  }
+
+  // ====================================================================================================
+  // NPCs externos: personagens que já existem na cena e são controlados por outro módulo (ex.: o bandido e os policiais da missão do refém).
+  // Aqui eles só ganham a conversa (chat, microfone, voz do Gemini e áudio por proximidade); posição, pose e visibilidade são de quem os criou.
+  // ====================================================================================================
+  registrarNpcExterno(def, pers, hooks = {}) {
+    this.removerNpcExterno(def.id);
+    this.motorAudio?.criarCanalNpc(def.id);
+    const p0 = hooks.posicao();
+    const npc = {
+      id: def.id, def: { ...def, local: 'cidade' }, pers, externo: true, hooks,
+      placa: null, anelChao: null, sombraContato: null,
+      wx: p0.x, wz: p0.z, lx: p0.x, lz: p0.z, ryBase: 0, dist: 999, ganho: 0, _ultGanho: 0, pan: 0, dentroRaio: false,
+      sessao: null, bocaPreview: 0, tempoPreviewRestante: 0, textoAtual: '', ultimaFalaT: -99,
+      acaoAtual: null, ultimoPctPlaca: -1, ultimoFalandoPlaca: false, _ultPlacaT: -1, _ultBoca: -1,
+    };
+    this.npcs.set(def.id, npc);
+    return npc;
+  }
+
+  removerNpcExterno(id) {
+    const npc = this.npcs.get(id);
+    if (!npc?.externo) return;
+    clearTimeout(npc._vozTimer);
+    if (npc.sessao) { npc.sessao.encerrar(); npc.sessao = null; }
+    this.motorAudio?.atualizarEspacial(id, 0, 0);
+    this.motorAudio?.interromperNpc(id);
+    this.npcs.delete(id);
+    if (this.alvoNpcId === id) this.alvoNpcId = null;
+    this._renderHud(true);
+  }
+
+  // ---- voz avançada (texto + tom do modelo, falado pelo Gemini TTS): hoje só o bandido da missão do refém
+  _usaVozAvancada(npc) { return !!(npc?.externo && npc.def.ttsAvancado && this.vozAvancada?.disponivel()); }
+
+  _avisoTTS(etapa, e) {
+    const agora = performance.now();
+    if (agora - (this._ttsAvisoT || -1e9) < 30000) return;      // não enche a tela de avisos
+    this._ttsAvisoT = agora;
+    this.toast(`🔊 Voz avançada (${etapa}) falhou: ${this.vozAvancada?.ultimoErro || e?.message || 'erro'}. Usando a voz comum.`);
+  }
+
+  /**
+   * O NPC responde: 1) o modelo de texto escreve a fala e o tom; 2) o Gemini TTS fala com esse tom.
+   * ctx = retorno do hook aoFalaJogador: { resposta (frase pronta, plano B), tom (plano B), prefixo (informação do jogo), direto }.
+   * `direto` pula a etapa do texto (ex.: o grito de pânico não pode esperar o modelo).
+   */
+  async _responderComTTS(npc, texto, ctx = null) {
+    const va = this.vozAvancada;
+    const seq = npc._ttsSeq = (npc._ttsSeq || 0) + 1;                 // uma fala mais nova cancela a anterior
+    this.motorAudio?.interromperNpc(npc.id);
+    try { window.speechSynthesis?.cancel(); } catch (_) {}
+    this._atualizarLinhaAoVivo(npc.id, npc.def.nome, '…', npc.def.cor);
+    let fala = null, tom = ctx?.tom || '';
+    if (!ctx?.direto) {
+      try {
+        const usuario = `${ctx?.prefixo ? ctx.prefixo + ' ' : ''}${texto}`;
+        const r = await va.gerarFala({ instrucao: this._montarInstrucao(npc.def), historico: npc._hist || [], usuario });
+        fala = r.fala; tom = r.tom || tom;
+        (npc._hist = npc._hist || []).push({ role: 'user', parts: [{ text: usuario }] }, { role: 'model', parts: [{ text: JSON.stringify({ fala, tom }) }] });
+        if (npc._hist.length > 16) npc._hist.splice(0, npc._hist.length - 16);
+      } catch (e) { this._avisoTTS('texto', e); }
+    }
+    if (!fala) fala = ctx?.resposta ?? npc.hooks?.respostaPadrao?.(texto, npc);       // plano B: frase pronta
+    if (!fala) return;
+    if (seq !== npc._ttsSeq || !this.npcs.has(npc.id)) return;
+    let b64 = null;
+    try { b64 = await va.sintetizar(fala, { tom, voz: npc.def.vozTts || npc.def.voz }); } catch (e) { this._avisoTTS('voz', e); }
+    if (seq !== npc._ttsSeq || !this.npcs.has(npc.id)) return;
+    if (!b64) { this._falarPreview(npc, fala, Math.max(0.3, npc.ganho)); return; }      // plano B: voz do navegador
+    npc.textoAtual = ''; npc.ultimaFalaT = performance.now() / 1000; this._debateUltimoTexto = fala;
+    this._registrarMsg(npc.def.nome, fala, npc.def.cor);
+    this._atualizarLinhaAoVivo(npc.id, npc.def.nome, fala, npc.def.cor, true);
+    try { npc.hooks?.aoFalaNpc?.(fala, npc); } catch (_) {}
+    this.motorAudio?.enfileirarPcm24k(npc.id, b64);
+  }
+
+  /** o jogo faz o NPC dizer algo: com a chave, manda uma deixa para o modelo falar; sem chave, fala a frase pronta */
+  dizerComoNpc(id, cue, falaLocal, tom = '') {
+    const npc = this.npcs.get(id);
+    if (!npc) return;
+    if (ConfigIA.temChave() && this._usaVozAvancada(npc)) this._responderComTTS(npc, cue, { resposta: falaLocal, tom });
+    else if (ConfigIA.temChave()) this._falarComNpcLive(npc, cue);
+    else if (falaLocal) this._falarPreview(npc, falaLocal, Math.max(0.3, npc.ganho));
+  }
+
+  _atualizarExterno(npc, localAtual, dt, t, jogador, camRight, noRaio) {
+    if (localAtual !== 'cidade' || npc.hooks.ativo?.() === false) {
+      if (npc.dentroRaio || npc.sessao) {
+        npc.dentroRaio = false; npc.dist = 999; npc.ganho = 0; npc._ultGanho = 0;
+        this.motorAudio?.atualizarEspacial(npc.id, 0, 0);
+        if (npc.sessao) { npc.sessao.encerrar(); npc.sessao = null; }
+      }
+      return;
+    }
+    const pos = npc.hooks.posicao();
+    npc.wx = pos.x; npc.wz = pos.z;
+    const d = Math.hypot(jogador.x - npc.wx, jogador.z - npc.wz);
+    npc.dist = d; npc.dentroRaio = d <= RAIO_AUDIO_NPC;
+    const ganho = calcularGanhoProximidade(d, RAIO_AUDIO_NPC);
+    const pan = calcularPanEstereo(jogador, { x: npc.wx, z: npc.wz }, camRight);
+    npc.ganho = ganho; npc.pan = pan;
+    if (ganho > 0 || npc._ultGanho) { npc._ultGanho = ganho; this.motorAudio?.atualizarEspacial(npc.id, ganho, pan); }
+    if (npc.dentroRaio) {
+      noRaio.push(npc);
+      if (ConfigIA.temChave()) {
+        if (!npc.sessao && d <= 9.6) this._garantirSessaoLive(npc);
+        else if (npc.sessao) npc.sessao.garantirConexao();
+      }
+    } else if (d > 14.0 && npc.sessao) { npc.sessao.encerrar(); npc.sessao = null; }
+    if (npc.tempoPreviewRestante > 0) {
+      npc.tempoPreviewRestante = Math.max(0, npc.tempoPreviewRestante - dt);
+      npc.bocaPreview = npc.tempoPreviewRestante > 0 ? (0.35 + 0.45 * Math.abs(Math.sin(t * 14))) : 0;
+    } else npc.bocaPreview = 0;
+    // boca mexendo enquanto fala (voz do Gemini ou frase pronta); o dono do personagem aplica no rosto
+    const boca = Math.min(1, Math.max(this.motorAudio?.medirNivelBoca(npc.id) || 0, npc.bocaPreview) * 1.15);
+    if (Math.abs(boca - (npc._ultBoca ?? -1)) > 0.025) { npc._ultBoca = boca; try { npc.hooks.aoBoca?.(boca, npc); } catch (_) {} }
   }
 
   // ====================================================================================================
@@ -1323,6 +1501,7 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
         const idx = noRaio.findIndex(n => n.id === this.alvoNpcId);
         const prox = noRaio[(idx + 1) % noRaio.length];
         this.alvoNpcId = prox.id;
+        this._alvoManualAte = performance.now() + 8000;
         this._renderHud(true, noRaio);
       } else {
         this.definirChatExpandido(true);
@@ -1481,6 +1660,7 @@ Comente de forma espontânea, acolhedora e bem-humorada quando o assunto surgir.
         `;
         chip.onclick = () => {
           this.alvoNpcId = n.id;
+          this._alvoManualAte = performance.now() + 8000;
           this._renderHud(true);
         };
         this.elNpcsRow.appendChild(chip);
