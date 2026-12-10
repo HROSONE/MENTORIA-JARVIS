@@ -44,12 +44,14 @@ cam = bpy.data.objects.new('Cam', bpy.data.cameras.new('Cam')); cena.collection.
 CAMS = {'tq': ((4.3, -5.4, 2.7), (0.1, 0.1, 1.40), 42), 'lado': ((8.6, 0.7, 1.7), (0, 1.0, 1.30), 42),
         'frente': ((0.3, -6.8, 2.2), (0, 0.2, 1.45), 45), 'costas': ((-4.0, 5.8, 2.9), (0, 0.6, 1.35), 45),
         'rosto': ((1.5, -3.0, 2.55), (0, -0.70, 2.25), 85), 'alto': ((4.8, -4.2, 4.2), (0, 0.4, 1.2), 38)}
-if POSE_PREVIA:
-    an, qd = (POSE_PREVIA.split(':') + ['1'])[:2]
-    ARM.animation_data.action = bpy.data.actions[an]; cena.frame_set(int(qd))
 PAISAGEM = ('lado', 'costas', 'alto')
-for nv in VISTAS:
-    p, a, ln = CAMS[nv]; cena.render.resolution_x, cena.render.resolution_y = (max(RES), min(RES)) if nv in PAISAGEM else (min(RES), max(RES)); cam.location = p; cam.rotation_euler = (Vector(a) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = ln
-    cena.render.filepath = os.path.join(PREVIA, f'monstro_{nv}{("_" + POSE_PREVIA.replace(":", "_")) if POSE_PREVIA else ""}.png'); log('render', nv)
-    bpy.ops.render.render(write_still=True)
+POSES = [x for x in POSE_PREVIA.split(',') if x] or ['']          # --pose Rugir:30,Deitado:1 fotografa várias poses
+for pose_ in POSES:
+    if pose_:
+        an, qd = (pose_.split(':') + ['1'])[:2]
+        ARM.animation_data.action = bpy.data.actions[an]; cena.frame_set(int(qd))
+    for nv in VISTAS:
+        p, a, ln = CAMS[nv]; cena.render.resolution_x, cena.render.resolution_y = (max(RES), min(RES)) if nv in PAISAGEM else (min(RES), max(RES)); cam.location = p; cam.rotation_euler = (Vector(a) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = ln
+        cena.render.filepath = os.path.join(PREVIA, f'monstro_{nv}{("_" + pose_.replace(":", "_")) if pose_ else ""}.png'); log('render', nv, pose_)
+        bpy.ops.render.render(write_still=True)
 log('prévias em', PREVIA)

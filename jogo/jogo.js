@@ -47,6 +47,9 @@ import { ConfigIA, MotorAudioEspacial, testarConexaoGeminiLive } from './ia_live
 import { GerenciadorInteriores } from './interiores.js';
 import { GerenciadorNpcsIA } from './npcs_ia.js';
 import { SistemaVisibilidade } from './visibilidade.js';
+import { HistoriaPortal } from './historia_portal.js';
+import { ORIGEM_MARTE_SOLO } from './superficie_marte.js';
+import { ORIGEM as ORIGEM_LUA } from './lua.js';
 
 const BASE_BIB = './videos/biblioteca3d';
 const clamp01 = x => Math.min(1, Math.max(0, x));
@@ -1922,6 +1925,51 @@ export async function iniciarJogo() {
     },
   });
 
+  // ---- História do portal: arma de portais em Marte → buraco de minhoca → lado escuro da Lua → monstro → volta (historia_portal.js)
+  const historia = new HistoriaPortal({
+    scene, camera, base: BASE_BIB, toast: mostrarToast, som, jogador, vida, supMarte, lua,
+    origemMarte: ORIGEM_MARTE_SOLO, origemLua: ORIGEM_LUA,
+    pers: () => persAtual?.inst?.obj,
+    tocarAcao: (nome, o = {}) => tocarAcao(nome, 0.2, o),
+    travar: v => { travado = v; if (v) { sairMira(); armas.gatilho(false); setPrompt(''); } snapCam = true; },
+    definirCam: (yaw, pitch) => { camYaw = yaw; camPitch = pitch; snapCam = true; },
+    alturaChao: (x, z) => alturaChao(x, z),
+    colidir: (x, z, r) => (supMarte.ativa ? supMarte.colidir(x, z, r) : lua.colidir(x, z, r)),
+    guardarArmas: () => { armas.equipar(null); atualizarHudArma(); },
+    irLadoEscuro: (x, z, ry) => irLadoEscuro(x, z, ry),
+    voltarMarte: (x, z, ry) => voltarMarteDoPortal(x, z, ry),
+  });
+  /** buraco de minhoca: Marte → lado escuro da Lua (mesmo terreno lunar, longe da base, sem Sol e com névoa preta) */
+  async function irLadoEscuro(x, z, ry) {
+    await lua.carregar();
+    if (jogador.veiculo) sairSemAnimar();
+    ambienteLua(true);
+    if (persAtual?.def?.id !== 'astronauta') { const i = PERSONAGENS_DEF.findIndex(d => d.id === 'astronauta'); if (i >= 0) await carregarPersonagem(i); }
+    armas.equipar(null); atualizarHudArma();
+    scene.background = new THREE.Color(0x020308); scene.fog = new THREE.FogExp2(0x020308, 0.022);
+    hemi.color.setHex(0x26304a); hemi.groundColor.setHex(0x0b0c10); hemi.intensity = 0.42;
+    sun.color.setHex(0x9fb2e0); sun.intensity = 0.16; fillSun.intensity = 0;
+    renderer.toneMappingExposure = 1.05;
+    jogador.x = x; jogador.z = z; jogador.ry = ry; jogador.y = alturaChao(x, z) ?? 0; jogador.vy = 0; jogador.noChao = true; jogador.yPico = jogador.y;
+    camYaw = ry; camPitch = 0.2; snapCam = true;
+    if (persAtual?.inst?.obj) { persAtual.inst.obj.visible = true; persAtual.inst.obj.position.set(jogador.x, jogador.y, jogador.z); }
+    atualizarHudModo();
+  }
+  /** portal estável: lado escuro da Lua → solo de Marte (já explorado) */
+  async function voltarMarteDoPortal(x, z, ry) {
+    await supMarte.carregar();
+    ambienteMarteSolo(true);                                                        // (sai da Lua, volta a luz e o céu de Marte)
+    supMarte.ativa = true; supMarte.raiz.visible = true; supMarte.estado = 'explorando';
+    document.body.classList.add('modo-superficie-marte'); document.body.classList.remove('em-descida-marte', 'modo-lua');
+    supMarte.elHudDescida?.classList.add('oculto'); supMarte.elHudTerra?.classList.remove('oculto');
+    if (supMarte.roverInfo) supMarte.roverInfo.obj.visible = true;
+    if (persAtual?.def?.id !== 'astronauta') { const i = PERSONAGENS_DEF.findIndex(d => d.id === 'astronauta'); if (i >= 0) await carregarPersonagem(i); }
+    jogador.veiculo = null; jogador.x = x; jogador.z = z; jogador.ry = ry; jogador.y = supMarte.altura(x, z); jogador.vy = 0; jogador.noChao = true; jogador.yPico = jogador.y;
+    camYaw = ry; camPitch = 0.22; snapCam = true;
+    if (persAtual?.inst?.obj) { persAtual.inst.obj.visible = true; persAtual.inst.obj.position.set(jogador.x, jogador.y, jogador.z); }
+    atualizarHudModo();
+  }
+
   armas.aoSemMunicao = id => mostrarToast(id === 'sniper' ? 'Sniper sem balas! Compre na Loja de Munição ($ no minimapa).' : 'Sem munição de reserva: compre na Loja ($ no minimapa).');
   const missaoEmCurso = () => ['ativa', 'percebeu', 'falha', 'vitoria'].includes(missao.estado);
   function interacaoAtual() {
@@ -1929,6 +1977,8 @@ export async function iniciarJogo() {
     if (ehCao()) { const ic = vidaCao.interacao(jogador, persAtual?.inst); if (ic) return ic; }
     const jx = jogador.veiculo ? jogador.veiculo.x : jogador.x;
     const jz = jogador.veiculo ? jogador.veiculo.z : jogador.z;
+    const iHist = historia.interacao(jx, jz, !!jogador.veiculo);
+    if (iHist) return iHist;
     if (supMarte.ativa) {
       const iSup = supMarte.obterInteracao(jx, jz, !!jogador.veiculo);
       if (iSup) return iSup;
@@ -2890,6 +2940,10 @@ export async function iniciarJogo() {
       else if (supMarte.ativa && supMarte.estado === 'cutscene_traje') {
         if (code === 'Enter' || code === 'Escape' || code === 'Space') supMarte.pularCutscenePouso();
       }
+      else if (historia.cineAtiva) {
+        if (code === 'Enter' || code === 'Escape' || code === 'Space') historia.pularCine();
+      }
+      else if (code === 'KeyF' && historia.temArma && !jogador.veiculo) historia.disparar();
       else if (code === 'KeyE') { const it = interacaoAtual(); if (it) it.fazer(); else entrarOuSairVeiculo(); }
       else if ((code === 'KeyB' || code === 'ControlLeft' || code === 'ControlRight') && !jogador.veiculo) alternarAgachar();
       else if (code === 'AltLeft' || code === 'AltRight') iniciarRolamento();
@@ -3929,6 +3983,8 @@ export async function iniciarJogo() {
     if (rCao) { if (mira.ativa) sairMira(); camera.position.copy(rCao.p); camera.lookAt(rCao.a); const fv = rCao.fov || 44, nr = rCao.near || 0.4; if (camera.fov !== fv || camera.near !== nr) { camera.fov = fv; camera.near = nr; camera.updateProjectionMatrix(); } cine = { foco: rCao.foco, trexAlvo: [jogador.x, jogador.y, jogador.z] }; }
     const rLua = lua.cineAtiva ? lua.atualizarCine(dt) : null;
     if (rLua) { camera.position.copy(rLua.p); camera.lookAt(rLua.a); if (camera.fov !== rLua.fov) { camera.fov = rLua.fov; camera.updateProjectionMatrix(); } cine = { foco: { x: rLua.a.x, z: rLua.a.z }, trexAlvo: [1e5, 0, 1e5] }; }
+    const rHist = modo === 'jogo' ? historia.atualizar(dt) : (historia.foraDoJogo(), null);
+    if (rHist) { if (mira.ativa) sairMira(); camera.position.copy(rHist.p); camera.lookAt(rHist.a); const fv = rHist.fov || 48; if (camera.fov !== fv) { camera.fov = fv; camera.updateProjectionMatrix(); } cine = { foco: { x: rHist.a.x, z: rHist.a.z }, trexAlvo: [1e5, 0, 1e5] }; }
     if (camFixa) { camera.position.copy(camFixa.p); camera.lookAt(camFixa.a); cine = { foco: { x: camFixa.a.x, z: camFixa.a.z }, trexAlvo: [1e5, 0, 1e5] }; }
     let frente = !jogando ? 0 : (teclas.has('KeyW') || teclas.has('ArrowUp') ? 1 : 0) - (teclas.has('KeyS') || teclas.has('ArrowDown') ? 1 : 0) + tFrente;
     let lado = !jogando ? 0 : (teclas.has('KeyD') || teclas.has('ArrowRight') ? 1 : 0) - (teclas.has('KeyA') || teclas.has('ArrowLeft') ? 1 : 0) + tLado;
@@ -4269,7 +4325,7 @@ export async function iniciarJogo() {
           jogador.y = chao; jogador.vy = 0; jogador.noChao = true; jogador.yPico = chao;
         }
       }
-      if (jogador.noChao && !vidaCao.emCena()) {
+      if (jogador.noChao && !vidaCao.emCena() && !historia.controlaPose) {
         if (jogador.rolando > 0) { /* mantém AcrobaciaRolar */ }
         else if (jogador.golpeando > 0) { /* mantém Soco atual */ }
         else if (jogador.agachado) tocarAcao(movendo ? 'AgacharAndar' : 'AgacharParado', 0.16);
@@ -4320,6 +4376,7 @@ export async function iniciarJogo() {
         persAtual.inst.atualizar(dt);
       }
       armas.atualizar(dt, tTotal, persAtual.inst.obj, jogador.rolando <= 0);
+      historia.aposJogador(dt);
 
       const altAlvo = ehCao() ? 0.58 : (jogador.rolando > 0 ? 0.95 : (jogador.agachado ? 1.04 : 1.45));
       jogador.focoAlt += (altAlvo - jogador.focoAlt) * Math.min(1, dt * 10);
@@ -4711,7 +4768,7 @@ export async function iniciarJogo() {
     danoTrex: n => danoTrex(n),
     veiculo: id => veiculos.find(v => v.id === id),
     missao, loja, interiores, npcsIA, escolaFisica: npcsIA?.escolaFisica, escolaMaterias: npcsIA?.escolaMaterias, hospitalPlantao: npcsIA?.hospitalPlantao, danoJogador: n => vida.dano(n), configIA: ConfigIA, audioIA: motorAudioIA, abrirConfigIA, fecharConfigIA,
-    balacam, marte, supMarte, supMarteInfo: () => supMarte.info(), fasesObj: fases, mira: () => ({ ...mira }),
+    balacam, marte, supMarte, supMarteInfo: () => supMarte.info(), historia, historiaInfo: () => historia.info(), fasesObj: fases, mira: () => ({ ...mira }),
     persVisivel: () => !!persAtual?.inst?.obj?.visible,
     persAtualId: () => persAtual?.def?.id || null,
     fases: () => fases.estado(),

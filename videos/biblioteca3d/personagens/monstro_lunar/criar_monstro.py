@@ -7,13 +7,14 @@ na mesma pose: em pé sobre os nós dos dedos, peito alto, braços enormes e per
   2. ESQUELETO de gorila (coluna, pescoço, cabeça, mandíbula, braços, mãos, dedos, pernas, pés, artelhos e 6 ossos de cauda).
      Pesos pela distância até a cápsula de cada osso.
   3. COR por vértice: verde-musgo escuro sob o pelo, peito e barriga de pele verde-oliva, rosto nu, cauda com escamas por baixo.
-     Mapa de normais de escamas gerado aqui (numpy), em projeção de caixa.
+     Textura de fios curtos (numpy) multiplicada pela cor, em projeção de caixa. SEM mapa de normais: em projeção de caixa ele
+     cria manchas poligonais claras e escuras na pele (testado e descartado).
   4. PELO: milhares de cartões com textura de mecha (raiz escura, ponta amarelada) que caem para baixo; nos redemoinhos ficam em pé.
   5. DETALHES RÍGIDOS: chifres anelados, placas dorsais, unhas, presas e dentes, mandíbula com língua, olhos, guelras.
   6. ANIMAÇÕES (animar_monstro.py): Parado, Andar, Correr, Rugir, Atacar, Cansado, Cair, Deitado, Comer, Feliz, Sentado.
 
 Uso: blender -b -P criar_monstro.py -- [--glb monstro_lunar.glb] [--previa pasta] [--blend x.blend]
-                                        [--voxel 0.03] [--tufos 4200] [--alvo 20000] [--sem-anim] [--amostras 32] [--res 756x1344]
+                                        [--voxel 0.03] [--tufos 5200] [--alvo 20000] [--sem-anim] [--amostras 32] [--res 756x1344]
 O GLB sai com esqueleto e animações; olha para +Z (Blender -Y), Y para cima, esquerda do monstro em +X. Altura ~2,6 m (3 m com chifres)."""
 import bpy, bmesh, sys, os, math, random
 import numpy as np

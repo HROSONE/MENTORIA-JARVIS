@@ -131,3 +131,15 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - `manifest.webmanifest` e `sw.js` ficam na raiz (escopo `/`); ícones e capa em `jogo/pwa/`. O app abre em tela cheia, deitado (`orientation: landscape`).
 - `jogo/pwa.js` é script comum no `<head>` (pega o `beforeinstallprompt` antes do jogo carregar) e liga os botões `.btn-instalar` (tela de carregamento e sala). No iPhone o botão mostra o passo a passo (Compartilhar → Adicionar à Tela de Início). `?semsw` desliga o service worker.
 - Service worker: código (HTML/JS) vem da rede primeiro, cache só offline; modelos, imagens, sons e o Three.js do CDN vêm do cache primeiro. **Ao trocar um GLB ou imagem mantendo o nome, suba `VERSAO` em `sw.js`**, senão quem instalou continua com o arquivo velho. MP4 e pedidos com `Range` não passam pelo cache.
+
+### Monstro do lado escuro da Lua e a história do portal (10/12)
+- **Mapa de normais em projeção de caixa** sobre malha de voxel decimada faz **manchas poligonais** claras e escuras na pele (confirmado: as manchas ficam mesmo sem o pelo e somem sem o mapa). `smart_project` com mapa de normais deixou uma "cratera" preta numa ilha degenerada. Ficou só textura de cor.
+- **Máscaras de cor** (pelo, rosto, peito) com as normais **suavizadas**; as do voxel são ruidosas. Ruído de cor de alta frequência na malha decimada também vira mancha poligonal.
+- **Pelo com direção única** forma redemoinhos (bola cabeluda): onde o fluxo fica paralelo à normal, os cartões ficam em pé; senão sobra careca.
+- **Guelras por raio lateral** caíram nos ombros (o raio bate primeiro no deltoide): usar `bvh.find_nearest` a partir de pontos do pescoço.
+- **Clonar uma cena glTF escondida copia `visible = false`**: a arma do pedestal sumia porque foi clonada depois de `arma.visible = false`. Clonar antes de esconder (ou ligar o clone).
+- **Trocar de ambiente esconde tudo o que está na cena**: `ambienteLua(true)` e `ambienteMarteSolo(true)` escondem todo filho visível da cena que não está na lista `manter`. Módulos novos precisam religar a própria raiz depois da troca (a história faz `raiz.visible = true` todo quadro e controla os subgrupos).
+- **`marte.encerrar()` tira a classe `em-cine` do body** (vem de `ambienteLua(false)`): a cena que atravessa uma troca de ambiente precisa repor a classe, senão o HUD de Marte aparece por cima das tarjas.
+- **Luz invisível não conta**: `light.visible = false` tira a luz do cálculo dos shaders (a lanterna do lado escuro só existe lá; na cidade não pesa).
+- Teste da história: `index.html?direto&semmissao&qualidade=leve&portal`, `__jogo.irParaMarte()`, `supMarte.pularDescida()`, `supMarte.pularCutscenePouso()`, depois `__jogo.historia` (`disparar()`, `pularCine()`, `esgotar()`, `info()`); E de verdade com `keyboard.press('KeyE')`.
+

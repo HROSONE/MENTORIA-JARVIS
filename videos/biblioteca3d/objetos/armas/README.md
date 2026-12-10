@@ -17,3 +17,10 @@ Controles: 1 pistola, 2 metralhadora, 3 sniper, G guarda (só depois de pegar a 
 Sniper no jogo: 1 bala no pente; a reserva só aumenta comprando na Loja de Munição (`jogo/loja.js`). Botão direito (ou Z / Mirar) abre a luneta
 (roda = zoom, setas = ajuste fino, Shift segura a respiração) e todo tiro dela vira a **câmera da bala** (`jogo/balacam.js`): câmera lenta seguindo a
 bala por toda a trajetória, com rastro e ondas de choque, corte para o alvo no impacto e resolução maior durante a cena.
+
+## Pistola de portais (ficção científica)
+`criar_pistola_portal.py` → `pistola_portal.glb` (~38 cm, 287 KB), prévia em `previa_pistola_portal.webp`.
+Corpo branco arredondado com placas cinza, câmara de vidro com núcleo de energia ciano, três garras em volta do anel emissor, bobinas de cobre, aletas, cabo emborrachado e tela lateral.
+Peças: `Nucleo`, `Anel`, `Garras`, `Gatilho`. Marcadores: `Boca` e `Apoio`. Mesmos eixos das outras armas (cano para +Z no Three.js, origem no topo do cabo).
+Gerar de novo: `blender -b -P criar_pistola_portal.py -- --glb . [--render pasta]`.
+No jogo ela não entra no sistema de tiro do `armas.js`: é usada pela história do portal (`jogo/historia_portal.js`), presa à mão do personagem.
