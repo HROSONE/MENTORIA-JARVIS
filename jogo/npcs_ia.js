@@ -320,6 +320,16 @@ function criarPlacaNomeSprite(nome, cargo, corHex = '#38bdf8') {
   return sprite;
 }
 
+// Direção de atuação para TODAS as vozes do Gemini Live: personagem vivo, nada de locutor formal.
+export const ATUACAO_VOZ = `COMO ATUAR (muito importante): você é um ator dublando este personagem num jogo, não um assistente.
+- Fique 100% no papel o tempo todo. Nunca diga que é uma IA, nunca soe como atendente, locutor de rádio ou robô.
+- Interprete com a VOZ: deixe a emoção do momento aparecer no ritmo, no volume e na respiração. Nervoso fala rápido e atropela; cansado suspira; bravo sobe o tom; com medo a voz falha; aliviado solta o ar.
+- Fale como gente de verdade do Brasil fala na rua: português coloquial, contrações (tô, tá, pra, cê, né), gírias leves do personagem, frases que às vezes começam de novo ("eu... não, escuta").
+- Use pausas, hesitações e interjeições naturais (ahn, pô, ei, olha, caramba, putz, hã?) quando combinar com o momento, sem exagerar em toda frase.
+- Nada de formalidade: sem "prezado", "certamente", "compreendo sua preocupação", "estou à disposição", nem resumos ou explicações didáticas. Reaja ao que ouviu, como numa conversa.
+- Respostas curtas e vivas, uma ou duas frases na maioria das vezes, a menos que o personagem precise explicar algo.
+- Texto entre colchetes [assim] é informação do jogo: use para ajustar a emoção, mas nunca leia em voz alta. Também não leia emojis nem descreva suas emoções em palavras ("estou com raiva"): mostre na voz.`;
+
 export class GerenciadorNpcsIA {
   constructor(opc) {
     this.scene = opc.scene;
@@ -683,8 +693,8 @@ export class GerenciadorNpcsIA {
   // Instrução de Sistema por NPC (com contexto vivo da Delegacia)
   // ====================================================================================================
   _montarInstrucao(def) {
-    if (def.instrucao) return `${def.instrucao()}\nImportante: responda sempre falando em português do Brasil de modo natural, sem listas em markdown e sem emojis lidos em voz alta.`;
-    let base = `${def.personalidade}\nImportante: responda sempre falando em português do Brasil de modo natural, sem listas em markdown e sem emojis lidos em voz alta.`;
+    if (def.instrucao) return `${def.instrucao()}\n${ATUACAO_VOZ}`;
+    let base = `${def.personalidade}\n${ATUACAO_VOZ}`;
     if (def.local === 'delegacia') {
       const caso = this.obterCasoAtivo();
       const outrosCasos = this.casos.map(c => `- ${c.titulo} [${c.decisao ? 'Plano definido: ' + c.decisao : 'Em aberto'}]`).join('\n');

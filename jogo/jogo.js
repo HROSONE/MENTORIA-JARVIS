@@ -2773,8 +2773,9 @@ export async function iniciarJogo() {
     }
   }
 
-  document.addEventListener('fullscreenchange', () => {
-    const ativo = !!document.fullscreenElement;
+  const aoMudarTelaCheia = () => {
+    const ativo = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    document.body.classList.toggle('tela-cheia', ativo);
     const btnT = $('btn-tela');
     if (btnT) {
       btnT.classList.toggle('ativo', ativo);
@@ -2785,7 +2786,9 @@ export async function iniciarJogo() {
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
     }, 120);
-  });
+  };
+  document.addEventListener('fullscreenchange', aoMudarTelaCheia);
+  document.addEventListener('webkitfullscreenchange', aoMudarTelaCheia);
 
   addEventListener('orientationchange', () => {
     setTimeout(() => {
