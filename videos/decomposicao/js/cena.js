@@ -97,11 +97,11 @@ function camera(t) {
     case 'peito': { const k = suave(u); return olhar(V(lerp(-0.1, -0.3, k) + w, yb + 0.36, Zf(lerp(1.35, 1.2, k))), V(-0.42, yb + 0.03, CX.zc), 32); }
     case 'pele': { const k = suave(u); return olhar(V(lerp(0.15, -0.05, k) + w, yb + 0.42, Zf(lerp(3.6, 3.0, k))), V(-0.03, yb, CX.zc), 32); }
     case 'cabelo': { const k = suave(u); return olhar(V(lerp(0.85, 0.2, k) + w, lerp(yb + 0.18, yb + 0.5, k), Zf(lerp(1.3, 3.4, k))), V(lerp(-0.45, -0.05, k), yb, CX.zc), 32); }
-    case 'ossos': { const k = suave(u); return olhar(V(lerp(0.2, -0.1, k) + w, yb + 0.45, Zf(lerp(3.2, 2.6, k))), V(lerp(-0.05, -0.3, k), yb - 0.02, CX.zc), 32); }
-    case 'dentes': { const k = suave5(faixa(u, 0.45, 0.95)), d = DENTES;
-      const a = V(d.x + 0.16 + w, d.y + 0.13, Zf(0.38)), b = V(-0.25, 0.95, 1.0);
-      const alvoA = V(d.x, d.y, d.z), alvoB = V(-1.85, 0.5, -0.38);
-      return olhar(a.lerp(b, k), alvoA.lerp(alvoB, k), lerp(26, 40, k)); }
+    case 'ossos': { const k = suave(u); return olhar(V(lerp(0.0, -0.45, k) + w, yb + 0.38, Zf(lerp(2.3, 1.7, k))), V(lerp(-0.15, -0.6, k), yb - 0.02, CX.zc), 32); }
+    case 'dentes': { const d = DENTES;
+      if (u < 0.55) { const k = suave(u / 0.55); return olhar(V(d.x + lerp(0.22, 0.14, k) + w, d.y + lerp(0.16, 0.11, k), Zf(lerp(0.48, 0.34, k))), V(d.x, d.y, d.z), lerp(28, 24, k)); }
+      const k = suave((u - 0.55) / 0.45);   // corte seco para a superfície: a lápide, câmera chegando devagar
+      return olhar(V(lerp(-0.55, -0.95, k), lerp(0.85, 0.72, k), lerp(1.6, 1.05, k)), V(-1.85, lerp(0.5, 0.45, k), -0.38), 38); }
   }
 }
 
@@ -122,7 +122,7 @@ function estado(t) {
   if (s > 0.01 || p.id === 'gancho' || p.id === 'terra') o.retro = false;
   o.tampaAfunda = faixa(s, 0.80, 0.92) * 0.9;
   o.eraCx = faixa(s, 0.3, 0.8);
-  if (p.id === 'dentes') o.luzLapide = faixa(t, 55.5, 57);
+  if (p.id === 'dentes') o.luzLapide = t >= 55.75 ? 1 : 0;
   if (['barriga', 'cabeca', 'peito', 'pele', 'cabelo', 'ossos', 'gancho'].includes(p.id)) o.quente = 0.9;
   return o;
 }
@@ -162,6 +162,7 @@ export function efeitos(t) {
   const p = plano(t);
   let flash = 0; if (p.id === 'gancho') flash = faixa(t, 2.55, 2.95) * 0.85; if (p.id === 'grua') flash = 0.85 * (1 - faixa(t, 3.0, 3.45));
   if (t >= 12.6 && t < 13) flash = 0;
+  if (p.id === 'dentes' && t >= 55.75) flash = 0.7 * (1 - faixa(t, 55.75, 56.2));
   return { flash, subs: ['gancho'].includes(p.id) && t > 2.4 ? 6 : p.id === 'cova' || p.id === 'grua' ? 3 : 2 };
 }
 export const pecas = () => ({ M, C });

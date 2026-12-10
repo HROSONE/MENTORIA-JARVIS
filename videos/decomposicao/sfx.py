@@ -15,9 +15,9 @@ DUR = 58.0
 m = Mesa(DUR)
 
 # ---------------------------------------------------------------- 0-3 s: gancho (debaixo da terra, tudo acelerado) e o rebobinar
-m.por('3322', 0.0, -14, ini=8.0, dur=2.7, lp=5000, hp=300, ataque=0.3, soltura=0.3, espaco='sala')
-m.por('0596', 0.2, -12, ini=10.0, dur=2.4, vel=1.3, lp=6000, soltura=0.3, espaco='sala')
-m.por('0740', 0.0, -18, ini=22.0, dur=2.8, lp=800, soltura=0.4)                                   # chuva lá em cima, abafada
+m.por('3322', 0.0, -6, ini=8.0, dur=2.7, lp=5000, hp=300, ataque=0.3, soltura=0.3, espaco='sala')
+m.por('0596', 0.2, -5, ini=10.0, dur=2.4, vel=1.3, lp=6000, soltura=0.3, espaco='sala')
+m.por('0740', 0.0, -10, ini=22.0, dur=2.8, lp=800, soltura=0.4)                                   # chuva lá em cima, abafada
 m.riser('0146', ate=2.95, dur=1.1, db=-10, vel=1.8)
 m.por('1796', 2.65, -14, vel=0.8, espaco='vale')
 
@@ -40,8 +40,8 @@ for i, t in enumerate([13.35, 13.6, 13.82, 14.1, 14.32, 14.7, 15.05, 15.4, 15.9]
     m.por(MADEIRA, t, -14 - i * 1.4, vel=0.8 + 0.05 * (i % 3), lp=2500, espaco='sala', pan=(i % 3 - 1) * 0.2)
 
 # ---------------------------------------------------------------- 17-53 s: debaixo da terra, o tempo passando
-m.por('0740', 17.0, -17, ini=22.0, ate=55.5, lp=750, ataque=0.8, soltura=0.8, laco=True)   # chuva distante lá em cima
-m.por('0146', 17.0, -21, ini=20.0, ate=55.5, lp=380, ataque=1.0, soltura=0.8, laco=True)     # vento sobre a cova, ouvido pela terra
+m.por('0740', 17.0, -13, ini=22.0, ate=55.75, lp=750, ataque=0.8, soltura=0.8, laco=True)   # chuva distante lá em cima
+m.por('0146', 17.0, -18, ini=20.0, ate=55.75, lp=380, ataque=1.0, soltura=0.8, laco=True)     # vento sobre a cova, ouvido pela terra
 m.por('3322', 17.5, -27, ini=3.0, ate=53.0, lp=3000, hp=300, ataque=2.0, soltura=1.0, laco=True)   # brasa contínua, bem baixa
 for t in [19.0, 24.0, 30.5, 33.5, 44.5]:
     m.por('3113', t, -16, lp=420, soltura=1.0)                                            # trovão abafado pela terra
@@ -58,9 +58,9 @@ for i, t in enumerate([52.1, 52.45, 52.7]):                                     
     m.por(PEDRA, t, -20 - 3 * i, vel=2.2, hp=1500, lp=10000, espaco='sala')
 
 # ---------------------------------------------------------------- 53-58 s: só os dentes; a câmera sobe até a lápide
-m.por('1880', 55.2, -24, ini=120.0, ate=58.0, ataque=1.2, soltura=0.3, hp=900)
-m.por('0740', 55.3, -12, ini=130.0, ate=58.0, ataque=1.4, soltura=0.3, espaco='vale', laco=True)
-m.por('0146', 55.5, -24, ini=10.0, ate=58.0, ataque=1.5, soltura=0.3, lp=2500)
-m.por('3115', 56.4, -14, ini=4.0, dur=1.6, lp=2000, soltura=0.4, espaco='vale')
+m.por('1880', 55.75, -24, ini=120.0, ate=58.0, ataque=0.3, soltura=0.3, hp=900)
+m.por('0740', 55.75, -12, ini=130.0, ate=58.0, ataque=0.05, soltura=0.3, espaco='vale', laco=True)
+m.por('0146', 55.75, -24, ini=10.0, ate=58.0, ataque=0.3, soltura=0.3, lp=2500)
+m.por('3115', 55.75, -7, ini=0.0, dur=2.25, lp=2000, soltura=0.4, espaco='vale')
 
 m.finalizar(sys.argv[1] if len(sys.argv) > 1 else 'som.wav')
