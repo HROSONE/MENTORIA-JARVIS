@@ -48,59 +48,105 @@ export function criarFaseLua({ scene, base, padX, padZ, padRy = 0 }) {
     return api;
   }
 
-  // chama do motor: cone com degradê (núcleo branco-azulado → laranja), diamantes de choque e luz
+  // textura macia de "bolota" de fumaça (gerada uma vez no canvas: gradiente + bolhas), usada por fumaça, poeira e brilho
+  function texturaPuff(brilho = false) {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+    if (brilho) {
+      const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.18, 'rgba(255,240,200,0.85)'); r.addColorStop(0.45, 'rgba(255,170,80,0.35)'); r.addColorStop(1, 'rgba(255,120,40,0)');
+      g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+    } else {
+      let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 26; i++) {                                   // bolhas sobrepostas = borda irregular de nuvem
+        const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * 30, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, rr = 18 + rnd() * 20;
+        const r = g.createRadialGradient(x, y, 0, x, y, rr);
+        const v = 200 + Math.floor(rnd() * 55);
+        r.addColorStop(0, `rgba(${v},${v},${v},0.55)`); r.addColorStop(1, `rgba(${v},${v},${v},0)`);
+        g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+      }
+    }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+
+  // chama do motor: pluma larga no bocal que afina até a ponta (núcleo branco → amarelo → laranja), diamantes de choque,
+  // brilho em volta do bocal e luz. Antes era um cone com a ponta no bocal: virava um "lápis" fino.
   function criarChama() {
     const grupo = new THREE.Group();
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: { t: { value: 0 }, k: { value: 0 }, vacuo: { value: 0 } },
+      uniforms: { t: { value: 0 }, k: { value: 0 }, vacuo: { value: 0 }, nucleo: { value: 0 } },
       vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-      fragmentShader: `uniform float t, k, vacuo; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      fragmentShader: `uniform float t, k, vacuo, nucleo; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
         void main(){
           float y = vUv.y;                                   // 1 no bocal, 0 na ponta
-          float borda = pow(abs(dot(vN, vV)), 1.5);
-          float ruido = 0.75 + 0.25 * sin(y * 40.0 - t * 60.0) * sin(vUv.x * 30.0 + t * 20.0);
-          float diam = (1.0 - vacuo) * smoothstep(0.75, 1.0, fract(y * 4.0 - t * 0.0)) * 0.6;   // diamantes de choque (no ar)
-          vec3 cor = mix(vec3(1.0, 0.35, 0.05), vec3(1.0, 0.85, 0.55), smoothstep(0.3, 0.95, y));
-          cor = mix(cor, vec3(0.75, 0.85, 1.0), smoothstep(0.88, 1.0, y) * 0.8);
-          float a = k * borda * ruido * smoothstep(0.0, 0.35, y) * (1.0 + diam);
+          float borda = pow(abs(dot(vN, vV)), 0.8);
+          float ruido = 0.8 + 0.2 * sin(y * 38.0 + t * 55.0 + vUv.x * 12.0) * sin(vUv.x * 25.0 - t * 17.0);
+          float diam = (1.0 - vacuo) * (1.0 - nucleo) * smoothstep(0.55, 1.0, sin(y * 22.0) * 0.5 + 0.5) * smoothstep(0.35, 0.8, y) * 0.55;
+          vec3 cor = mix(vec3(1.0, 0.38, 0.06), vec3(1.0, 0.78, 0.35), smoothstep(0.25, 0.75, y));
+          cor = mix(cor, vec3(1.0, 0.97, 0.9), smoothstep(0.78, 1.0, y) * 0.85 + nucleo * 0.6);
+          float a = k * borda * ruido * smoothstep(0.0, 0.45, y) * (1.0 + diam) * (nucleo > 0.5 ? 1.05 : 0.7);
           gl_FragColor = vec4(cor * a, 1.0); }`,
     });
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.85, 9, 32, 1, true), mat);
-    cone.geometry.translate(0, -4.5, 0); cone.rotation.x = 0; grupo.add(cone);
-    const nucleo = new THREE.Mesh(new THREE.ConeGeometry(0.45, 3.2, 24, 1, true), mat); nucleo.geometry.translate(0, -1.6, 0); grupo.add(nucleo);
-    const luz = new THREE.PointLight(0xffa050, 0, 60, 1.6); luz.position.y = -2; grupo.add(luz);
+    const matNucleo = mat.clone(); matNucleo.uniforms.nucleo.value = 1;
+    // perfil da pluma (LatheGeometry): do bico (y = 0, raio R) até a ponta (y = -L); uv.y = 1 no bico
+    const pluma = (R, L, n = 18) => {
+      const pts = [];
+      for (let i = 0; i <= n; i++) { const s = 1 - i / n; pts.push(new THREE.Vector2(Math.max(0.02, R * (1 + 0.3 * Math.sin(Math.min(s, 0.45) / 0.45 * Math.PI * 0.5)) * Math.pow(1 - s, 0.55)), -L * s)); }
+      return new THREE.LatheGeometry(pts, 28);
+    };
+    const cone = new THREE.Mesh(pluma(1.25, 11), mat); grupo.add(cone);
+    const nucleo = new THREE.Mesh(pluma(0.7, 4.2), matNucleo); grupo.add(nucleo);
+    const brilho = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaPuff(true), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, color: 0xffc080 }));
+    brilho.position.y = -1.2; grupo.add(brilho);
+    const luz = new THREE.PointLight(0xffa050, 0, 80, 1.5); luz.position.y = -2.5; grupo.add(luz);
     grupo.visible = false;
     return {
       grupo,
       definir(k, t, { vacuo = 0, comprimento = 1 } = {}) {
-        grupo.visible = k > 0.01; mat.uniforms.k.value = k; mat.uniforms.t.value = t; mat.uniforms.vacuo.value = vacuo;
-        const f = 1 + 0.06 * Math.sin(t * 47) + 0.04 * Math.sin(t * 31);
-        // no vácuo a pluma abre (sem ar para segurar), na Terra fica comprida e fina
-        cone.scale.set(vacuo ? 1.9 : 1, comprimento * f * (vacuo ? 0.55 : 1), vacuo ? 1.9 : 1);
-        luz.intensity = 260 * k * f;
+        grupo.visible = k > 0.01;
+        for (const m of [mat, matNucleo]) { m.uniforms.k.value = k; m.uniforms.t.value = t; m.uniforms.vacuo.value = vacuo; }
+        const f = 1 + 0.07 * Math.sin(t * 47) + 0.05 * Math.sin(t * 31);
+        // no vácuo a pluma abre (sem ar para segurar), na Terra fica comprida
+        cone.scale.set(vacuo ? 1.8 : 1, comprimento * f * (vacuo ? 0.55 : 1), vacuo ? 1.8 : 1);
+        nucleo.scale.set(1, (0.85 + 0.15 * f) * Math.min(1, comprimento), 1);
+        const b = (vacuo ? 6 : 8) * (0.9 + 0.1 * f); brilho.scale.set(b, b, 1); brilho.material.opacity = Math.min(1, k * 1.1);
+        luz.intensity = 320 * k * f;
       },
     };
   }
 
   // ------------------------------------------------------------------ fumaça/poeira em partículas (balísticas na Lua, sobe e espalha na Terra)
-  function criarParticulas(n, cor, tamBase) {
-    const geo = new THREE.BufferGeometry();
-    const pos = new Float32Array(n * 3), alfa = new Float32Array(n), tam = new Float32Array(n);
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('alfa', new THREE.BufferAttribute(alfa, 1)); geo.setAttribute('tam', new THREE.BufferAttribute(tam, 1));
+  // Quadrados virados para a câmera (uma chamada de desenho só), com tamanho em metros: crescem de verdade.
+  // (Antes eram pontos de no máximo 64 px na tela, e a fumaça da decolagem virava uma faixa achatada.)
+  function criarParticulas(n, cor) {
+    const base = new THREE.PlaneGeometry(1, 1);
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.index = base.index; geo.setAttribute('position', base.attributes.position); geo.setAttribute('uv', base.attributes.uv);
+    const pos = new Float32Array(n * 3), alfa = new Float32Array(n), tam = new Float32Array(n), gira = new Float32Array(n), calor = new Float32Array(n);
+    const atr = (a, k) => { const b = new THREE.InstancedBufferAttribute(a, k); b.setUsage(THREE.DynamicDrawUsage); return b; };
+    geo.setAttribute('centro', atr(pos, 3)); geo.setAttribute('alfa', atr(alfa, 1)); geo.setAttribute('tam', atr(tam, 1)); geo.setAttribute('gira', atr(gira, 1)); geo.setAttribute('calor', atr(calor, 1));
+    geo.instanceCount = n;
     const mat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, uniforms: { cor: { value: new THREE.Color(cor) }, escala: { value: 600 } },
-      vertexShader: 'attribute float alfa; attribute float tam; varying float vA; uniform float escala; void main(){ vA = alfa; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = min(64.0, tam * escala / max(1.2, -mv.z)); gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'uniform vec3 cor; varying float vA; void main(){ vec2 p = gl_PointCoord * 2.0 - 1.0; float d = dot(p,p); if (d > 1.0) discard; gl_FragColor = vec4(cor, vA * (1.0 - d) * (1.0 - d)); }',
+      transparent: true, depthWrite: false, uniforms: { cor: { value: new THREE.Color(cor) }, mapa: { value: texturaPuff(false) } },
+      vertexShader: `attribute vec3 centro; attribute float alfa, tam, gira, calor; varying vec2 vUv; varying float vA, vC; varying float vTopo;
+        void main(){ vUv = uv; vA = alfa; vC = calor; vTopo = position.y + 0.5;
+          if (alfa <= 0.001) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+          float c = cos(gira), s = sin(gira); vec2 q = mat2(c, -s, s, c) * position.xy;
+          vec4 mv = modelViewMatrix * vec4(centro, 1.0); mv.xy += q * tam; gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 cor; uniform sampler2D mapa; varying vec2 vUv; varying float vA, vC, vTopo;
+        void main(){ vec4 m = texture2D(mapa, vUv); float a = m.a * vA; if (a < 0.004) discard;
+          vec3 c = cor * (0.62 + 0.38 * vTopo) * (0.75 + 0.35 * m.r);           // mais claro em cima (luz do céu), sombra embaixo
+          c = mix(c, vec3(1.0, 0.66, 0.34) * 1.35, vC * 0.7);                           // perto da chama: iluminada de laranja
+          gl_FragColor = vec4(c, a); }`,
     });
-    const pts = new THREE.Points(geo, mat); pts.frustumCulled = false;
-    const P = []; for (let i = 0; i < n; i++) P.push({ vivo: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, idade: 0, vida: 1, s: 1, chao: 0, bal: true });
+    const pts = new THREE.Mesh(geo, mat); pts.frustumCulled = false;
+    const P = []; for (let i = 0; i < n; i++) P.push({ vivo: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, idade: 0, vida: 1, s: 1, chao: 0, bal: true, quente: 0, g0: 0, vg: 0 });
     let prox = 0;
     return {
       pts,
-      emitir(x, y, z, vx, vy, vz, vida, s, chao, bal = true) {
+      emitir(x, y, z, vx, vy, vz, vida, s, chao, bal = true, quente = 0) {
         const p = P[prox]; prox = (prox + 1) % n;
-        Object.assign(p, { vivo: true, x, y, z, vx, vy, vz, idade: 0, vida, s, chao, bal });
+        Object.assign(p, { vivo: true, x, y, z, vx, vy, vz, idade: 0, vida, s, chao, bal, quente, g0: Math.random() * 6.283, vg: (Math.random() - 0.5) * 0.6 });
       },
       atualizar(dt, g, alturaEm) {
         for (let i = 0; i < n; i++) {
@@ -112,19 +158,21 @@ export function criarFaseLua({ scene, base, padX, padZ, padRy = 0 }) {
             const c = alturaEm ? alturaEm(p.x, p.z) : p.chao;
             if (p.y < c) { p.y = c; p.vx = p.vy = p.vz = 0; p.idade = Math.max(p.idade, p.vida - 0.25); }
           } else {                                               // ar: a fumaça sobe, freia e cresce
-            const ar = Math.exp(-dt * 1.2); p.vx *= ar; p.vz *= ar; p.vy = p.vy * ar + 1.2 * dt;
-            p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.y = Math.max(p.y, p.chao + 0.3);
+            const ar = Math.exp(-dt * 1.1); p.vx *= ar; p.vz *= ar; p.vy = p.vy * ar + 1.0 * dt;
+            p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.y = Math.max(p.y, p.chao + p.s * 0.35);
           }
           const k = p.idade / p.vida; if (k >= 1) { p.vivo = false; alfa[i] = 0; continue; }
           pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
-          alfa[i] = (p.bal ? 0.55 : 0.5) * Math.min(1, p.idade * 8) * (1 - k); tam[i] = p.s * (p.bal ? 1 : 1 + 3 * k);
+          alfa[i] = (p.bal ? 0.6 : 0.75) * Math.min(1, p.idade * 6) * (1 - k) * (1 - k * 0.3);
+          tam[i] = p.s * (p.bal ? 1 : 1 + 2.6 * Math.sqrt(k));
+          gira[i] = p.g0 + p.vg * p.idade; calor[i] = p.quente * Math.max(0, 1 - p.idade * 1.6);
         }
-        geo.attributes.position.needsUpdate = geo.attributes.alfa.needsUpdate = geo.attributes.tam.needsUpdate = true;
+        for (const nome of ['centro', 'alfa', 'tam', 'gira', 'calor']) geo.attributes[nome].needsUpdate = true;
       },
     };
   }
-  const poeira = criarParticulas(700, 0x8d8a84, 0.25); raiz.add(poeira.pts);            // coordenadas locais da Lua
-  const fumaca = criarParticulas(500, 0xdedad4, 1.2); scene.add(fumaca.pts);              // coordenadas do mundo (Terra)
+  const poeira = criarParticulas(700, 0x8d8a84); raiz.add(poeira.pts);            // coordenadas locais da Lua
+  const fumaca = criarParticulas(900, 0xe4e0d8); scene.add(fumaca.pts);              // coordenadas do mundo (Terra)
 
   // ------------------------------------------------------------------ pegadas (a bota marca o regolito; não há vento para apagar)
   const NPEG = 500;
@@ -411,10 +459,16 @@ export function criarFaseLua({ scene, base, padX, padZ, padRy = 0 }) {
       if (ida) { const n = 3 - Math.floor(t - 0.6); contagem.textContent = n > 0 ? String(n) : 'DECOLAR!'; contagem.style.opacity = t > 0.6 && t < 4.6 ? 1 : 0; }
       legenda.textContent = ida ? 'HRYZ-1 · DESTINO: LUA' : 'HRYZ-1 · VOLTANDO PARA A TERRA'; legenda.style.opacity = t > 0.3 && t < 4 ? 1 : 0;
       // fumaça/poeira saindo da base
-      if (k > 0.1 && sobe < 6) for (let i = 0; i < (ida ? 6 : 4); i++) {
-        const a = Math.random() * Math.PI * 2, v = 6 + Math.random() * 8;
-        if (ida) fumaca.emitir(baseO.x + Math.cos(a) * 3, 0.8, baseO.z + Math.sin(a) * 3, Math.cos(a) * v, 0.5 + Math.random(), Math.sin(a) * v, 3.5 + Math.random() * 2, 2.2 + Math.random() * 2, 0.6, false);
+      if (k > 0.1 && sobe < 6) for (let i = 0; i < (ida ? 5 : 4); i++) {
+        const a = Math.random() * Math.PI * 2, v = 7 + Math.random() * 9;
+        // na Terra: nuvem de vapor que rola para os lados e sobe, quente (laranja) perto da chama
+        if (ida) fumaca.emitir(baseO.x + Math.cos(a) * 2.5, 1.2, baseO.z + Math.sin(a) * 2.5, Math.cos(a) * v, 0.8 + Math.random() * 1.5, Math.sin(a) * v, 4 + Math.random() * 2.5, 3 + Math.random() * 2.5, 0.6, false, 0.8);
         else poeira.emitir(Math.cos(a) * 3, baseO.y + 0.1, Math.sin(a) * 3, Math.cos(a) * v, 0.5 + Math.random() * 2, Math.sin(a) * v, 2.5, 0.15 + Math.random() * 0.2, 0);
+      }
+      // rastro de fumaça atrás do foguete enquanto sobe (só no ar da Terra)
+      if (ida && k > 0.5 && sobe > 0.2) for (let i = 0; i < 3; i++) {
+        const yb = origem.obj.position.y - 2 - Math.random() * 6;
+        fumaca.emitir(baseO.x + (Math.random() - 0.5) * 1.5, yb, baseO.z + (Math.random() - 0.5) * 1.5, (Math.random() - 0.5) * 2, -3 - Math.random() * 3, (Math.random() - 0.5) * 2, 3.5 + Math.random() * 2, 2.2 + Math.random() * 1.5, 0.6, false, 0.15);
       }
       // câmera: de baixo, de longe, inclinando para acompanhar a subida
       const ry = ida ? padRy : 0;
@@ -435,7 +489,7 @@ export function criarFaseLua({ scene, base, padX, padZ, padRy = 0 }) {
     if (alt < 18 && queima > 0.2) for (let i = 0; i < 7; i++) {                  // o jato levanta o chão em leque
       const a = Math.random() * Math.PI * 2, v = 8 + Math.random() * 10;
       if (noVacuoC) poeira.emitir(Math.cos(a) * 2.5, baseC.y + 0.1, Math.sin(a) * 2.5, Math.cos(a) * v, 0.3 + Math.random() * 1.5, Math.sin(a) * v, 2.2, 0.18 + Math.random() * 0.25, 0);
-      else fumaca.emitir(baseC.x + Math.cos(a) * 3, 0.8, baseC.z + Math.sin(a) * 3, Math.cos(a) * v * 0.6, 0.5, Math.sin(a) * v * 0.6, 3, 2 + Math.random() * 2, 0.6, false);
+      else fumaca.emitir(baseC.x + Math.cos(a) * 3, 1.2, baseC.z + Math.sin(a) * 3, Math.cos(a) * v * 0.6, 0.6, Math.sin(a) * v * 0.6, 3.5, 2.5 + Math.random() * 2, 0.6, false, 0.6);
     }
     chegada.escotilha(suave((t - 15.4) / 1.0));
     fundo.style.opacity = 1 - suave((t - 9.6) / 0.9);
