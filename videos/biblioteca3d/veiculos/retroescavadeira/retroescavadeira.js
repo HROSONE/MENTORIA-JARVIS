@@ -24,7 +24,7 @@ export function criar(opc = {}) {
   add(K.caixa(W - 0.2, 0.30, 2.0, mats.pintura, 0.05, [0, 1.15, -0.95]));                                                 // base da cabine
   const cab = add(C.cabine(1.75, 1.85, 1.65, mats, {})); cab.position.set(0, 1.30, -0.95);
   const giro = C.giroflex([0.55, 3.05, -0.4], mats); add(giro.grupo);
-  add(C.adesivoLados('HRYZ', 'OBRAS · 416', 1.0, 0.30, 0.53, 1.45, 1.45));
+  add(C.adesivoLados(...(opc.adesivo ?? ['HRYZ', 'OBRAS · 416']), 1.0, 0.30, 0.53, 1.45, 1.45));
   // ---------------- pá carregadeira dianteira: braços que giram nos pinos da frente da cabine
   const pa = add(new THREE.Group()); pa.position.set(0, 2.05, 0.15);
   const PONTA = new THREE.Vector3(0, -1.55, 2.85);                                                                         // pino da caçamba (pá no chão)

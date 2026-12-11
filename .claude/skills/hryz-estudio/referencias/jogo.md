@@ -63,6 +63,7 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 
 ## Fase da Lua e foguete (27/11)
 - `jogo/lua.js` (`criarFaseLua`). A Lua fica na mesma cena, longe (`ORIGEM` = 30 km): com o jogador lá, a cidade sai do alcance da câmera. `lua.ativa` troca o chão (`alturaChao`), as colisões (`resolverColisoes` → `lua.colidir`: rochas grandes, foguete, borda) e o ambiente (`ambienteLua`: céu preto, sem névoa, sem env map, sol branco a ~23°, `camera.far` = 9000, sem minimapa).
+- `jogo/historia_portal.js` (`HistoriaPortal`): história do Astronauta depois de Marte. Libera com Marte 100% terraformado (ou `?portal`): portão antigo com farol roxo perto do pouso → [E] pega a arma de portais → [F]/🌀 abre um buraco de minhoca (a arma cai na areia) → lado escuro da Lua (mesmo terreno lunar, 300 m da base, sem Sol, névoa preta, sem a Terra no céu, lanterna) → fuga do monstro faminto (a fome o derruba em ~45 s; o golpe tira vida mas nunca desmaia) → [E] banana → amigo, entrega a arma dele → [F] portal estável → volta a Marte e o monstro segue o jogador. 6 cenas com tarjas, legenda e Pular (Enter/Esc/Espaço). Ganchos no `jogo.js`: `interacaoAtual`, teclas, câmera da cena (`historia.atualizar`), `historia.aposJogador` e `controlaPose` (o jogo não troca a animação do personagem durante a cena). Sair no meio volta a arma para o pedestal.
 - Plataforma na cidade em (590, 520), ao lado do aeroporto (ponto "🚀 Base de Lançamento"). `[E]` perto do pé da escada: `viajar('lua'|'terra')` veste o astronauta, esconde o jogador e roda a cena (`lua.atualizarCine`: contagem, decolagem com fumaça, pernas dobrando, tela preta, pouso com poeira, escotilha abre). A sala tem o local "🌙 Lua" (`irParaLua`, sem a viagem).
 - Gravidade na Lua `G_LUA` = 2,9 (1/6 dos 17,5 do jogo), pulo 4,7 m/s (~3,8 m, ~3 s no ar); a queda conta a energia (altura × g/17,5). Pegadas (InstancedMesh de 500) e poeira balística (sem ar: arco e cai, não faz nuvem).
 - Teste: `__jogo.irParaLua()`, `__jogo.viajar('lua')`, `__jogo.lua()`; o terreno (8,8 MB) só baixa na primeira viagem; o foguete (1,7 MB) baixa 1,5 s depois do início.
@@ -124,3 +125,10 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 - **Bug:** o E/"Entrar" durante a descida entrava na viatura que tinha ficado na cidade, e o aviso velho ficava na tela. Agora `entrarOuSairVeiculo` ignora durante cenas.
 - **Lua:** `fecharMarteParaLua()` fecha a missão espacial, a superfície e o vídeo antes de embarcar e garante o astronauta.
   - O guerreiro pré-carregado só fica escondido durante o pouso em Marte. Antes ele podia ficar invisível fora dele.
+
+## Soldado HRYZ em Marte (11/12)
+- O `guerreiro_marte` do jogo agora usa `videos/biblioteca3d/personagens/hryz_trooper/hryz_trooper_jogo.glb` (modelo do dono feito no Antigravity a partir da folha de referência).
+- O original tem 506 mil triângulos (19,6 MB): `otimizar_jogo.py` simplifica por peça e junta numa malha só → 88 mil triângulos, 4,9 MB, 17 materiais.
+- O esqueleto é `game_engine` de 53 ossos, então `instalarAnimacoesUniversal` funciona sem adaptação (andar, correr, pular, rolar e mirar testados).
+- Lição: modelar armadura "idêntica à arte" por script (placas cortadas do corpo) não chegou ao nível pedido, e o Hunyuan3D com uma vista só deformou as placas. O que funcionou foi um modelo hard-surface completo, só otimizado aqui.
+- **Arma em traje volumoso:** a arma aponta para onde a câmera olha (`armas.js`), então foto com câmera de frente põe as mãos nas costas. Para fotos de teste use `__jogo.armaMira([x,y,z])` (null desliga). O Soldado HRYZ tem `armaFrente: 0.2` na def: afasta o fuzil do peitoral, senão a mão direita e a coronha somem dentro da armadura.

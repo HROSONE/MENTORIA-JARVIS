@@ -22,7 +22,7 @@ const Q = new URLSearchParams(location.search);
 const REGRA_SAIDA = `
 
 FORMATO DA RESPOSTA (obrigatório): um JSON com dois campos.
-- "fala": o que você diz em voz alta, em português do Brasil. Uma ou duas frases curtas. Sem emojis, sem aspas, sem rubricas.
+- "fala": o que você diz em voz alta, em português do Brasil. Uma ou duas frases curtas. Sem emojis, sem aspas, sem rubricas, sem palavrões nem xingamentos (use "pô", "droga", "caramba"), e sem anunciar o que sente.
 - "tom": como a frase deve SOAR, escrito em INGLÊS, em até 10 palavras, como direção de voz (exemplos: "whispering, voice breaking", "shouting in anger, raspy voice", "slow, exhausted, out of breath", "wary, swallowing between words"). Varie conforme o que você sente e o que está dizendo. Nunca escreva o tom dentro da "fala".`;
 
 export class VozAvancada {
