@@ -65,7 +65,7 @@ const PERSONAGENS_DEF = [
   { id: 'jovem_a',     nome: 'Jovem A',       tipo: 'elenco',   url: `${BASE_BIB}/personagens/elenco/jovem_a.glb` },
   { id: 'bombeiro',    nome: 'Bombeiro',      tipo: 'elenco',   url: `${BASE_BIB}/personagens/elenco/bombeiro.glb` },
   { id: 'astronauta',  nome: 'Astronauta',    tipo: 'elenco',   url: `${BASE_BIB}/personagens/elenco/astronauta_viseira.glb` },
-  { id: 'guerreiro_marte', nome: 'Soldado HRYZ', tipo: 'realista', url: `${BASE_BIB}/personagens/hryz_trooper/hryz_trooper_jogo.glb`, velMult: 1.22, puloVy: 6.8, ocultoNaSala: true },
+  { id: 'guerreiro_marte', nome: 'Soldado HRYZ', tipo: 'realista', url: `${BASE_BIB}/personagens/hryz_trooper/hryz_trooper_jogo.glb`, armaFrente: 0.2, velMult: 1.22, puloVy: 6.8, ocultoNaSala: true },
   { id: 'operador',    nome: 'Operador',      tipo: 'elenco',   url: `${BASE_BIB}/personagens/elenco/operador.glb` },
   { id: 'corredor',    nome: 'Corredor',      tipo: 'corredor', url: `${BASE_BIB}/personagens/corredor/corredor-colorido.glb` },
   { id: 'silhueta',    nome: 'Silhueta Hryz', tipo: 'silhueta', url: `${BASE_BIB}/personagens/corredor/corredor.glb` },
@@ -4375,6 +4375,7 @@ export async function iniciarJogo() {
         persAtual.inst.obj.rotation.y = jogador.ry;
         persAtual.inst.atualizar(dt);
       }
+      persAtual.inst.obj.userData.armaFrente = persAtual.def.armaFrente || 0;
       armas.atualizar(dt, tTotal, persAtual.inst.obj, jogador.rolando <= 0);
       historia.aposJogador(dt);
 
@@ -4775,6 +4776,7 @@ export async function iniciarJogo() {
     qualidadeAtual: () => qualAtual.id,
     irParaPos: (x, z, ry = 0, terraco = false) => irPara({ x, z, ry }, terraco === 'manter' ? jogador.plataforma : terraco ? TORRE.terraco : null),
     mirar: (yaw, pitch, fov) => { if (!mira.ativa) entrarMira(true); mira.yaw = yaw; mira.pitch = pitch; if (fov) mira.fov = fov; },
+    armaMira: (p) => { armas.miraFixa = p ? new THREE.Vector3(...p) : null; },
     camFixa: (p, a) => { camFixa = p ? { p: new THREE.Vector3(...p), a: new THREE.Vector3(...a) } : null; },
     pose: () => ({
       jogador: { x: jogador.x, y: jogador.y, z: jogador.z, ry: jogador.ry, acao: persAcao, agachado: jogador.agachado, rolando: jogador.rolando, golpeando: jogador.golpeando, sprintTravado: jogador.sprintTravado, velCiberKmh: Math.round((jogador.velCiber || 0) * 3.6), machQuebrado: !!jogador.machQuebrado },

@@ -138,7 +138,7 @@ export class Armas {
     const MAPA_OSSO = { Peito: 'spine_03', BracoD: 'upperarm_r', AntebracoD: 'lowerarm_r', MaoD: 'hand_r', BracoE: 'upperarm_l', AntebracoE: 'lowerarm_l', MaoE: 'hand_l' };
     const osso = n => pers.getObjectByName(n) || (MAPA_OSSO[n] && pers.getObjectByName(MAPA_OSSO[n]));
     // ponto de mira: o que está no centro da tela, a 40 m
-    this.camera.getWorldDirection(_v); const mira = this.camera.getWorldPosition(V()).addScaledVector(_v, 40);
+    this.camera.getWorldDirection(_v); const mira = this.miraFixa ? this.miraFixa.clone() : this.camera.getWorldPosition(V()).addScaledVector(_v, 40);   // miraFixa: só para fotos de teste
     // corpo: o peito e os ombros
     pers.updateWorldMatrix(true, true);
     const peito = osso('Peito'), ombroD = osso('BracoD'), ombroE = osso('BracoE');
@@ -150,6 +150,9 @@ export class Armas {
     if (this.atual === 'pistola') cabo = OD.clone().lerp(OE, 0.45).addScaledVector(frente, 0.50).addScaledVector(cima, -0.02);
     else if (this.atual === 'sniper') cabo = OD.clone().addScaledVector(frente, 0.16).addScaledVector(cima, -0.10).addScaledVector(direita, -0.07);
     else cabo = OD.clone().addScaledVector(frente, 0.22).addScaledVector(cima, -0.13).addScaledVector(direita, -0.05);
+    // trajes volumosos (Soldado HRYZ): afasta a arma do peitoral para mãos e arma não sumirem dentro da armadura
+    const afastar = pers.userData.armaFrente || 0;
+    if (afastar) cabo.addScaledVector(frente, afastar).addScaledVector(direita, -afastar * 0.25);
     const dirCano = mira.clone().sub(cabo).normalize();
     // recuo: a arma sobe e vem para trás, volta com mola
     const k = this.recuo;

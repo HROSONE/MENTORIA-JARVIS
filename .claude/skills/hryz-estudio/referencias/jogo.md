@@ -131,3 +131,4 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 - O original tem 506 mil triângulos (19,6 MB): `otimizar_jogo.py` simplifica por peça e junta numa malha só → 88 mil triângulos, 4,9 MB, 17 materiais.
 - O esqueleto é `game_engine` de 53 ossos, então `instalarAnimacoesUniversal` funciona sem adaptação (andar, correr, pular, rolar e mirar testados).
 - Lição: modelar armadura "idêntica à arte" por script (placas cortadas do corpo) não chegou ao nível pedido, e o Hunyuan3D com uma vista só deformou as placas. O que funcionou foi um modelo hard-surface completo, só otimizado aqui.
+- **Arma em traje volumoso:** a arma aponta para onde a câmera olha (`armas.js`), então foto com câmera de frente põe as mãos nas costas. Para fotos de teste use `__jogo.armaMira([x,y,z])` (null desliga). O Soldado HRYZ tem `armaFrente: 0.2` na def: afasta o fuzil do peitoral, senão a mão direita e a coronha somem dentro da armadura.
