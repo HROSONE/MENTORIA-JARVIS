@@ -65,7 +65,7 @@ const PERSONAGENS_DEF = [
   { id: 'jovem_a',     nome: 'Jovem A',       tipo: 'elenco',   url: `${BASE_BIB}/personagens/elenco/jovem_a.glb` },
   { id: 'bombeiro',    nome: 'Bombeiro',      tipo: 'elenco',   url: `${BASE_BIB}/personagens/elenco/bombeiro.glb` },
   { id: 'astronauta',  nome: 'Astronauta',    tipo: 'elenco',   url: `${BASE_BIB}/personagens/elenco/astronauta_viseira.glb` },
-  { id: 'guerreiro_marte', nome: 'Guerreiro de Marte', tipo: 'realista', url: `${BASE_BIB}/personagens/guerreiro_marte/guerreiro_marte_jogo.glb`, velMult: 1.22, puloVy: 6.8, ocultoNaSala: true },
+  { id: 'guerreiro_marte', nome: 'Soldado HRYZ', tipo: 'realista', url: `${BASE_BIB}/personagens/hryz_trooper/hryz_trooper_jogo.glb`, velMult: 1.22, puloVy: 6.8, ocultoNaSala: true },
   { id: 'operador',    nome: 'Operador',      tipo: 'elenco',   url: `${BASE_BIB}/personagens/elenco/operador.glb` },
   { id: 'corredor',    nome: 'Corredor',      tipo: 'corredor', url: `${BASE_BIB}/personagens/corredor/corredor-colorido.glb` },
   { id: 'silhueta',    nome: 'Silhueta Hryz', tipo: 'silhueta', url: `${BASE_BIB}/personagens/corredor/corredor.glb` },

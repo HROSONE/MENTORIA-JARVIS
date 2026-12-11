@@ -22,3 +22,11 @@ blender -b -P criar_personagem_hryz.py -- --samples 36
 
 - **Corpo e cabeça (23 ossos):** `Root`, `pelvis`, `spine_01`, `spine_02`, `spine_03`, `neck_01`, `head`, `clavicle_l/r`, `upperarm_l/r`, `lowerarm_l/r`, `hand_l/r`, `thigh_l/r`, `calf_l/r`, `foot_l/r`, `ball_l/r`.
 - **10 dedos articulados (30 ossos):** `thumb_01..03_l/r`, `index_01..03_l/r`, `middle_01..03_l/r`, `ring_01..03_l/r`, `pinky_01..03_l/r` (com luvas de 5 dedos separados, placa dorsal curva e 4 protetores de juntas `knuckles` acompanhando cada dedo).
+
+## Versão do jogo (`hryz_trooper_jogo.glb`)
+
+É o **Soldado HRYZ** do jogo Hryz City (personagem `guerreiro_marte` em `jogo/jogo.js`, que o astronauta veste ao pousar em Marte).
+- Gerada por `otimizar_jogo.py` (Blender): simplifica cada malha com taxa por peça (capacete 20%, luvas 40%, mochila 45%, cinto 32%, resto 11–15%) e junta tudo numa malha só.
+- **88 mil triângulos e 4,9 MB** (o original tem 506 mil e 19,6 MB); 17 materiais, então 17 chamadas de desenho.
+- Mantém o esqueleto de 53 ossos: as animações universais do jogo (`animacoes/universal.js`) funcionam direto. Testado no jogo: parado, andar, trotar, correr, pular, rolar e mirar com o fuzil de plasma.
+- Ao trocar o `hryz_trooper.glb`, rode de novo: `blender -b -P otimizar_jogo.py`. Se mantiver o mesmo nome do arquivo do jogo, suba a `VERSAO` em `sw.js` para quem instalou o app receber o modelo novo.

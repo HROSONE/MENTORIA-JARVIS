@@ -125,3 +125,9 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 - **Bug:** o E/"Entrar" durante a descida entrava na viatura que tinha ficado na cidade, e o aviso velho ficava na tela. Agora `entrarOuSairVeiculo` ignora durante cenas.
 - **Lua:** `fecharMarteParaLua()` fecha a missão espacial, a superfície e o vídeo antes de embarcar e garante o astronauta.
   - O guerreiro pré-carregado só fica escondido durante o pouso em Marte. Antes ele podia ficar invisível fora dele.
+
+## Soldado HRYZ em Marte (11/12)
+- O `guerreiro_marte` do jogo agora usa `videos/biblioteca3d/personagens/hryz_trooper/hryz_trooper_jogo.glb` (modelo do dono feito no Antigravity a partir da folha de referência).
+- O original tem 506 mil triângulos (19,6 MB): `otimizar_jogo.py` simplifica por peça e junta numa malha só → 88 mil triângulos, 4,9 MB, 17 materiais.
+- O esqueleto é `game_engine` de 53 ossos, então `instalarAnimacoesUniversal` funciona sem adaptação (andar, correr, pular, rolar e mirar testados).
+- Lição: modelar armadura "idêntica à arte" por script (placas cortadas do corpo) não chegou ao nível pedido, e o Hunyuan3D com uma vista só deformou as placas. O que funcionou foi um modelo hard-surface completo, só otimizado aqui.
