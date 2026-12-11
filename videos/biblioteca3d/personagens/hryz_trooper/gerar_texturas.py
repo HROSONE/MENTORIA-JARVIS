@@ -187,47 +187,51 @@ def make_hryz_back_decal():
 
 
 def make_shoulder_pauldron_tex():
-    """Textura completa da ombreira (lado de fora): branco gasto + faixa azul vertical central + emblema circular + HRYZ."""
+    """Textura completa da ombreira (lado de fora): branco gasto + faixa azul vertical central + friso azul na borda + emblema circular + HRYZ."""
     W, H = 1024, 1024
-    img = Image.new('RGBA', (W, H), (212, 217, 222, 255))
+    img = Image.new('RGBA', (W, H), (214, 219, 224, 255))
     d = ImageDraw.Draw(img)
 
-    # Central vertical cobalt blue stripe (only centered on outer face, like SIDE view!)
+    # Central vertical cobalt blue stripe (centered on outer face, like SIDE view!)
     bx0, bx1 = int(W * 0.36), int(W * 0.64)
-    d.rectangle((bx0, int(H * 0.04), bx1, int(H * 0.96)), fill=(44, 96, 182, 255))
+    d.rectangle((bx0, 0, bx1, H), fill=(42, 94, 180, 255))
+    # Subtle cobalt blue trim along lower-front & lower-back outer corners (visible in FRONT/BACK views!)
+    d.polygon([(0, 0), (int(W * 0.08), 0), (int(W * 0.05), H), (0, H)], fill=(42, 94, 180, 255))
+    d.polygon([(int(W * 0.92), 0), (W, 0), (W, H), (int(W * 0.95), H)], fill=(42, 94, 180, 255))
+
     # Subtle dark panel outline around the central blue stripe
-    d.line((bx0, 0, bx0, H), fill=(48, 56, 68, 175), width=4)
-    d.line((bx1, 0, bx1, H), fill=(48, 56, 68, 175), width=4)
-    # Subtle lower rim dark crease
-    d.rectangle((0, int(H * 0.90), W, int(H * 0.93)), fill=(52, 58, 66, 165))
+    d.line((bx0, 0, bx0, H), fill=(44, 52, 64, 185), width=5)
+    d.line((bx1, 0, bx1, H), fill=(44, 52, 64, 185), width=5)
+    # Subtle lower rim dark panel line
+    d.rectangle((0, int(H * 0.89), W, int(H * 0.915)), fill=(48, 54, 62, 175))
 
     # Circular HRYZ emblem in the middle-upper section of the blue stripe
-    cx, cy = W // 2, int(H * 0.37)
-    r_out = int(W * 0.13)
-    d.ellipse((cx - r_out, cy - r_out, cx + r_out, cy + r_out), fill=(66, 134, 214, 255), outline=(235, 240, 245, 255), width=13)
+    cx, cy = W // 2, int(H * 0.40)
+    r_out = int(W * 0.125)
+    d.ellipse((cx - r_out, cy - r_out, cx + r_out, cy + r_out), fill=(64, 132, 214, 255), outline=(238, 242, 247, 255), width=13)
     # Stylized Y/shield icon inside the circle (matches side reference)
     poly = [
-        (cx - 56, cy - 32),
-        (cx + 56, cy - 32),
-        (cx + 16, cy + 12),
-        (cx + 13, cy + 62),
-        (cx - 13, cy + 62),
-        (cx - 16, cy + 12),
+        (cx - 54, cy - 30),
+        (cx + 54, cy - 30),
+        (cx + 15, cy + 12),
+        (cx + 12, cy + 58),
+        (cx - 12, cy + 58),
+        (cx - 15, cy + 12),
     ]
-    d.polygon(poly, fill=(242, 245, 248, 255))
+    d.polygon(poly, fill=(242, 246, 250, 255))
 
     # Crisp HRYZ text band interrupting the blue stripe directly below emblem
-    d.rectangle((int(W * 0.25), int(H * 0.54), int(W * 0.75), int(H * 0.69)), fill=(214, 219, 224, 255))
-    font = find_font(112, bold=True)
+    d.rectangle((int(W * 0.27), int(H * 0.56), int(W * 0.73), int(H * 0.70)), fill=(216, 221, 226, 255))
+    font = find_font(106, bold=True)
     text = 'HRYZ'
     bbox = d.textbbox((0, 0), text, font=font)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    d.text((cx - tw // 2 - bbox[0], int(H * 0.615) - th // 2 - bbox[1]), text, font=font, fill=(40, 88, 170, 255))
+    d.text((cx - tw // 2 - bbox[0], int(H * 0.63) - th // 2 - bbox[1]), text, font=font, fill=(38, 86, 168, 255))
 
     # Small battle impact scuff mark on front-upper white quadrant (like reference FRONT view!)
-    d.ellipse((int(W * 0.74), int(H * 0.44), int(W * 0.79), int(H * 0.49)), fill=(44, 48, 54, 230))
-    d.ellipse((int(W * 0.21), int(H * 0.44), int(W * 0.26), int(H * 0.49)), fill=(44, 48, 54, 230))
-    img = add_weathering_scuffs(img, seed=606, strength=1.15, scratches=140, smudges=30, dark_nicks=22)
+    d.ellipse((int(W * 0.75), int(H * 0.43), int(W * 0.80), int(H * 0.48)), fill=(42, 46, 52, 235))
+    d.ellipse((int(W * 0.20), int(H * 0.43), int(W * 0.25), int(H * 0.48)), fill=(42, 46, 52, 235))
+    img = add_weathering_scuffs(img, seed=606, strength=1.2, scratches=150, smudges=32, dark_nicks=24)
     img.convert('RGB').save(os.path.join(OUT, 'pauldron_side_hryz.png'))
 
 

@@ -1,24 +1,24 @@
 # Soldado Tático HRYZ (`hryz_trooper`)
 
-Personagem 3D hard-surface modelado no **Blender 4.0.2** com materiais PBR, decalques `HRYZ` e rig humanoide completo (22 ossos no padrão UE/Three.js).
+Personagem 3D tático sci-fi modelado e esculpido no **Blender 4.0.2** com placas orgânicas abauladas (SubD + compound curvature), traje base muscular com dobras reais de tecido balístico, materiais PBR, decalques `HRYZ` e **esqueleto completo `game_engine` de 53 ossos** (incluindo os **30 ossos de falange dos 10 dedos articulados**, 100% compatível com `biblioteca3d/animacoes/universal.js`).
 
 ## Arquivos
 
-- `hryz_trooper.blend` — Cena completa no Blender com todas as texturas empacotadas, materiais PBR (cerâmica branca desgastada, azul cobalto, viseira metálica safira-ciano, emissores ciano, tecido ripstop charcoal, lona marrom-oliva e metais gunmetal/aço) e `Armature` (`HryzTrooperRig`).
-- `hryz_trooper.glb` — Modelo exportado em glTF 2.0 binário (~3,5 MB) com skinning e materiais PBR pronto para Three.js / WebGL / engines 3D.
-- `criar_personagem_hryz.py` — Script Blender reproduzível que reconstrói toda a malha, aplica o rig, exporta `.blend`/`.glb` e gera os renders de estúdio.
+- `hryz_trooper.blend` — Cena completa no Blender com todas as texturas empacotadas, 9 malhas semânticas limpas (`Undersuit_Body`, `Gloves_Articulated`, `Helmet_HRYZ`, `Torso_Armor`, `Backpack_Jetpack`, `Belt_And_Pouches`, `Arms_Armor`, `Legs_And_Boots`, `Decals_HRYZ`) e `Armature` (`HryzTrooperRig`, 53 ossos).
+- `hryz_trooper.glb` — Modelo exportado em glTF 2.0 binário (~19,6 MB) com skinning de 53 ossos (30 falanges dos dedos), 9 malhas validadas sem avisos e materiais PBR pronto para Three.js / WebGL / engines 3D.
+- `criar_personagem_hryz.py` — Script Blender reproduzível que recalibra a base anatômica (`realistas/maratonista.glb`), esculpe o traje muscular com dobras, molda as placas curvas em SubD, cria as luvas articuladas de 5 dedos, exporta `.blend`/`.glb` e gera os renders de estúdio Cycles (incluindo o close de flexão dos dedos).
 - `gerar_texturas.py` — Gerador das 12 texturas PBR e decalques (`tex/`).
-- `tex/` — Texturas de albedo, roughness, bump e decalques (`HRYZ` peitoral, costas e ombreiras com emblema circular).
-- `previas/` — Renders finais (`turnaround_3views.png`, `hero_3q.png`, `detalhes_close.png`).
+- `tex/` — Texturas de albedo, roughness, bump e decalques (`HRYZ` peitoral, costas e ombreiras com emblema circular Y + bordas azuis).
+- `previas/` — Renders finais (`turnaround_3views.png`, `hero_3q.png`, `detalhes_close.png`, `close_hand_flex.png`).
 
 ## Como regenerar no Blender
 
 ```bash
 python3 gerar_texturas.py
-blender -b -P criar_personagem_hryz.py -- --samples 40
+blender -b -P criar_personagem_hryz.py -- --samples 36
 ```
 
-## Esqueleto (`HryzTrooperRig`)
+## Esqueleto (`HryzTrooperRig` — 53 ossos `game_engine`)
 
-22 ossos no padrão humanoide UE/Three.js:
-`pelvis`, `spine_01`, `spine_02`, `spine_03`, `neck_01`, `head`, `clavicle_l/r`, `upperarm_l/r`, `lowerarm_l/r`, `hand_l/r`, `thigh_l/r`, `calf_l/r`, `foot_l/r`, `ball_l/r`.
+- **Corpo e cabeça (23 ossos):** `Root`, `pelvis`, `spine_01`, `spine_02`, `spine_03`, `neck_01`, `head`, `clavicle_l/r`, `upperarm_l/r`, `lowerarm_l/r`, `hand_l/r`, `thigh_l/r`, `calf_l/r`, `foot_l/r`, `ball_l/r`.
+- **10 dedos articulados (30 ossos):** `thumb_01..03_l/r`, `index_01..03_l/r`, `middle_01..03_l/r`, `ring_01..03_l/r`, `pinky_01..03_l/r` (com luvas de 5 dedos separados, placa dorsal curva e 4 protetores de juntas `knuckles` acompanhando cada dedo).
