@@ -82,7 +82,7 @@ export function criarLab1900() {
   chamine.renderOrder = 5; lamp.add(chamine);
   const chama = new THREE.Mesh(new THREE.SphereGeometry(0.012, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd38a, toneMapped: false })); chama.scale.set(0.8, 2.0, 0.8); chama.position.y = 0.215; lamp.add(chama);
   const halo = brilho('255,190,110', 0.5, 0.9); halo.position.y = 0.22; lamp.add(halo);
-  const luz = new THREE.PointLight(0xffb070, 3.0, 4, 1.4); luz.position.set(0, 0.25, 0.02); luz.castShadow = true; luz.shadow.mapSize.set(1024, 1024); luz.shadow.bias = -0.002; luz.shadow.radius = 4; lamp.add(luz);
+  const luz = new THREE.PointLight(0xffb070, 9.0, 6, 1.2); luz.position.set(0, 0.25, 0.02); luz.castShadow = true; luz.shadow.mapSize.set(1024, 1024); luz.shadow.bias = -0.002; luz.shadow.radius = 4; lamp.add(luz);
   // relógio de bolso aberto sobre a bancada
   const rel = new THREE.Group(); rel.position.set(0.2, MESA + 0.006, 0.2); g.add(rel);
   const caixa = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.011, 40), MAT.latao); rel.add(caixa);
@@ -101,7 +101,7 @@ export function criarLab1900() {
     atualizar({ minutos = 0, t = 0, chamaK = 1 } = {}) {
       const h = 9 + minutos / 60; pM.rotation.y = -(minutos / 60) * Math.PI * 2; pH.rotation.y = -(h / 12) * Math.PI * 2;
       const tremula = 0.92 + 0.05 * Math.sin(t * 13) + 0.03 * Math.sin(t * 29.3);
-      luz.intensity = 3.0 * tremula * chamaK; chama.scale.set(0.8, 2.0 * (0.9 + 0.1 * Math.sin(t * 17)) * chamaK, 0.8); halo.material.opacity = 0.9 * tremula * chamaK;
+      luz.intensity = 9.0 * tremula * chamaK; chama.scale.set(0.8, 2.0 * (0.9 + 0.1 * Math.sin(t * 17)) * chamaK, 0.8); halo.material.opacity = 0.9 * tremula * chamaK;
     },
   };
 }

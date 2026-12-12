@@ -51,9 +51,9 @@ function montar() {
   velha = centrifugaManivela(); velha.grupo.position.set(0.02, MESA, 0.06); velha.grupo.rotation.y = -0.35; G1900.add(velha.grupo);
   const presilha = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.05, 0.02), MAT.ferro); presilha.position.set(0.02, MESA - 0.02, 0.15); G1900.add(presilha);
   tuboSolto = tuboVidro(); G1900.add(tuboSolto.grupo);
-  G1900.add(new THREE.HemisphereLight(0x5a6a88, 0x1a0e06, 0.35));
+  G1900.add(new THREE.HemisphereLight(0x8a7a6a, 0x3a2412, 0.9));
   const lua = new THREE.DirectionalLight(0x8fa8d8, 0.55); lua.position.set(1.4, 2.2, 1.2); lua.target.position.set(0, MESA, 0); G1900.add(lua, lua.target);
-  const preench = new THREE.PointLight(0xffc890, 0.9, 3, 1.5); preench.position.set(0.5, MESA + 0.5, 0.7); G1900.add(preench);
+  const preench = new THREE.PointLight(0xffc890, 2.4, 3.5, 1.3); preench.position.set(0.5, MESA + 0.5, 0.7); G1900.add(preench);
   maoS = criarMao('D'); vestir(maoS, 'silhueta'); G1900.add(maoS.grupo);
   maoS2 = criarMao('E'); vestir(maoS2, 'silhueta'); G1900.add(maoS2.grupo);
   env1900 = ambiente1900();
@@ -86,7 +86,8 @@ function montar() {
 
 function era(nome) {
   G1900.visible = nome === '1900'; GHOJE.visible = nome === 'hoje'; GCOMP.visible = nome === 'comp'; GMICRO.visible = nome === 'micro';
-  if (nome === '1900') { scene.background = new THREE.Color(0x0c0805); scene.fog = new THREE.Fog(0x0c0805, 2.2, 5); scene.environment = env1900; scene.environmentIntensity = 0.7; }
+  if (nome === '1900') { scene.background = new THREE.Color(0x24180e); scene.fog = new THREE.Fog(0x24180e, 3, 8); scene.environment = env1900; scene.environmentIntensity = 1.1; renderer.toneMappingExposure = 1.3; }
+  if (nome !== '1900') renderer.toneMappingExposure = 1.0;
   if (nome === 'hoje') { scene.background = new THREE.Color(AZUL); scene.fog = new THREE.Fog(AZUL, 4, 18); scene.environment = envHoje; scene.environmentIntensity = 1.0; }
   if (nome === 'comp') { scene.background = new THREE.Color(0x111111); scene.fog = null; scene.environment = envHoje; scene.environmentIntensity = 0.9; }
   if (nome === 'micro') { scene.environment = envHoje; scene.environmentIntensity = 0.5; }
@@ -190,7 +191,7 @@ function cenaHojeGeral(u) {                             // P6: dolly lateral rev
   const t = 14 + u; poseNova(t, { abre: TAMPA(t) }); visor(t); ocupacao(t);
   est.ajustarSol(V(0, 1, 0), 1.2);
   const k = suave(inv(0, 3, u));
-  olhar(V(lerp(-1.55, -0.75, k), lerp(1.3, 1.5, k), lerp(0.9, 1.45, k)), V(lerp(-0.12, 0.03, k), lerp(1.05, 1.1, k), 0), 32);
+  olhar(V(lerp(-1.75, -0.75, k), lerp(1.35, 1.5, k), lerp(1.05, 1.45, k)), V(lerp(-0.02, 0.03, k), lerp(1.06, 1.1, k), 0), 32);
 }
 function cenaCarga(u) {                                 // P7: de cima, a mão de luva põe o 6º tubo na caçamba
   era('hoje'); esconderMaos();
@@ -228,20 +229,21 @@ function cenaCorrecao(u) {                              // P9: a mão põe o tub
   const cen = mundoDe(nova.rotor, V());
   olhar(cen.clone().add(V(-0.02, 0.5, 0.2)), cen.clone().add(V(-0.04, 0, 0)), 32);
 }
-function cenaGiro(u) {                                  // P10: o giro de hoje visto pela janela da tampa, órbita lenta
+function cenaGiro(u) {                                  // P10: o giro de hoje visto de cima: janela da tampa + marca inteira; no fim desce ao visor
   era('hoje'); esconderMaos();
   const t = 28 + u; poseNova(t, { abre: TAMPA(t) }); visor(t); ocupacao(t);
   est.ajustarSol(V(0, 1.1, 0), 0.8);
-  const cen = mundoDe(nova.rotor, V(0, 0.1, 0)), a = lerp(-0.9, 0.9, suave(inv(0, 5, u)));
-  const k = suave(inv(3.6, 5, u));                       // no fim sobe para o visor dando 0:00
-  const rg = lerp(0.36, 0.5, k);
-  olhar(cen.clone().add(V(Math.sin(a) * rg, lerp(0.34, 0.24, k), Math.cos(a) * rg + 0.04)), cen.clone().add(V(0, lerp(-0.01, 0.0, k), lerp(0.03, 0.18, k))), 34);
+  const meio = mundoDe(nova.grupo, V(0, nova.H + 0.05, 0.1)), vis = mundoDe(nova.visor, V());
+  const a = lerp(-0.32, 0.32, suave(inv(0, 3.8, u))), k = suave(inv(3.6, 5, u)), d = lerp(0.74, 0.66, suave(inv(0, 3.6, u)));
+  const pCima = meio.clone().add(V(Math.sin(a) * d * 0.58, d * 0.81, Math.cos(a) * d * 0.58)), pVis = vis.clone().add(V(0.03, 0.12, 0.6));
+  olhar(pCima.lerp(pVis, k), meio.clone().lerp(vis, k), 34);
 }
 
 // ------------------------------------------------------------------------------------------------ comparação e micro
 function cenaComparar(u) {                              // P11: os dois tubos lado a lado, push-in no de hoje
   era('comp'); esconderMaos();
   comp.velho.set(1, u); comp.novo.set(1, u);
+  comp.novo.grupo.rotation.y = lerp(Math.PI * 0.9, 0, suave(inv(1.0, 3.2, u)));   // primeiro a etiqueta com a marca, depois a janela com as camadas
   const k = suave(inv(1.2, 5, u));
   olhar(V(lerp(0, 0.03, k), lerp(0.055, 0.045, k), lerp(0.36, 0.12, k)), V(lerp(0, 0.03, k), lerp(0.05, 0.04, k), 0), 30);
 }

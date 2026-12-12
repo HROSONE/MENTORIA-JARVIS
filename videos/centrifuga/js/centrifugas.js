@@ -150,7 +150,7 @@ export function centrifugaBancada() {
   const janela = new THREE.Mesh(new THREE.CylinderGeometry(0.087, 0.087, 0.006, 48), new THREE.MeshPhysicalMaterial({ color: 0x9fb8cc, roughness: 0.05, transparent: true, opacity: 0.28, depthWrite: false, clearcoat: 1, envMapIntensity: 2 }));
   janela.position.set(0, 0.022, 0.255); janela.renderOrder = 4; tampa.add(janela);
   const aro = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.006, 10, 48), cinza); aro.rotation.x = Math.PI / 2; aro.position.copy(janela.position).add(V(0, 0.012, 0)); tampa.add(aro);
-  const marca = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.032), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map: canvasTex(1024, 128, (c, w, h) => { c.fillStyle = '#1d4f91'; c.font = '900 92px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('HRYZ ANIMATION', w / 2, h / 2 + 4); }) }));
+  const marca = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.025), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map: canvasTex(1024, 128, (c, w, h) => { c.fillStyle = '#1d4f91'; c.font = '900 92px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('HRYZ ANIMATION', w / 2, h / 2 + 4); }) }));
   marca.rotation.x = -Math.PI / 2; marca.position.set(0, 0.039, D - 0.05 - 0.045); tampa.add(marca);
   const puxador = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.012, 0.02, 2, 0.005), cinza); puxador.position.set(0, 0.02, D - 0.05 + 0.006); tampa.add(puxador);
   // cuba de inox e rotor basculante

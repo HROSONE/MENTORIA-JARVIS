@@ -64,13 +64,12 @@ export function tuboVidro() {
   return { grupo: g, mat, set(sep, giro = 0) { mat.userData.u.sep.value = sep; mat.userData.u.giro.value = giro; } };
 }
 
-const ETIQUETA = canvasTex(512, 256, (c, w, h) => {
+const ETIQUETA = canvasTex(256, 512, (c, w, h) => {   // x = volta do tubo (o meio fica de frente), y = comprimento: o texto corre ao longo do tubo, como nas etiquetas reais
   c.fillStyle = '#fbfbf7'; c.fillRect(0, 0, w, h);
-  c.fillStyle = '#1d4f91'; c.fillRect(0, 0, w, 34);
-  c.fillStyle = '#fff'; c.font = '900 24px Arial'; c.fillText('HRYZ ANIMATION · LAB', 14, 25);
-  c.fillStyle = '#111'; for (let x = 30, i = 0; x < 330; i++) { const ww = [2, 4, 2, 6, 3, 2, 5][i % 7]; c.fillRect(x, 60, ww, 110); x += ww + [3, 2, 4, 2][i % 4]; }
-  c.font = '700 26px monospace'; c.fillText('0 4 7 1 9 0 0 2', 34, 205);
-  c.font = '700 24px Arial'; c.fillText('SORO', 380, 110); c.fillText('5 mL', 380, 150);
+  c.fillStyle = '#1d4f91'; c.fillRect(92, 0, 72, h);
+  c.save(); c.translate(128, h / 2); c.rotate(-Math.PI / 2); c.fillStyle = '#fff'; c.font = '900 46px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('HRYZ ANIMATION', 0, 2); c.restore();
+  c.fillStyle = '#111'; for (let y = 60, i = 0; y < 452; i++) { const hh = [3, 6, 3, 9, 4, 3, 7][i % 7]; c.fillRect(176, y, 56, hh); y += hh + [4, 3, 6, 3][i % 4]; }
+  c.save(); c.translate(52, h / 2); c.rotate(-Math.PI / 2); c.fillStyle = '#111'; c.font = '700 30px Arial'; c.textAlign = 'center'; c.fillText('SORO  5 mL', 0, 10); c.restore();
 });
 /** tubo de coleta de hoje: plástico, tampa amarela, etiqueta com código de barras e gel separador */
 export function tuboColeta(corTampa = 0xf2c230) {
@@ -83,7 +82,8 @@ export function tuboColeta(corTampa = 0xf2c230) {
   const topo = new THREE.Mesh(new THREE.CylinderGeometry(R_TUBO * 1.0, R_TUBO * 1.25, 0.004, 32), tampaMat); topo.position.y = L_TUBO + 0.016; g.add(topo);
   for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; const r = new THREE.Mesh(new THREE.BoxGeometry(0.0012, 0.017, 0.0012), tampaMat); r.position.set(Math.cos(a) * R_TUBO * 1.33, L_TUBO + 0.004, Math.sin(a) * R_TUBO * 1.33); g.add(r); }
   // etiqueta: meia volta do tubo (deixa uma janela para ver as camadas)
-  const et = new THREE.Mesh(new THREE.CylinderGeometry(R_TUBO * 1.03, R_TUBO * 1.03, 0.05, 32, 1, true, Math.PI * 0.55, Math.PI * 1.1), new THREE.MeshStandardMaterial({ map: ETIQUETA, roughness: 0.7, side: THREE.DoubleSide }));
-  et.position.y = 0.06; et.renderOrder = 3; g.add(et);
+  const etG = new THREE.CylinderGeometry(R_TUBO * 1.03, R_TUBO * 1.03, 0.05, 32, 1, true, Math.PI * 0.55, Math.PI * 1.1);
+  const et = new THREE.Mesh(etG, new THREE.MeshStandardMaterial({ map: ETIQUETA, roughness: 0.7 })); et.position.y = 0.06; et.renderOrder = 3; g.add(et);
+  const verso = new THREE.Mesh(etG, new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.8, side: THREE.BackSide })); verso.position.y = 0.06; verso.renderOrder = 3; g.add(verso);   // atrás: papel liso (sem texto espelhado)
   return { grupo: g, mat, set(sep, giro = 0) { mat.userData.u.sep.value = sep; mat.userData.u.giro.value = giro; } };
 }
