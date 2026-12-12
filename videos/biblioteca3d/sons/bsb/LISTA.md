@@ -5,13 +5,16 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 
 | id | som (título no site) | duração | usado em |
 |---|---|---|---|
+| 0007 | Clock | 9 s | centrifuga: relógio de parede do laboratório de 1900 |
 | 0026 | Electric switch | 6 s | lucas_poder: a luz acaba |
 | 0037 | Interior door lock | 3 s | chave_quebrada: chave girando na fechadura |
 | 0043 | Long spray | 7 s | pneu_fogo: spray na fresta |
 | 0048 | Spray | 5 s | pneu_fogo: spray na fresta |
 | 0049 | Lighter | 12 s | reserva (isqueiro) |
 | 0057 | Gas stove 1 | 22 s | pneu_fogo: o "uuf" do vapor pegando fogo |
+| 0078 | Electric fan | 10 s | centrifuga: ar do laboratório de hoje |
 | 0100 | Forest ambience | 55 s | trex_corrida: leito da mata |
+| 0106 | Washing machine in drying mode | 198 s | centrifuga: motor do rotor (velocidade variável) |
 | 0137 | Footsteps in dead leaves | 64 s | trex_corrida: passos na mata |
 | 0146 | Strong Wind | 79 s | lucas_poder: vale, queda, voo noturno |
 | 0148 | Glass Burst | 2 s | lucas_poder: vidros na explosão |
@@ -29,8 +32,11 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0541 | Chalk on Blackboard | 23 s | lucas_poder: giz na lousa |
 | 0576 | Canvas bag on floor | 7 s | lucas_poder: gibi caindo |
 | 0596 | Bones cracking | 39 s | trex_corrida: mastigar (abafado) |
+| 0613 | Pen click | 15 s | centrifuga: tubo de plástico encaixando |
 | 0616 | Creaking metallic door | 82 s | lucas_poder: carro levantado |
 | 0740 | Rain and Thunder | 158 s | lucas_poder: tempestade no quarto |
+| 0809 | Door of a washing machine clothes | 10 s | centrifuga: tampa fechando e travando |
+| 0834 | Coffee grinder | 30 s | centrifuga: roda dentada girando |
 | 0856 | Small air compressor | 33 s | reserva (compressor) |
 | 0930 | Blowtorch | 37 s | chave_quebrada: maçarico acendendo e chiando |
 | 0931 | Blowtorch and heating | 41 s | reserva (maçarico esquentando tubo) |
@@ -39,11 +45,13 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 1023 | Explosion far Away | 5 s | lucas_poder: explosão (em câmera lenta) |
 | 1072 | School Playground, Football | 502 s | lucas_poder: pátio da escola |
 | 1103 | Breathless man | 24 s | trex_corrida: ofego do trilheiro |
+| 1204 | Glass, Placed on Table | 38 s | centrifuga: tubo de vidro batendo |
 | 1284 | Bike on gravel (MTB) | 20 s | lucas_poder: pneus no cascalho |
 | 1286 | Car on a Road | 71 s | lucas_poder: rua de dia |
 | 1299 | Twigs | 4 s | reserva (galhos) |
 | 1300 | Twig breaking | 1 s | trex_corrida: estalo da mordida |
 | 1301 | Twigs breaking | 16 s | trex_corrida: galhos sob o T. rex |
+| 1335 | Cheers, Champagne Flute | 0,8 s | centrifuga: tilintar do vidro |
 | 1340 | Gasoline fire 1 | 9 s | pneu_fogo: fogo saindo pela fresta, frente de fogo |
 | 1341 | Gasoline Fire | 29 s | lucas_poder: destroços queimando |
 | 1345 | Breathless Woman | — | reserva (ofego) |
@@ -59,6 +67,8 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 1639 | Strangled man #1 | 8 s | reserva (ofego) |
 | 1664 | Howling of a Boy #1 | 2,5 s | trex_corrida: grito (a 0,75x, voz de adulto) se a sessão VOX não estiver baixada |
 | 1679 | Howling of a boy #2 | 2,3 s | reserva (grito) |
+| 1735 | Raspberry Mouse, Single Click | 0,5 s | centrifuga: botão do painel |
+| 1757 | Electric hand mixer | 17 s | centrifuga: vibração e chiado do rotor |
 | 1762 | Screaming Piha | 1,6 s | trex_corrida: pássaro de alarme |
 | 1796 | Whoosh | 1 s | lucas_poder: rebobinar, voo |
 | 1800 | Whoosh | 1 s | lucas_poder: bolhas (em meia velocidade), mochila |
@@ -76,6 +86,7 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 2131 | Cigarette ignition | 3 s | pneu_fogo: isqueiro acendendo |
 | 2195 | Man Breathing | 77 s | trex_corrida: respiração do maratonista |
 | 2254 | Watch beep | 0,4 s | trex_corrida: bipe do relógio |
+| 2255 | Digital watch, beep | 0,4 s | centrifuga: alarme de desequilíbrio |
 | 2361 | Cry of Pain | 0,6 s | trex_corrida: soluço antes do grito |
 | 2414 | Keys and lock #1 | 5 s | reserva (chaves na fechadura) |
 | 2425 | Keys and lock 5 | 4 s | chave_quebrada: cabeça da chave saindo |
@@ -83,6 +94,8 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 2452 | Body Fall | 2 s | lucas_poder: pés tocando o chão, corpo caindo |
 | 2453 | Body Fall | 1,5 s | trex_corrida: corpo na mordida |
 | 2454 | Body Fall | 1,5 s | trex_corrida: tênis batendo na estrada |
+| 2470 | Manual roller shutter, opening out. | 17 s | centrifuga: manivela |
+| 2655 | Tic Tac Mechanical Alarm Clock | 66 s | centrifuga: tique-taque acelerado |
 | 2749 | Forest ambience | 226 s | trex_corrida: leito da mata |
 | 2889 | Footsteps in leaves | 65 s | reserva (passos) |
 | 2891 | Bird flight | 2,6 s | trex_corrida: pássaros fugindo do rugido |

@@ -1436,6 +1436,32 @@ export class MissaoMarte {
     this.toast?.('👾 NAVE INIMIGA 2X MAIS FORTE (360 HP)! Use Tiro (1x), Rajada (15s) e seus 3 Mísseis Pesados!');
   }
 
+  /** Nossa nave foi destruída na batalha: explosão, aviso e a batalha recomeça com tudo cheio (nave inimiga também) */
+  _derrotaNaBatalha() {
+    this.estado = 'chefe_derrota';
+    this.t = 0;
+    this.escudo = 0;
+    this._atualizarHud();
+    for (const ti of this.tirosInimigos) this.raiz.remove(ti.obj);
+    this.tirosInimigos.length = 0;
+    for (const m of this.misseisAtivos) this.raiz.remove(m.obj);
+    this.misseisAtivos.length = 0;
+    this.rajadaTempo = 0;
+    this.giro360 = 0;
+    this._explodir(this.shipPos.clone(), true);
+    this.naveVoo.visible = false;
+    this.tremor = Math.max(this.tremor, 1.0);
+    this.elTouchMarte?.classList.add('oculto');
+    this._mostrarCine(true, '💥 SUA NAVE FOI DESTRUÍDA · A BATALHA VAI RECOMEÇAR');
+    this.toast?.('💥 Sua nave foi destruída! Recomeçando a batalha contra a Nave Inimiga…');
+  }
+
+  _recomecarBatalha() {
+    this.escudo = 100;
+    this.forcaNave = 100;
+    this._iniciarBatalhaChefe();
+  }
+
   _iniciarDestruicaoChefe() {
     this.estado = 'cine_chefe_fim';
     this.t = 0;
@@ -1486,6 +1512,7 @@ export class MissaoMarte {
     else if (this.estado === 'cine_painel') this._iniciarCombate();
     else if (this.estado === 'cine_portal') this._iniciarBatalhaChefe();
     else if (this.estado === 'cine_chefe_fim') this._iniciarChegadaMarte();
+    else if (this.estado === 'chefe_derrota') this._recomecarBatalha();
     else if (this.estado === 'cine_chegada') this._mostrarFinal();
   }
 
@@ -2024,8 +2051,9 @@ export class MissaoMarte {
         this.asteroides.length = 0;
         this.toast?.('🛠️ Escudos sobrecarregados! Reiniciando sub-setor com motores avariados…');
       } else if (this.estado === 'chefe') {
-        this.chefeHp = Math.min(CHEFE_HP_MAX, this.chefeHp + 25);
-        this.toast?.('🛠️ Escudo de emergência ativado! Continue atirando na Nave Inimiga!');
+        // Na batalha a Nave Inimiga não se cura mais: se a nossa nave for destruída, perdemos e a batalha recomeça do zero
+        this._derrotaNaBatalha();
+        return;
       }
     }
     this._atualizarHud();
@@ -2236,8 +2264,8 @@ export class MissaoMarte {
       return { p: pCam, a: aCam, fov: 58 };
     }
 
-    // Nos modos externos (0, 2, 3), a nave externa fica visível e a cabine interna oculta
-    this.naveVoo.visible = true;
+    // Nos modos externos (0, 2, 3), a nave externa fica visível e a cabine interna oculta (some quando foi destruída)
+    this.naveVoo.visible = this.estado !== 'chefe_derrota';
     if (this.cabineGrupo) this.cabineGrupo.visible = false;
 
     // Modo 2: CÂMERA DE ASA / AÇÃO CINEMATOGRÁFICA (sobre o pod de armas direito!)
@@ -2709,6 +2737,7 @@ export class MissaoMarte {
           this.raiz.remove(ti.obj);
           this.tirosInimigos.splice(i, 1);
           this._aplicarImpactoNaNave(ti.dano, 4.5, ' (fogo inimigo!)');
+          if (this.estado !== 'chefe') break;   // nossa nave foi destruída: a lista de tiros já foi limpa
           continue;
         }
         if (ti.vida <= 0 || ti.obj.position.z < -35) {
@@ -2719,6 +2748,15 @@ export class MissaoMarte {
 
       this._atualizarExplosoesEFaiscas(dt);
       this._atualizarHud();
+      return this._calcularCameraVoo(dt);
+    }
+
+    // -------------------------------------------------------- DERROTA NA BATALHA: nossa nave explode e a batalha recomeça
+    if (this.estado === 'chefe_derrota') {
+      this._atualizarWarp(dt, 0.2);
+      this._atualizarExplosoesEFaiscas(dt);
+      if (this.t < 1.2 && Math.random() < dt * 6) this._explodir(this.shipPos.clone().add(new THREE.Vector3((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 4)), false);
+      if (this.t >= 2.6) this._recomecarBatalha();
       return this._calcularCameraVoo(dt);
     }
 
