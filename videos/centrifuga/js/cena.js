@@ -234,7 +234,8 @@ function cenaGiro(u) {                                  // P10: o giro de hoje v
   est.ajustarSol(V(0, 1.1, 0), 0.8);
   const cen = mundoDe(nova.rotor, V(0, 0.1, 0)), a = lerp(-0.9, 0.9, suave(inv(0, 5, u)));
   const k = suave(inv(3.6, 5, u));                       // no fim sobe para o visor dando 0:00
-  olhar(cen.clone().add(V(Math.sin(a) * 0.5, lerp(0.36, 0.22, k), Math.cos(a) * 0.5 + 0.05)), cen.clone().add(V(0, lerp(-0.02, 0.0, k), lerp(0, 0.18, k))), 34);
+  const rg = lerp(0.36, 0.5, k);
+  olhar(cen.clone().add(V(Math.sin(a) * rg, lerp(0.34, 0.24, k), Math.cos(a) * rg + 0.04)), cen.clone().add(V(0, lerp(-0.01, 0.0, k), lerp(0.03, 0.18, k))), 34);
 }
 
 // ------------------------------------------------------------------------------------------------ comparação e micro
