@@ -143,7 +143,7 @@ export function centrifugaBancada() {
   // tampa articulada atrás, com janela redonda e a marca
   const dobradica = new THREE.Group(); dobradica.position.set(0, H + 0.012, -D / 2 + 0.03); g.add(dobradica);
   const tampa = new THREE.Group(); dobradica.add(tampa);
-  const formaTampa = new THREE.Shape(); { const w = W - 0.02, d = D - 0.13, r = 0.04; formaTampa.moveTo(-w / 2 + r, 0); formaTampa.lineTo(w / 2 - r, 0); formaTampa.quadraticCurveTo(w / 2, 0, w / 2, r); formaTampa.lineTo(w / 2, d - r); formaTampa.quadraticCurveTo(w / 2, d, w / 2 - r, d); formaTampa.lineTo(-w / 2 + r, d); formaTampa.quadraticCurveTo(-w / 2, d, -w / 2, d - r); formaTampa.lineTo(-w / 2, r); formaTampa.quadraticCurveTo(-w / 2, 0, -w / 2 + r, 0); }
+  const formaTampa = new THREE.Shape(); { const w = W - 0.02, d = D - 0.05, r = 0.04; formaTampa.moveTo(-w / 2 + r, 0); formaTampa.lineTo(w / 2 - r, 0); formaTampa.quadraticCurveTo(w / 2, 0, w / 2, r); formaTampa.lineTo(w / 2, d - r); formaTampa.quadraticCurveTo(w / 2, d, w / 2 - r, d); formaTampa.lineTo(-w / 2 + r, d); formaTampa.quadraticCurveTo(-w / 2, d, -w / 2, d - r); formaTampa.lineTo(-w / 2, r); formaTampa.quadraticCurveTo(-w / 2, 0, -w / 2 + r, 0); }
   const furo = new THREE.Path(); furo.absarc(0, 0.255, 0.085, 0, Math.PI * 2, true); formaTampa.holes.push(furo);
   const tg = new THREE.ExtrudeGeometry(formaTampa, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3, curveSegments: 24 }); tg.rotateX(Math.PI / 2); tg.translate(0, 0.03, 0);
   const tampaM = new THREE.Mesh(tg, branco); tampa.add(tampaM);
@@ -151,8 +151,8 @@ export function centrifugaBancada() {
   janela.position.set(0, 0.022, 0.255); janela.renderOrder = 4; tampa.add(janela);
   const aro = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.006, 10, 48), cinza); aro.rotation.x = Math.PI / 2; aro.position.copy(janela.position).add(V(0, 0.012, 0)); tampa.add(aro);
   const marca = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.032), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map: canvasTex(1024, 128, (c, w, h) => { c.fillStyle = '#1d4f91'; c.font = '900 92px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('HRYZ ANIMATION', w / 2, h / 2 + 4); }) }));
-  marca.rotation.x = -Math.PI / 2; marca.position.set(0, 0.039, D - 0.13 - 0.045); tampa.add(marca);
-  const puxador = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.012, 0.02, 2, 0.005), cinza); puxador.position.set(0, 0.02, D - 0.13 + 0.006); tampa.add(puxador);
+  marca.rotation.x = -Math.PI / 2; marca.position.set(0, 0.039, D - 0.05 - 0.045); tampa.add(marca);
+  const puxador = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.012, 0.02, 2, 0.005), cinza); puxador.position.set(0, 0.02, D - 0.05 + 0.006); tampa.add(puxador);
   // cuba de inox e rotor basculante
   const cuba = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.18, 0.2, 48, 1, true), inox); cuba.material = inox.clone(); cuba.material.side = THREE.BackSide; cuba.position.set(0, H + 0.012 - 0.1, 0.025); g.add(cuba);
   const fundoC = new THREE.Mesh(new THREE.CircleGeometry(0.18, 48), inox); fundoC.rotation.x = -Math.PI / 2; fundoC.position.set(0, H + 0.012 - 0.2, 0.025); g.add(fundoC);

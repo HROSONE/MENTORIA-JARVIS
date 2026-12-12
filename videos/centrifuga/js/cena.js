@@ -149,7 +149,8 @@ function cenaManivela(u) {                              // P4: a mão gira a man
   const t = 8 + u; poseVelha(t, sep1900(t)); lab.atualizar({ minutos: 2 + u, t });
   maoNaManivela(maoS);
   const cen = mundoDe(velha.grupo, V(0.06, 0.13, 0)), ang = lerp(1.65, 0.95, suave(inv(0, 3, u)));
-  olhar(cen.clone().add(V(Math.sin(ang) * 0.62, lerp(-0.08, -0.05, u / 3), Math.cos(ang) * 0.62)), cen.clone().add(V(0, 0.03, 0)), 40);
+  const rr = lerp(0.62, 0.8, suave(inv(1.2, 3, u)));
+  olhar(cen.clone().add(V(Math.sin(ang) * rr, lerp(-0.08, -0.03, u / 3), Math.cos(ang) * rr)), cen.clone().add(V(0, 0.03, 0)), lerp(40, 36, suave(inv(1.2, 3, u))));
 }
 function cenaRelogio(u) {                               // P5: o relógio corre (10 min em 3 s); recua até a manivela que não para
   era('1900'); esconderMaos();
@@ -271,7 +272,7 @@ export function atualizar(t) {
 }
 export function efeitos(t) {
   const pl = plano(t);
-  const subs = ['gancho', 'manivela', 'relogio', 'giro', 'deseq', 'fecho'].includes(pl.id) ? 6 : 2;
+  const subs = ['gancho', 'relogio', 'giro', 'deseq', 'fecho'].includes(pl.id) ? 6 : pl.id === 'manivela' ? 4 : 2;
   let flash = 0;
   if (pl.id === 'micro') flash = Math.max(1 - clamp((t - pl.t0) / 0.5), clamp((t - (pl.t1 - 0.35)) / 0.35)) * 0.9;
   if (pl.id === 'fecho') flash = 1 - clamp((t - pl.t0) / 0.4);

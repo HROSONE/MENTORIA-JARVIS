@@ -65,7 +65,7 @@ export function criarLab1900() {
   frasco(-0.62, MESA, -0.25, 0.16, 0.05, 0x8a4a14, 'Álcool');
   frasco(-0.5, MESA, -0.32, 0.11, 0.036, 0xd8e6ea, 'Sal');
   // estante de tubos de madeira com dois tubos
-  const estante = new THREE.Group(); estante.position.set(0.36, MESA, 0.05); g.add(estante);
+  const estante = new THREE.Group(); estante.position.set(0.3, MESA, -0.26); g.add(estante);
   const tabua = (y, d) => { const t = new THREE.Mesh(new RoundedBoxGeometry(0.2, 0.012, d, 2, 0.003), MAT.madeira); t.position.y = y; estante.add(t); };
   tabua(0.006, 0.07); tabua(0.07, 0.05);
   for (const x of [-0.095, 0.095]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.08, 0.05), MAT.madeira); p.position.set(x, 0.04, 0); estante.add(p); }
