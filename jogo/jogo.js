@@ -1807,7 +1807,7 @@ export async function iniciarJogo() {
   npcsIA.carregar().catch(e => console.warn('npcsIA não carregaram', e));
 
   armas.aoDisparoSniper = d => balacam.disparar(d);
-  armas.aoAtirar = (ponto, id, obj) => { missao.aoTiroComum(ponto, id); danoPorTiro(obj, ponto, id); };
+  armas.aoAtirar = (ponto, id, obj) => { missao.aoTiroComum(ponto, id); try { historia.aoTiro(ponto); } catch (_) {} danoPorTiro(obj, ponto, id); };
 
   // ---- Poderes do Kael (rajada vermelha de uma mão, super força, super pulo)
   let tremor = 0;

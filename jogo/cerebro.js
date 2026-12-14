@@ -8,6 +8,7 @@
 //  - fica salvo no aparelho (localStorage), então cada jogador acaba criando um bandido diferente.
 // O Gemini Live continua sendo a voz: ele só recebe o estado em números entre colchetes (nunca palavras de emoção).
 
+export { lim };
 export const EMOCOES = ['confianca', 'medo', 'raiva', 'curiosidade', 'cansaco'];
 const COD = { confianca: 'C', medo: 'M', raiva: 'R', curiosidade: 'Q', cansaco: 'K' };
 export const REPOUSO = { confianca: 0.15, medo: 0.55, raiva: 0.45, curiosidade: 0.25, cansaco: 0 };
@@ -48,13 +49,25 @@ const CURA_POR_SEG = 0.0012;       // e o tempo também, bem devagar
 export const CHAVE = 'hryz_cerebro_bandido_v1';
 
 const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-const copiaPesos = () => Object.fromEntries(SENTIDOS.map(s => [s, PESOS_INICIAIS[s].slice()]));
+
+/** configuração de um cérebro. A 1ª emoção é a de "confiar/gostar" (é a que a mágoa amortece). */
+export const CFG_BANDIDO = {
+  emocoes: EMOCOES, cod: COD, repouso: REPOUSO, pesos: PESOS_INICIAIS, marcante: MARCANTE, fere: FERE, chave: CHAVE,
+  crescem: { cansaco: CANSACO_POR_SEG },          // emoções que só sobem com o tempo (não voltam ao repouso)
+  aoCarregar(c, tem) {
+    c.emo.cansaco = 0;
+    if (tem('atirou-perto')) c.emo.medo = lim(c.emo.medo + 0.15);
+    if (tem('ameacou') || tem('xingou')) c.emo.raiva = lim(c.emo.raiva + 0.1);
+    if (tem('me-rendi-antes')) c.emo.confianca = lim(c.emo.confianca + 0.1);
+  },
+};
 
 export class CerebroPlastico {
-  constructor(armazem = null) {
+  constructor(armazem = null, cfg = CFG_BANDIDO) {
     this.armazem = armazem;          // objeto tipo localStorage (ou null: não salva)
-    this.pesos = copiaPesos();
-    this.emo = { ...REPOUSO };
+    this.cfg = cfg;
+    this.pesos = Object.fromEntries(Object.keys(cfg.pesos).map(s => [s, cfg.pesos[s].slice()]));
+    this.emo = { ...cfg.repouso };
     this.memorias = [];              // [{ id, forca }]
     this.magoa = 0;                  // 0 a 1: confiança quebrada
     this.missoes = 0;
@@ -64,20 +77,21 @@ export class CerebroPlastico {
   /** um estímulo de intensidade x (0..1, ou dt para os contínuos). Muda as emoções e fortalece a ligação usada. */
   perceber(sentido, x = 1) {
     const w = this.pesos[sentido]; if (!w || !(x > 0)) return;
-    const fere = FERE[sentido] || 0;
+    const { emocoes, pesos: P0, fere: FER, marcante } = this.cfg;
+    const fere = FER[sentido] || 0;
     if (fere) this.magoa = lim(this.magoa + fere * x * (1 + this.magoa));          // traição em cima de mágoa dói mais
     else if (w[0] > 0 && x >= 0.5) this.magoa = lim(this.magoa - CURA_POR_FALA_BOA * x);
-    EMOCOES.forEach((e, k) => {
+    emocoes.forEach((e, k) => {
       let d = w[k] * x;
       if (k === 0 && d > 0) d *= 1 - 0.7 * this.magoa;                              // magoado, ele acredita menos no que ouve
       if (!d) return;
       this.emo[e] = lim(this.emo[e] + d);
       // Hebb: a ligação que acabou de produzir uma emoção forte fica mais forte (no mesmo sentido em que já age)
-      const w0 = PESOS_INICIAIS[sentido][k], forca = d > 0 ? this.emo[e] : 1 - this.emo[e];
+      const w0 = P0[sentido][k], forca = d > 0 ? this.emo[e] : 1 - this.emo[e];
       const novo = w[k] + Math.sign(w0) * TAXA_HEBB * Math.abs(w0) * x * forca;
       w[k] = w0 > 0 ? Math.min(novo, w0 * LIMITE_PESO) : Math.max(novo, w0 * LIMITE_PESO);
     });
-    if (MARCANTE[sentido] && x >= 0.5) this.lembrar(MARCANTE[sentido]);
+    if (marcante[sentido] && x >= 0.5) this.lembrar(marcante[sentido]);
   }
 
   lembrar(id, forca = 1) {
@@ -91,10 +105,13 @@ export class CerebroPlastico {
   /** esquecimento lento e cansaço do cerco (chamar algumas vezes por segundo) */
   atualizar(dt) {
     if (!(dt > 0)) return;
-    for (const e of EMOCOES) if (e !== 'cansaco') this.emo[e] += (REPOUSO[e] - this.emo[e]) * Math.min(1, ESQUECE_EMO * dt);
-    this.emo.cansaco = lim(this.emo.cansaco + CANSACO_POR_SEG * dt);
+    const { emocoes, repouso, pesos: P0, crescem } = this.cfg;
+    for (const e of emocoes) {
+      if (crescem[e]) this.emo[e] = lim(this.emo[e] + crescem[e] * dt);
+      else this.emo[e] += (repouso[e] - this.emo[e]) * Math.min(1, (this.cfg.esquece?.[e] ?? ESQUECE_EMO) * dt);
+    }
     this.magoa = lim(this.magoa - CURA_POR_SEG * dt);
-    for (const s of SENTIDOS) this.pesos[s].forEach((v, k) => { this.pesos[s][k] = v + (PESOS_INICIAIS[s][k] - v) * Math.min(1, ESQUECE_PESO * dt); });
+    for (const s in P0) this.pesos[s].forEach((v, k) => { this.pesos[s][k] = v + (P0[s][k] - v) * Math.min(1, ESQUECE_PESO * dt); });
     for (const m of this.memorias) m.forca -= 0.002 * dt;
     this.memorias = this.memorias.filter(m => m.forca > 0.15);
   }
@@ -125,7 +142,7 @@ export class CerebroPlastico {
 
   /** linha curta, só números e códigos, para ir entre colchetes ao modelo */
   resumoParaModelo() {
-    const n = EMOCOES.map(e => COD[e] + Math.round(this.emo[e] * 100)).join(' ') + (this.magoa > 0.05 ? ' F' + Math.round(this.magoa * 100) : '');
+    const n = this.cfg.emocoes.map(e => this.cfg.cod[e] + Math.round(this.emo[e] * 100)).join(' ') + (this.magoa > 0.05 ? ' F' + Math.round(this.magoa * 100) : '');
     const lem = this.memorias.slice(0, 3).map(m => m.id).join(',');
     return `[${n}${lem ? ' lembra:' + lem : ''}]`;
   }
@@ -133,28 +150,26 @@ export class CerebroPlastico {
   // ------------------------------------------------------------------ memória no aparelho
   carregar() {
     try {
-      const d = JSON.parse(this.armazem?.getItem(CHAVE) || 'null');
+      const { emocoes, repouso, pesos: P0, chave } = this.cfg;
+      const d = JSON.parse(this.armazem?.getItem(chave) || 'null');
       if (!d || d.v !== 1) return false;
-      for (const s of SENTIDOS) if (Array.isArray(d.pesos?.[s])) this.pesos[s] = PESOS_INICIAIS[s].map((w0, k) => w0 + ((+d.pesos[s][k] || w0) - w0) * 0.5);
-      for (const e of EMOCOES) if (typeof d.emo?.[e] === 'number') this.emo[e] = REPOUSO[e] + (lim(d.emo[e]) - REPOUSO[e]) * 0.3;
-      this.emo.cansaco = 0;
+      for (const s in P0) if (Array.isArray(d.pesos?.[s])) this.pesos[s] = P0[s].map((w0, k) => w0 + ((+d.pesos[s][k] || w0) - w0) * 0.5);
+      for (const e of emocoes) if (typeof d.emo?.[e] === 'number') this.emo[e] = repouso[e] + (lim(d.emo[e]) - repouso[e]) * 0.3;
       this.magoa = lim(+d.magoa || 0) * 0.6;                                        // a ferida atravessa missões, mais fraca
       this.memorias = (d.memorias || []).filter(m => m && typeof m.id === 'string').map(m => ({ id: m.id, forca: (+m.forca || 0) * 0.6 })).filter(m => m.forca > 0.15).slice(0, 5);
       this.missoes = +d.missoes || 0;
       // o que ele lembra muda como ele começa
       const tem = id => this.memorias.some(m => m.id === id);
-      if (tem('atirou-perto')) this.emo.medo = lim(this.emo.medo + 0.15);
-      if (tem('ameacou') || tem('xingou')) this.emo.raiva = lim(this.emo.raiva + 0.1);
-      if (tem('me-rendi-antes')) this.emo.confianca = lim(this.emo.confianca + 0.1);
+      this.cfg.aoCarregar?.(this, tem);
       return true;
     } catch { return false; }
   }
   salvar(desfecho = null) {
-    if (desfecho && MARCANTE[desfecho]) this.lembrar(MARCANTE[desfecho], 1.2);
+    if (desfecho && this.cfg.marcante[desfecho]) this.lembrar(this.cfg.marcante[desfecho], 1.2);
     try {
-      this.armazem?.setItem(CHAVE, JSON.stringify({ v: 1, pesos: this.pesos, emo: this.emo, magoa: this.magoa, memorias: this.memorias, missoes: this.missoes + 1 }));
+      this.armazem?.setItem(this.cfg.chave, JSON.stringify({ v: 1, pesos: this.pesos, emo: this.emo, magoa: this.magoa, memorias: this.memorias, missoes: this.missoes + 1 }));
       return true;
     } catch { return false; }
   }
-  apagar() { try { this.armazem?.removeItem(CHAVE); } catch { /* sem armazenamento: nada a apagar */ } }
+  apagar() { try { this.armazem?.removeItem(this.cfg.chave); } catch { /* sem armazenamento: nada a apagar */ } }
 }

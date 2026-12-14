@@ -139,3 +139,8 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 - Em `missao.js`: a negociação continua decidindo a rendição; o cérebro só multiplica o ganho de cada fala (×0,6 a ×1,25) e baixa o limite do pânico com medo alto. O Live recebe `[C.. M.. R.. Q.. K.. lembra:...]` (só números e códigos: palavras de emoção o Live lê em voz alta).
 - Mágoa (F): ameaça, xingamento e tiro perto quebram a confiança; enquanto ela não fecha, cada fala convence até ~3× menos, ele exige até 5 falas a mais e nova traição derruba o dobro. Cura com fala boa (−0,02) e com o tempo; atravessa missões a 60%.
 - `?cerebro` mostra o painel ao vivo; `?cerebrozero` apaga o cérebro salvo.
+
+## Cérebro do monstro (Musgão, história do portal)
+- `jogo/cerebro_monstro.js`: o mesmo `CerebroPlastico` (agora configurável: `new CerebroPlastico(armazem, cfg)`) com emoções afeto, medo, fome, alegria e raiva. Sentidos: banana, carinho, reencontro, ficar junto, ser abandonado (jogador > 25 m), fuga no lado escuro, golpe, tiro perto. Fome sobe sozinha; afeto esquece bem devagar. Salvo em `localStorage['hryz_cerebro_monstro_v1']`.
+- Em `historia_portal.js` o cérebro muda o comportamento: distância em que segue (perto quando gosta/tem medo, longe quando bravo/magoado), velocidade (fome), animações (Feliz, Rugir, Cansado) e o ritmo dos golpes na fuga. Em Marte, [E] perto dele dá banana (com fome) ou faz carinho. Tiro perto (`historia.aoTiro`, ligado em `armas.aoAtirar`) assusta e deixa mágoa.
+- Painel genérico em `jogo/painel_cerebro.js` (`?cerebro`).
