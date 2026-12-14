@@ -94,7 +94,24 @@ function criarSons(som) {
   const ok = () => som?.ctx && !som.mudo;
   function ruido(ctx, dur) { const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(); s.buffer = b; return s; }
   function env(ctx, g, t0, ataque, dur, pico) { g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(pico, t0 + ataque); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); }
+  // vozes gravadas do monstro (gorila + alienígena, geradas por jogo/sons/monstro/gerar_sons_monstro.py): baixadas uma vez e guardadas
+  const VOZES = ['grunhido_feliz', 'carinho', 'fome', 'rosnado', 'rugido', 'susto'], buf = {};
+  let pedido = null;
+  function carregarVozes() {
+    if (pedido || !som?.ctx) return pedido; const c = som.ctx;
+    pedido = Promise.all(VOZES.map(n => fetch(new URL(`./sons/monstro/monstro_${n}.ogg`, import.meta.url)).then(r => r.arrayBuffer()).then(a => c.decodeAudioData(a)).then(b => { buf[n] = b; }).catch(() => {})));
+    return pedido;
+  }
   return {
+    carregarVozes,
+    /** toca uma voz gravada; devolve false se ainda não carregou (aí quem chamou usa o som sintetizado) */
+    voz(nome, vol = 1, dist = 0) {
+      if (!ok()) return true; carregarVozes();
+      const b = buf[nome]; if (!b) return false;
+      const c = som.ctx, g = c.createGain(), s = c.createBufferSource();
+      g.gain.value = 0.9 * vol * Math.max(0, 1 - dist / 45); s.buffer = b; s.playbackRate.value = 0.96 + Math.random() * 0.08;   // nunca duas vezes iguais
+      s.connect(g); g.connect(c.destination); s.start(); return true;
+    },
     rugido(forca = 1) {
       if (!ok()) return; const c = som.ctx, t = c.currentTime;
       const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(48, t + 1.5);
@@ -273,6 +290,7 @@ export class HistoriaPortal {
       this.mixer = new THREE.AnimationMixer(mon); this.clips = {};
       for (const a of m.animations) this.clips[a.name] = this.mixer.clipAction(a);
       this.mon = { x: 0, z: 0, ry: 0, acao: '', vel: 0 };
+      this.sons.carregarVozes();
       this.carregado = true;
     })().catch(e => { console.warn('história do portal: falha ao carregar', e); this._carga = null; throw e; });
     return this._carga;
@@ -500,7 +518,7 @@ export class HistoriaPortal {
         inicio: () => this.g.tocarAcao('ParadoPro'),
         cam: u => ({ p: A.clone().addScaledVector(dMon, -2.6).addScaledVector(lado, -0.8).add(V(0, 1.8, 0)), a: this._monPos().add(V(0, 1.8 + u * 0.4, 0)), fov: 44 - u * 10 }) },
       { dur: 2.8, legenda: 'Faminto. Preso aqui há muito tempo, desde que um portal também o puxou.',
-        inicio: () => { this._monAcao('Rugir', { loop: false, fade: 0.2 }); setTimeout(() => this.sons.rugido(1), 350); },
+        inicio: () => { this._monAcao('Rugir', { loop: false, fade: 0.2 }); setTimeout(() => this._voz('rugido', 1), 350); },
         cam: u => { const M = this._monPos(), fM = this._monFrente(); return { p: M.clone().addScaledVector(fM, 4.4 - u * 0.8).add(V(0, 1.1, 0)), a: this._monCabeca(), fov: 40 }; } },
     ], () => {
       this.fase = 'fuga'; this._pousou = false;
@@ -515,7 +533,7 @@ export class HistoriaPortal {
     const lado = () => { const f = this._monFrente(); return V(-f.z, 0, f.x); };
     this._cena('Sem forças', [
       { dur: 2.4, legenda: 'Sem comer há tanto tempo, ele não aguenta mais.',
-        inicio: () => { this._monAcao('Cansado', { fade: 0.4 }); this.g.tocarAcao('ParadoPro'); },
+        inicio: () => { this._monAcao('Cansado', { fade: 0.4 }); this.g.tocarAcao('ParadoPro'); this._voz('fome', 0.9); },
         cam: u => { const M = this._monPos(); return { p: M.clone().addScaledVector(lado(), 3.6).addScaledVector(this._monFrente(), 3.2).add(V(0, 1.5, 0)), a: M.clone().add(V(0, 1.5, 0)), fov: 46 }; } },
       { dur: 2.4, legenda: 'Caiu de cansaço.',
         inicio: () => { this._monAcao('Cair', { loop: false, fade: 0.2 }); setTimeout(() => { this.sons.baque(1); this._emitirPoeira(this._monPos(), 34, 2.4, 0x8f8a84); }, 900); },
@@ -549,7 +567,7 @@ export class HistoriaPortal {
           if (u > 0.5 && !this._mastigou) { this._mastigou = true; this.sons.mastigar(); }
         } },
       { dur: 2.8, legenda: 'Agora ele é seu amigo.',
-        inicio: () => { this.banana.visible = false; this._monAcao('Feliz', { fade: 0.3 }); setTimeout(() => this.sons.rugido(0.45), 300); },
+        inicio: () => { this.banana.visible = false; this._monAcao('Feliz', { fade: 0.3 }); setTimeout(() => this._voz('grunhido_feliz', 0.9), 300); },
         cam: u => ({ p: M.clone().addScaledVector(f, 5.6 - u * 0.6).addScaledVector(lado, -1.2).add(V(0, 1.0, 0)), a: M.clone().add(V(0, 1.9, 0)), fov: 46 }) },
       { dur: 2.6, legenda: 'Ele guardou a arma de portais esse tempo todo.',
         inicio: () => { this._monAcao('Parado', { fade: 0.4 }); },
@@ -614,7 +632,7 @@ export class HistoriaPortal {
           this.g.definirCam(this.j.ry, 0.22);
         } },
       { dur: 3.2, legenda: 'Marte. E agora você tem um amigo do lado escuro da Lua.',
-        inicio: () => { this.tela.flash.style.opacity = '0'; this._monAcao('Feliz', { fade: 0.3 }); this.g.tocarAcao('ParadoPro'); setTimeout(() => this.sons.rugido(0.4), 500); },
+        inicio: () => { this.tela.flash.style.opacity = '0'; this._monAcao('Feliz', { fade: 0.3 }); this.g.tocarAcao('ParadoPro'); setTimeout(() => this._voz('grunhido_feliz', 0.9), 500); },
         cam: u => { const c = Q.clone().add(V(0, 1.4, 0)); return { p: c.clone().addScaledVector(dirQ, 7.5 - u * 1.2).add(V(Math.sin(u) * 1.5, 0.6 + u * 0.8, 0)), a: c, fov: 48 }; },
         quadro: (u, dt) => { tt += dt; this.estavel.definir(1 - suave((u - 0.4) / 0.4), 2.0, tt); } },
     ], () => {
@@ -695,7 +713,7 @@ export class HistoriaPortal {
     const vel = lerp(2.4, 6.1, k) * (d < 7 ? 1.12 : 1);
     this._moverMon(j.x, j.z, vel, dt, 1.8);
     this._monAcao(k < 0.3 ? 'Cansado' : (vel > 3.6 ? 'Correr' : 'Andar'), { fade: 0.3, vel: k < 0.3 ? 1 : lerp(0.8, 1.1, k) });
-    if (k >= 0.3 && Math.random() < dt * 0.06) this.sons.rugido(0.5);
+    if (k >= 0.3 && Math.random() < dt * 0.06) this._voz(this.cerebro.emo.raiva > 0.6 ? 'rugido' : 'rosnado', 0.8);
   }
   _iaSeguir(dt) {
     const j = this.j, f = this._jFrente(), cb = this.cerebro;
@@ -722,7 +740,7 @@ export class HistoriaPortal {
       if (cb.emo.alegria > 0.72 && Math.random() < dt * 0.08) this._gestoMon('feliz');
       else if ((cb.emo.raiva > 0.7 || cb.magoa > 0.6) && Math.random() < dt * 0.05) this._gestoMon('rugir');
     }
-    if (cb.emo.fome > 0.7 && this.t > this._avisoFome) { this._avisoFome = this.t + 60; this.g.toast('🍌 Seu amigo está com fome. Chegue perto dele e aperte [E].'); }
+    if (cb.emo.fome > 0.7 && this.t > this._avisoFome) { this._avisoFome = this.t + 60; this._voz('fome', 0.8); this.g.toast('🍌 Seu amigo está com fome. Chegue perto dele e aperte [E].'); }
     const dj = Math.hypot(this.mon.x - j.x, this.mon.z - j.z);                     // não atravessa o jogador
     if (dj < 1.7 && dj > 1e-3) { const k = (1.7 - dj) / dj; const c = this.g.colidir(this.mon.x + (this.mon.x - j.x) * k, this.mon.z + (this.mon.z - j.z) * k, 0.9); this.mon.x = c.x; this.mon.z = c.z; }
   }
@@ -730,16 +748,21 @@ export class HistoriaPortal {
   _gestoMon(tipo) {
     const cb = this.cerebro;
     if (tipo === 'banana') {
-      cb.perceber('deu_banana', 1); this._monAcao('Comer', { fade: 0.4 }); this._monGesto = 2.8; this.sons.mastigar();
+      cb.perceber('deu_banana', 1); this._monAcao('Comer', { fade: 0.4 }); this._monGesto = 2.8; this.sons.mastigar(); setTimeout(() => this._voz('grunhido_feliz', 0.7), 1300);
       this.g.toast('🍌 Nham! Seu amigo comeu a banana.');
     } else if (tipo === 'carinho') {
-      cb.perceber('carinho', 1); this._tCarinho = this.t + 4; this._monAcao('Feliz', { fade: 0.3 }); this._monGesto = 2.4; setTimeout(() => this.sons.rugido(0.35), 250);
+      cb.perceber('carinho', 1); this._tCarinho = this.t + 4; this._monAcao('Feliz', { fade: 0.3 }); this._monGesto = 2.4; this._voz('carinho', 0.9);
       this.g.toast(cb.magoa > 0.4 ? '🤚 Ele ainda está meio desconfiado, mas gostou.' : '🤚 Ele adorou o carinho!');
     } else if (tipo === 'feliz') {
-      this._monAcao('Feliz', { fade: 0.3 }); this._monGesto = 2.4; setTimeout(() => this.sons.rugido(0.3), 250);
+      this._monAcao('Feliz', { fade: 0.3 }); this._monGesto = 2.4; setTimeout(() => this._voz('grunhido_feliz', 0.8), 250);
     } else if (tipo === 'rugir') {
-      this._monAcao('Rugir', { loop: false, fade: 0.2 }); this._monGesto = 2.0; this.sons.rugido(0.55);
+      this._monAcao('Rugir', { loop: false, fade: 0.2 }); this._monGesto = 2.0; this._voz(this._tTiro > this.t ? 'susto' : 'rosnado', 0.85);
     }
+  }
+  /** voz do monstro (gravada), mais baixa de longe; se ainda não carregou, cai no rugido sintetizado */
+  _voz(nome, vol = 1) {
+    const d = this.monstro ? Math.hypot(this.j.x - this.mon.x, this.j.z - this.mon.z) : 0;
+    if (!this.sons.voz(nome, vol, this.cine ? 0 : d) && (nome === 'rugido' || nome === 'rosnado')) this.sons.rugido(vol * 0.6);
   }
   /** tiro (qualquer arma) perto do amigo ou do jogador: ele se assusta e guarda isso */
   aoTiro(ponto) {
