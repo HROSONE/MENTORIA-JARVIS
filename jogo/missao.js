@@ -10,6 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Personagem } from '../videos/biblioteca3d/personagens/elenco/elenco.js';
 import { ik2 } from './armas.js';
 import { Negociacao, respostaBandido, tomBandido, respostaPolicial, instrucaoBandido, instrucaoPolicial, POLICIAIS_CERCO } from './negociacao.js';
+import { CerebroPlastico, EMOCOES, TEMA_PARA_SENTIDO } from './cerebro.js';
 const Q = new URLSearchParams(location.search);
 
 const RAIO_VOZ = 10;                                          // alcance da conversa (igual ao dos NPCs de IA)
@@ -195,6 +196,7 @@ export class Missao {
     this._limparFalas?.();
     this._montarCena(); this._mostrar(true);
     this.neg = new Negociacao(); this._ultConversa = -99; this._giro = 0; this._convenceu = false;
+    this._iniciarCerebro();
     this._registrarFalantes();
     if (comIntro) return this._intro();
     this.estado = 'ativa';
@@ -208,9 +210,11 @@ export class Missao {
       document.body.classList.remove('em-cine');
       document.getElementById('mi-intro')?.classList.add('oculto');
     }
+    if (this.estado === 'ativa') this._salvarCerebro();
     this.estado = 'inativa';
     this.acoes = [];
     this._removerFalantes();
+    this._painelCerebro(false);
     this._limparFalas?.();
     this._fecharCard();
     this.el.dano?.classList.remove('visivel');
@@ -292,7 +296,7 @@ export class Missao {
     if (res.tipo === 'bandido' || res.tipo === 'arma') this._vitoria(res);
     else if (res.tipo === 'refem') this._falhar('Você acertou a refém.', { refemAtingida: true });
     else {
-      this.nervoso = 6;
+      this.nervoso = 6; this.cerebro?.perceber('atirou_perto', 1);
       this.bandido.rosto({ expressao: 'medo', forca: 1 });
       this.jogo.toast(this.armas.reserva.sniper > 0 ? 'Errou! O bandido se assustou, mas não sabe de onde veio o tiro. Tente de novo.' : 'Errou! E a sniper está sem balas: compre na Loja de Munição ($).');
     }
@@ -302,7 +306,7 @@ export class Missao {
   aoTiroComum(ponto, id) {
     if (!this.ativa || id === 'sniper') return;
     const j = this.jogo.jogador();
-    if (Math.hypot(j.x - CENA.x, j.z - CENA.z) < 140 || (ponto && Math.hypot(ponto.x - CENA.x, ponto.z - CENA.z) < 30)) this._falhar('O bandido ouviu os tiros.');
+    if (Math.hypot(j.x - CENA.x, j.z - CENA.z) < 140 || (ponto && Math.hypot(ponto.x - CENA.x, ponto.z - CENA.z) < 30)) { this.cerebro?.perceber('atirou_perto', 1); this._falhar('O bandido ouviu os tiros.'); }
   }
 
   /** interação com E: subir/descer da torre (a loja é tratada pela própria loja) */
@@ -381,6 +385,7 @@ export class Missao {
       const d = Math.hypot(j.x - CENA.x, j.z - CENA.z);
       // (não há mais "limite de aproximação": dá para chegar perto e conversar. Só a sirene ligada por perto ainda o assusta.)
       if (this.graca <= 0 && this.jogo.sireneLigada() && d < 90) this._falhar('A sirene assustou o bandido.');
+      this._sentirCerebro(dt, d);
     }
     // ações programadas (sequências de vitória/derrota)
     this.acoes = this.acoes.filter(a => { if (this.t >= a.t) { a.f(); return false; } return true; });
@@ -511,7 +516,7 @@ export class Missao {
   // ------------------------------------------------------------------------------------------- desfechos
   _falhar(motivo, { refemAtingida = false } = {}) {
     if (this.estado !== 'ativa') return;
-    this.estado = 'percebeu'; this.tFalha = this.t; document.body.classList.add('em-cine');
+    this.estado = 'percebeu'; this.tFalha = this.t; document.body.classList.add('em-cine'); this._salvarCerebro();
     this._removerFalantes();
     this.jogo.toast('⚠️ ' + motivo);
     const b = this.bandido, r = this.refem, j0 = this.jogo.jogador();
@@ -595,15 +600,60 @@ export class Missao {
     for (const id of this._falantes) this.npcsIA?.removerNpcExterno?.(id);
     this._falantes = null;
   }
+  // ------------------------------------------------------------------------------------------- cérebro plástico do bandido
+  _iniciarCerebro() {
+    let arm = null; try { arm = globalThis.localStorage; } catch { arm = null; }
+    const q = new URLSearchParams(globalThis.location?.search || '');
+    this.cerebro = new CerebroPlastico(arm);
+    if (q.has('cerebrozero')) this.cerebro.apagar(); else this.cerebro.carregar();
+    this._cerebroSalvo = false; this._cbAcum = 0; this._cbDist = null;
+    this._painelCerebro(q.has('cerebro'));
+  }
+  _salvarCerebro(desfecho = null) {
+    if (!this.cerebro || this._cerebroSalvo) return;
+    this._cerebroSalvo = true; this.cerebro.salvar(desfecho); this._painelCerebro(this._cbPainelLigado);
+  }
+  /** sentidos contínuos, no máximo 4 vezes por segundo */
+  _sentirCerebro(dt, d) {
+    const cb = this.cerebro; if (!cb) return;
+    this._cbAcum += dt; if (this._cbAcum < 0.25) return;
+    const passo = this._cbAcum; this._cbAcum = 0;
+    if (this._cbDist != null && d < 12 && (this._cbDist - d) / passo > 4.5 && !this.jogo.noVeiculo()) cb.perceber('chegou_perto_rapido', 0.6);
+    this._cbDist = d;
+    if (d < 15 && this.armas?.atual) cb.perceber('arma_na_mao', passo);
+    if (d < RAIO_VOZ + 2 && this.t - this._ultConversa > 20) cb.perceber('silencio_longo', passo);
+    cb.atualizar(passo);
+    if (this._cbPainelLigado) this._painelCerebro(true);
+  }
+  /** painel de teste (só com ?cerebro no endereço) */
+  _painelCerebro(ligar) {
+    this._cbPainelLigado = !!ligar;
+    let el = globalThis.document?.getElementById('painel-cerebro');
+    if (!ligar) { el?.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'painel-cerebro'; el.style.cssText = 'position:fixed;right:10px;top:84px;z-index:60;background:rgba(8,12,24,.82);color:#e2e8f0;font:12px/1.35 system-ui,sans-serif;padding:8px 10px;border-radius:10px;min-width:180px;pointer-events:none'; document.body.appendChild(el); }
+    const cb = this.cerebro; if (!cb) return;
+    const cor = { confianca: '#22c55e', medo: '#a78bfa', raiva: '#ef4444', curiosidade: '#38bdf8', cansaco: '#94a3b8' };
+    const nome = { confianca: 'Confiança', medo: 'Medo', raiva: 'Raiva', curiosidade: 'Curiosidade', cansaco: 'Cansaço' };
+    el.innerHTML = '<b>🧠 Cérebro do Jorge</b>' + EMOCOES.map(e => `<div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span style="width:76px">${nome[e]}</span><span style="flex:1;height:7px;background:#1e293b;border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:${Math.round(cb.emo[e] * 100)}%;background:${cor[e]}"></span></span><span style="width:26px;text-align:right">${Math.round(cb.emo[e] * 100)}</span></div>`).join('')
+      + `<div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span style="width:76px">Mágoa</span><span style="flex:1;height:7px;background:#1e293b;border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:${Math.round(cb.magoa * 100)}%;background:#f97316"></span></span><span style="width:26px;text-align:right">${Math.round(cb.magoa * 100)}</span></div>`
+      + `<div style="margin-top:4px">Intenção: <b>${cb.intencao()}</b> · fala vale ×${cb.fatorConvencimento().toFixed(2)}</div>`
+      + `<div style="opacity:.8">Lembra: ${cb.memorias.map(m => m.id).join(', ') || '—'}${cb.missoes ? ` · ${cb.missoes}ª vez` : ''}</div>`;
+  }
+
   /** linha de contexto que acompanha as mensagens escritas para o modelo (o jogo sabe o quanto o bandido confia) */
-  _estadoParaModelo() { return `[Confiança do bandido ${Math.round(this.neg?.confianca || 0)}%]`; }
+  _estadoParaModelo() { return `[Confiança do bandido ${Math.round(this.neg?.confianca || 0)}%]${this.cerebro ? ' ' + this.cerebro.resumoParaModelo() : ''}`; }
 
   /** o jogador falou com o bandido (digitando ou por voz): mede o quanto convenceu */
   _aoFalaParaBandido(txt, viaVoz = false) {
     if (this.estado !== 'ativa' || !this.neg) return null;
     this._ultConversa = this.t;
-    const r = this.neg.aplicar(txt, this.t);
+    const cb = this.cerebro;
+    const r = this.neg.aplicar(txt, this.t, cb ? { fator: cb.fatorConvencimento(), limitePanico: cb.limitePanico(), multQueda: cb.multQueda(), rodadasExtras: cb.rodadasExtras() } : {});
     if (r.palavras < 2) return null;
+    if (cb) {
+      if (r.ameaca) cb.perceber('ameacou', 1); else if (r.insulto) cb.perceber('xingou', 1);
+      for (const s of new Set(r.temas.map(t => TEMA_PARA_SENTIDO[t]).filter(Boolean))) cb.perceber(s, 1);
+    }
     const b = this.bandido;
     if (r.ameaca || r.insulto) {
       this.nervoso = 5; b.rosto({ expressao: 'grito', forca: 0.8 }); b._estadoRosto = 'grito';
@@ -613,7 +663,7 @@ export class Missao {
     }
     this._ajustarRostoBandido();
     const resposta = respostaBandido(this.neg, r, this._giro++), tom = tomBandido(this.neg, r);
-    if (r.evento === 'panico') { this._depois(1.2, () => this._falhar('Você o provocou demais e ele perdeu a cabeça.')); return { resposta, tom, direto: true }; }   // direto: sem esperar o modelo escrever
+    if (r.evento === 'panico') { this._salvarCerebro('panico'); this._depois(1.2, () => this._falhar('Você o provocou demais e ele perdeu a cabeça.')); return { resposta, tom, direto: true }; }   // direto: sem esperar o modelo escrever
     if (r.evento === 'rendeu') {
       const cue = '[Você foi convencido pelo jogador: solte a refém e se renda agora. Diga isso em uma ou duas frases.]';
       this._rendicao();
@@ -635,14 +685,15 @@ export class Missao {
     }
   }
   _ajustarRostoBandido() {
-    const b = this.bandido, n = this.neg.nivel, ex = n === 0 ? 'raiva' : n === 1 ? 'neutro' : 'medo';
+    const b = this.bandido, n = this.neg.nivel, e = this.cerebro?.emo;
+    const ex = e && e.medo > 0.8 ? 'medo' : e && e.raiva > 0.75 && n < 3 ? 'raiva' : n === 0 ? 'raiva' : n === 1 ? 'neutro' : 'medo';
     if (b._estadoRosto !== ex && this.nervoso <= 0) { b.rosto({ expressao: ex, forca: n === 3 ? 0.5 : 0.8 }); b._estadoRosto = ex; }
   }
 
   /** ele foi convencido: baixa a arma, solta a refém e se entrega */
   _rendicao() {
     if (this.estado !== 'ativa') return;
-    this.estado = 'vitoria'; this._convenceu = true;      // o bandido continua na conversa: a fala de rendição dele sai depois (voz do Gemini ou TTS)
+    this.estado = 'vitoria'; this._convenceu = true; this._salvarCerebro('rendeu');      // o bandido continua na conversa: a fala de rendição dele sai depois (voz do Gemini ou TTS)
     const b = this.bandido, r = this.refem;
     this.jogo.toast('🤝 Você o convenceu! Ele está se rendendo.');
     b._miraPolicia = false; b._estadoRosto = 'medo'; b.rosto({ expressao: 'medo', forca: 0.7 }); b.piscarAuto(true);
