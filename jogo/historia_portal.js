@@ -11,6 +11,8 @@
 //   interacao(x, z, emVeiculo) · disparar() · pularCine() · atualizar(dt) → câmera da cena ou null · aposJogador(dt)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { CerebroMonstro } from './cerebro_monstro.js';
+import { painelLigado, desenharPainel } from './painel_cerebro.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -180,6 +182,11 @@ export class HistoriaPortal {
     this.carregado = false; this._carga = null;
     this.energia = 100; this.tAtaque = 0; this.empurrao = null; this.armaDaMao = null;
     this.armaNaAreia = false;
+    // cérebro plástico do monstro: guarda o que ele sente pelo astronauta e muda o comportamento dele
+    let arm = null; try { arm = globalThis.localStorage; } catch { arm = null; }
+    this.cerebro = new CerebroMonstro(arm);
+    if (/[?&]cerebrozero\b/.test(location.search)) this.cerebro.apagar(); else this.cerebro.carregar();
+    this._cbAcum = 0; this._cbSalvar = 0; this._monGesto = 0; this._tCarinho = 0; this._longe = false; this._avisoFome = 0;
     this._montarCenario();
   }
 
@@ -310,6 +317,10 @@ export class HistoriaPortal {
     }
     if (this.fase === 'caido' && this.g.lua?.ativa && this.monstro && Math.hypot(x - this.mon.x, z - this.mon.z) < 4.6) {
       return { texto: '[E] 🍌 Dar uma banana da mochila', fazer: () => this._cenaBanana() };
+    }
+    if (this.fase === 'fim' && sm?.ativa && this.monstro?.visible && !this.armaNaAreia && this._monGesto <= 0 && Math.hypot(x - this.mon.x, z - this.mon.z) < 4.2) {
+      if (this.cerebro.emo.fome > 0.45) return { texto: '[E] 🍌 Dar uma banana ao seu amigo', fazer: () => this._gestoMon('banana') };
+      if (this.t > this._tCarinho) return { texto: '[E] 🤚 Fazer carinho no seu amigo', fazer: () => this._gestoMon('carinho') };
     }
     if (this.fase === 'fim' && sm?.ativa && this.armaNaAreia && Math.hypot(x - this.armaCaida.position.x, z - this.armaCaida.position.z) < 2.4) {
       return { texto: '[E] 🔫 Pegar a arma de portais que caiu', fazer: () => { this.armaNaAreia = false; this.armaCaida.visible = false; this.brilhoCaida.intensity = 0; this.sons.brilho(); this.g.toast('🌀 Você recuperou a primeira arma de portais. Agora tem as duas!'); } };
@@ -528,7 +539,7 @@ export class HistoriaPortal {
         cam: u => { const jf = this._jFrente(), js = V(-jf.z, 0, jf.x); return { p: this._jPos().addScaledVector(jf, -1.9).addScaledVector(js, 1.1).add(V(0, 1.7, 0)), a: this._jPos().add(V(0, 1.15, 0)).addScaledVector(jf, 0.6), fov: 42 }; },
         quadro: u => { const k = suave(u / 0.8); this.banana.position.copy(this._mochila().lerp(this._maoJog(), k)); this.banana.rotation.set(0, this.j.ry + u * 2, 0.6); } },
       { dur: 2.8, legenda: 'Nham.',
-        inicio: () => { this._monAcao('Comer', { fade: 0.5 }); },
+        inicio: () => { this._monAcao('Comer', { fade: 0.5 }); this.cerebro.perceber('deu_banana', 1); },
         cam: u => ({ p: M.clone().addScaledVector(lado, 4.6).addScaledVector(f, 2.2).add(V(0, 1.5, 0)), a: M.clone().addScaledVector(f, 1.4).add(V(0, 1.5, 0)), fov: 44 }),
         quadro: u => {
           const mao = this.ossoMaoMonD ? this.ossoMaoMonD.getWorldPosition(V()) : boca();
@@ -669,6 +680,7 @@ export class HistoriaPortal {
         if (d < 3.1) {
           const dano = Math.min(16, Math.max(0, this.g.vida.hp - 12));                // nunca desmaia aqui: dá para fugir de novo
           if (dano > 0) this.g.vida.dano(dano, 'monstro');
+          this.cerebro.perceber('acertou_golpe', 1);
           this.sons.baque(1);
           const dir = V(j.x - this.mon.x, 0, j.z - this.mon.z).normalize();
           this.empurrao = { dir, t: 0.32 }; j.vy = 3.2; j.noChao = false; j.yPico = j.y;
@@ -678,21 +690,76 @@ export class HistoriaPortal {
       if (this.atacando <= 0) this._monAcao('Correr', { fade: 0.2 });
       return;
     }
-    if (d < 2.5 && this.tAtaque <= 0) { this.atacando = 1.2; this._acertou = false; this.tAtaque = 2.6; this._monAcao('Atacar', { loop: false, fade: 0.12 }); return; }
+    if (d > 6) this.cerebro.perceber('fugiu_dele', dt);
+    if (d < 2.5 && this.tAtaque <= 0) { this.atacando = 1.2; this._acertou = false; this.tAtaque = 2.6 * (1.25 - 0.5 * this.cerebro.emo.raiva); this._monAcao('Atacar', { loop: false, fade: 0.12 }); return; }   // bravo, bate mais seguido
     const vel = lerp(2.4, 6.1, k) * (d < 7 ? 1.12 : 1);
     this._moverMon(j.x, j.z, vel, dt, 1.8);
     this._monAcao(k < 0.3 ? 'Cansado' : (vel > 3.6 ? 'Correr' : 'Andar'), { fade: 0.3, vel: k < 0.3 ? 1 : lerp(0.8, 1.1, k) });
     if (k >= 0.3 && Math.random() < dt * 0.06) this.sons.rugido(0.5);
   }
   _iaSeguir(dt) {
-    const j = this.j, f = this._jFrente();
-    const alvoX = j.x - f.x * 3.2 + f.z * 1.6, alvoZ = j.z - f.z * 3.2 - f.x * 1.6;
-    const d = Math.hypot(alvoX - this.mon.x, alvoZ - this.mon.z);
+    const j = this.j, f = this._jFrente(), cb = this.cerebro;
+    if (this._monGesto > 0) {                                                       // comendo, batendo no peito, rugindo: fica parado
+      this._monGesto -= dt; this.mon.ry += angDif(this.mon.ry, Math.atan2(j.x - this.mon.x, j.z - this.mon.z)) * Math.min(1, dt * 3);
+      if (this._monGesto <= 0) this._monAcao('Parado', { fade: 0.4 });
+      return;
+    }
+    // o cérebro decide a que distância ele anda (perto quando gosta ou tem medo, longe quando está bravo ou magoado)
+    const dist = cb.distanciaSeguir(), esc = dist / 3.6;
+    const alvoX = j.x - f.x * 3.2 * esc + f.z * 1.6 * esc, alvoZ = j.z - f.z * 3.2 * esc - f.x * 1.6 * esc;
+    const d = Math.hypot(alvoX - this.mon.x, alvoZ - this.mon.z), dj0 = Math.hypot(j.x - this.mon.x, j.z - this.mon.z);
+    // ficou sozinho (jogador foi longe) e o reencontro
+    if (dj0 > 25) { cb.perceber('abandonou', dt); this._longe = true; }
+    else if (this._longe && dj0 < 7) { this._longe = false; cb.perceber('reencontro', 1); this._gestoMon('feliz'); return; }
+    else if (dj0 < 6) cb.perceber('ficou_junto', dt);
     if (d > 60) { this.mon.x = alvoX; this.mon.z = alvoZ; }                   // ficou muito para trás (jetpack, rover): reaparece
-    if (d > 1.2) { const vel = d > 9 ? 7.5 : (d > 4 ? 4.4 : 2.2); this._moverMon(alvoX, alvoZ, vel, dt, 0.5); this._monAcao(vel > 5 ? 'Correr' : 'Andar', { fade: 0.3 }); }
-    else { this.mon.ry += angDif(this.mon.ry, j.ry) * Math.min(1, dt * 2); this._monAcao('Parado', { fade: 0.4 }); }
+    const fv = cb.fatorVelocidade();
+    if (d > 1.2) { const vel = (d > 9 ? 7.5 : (d > 4 ? 4.4 : 2.2)) * fv; this._moverMon(alvoX, alvoZ, vel, dt, 0.5); this._monAcao(cb.emo.fome > 0.8 ? 'Cansado' : (vel > 5 ? 'Correr' : 'Andar'), { fade: 0.3 }); }
+    else {
+      this.mon.ry += angDif(this.mon.ry, j.ry) * Math.min(1, dt * 2);
+      this._monAcao(cb.emo.fome > 0.8 ? 'Cansado' : 'Parado', { fade: 0.4 });
+      // parado: o humor aparece no corpo
+      if (cb.emo.alegria > 0.72 && Math.random() < dt * 0.08) this._gestoMon('feliz');
+      else if ((cb.emo.raiva > 0.7 || cb.magoa > 0.6) && Math.random() < dt * 0.05) this._gestoMon('rugir');
+    }
+    if (cb.emo.fome > 0.7 && this.t > this._avisoFome) { this._avisoFome = this.t + 60; this.g.toast('🍌 Seu amigo está com fome. Chegue perto dele e aperte [E].'); }
     const dj = Math.hypot(this.mon.x - j.x, this.mon.z - j.z);                     // não atravessa o jogador
     if (dj < 1.7 && dj > 1e-3) { const k = (1.7 - dj) / dj; const c = this.g.colidir(this.mon.x + (this.mon.x - j.x) * k, this.mon.z + (this.mon.z - j.z) * k, 0.9); this.mon.x = c.x; this.mon.z = c.z; }
+  }
+  /** um gesto do amigo: comer banana, receber carinho, comemorar ou rugir de mau humor */
+  _gestoMon(tipo) {
+    const cb = this.cerebro;
+    if (tipo === 'banana') {
+      cb.perceber('deu_banana', 1); this._monAcao('Comer', { fade: 0.4 }); this._monGesto = 2.8; this.sons.mastigar();
+      this.g.toast('🍌 Nham! Seu amigo comeu a banana.');
+    } else if (tipo === 'carinho') {
+      cb.perceber('carinho', 1); this._tCarinho = this.t + 4; this._monAcao('Feliz', { fade: 0.3 }); this._monGesto = 2.4; setTimeout(() => this.sons.rugido(0.35), 250);
+      this.g.toast(cb.magoa > 0.4 ? '🤚 Ele ainda está meio desconfiado, mas gostou.' : '🤚 Ele adorou o carinho!');
+    } else if (tipo === 'feliz') {
+      this._monAcao('Feliz', { fade: 0.3 }); this._monGesto = 2.4; setTimeout(() => this.sons.rugido(0.3), 250);
+    } else if (tipo === 'rugir') {
+      this._monAcao('Rugir', { loop: false, fade: 0.2 }); this._monGesto = 2.0; this.sons.rugido(0.55);
+    }
+  }
+  /** tiro (qualquer arma) perto do amigo ou do jogador: ele se assusta e guarda isso */
+  aoTiro(ponto) {
+    if (!this.monstro?.visible || !['amigo', 'fim'].includes(this.fase) || this.cine) return;
+    const j = this.j, perto = Math.hypot(j.x - this.mon.x, j.z - this.mon.z) < 20 || (ponto && Math.hypot(ponto.x - this.mon.x, ponto.z - this.mon.z) < 15);
+    if (!perto || this.t < (this._tTiro || 0)) return;
+    this._tTiro = this.t + 1.5;
+    this.cerebro.perceber('tiro_perto', 1); this._gestoMon('rugir');
+    this.g.toast('😨 Tiro perto! Seu amigo se assustou e vai demorar a confiar de novo.');
+  }
+  /** o cérebro passa o tempo (4× por segundo), salva de vez em quando e mostra o painel com ?cerebro */
+  _pensar(dt) {
+    const ativo = this.monstro?.visible && ['fuga', 'caido', 'amigo', 'fim'].includes(this.fase);
+    if (!ativo) { if (this._painel) { this._painel = false; desenharPainel('painel-cerebro-monstro', '', null); } return; }
+    this._cbAcum += dt; if (this._cbAcum < 0.25) return;
+    const passo = this._cbAcum; this._cbAcum = 0;
+    this.cerebro.atualizar(passo);
+    if (['amigo', 'fim'].includes(this.fase) && (this._cbSalvar += passo) > 20) { this._cbSalvar = 0; this.cerebro.salvar(); }
+    this._painel = painelLigado();
+    if (this._painel) desenharPainel('painel-cerebro-monstro', '🦍 Cérebro do Musgão', this.cerebro, ` · segue a ${this.cerebro.distanciaSeguir().toFixed(1)} m`, 'right:10px;top:84px');
   }
 
   // ---------------------------------------------------------------- por quadro
@@ -747,6 +814,7 @@ export class HistoriaPortal {
         this.armaMonstro.position.copy(m); this.armaMonstro.rotation.set(0.3, this.mon.ry, 0);
       }
     }
+    this._pensar(dt);
     this._atualizarParticulas(dt);
     this.tela.btn.classList.toggle('oculto', !this.temArma || !!this.cine || this.fase === 'fim');
 
@@ -789,6 +857,7 @@ export class HistoriaPortal {
   }
 
   _abortar() {
+    this.cerebro.salvar(); desenharPainel('painel-cerebro-monstro', '', null); this._painel = false;
     this.tela.fome.classList.add('oculto'); this._restaurarTerra();
     if (this.monstro) { this.monstro.visible = false; this.sombraMon.visible = false; }
     if (this.armaMonstro) this.armaMonstro.visible = false;
@@ -804,6 +873,7 @@ export class HistoriaPortal {
     return {
       fase: this.fase, cine: this.cine ? `${this.cine.nome}#${this.cine.i}` : null, carregado: this.carregado,
       energia: Math.round(this.energia), monstro: this.monstro?.visible ? { x: +this.mon.x.toFixed(1), z: +this.mon.z.toFixed(1), acao: this.mon.acao, dist: +Math.hypot(this.j.x - this.mon.x, this.j.z - this.mon.z).toFixed(1) } : null,
+      cerebro: { ...Object.fromEntries(Object.entries(this.cerebro.emo).map(([k, v]) => [k, Math.round(v * 100)])), magoa: Math.round(this.cerebro.magoa * 100), intencao: this.cerebro.intencao(), dist: +this.cerebro.distanciaSeguir().toFixed(1) },
       pedestal: { x: +this.pPedestal.x.toFixed(1), z: +this.pPedestal.z.toFixed(1) }, armaNaAreia: !!this.armaNaAreia, temArma: this.temArma,
     };
   }

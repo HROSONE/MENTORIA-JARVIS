@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { CerebroPlastico, PESOS_INICIAIS, REPOUSO, CHAVE } from '../cerebro.js';
 import { Negociacao } from '../negociacao.js';
+import { CerebroMonstro } from '../cerebro_monstro.js';
 
 const memoria = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
 let ok = 0; const t = (nome, f) => { f(); ok++; console.log('ok -', nome); };
@@ -89,5 +90,24 @@ t('mágoa cura devagar e atravessa missões', () => {
 t('nova traição em cima de mágoa derruba mais', () => {
   const c = new CerebroPlastico(); c.perceber('ameacou', 1); assert.ok(c.multQueda() > 1.3);
   assert.ok(c.rodadasExtras() >= 2);
+});
+
+// ---------------------------------------------------------------- monstro
+t('monstro: banana mata a fome e aproxima; fome volta com o tempo', () => {
+  const c = new CerebroMonstro(); const longe = c.distanciaSeguir();
+  c.perceber('deu_banana', 1); assert.ok(c.emo.fome < 0.05); assert.ok(c.distanciaSeguir() < longe);
+  for (let i = 0; i < 200; i++) c.atualizar(1); assert.ok(c.emo.fome > 0.7); assert.equal(c.intencao(), 'com fome');
+  assert.ok(c.fatorVelocidade() < 0.9);
+});
+t('monstro: tiro deixa mágoa, ele segue de mais longe e desconfia', () => {
+  const c = new CerebroMonstro(); c.perceber('deu_banana', 1); c.perceber('carinho', 1); const d0 = c.distanciaSeguir();
+  c.perceber('tiro_perto', 1); assert.ok(c.magoa > 0.3); assert.ok(c.distanciaSeguir() > d0 + 0.8); assert.equal(c.intencao(), 'desconfiado');
+});
+t('monstro: amizade dura mais que o resto e fica salva', () => {
+  const arm = memoria(), c = new CerebroMonstro(arm); for (let i = 0; i < 3; i++) c.perceber('carinho', 1);
+  const a0 = c.emo.afeto; for (let i = 0; i < 60; i++) c.atualizar(1);
+  assert.ok(c.emo.afeto > a0 - 0.05 && c.emo.alegria < 0.6);
+  c.salvar(); const d = new CerebroMonstro(arm); d.carregar(); assert.ok(d.memorias.some(m => m.id === 'carinho'));
+  assert.equal(new CerebroMonstro(arm).cfg.chave, 'hryz_cerebro_monstro_v1');
 });
 console.log(`${ok} testes passaram`);
