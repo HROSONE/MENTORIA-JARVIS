@@ -137,4 +137,5 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 ## Cérebro plástico do bandido (missão do refém)
 - `jogo/cerebro.js` (lógica pura, testes em `node jogo/testes/cerebro.test.mjs`): sentidos → pesos → emoções (confiança, medo, raiva, curiosidade, cansaço). Os pesos usados se fortalecem (Hebb) e voltam devagar ao normal; até 5 lembranças. Salvo no aparelho em `localStorage['hryz_cerebro_bandido_v1']`, então o bandido lembra do jogador na missão seguinte.
 - Em `missao.js`: a negociação continua decidindo a rendição; o cérebro só multiplica o ganho de cada fala (×0,6 a ×1,25) e baixa o limite do pânico com medo alto. O Live recebe `[C.. M.. R.. Q.. K.. lembra:...]` (só números e códigos: palavras de emoção o Live lê em voz alta).
+- Mágoa (F): ameaça, xingamento e tiro perto quebram a confiança; enquanto ela não fecha, cada fala convence até ~3× menos, ele exige até 5 falas a mais e nova traição derruba o dobro. Cura com fala boa (−0,02) e com o tempo; atravessa missões a 60%.
 - `?cerebro` mostra o painel ao vivo; `?cerebrozero` apaga o cérebro salvo.

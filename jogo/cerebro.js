@@ -40,6 +40,11 @@ const LIMITE_PESO = 2.2;       // um peso pode crescer até 2,2× o inicial
 const ESQUECE_EMO = 0.018;     // por segundo: emoções voltando ao repouso
 const ESQUECE_PESO = 0.0015;   // por segundo: pesos voltando ao inicial
 const CANSACO_POR_SEG = 0.0035;
+// MÁGOA: confiança quebrada. Cada traição (ameaça, xingamento, tiro perto) deixa uma ferida que demora a fechar:
+// enquanto ela existe, promessas valem menos, ele exige mais conversa para se render e uma nova traição dói em dobro.
+export const FERE = { ameacou: 0.35, xingou: 0.2, atirou_perto: 0.5, chegou_perto_rapido: 0.08 };
+const CURA_POR_FALA_BOA = 0.02;    // cada atitude boa fecha um pouco a ferida
+const CURA_POR_SEG = 0.0012;       // e o tempo também, bem devagar
 export const CHAVE = 'hryz_cerebro_bandido_v1';
 
 const lim = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -51,6 +56,7 @@ export class CerebroPlastico {
     this.pesos = copiaPesos();
     this.emo = { ...REPOUSO };
     this.memorias = [];              // [{ id, forca }]
+    this.magoa = 0;                  // 0 a 1: confiança quebrada
     this.missoes = 0;
     this._acum = 0;
   }
@@ -58,8 +64,12 @@ export class CerebroPlastico {
   /** um estímulo de intensidade x (0..1, ou dt para os contínuos). Muda as emoções e fortalece a ligação usada. */
   perceber(sentido, x = 1) {
     const w = this.pesos[sentido]; if (!w || !(x > 0)) return;
+    const fere = FERE[sentido] || 0;
+    if (fere) this.magoa = lim(this.magoa + fere * x * (1 + this.magoa));          // traição em cima de mágoa dói mais
+    else if (w[0] > 0 && x >= 0.5) this.magoa = lim(this.magoa - CURA_POR_FALA_BOA * x);
     EMOCOES.forEach((e, k) => {
-      const d = w[k] * x;
+      let d = w[k] * x;
+      if (k === 0 && d > 0) d *= 1 - 0.7 * this.magoa;                              // magoado, ele acredita menos no que ouve
       if (!d) return;
       this.emo[e] = lim(this.emo[e] + d);
       // Hebb: a ligação que acabou de produzir uma emoção forte fica mais forte (no mesmo sentido em que já age)
@@ -83,6 +93,7 @@ export class CerebroPlastico {
     if (!(dt > 0)) return;
     for (const e of EMOCOES) if (e !== 'cansaco') this.emo[e] += (REPOUSO[e] - this.emo[e]) * Math.min(1, ESQUECE_EMO * dt);
     this.emo.cansaco = lim(this.emo.cansaco + CANSACO_POR_SEG * dt);
+    this.magoa = lim(this.magoa - CURA_POR_SEG * dt);
     for (const s of SENTIDOS) this.pesos[s].forEach((v, k) => { this.pesos[s][k] = v + (PESOS_INICIAIS[s][k] - v) * Math.min(1, ESQUECE_PESO * dt); });
     for (const m of this.memorias) m.forca -= 0.002 * dt;
     this.memorias = this.memorias.filter(m => m.forca > 0.15);
@@ -91,6 +102,7 @@ export class CerebroPlastico {
   /** a intenção que as emoções sugerem (só muda o tom: não cria tiros nem mortes) */
   intencao() {
     const { confianca: c, medo: m, raiva: r, cansaco: k } = this.emo;
+    if (this.magoa > 0.6 && c < 0.6) return 'desconfiar';
     if (c > 0.75 && r < 0.35) return 'render-se';
     if (r > 0.75) return 'atacar';
     if (m > 0.8 && c < 0.3) return 'fugir';
@@ -101,14 +113,19 @@ export class CerebroPlastico {
   /** quanto cada fala convence agora: raiva alta corta até 40%, confiança alta soma até 25% */
   fatorConvencimento() {
     const { confianca: c, raiva: r } = this.emo;
-    return 1 + 0.25 * lim((c - 0.5) * 2) - 0.4 * lim((r - 0.5) * 2);
+    const base = 1 + 0.25 * lim((c - 0.5) * 2) - 0.4 * lim((r - 0.5) * 2);
+    return Math.max(0.3, base * (1 - 0.65 * this.magoa));                          // com mágoa, cada fala convence bem menos
   }
+  /** falas a mais que ele exige antes de se render quando a confiança foi quebrada */
+  rodadasExtras() { return Math.ceil(this.magoa * 5); }
+  /** uma nova traição derruba mais a confiança */
+  multQueda() { return 1 + this.magoa; }
   /** com medo muito alto, provocar o leva ao pânico mais cedo */
   limitePanico() { return this.emo.medo > 0.8 ? 15 : 5; }
 
   /** linha curta, só números e códigos, para ir entre colchetes ao modelo */
   resumoParaModelo() {
-    const n = EMOCOES.map(e => COD[e] + Math.round(this.emo[e] * 100)).join(' ');
+    const n = EMOCOES.map(e => COD[e] + Math.round(this.emo[e] * 100)).join(' ') + (this.magoa > 0.05 ? ' F' + Math.round(this.magoa * 100) : '');
     const lem = this.memorias.slice(0, 3).map(m => m.id).join(',');
     return `[${n}${lem ? ' lembra:' + lem : ''}]`;
   }
@@ -121,6 +138,7 @@ export class CerebroPlastico {
       for (const s of SENTIDOS) if (Array.isArray(d.pesos?.[s])) this.pesos[s] = PESOS_INICIAIS[s].map((w0, k) => w0 + ((+d.pesos[s][k] || w0) - w0) * 0.5);
       for (const e of EMOCOES) if (typeof d.emo?.[e] === 'number') this.emo[e] = REPOUSO[e] + (lim(d.emo[e]) - REPOUSO[e]) * 0.3;
       this.emo.cansaco = 0;
+      this.magoa = lim(+d.magoa || 0) * 0.6;                                        // a ferida atravessa missões, mais fraca
       this.memorias = (d.memorias || []).filter(m => m && typeof m.id === 'string').map(m => ({ id: m.id, forca: (+m.forca || 0) * 0.6 })).filter(m => m.forca > 0.15).slice(0, 5);
       this.missoes = +d.missoes || 0;
       // o que ele lembra muda como ele começa
@@ -134,7 +152,7 @@ export class CerebroPlastico {
   salvar(desfecho = null) {
     if (desfecho && MARCANTE[desfecho]) this.lembrar(MARCANTE[desfecho], 1.2);
     try {
-      this.armazem?.setItem(CHAVE, JSON.stringify({ v: 1, pesos: this.pesos, emo: this.emo, memorias: this.memorias, missoes: this.missoes + 1 }));
+      this.armazem?.setItem(CHAVE, JSON.stringify({ v: 1, pesos: this.pesos, emo: this.emo, magoa: this.magoa, memorias: this.memorias, missoes: this.missoes + 1 }));
       return true;
     } catch { return false; }
   }

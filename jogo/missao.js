@@ -635,6 +635,7 @@ export class Missao {
     const cor = { confianca: '#22c55e', medo: '#a78bfa', raiva: '#ef4444', curiosidade: '#38bdf8', cansaco: '#94a3b8' };
     const nome = { confianca: 'Confiança', medo: 'Medo', raiva: 'Raiva', curiosidade: 'Curiosidade', cansaco: 'Cansaço' };
     el.innerHTML = '<b>🧠 Cérebro do Jorge</b>' + EMOCOES.map(e => `<div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span style="width:76px">${nome[e]}</span><span style="flex:1;height:7px;background:#1e293b;border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:${Math.round(cb.emo[e] * 100)}%;background:${cor[e]}"></span></span><span style="width:26px;text-align:right">${Math.round(cb.emo[e] * 100)}</span></div>`).join('')
+      + `<div style="display:flex;align-items:center;gap:6px;margin-top:3px"><span style="width:76px">Mágoa</span><span style="flex:1;height:7px;background:#1e293b;border-radius:4px;overflow:hidden"><span style="display:block;height:100%;width:${Math.round(cb.magoa * 100)}%;background:#f97316"></span></span><span style="width:26px;text-align:right">${Math.round(cb.magoa * 100)}</span></div>`
       + `<div style="margin-top:4px">Intenção: <b>${cb.intencao()}</b> · fala vale ×${cb.fatorConvencimento().toFixed(2)}</div>`
       + `<div style="opacity:.8">Lembra: ${cb.memorias.map(m => m.id).join(', ') || '—'}${cb.missoes ? ` · ${cb.missoes}ª vez` : ''}</div>`;
   }
@@ -647,7 +648,7 @@ export class Missao {
     if (this.estado !== 'ativa' || !this.neg) return null;
     this._ultConversa = this.t;
     const cb = this.cerebro;
-    const r = this.neg.aplicar(txt, this.t, cb ? { fator: cb.fatorConvencimento(), limitePanico: cb.limitePanico() } : {});
+    const r = this.neg.aplicar(txt, this.t, cb ? { fator: cb.fatorConvencimento(), limitePanico: cb.limitePanico(), multQueda: cb.multQueda(), rodadasExtras: cb.rodadasExtras() } : {});
     if (r.palavras < 2) return null;
     if (cb) {
       if (r.ameaca) cb.perceber('ameacou', 1); else if (r.insulto) cb.perceber('xingou', 1);

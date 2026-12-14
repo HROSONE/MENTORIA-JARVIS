@@ -69,14 +69,15 @@ export class Negociacao {
 
   /** nível de 0 a 3 (hostil, hesitante, amolecendo, quase) */
   get nivel() { return this.confianca < 34 ? 0 : this.confianca < 62 ? 1 : this.confianca < 88 ? 2 : 3; }
-  get pronto() { return this.confianca >= META && this.rodadas >= MIN_RODADAS && this.temasOuvidos.size >= MIN_TEMAS; }
+  get pronto() { return this.confianca >= META && this.rodadas >= MIN_RODADAS + (this.rodadasExtras || 0) && this.temasOuvidos.size >= MIN_TEMAS; }
 
   /**
    * Aplica uma fala do jogador. `agora` em segundos (relógio do jogo).
    * @returns {{ ganho:number, antes:number, depois:number, temas:string[], ameaca:boolean, insulto:boolean, util:boolean, evento:null|'rendeu'|'panico' }}
    */
   aplicar(texto, agora = this.t, ajuste = {}) {
-    const fator = ajuste.fator ?? 1, limitePanico = ajuste.limitePanico ?? 5;
+    const fator = ajuste.fator ?? 1, limitePanico = ajuste.limitePanico ?? 5, multQueda = ajuste.multQueda ?? 1;
+    this.rodadasExtras = ajuste.rodadasExtras ?? this.rodadasExtras ?? 0;
     this.t = agora;
     const av = avaliarFala(texto);
     const antes = this.confianca;
@@ -86,7 +87,7 @@ export class Negociacao {
     this.rodadas++;
     if (av.ameaca || av.insulto) {
       this.ameacas = this.ameacas.filter(x => agora - x < 90); this.ameacas.push(agora);
-      this.confianca = Math.max(0, this.confianca - (av.ameaca ? 32 : 18));
+      this.confianca = Math.max(0, this.confianca - (av.ameaca ? 32 : 18) * multQueda);
       this.ultimoTema = av.ameaca ? 'ameaca' : 'insulto';
       // duas ameaças em pouco tempo e ele perde a cabeça
       if (this.ameacas.length >= 2 && this.confianca <= limitePanico) { this.estado = 'panico'; out.evento = 'panico'; }
@@ -248,6 +249,7 @@ COMO VOCÊ REAGE ao jogador (um policial que veio conversar):
 - Responda em UMA ou DUAS frases curtas, no máximo. Faça perguntas desconfiadas quando estiver em dúvida (por exemplo: "E como eu sei que vocês não vão atirar?").
 - Mensagens escritas podem começar com uma linha entre colchetes, como [Confiança 35%]. É informação do jogo para você ajustar o tom: nunca leia em voz alta.
 - Às vezes vem também o seu estado interno em números: C confiança, M medo, R raiva, Q curiosidade, K cansaço (0 a 100), e "lembra:" com o que você lembra deste policial de outras vezes (ex.: atirou-perto, ameacou, falou-da-bia, prometeu-ninguem-atira, me-rendi-antes, perdi-a-cabeca). Use isso só para escolher o tom e o que dizer: com M alto a voz treme e você fala rápido; com R alto fica ríspido (sem palavrão); com K alto suspira e fala devagar; com C alto escuta mais. Se lembrar de algo, pode citar o fato com as suas palavras ("da outra vez vocês atiraram perto de mim"). NUNCA diga os números, as letras, os códigos nem o nome da emoção.
+- F é a sua MÁGOA (confiança quebrada por ameaça, xingamento ou tiro perto). Com F alto você não acredita em promessa fácil: duvida, pede prova ("e por que eu ia acreditar em você agora?"), lembra o que ele fez e só vai cedendo devagar, se ele continuar calmo e coerente. Não se renda enquanto F estiver alto, mesmo ouvindo frases bonitas.
 - Só quando estiver realmente convencido, diga com todas as letras: "Eu me rendo" e que vai soltar a refém e largar a arma. Antes disso, NÃO diga essas palavras.
 - Se receber uma mensagem entre colchetes dizendo que você foi convencido, diga em uma ou duas frases que vai soltar a refém e se render.`;
 }
