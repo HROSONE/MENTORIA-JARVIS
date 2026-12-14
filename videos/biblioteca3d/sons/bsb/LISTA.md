@@ -105,3 +105,18 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 3115 | Thunder | 17 s | lucas_poder: trovões |
 | 3322 | Fire foley | 36 s | pneu_fogo: fogo estalando e apagando |
 | 3616 | Forest ambience, sika deer rut calls | — | trex_corrida: bramido do rugido |
+
+## Usados nas vozes do monstro do jogo (jogo/sons/monstro/gerar_sons_monstro.py)
+| id | nome | uso |
+|---|---|---|
+| 3250, 3251, 3252, 3254 | Burp 6-10 | grunhido feliz e carinho (arroto grave = grunhido de contentamento de gorila) |
+| 1658, 1659 | Grumpy pig 1-2 | camada dos grunhidos e do susto |
+| 1887, 1888 | Growling cat 3-4 | ronronado do carinho, rosnado, gemido da fome |
+| 1881 | Cat roar 1 | ataque do rugido |
+| 1166 | Glass tunnel of lions of Thoiry zoo | corpo do rugido |
+| 2106, 2108, 2109 | Zombie 1, 3, 4 | rosnado, rugido, gemido da fome |
+| 1004 | Hall of the monkeys, menagerie of Paris | susto e chamados distantes no ambiente |
+| 2135 | Cave 1 | base do ambiente do lado escuro |
+| 0147 | Whistling of the wind 1 | vento ao longe no ambiente |
+| 1971 | Spaceship passage 1 | nave ao contrário, bem longe, no ambiente |
+| 2380 | Aerospace beep 1 | cristais tilintando no ambiente |
