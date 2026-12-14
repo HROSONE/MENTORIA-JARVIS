@@ -75,7 +75,8 @@ export class Negociacao {
    * Aplica uma fala do jogador. `agora` em segundos (relógio do jogo).
    * @returns {{ ganho:number, antes:number, depois:number, temas:string[], ameaca:boolean, insulto:boolean, util:boolean, evento:null|'rendeu'|'panico' }}
    */
-  aplicar(texto, agora = this.t) {
+  aplicar(texto, agora = this.t, ajuste = {}) {
+    const fator = ajuste.fator ?? 1, limitePanico = ajuste.limitePanico ?? 5;
     this.t = agora;
     const av = avaliarFala(texto);
     const antes = this.confianca;
@@ -88,7 +89,7 @@ export class Negociacao {
       this.confianca = Math.max(0, this.confianca - (av.ameaca ? 32 : 18));
       this.ultimoTema = av.ameaca ? 'ameaca' : 'insulto';
       // duas ameaças em pouco tempo e ele perde a cabeça
-      if (this.ameacas.length >= 2 && this.confianca <= 5) { this.estado = 'panico'; out.evento = 'panico'; }
+      if (this.ameacas.length >= 2 && this.confianca <= limitePanico) { this.estado = 'panico'; out.evento = 'panico'; }
     } else {
       let ganho = 0;
       for (const id of av.temas) {
@@ -98,7 +99,7 @@ export class Negociacao {
         this.ultimoTema = id;
       }
       if (!av.temas.length) ganho = av.ganho;
-      ganho = Math.min(TETO_POR_FALA, ganho);
+      ganho = Math.min(TETO_POR_FALA, ganho * fator);   // o cérebro do bandido ajusta o quanto cada fala convence
       out.ganho = ganho;
       this.confianca = Math.min(META, this.confianca + ganho);
       if (this.pronto) { this.estado = 'rendeu'; out.evento = 'rendeu'; }
@@ -246,6 +247,7 @@ COMO VOCÊ REAGE ao jogador (um policial que veio conversar):
 - O que te enfurece: ameaça, xingamento, mentira óbvia, pressa, ordens gritadas. Se for ameaçado, reaja com raiva e diga que vai fazer uma besteira.
 - Responda em UMA ou DUAS frases curtas, no máximo. Faça perguntas desconfiadas quando estiver em dúvida (por exemplo: "E como eu sei que vocês não vão atirar?").
 - Mensagens escritas podem começar com uma linha entre colchetes, como [Confiança 35%]. É informação do jogo para você ajustar o tom: nunca leia em voz alta.
+- Às vezes vem também o seu estado interno em números: C confiança, M medo, R raiva, Q curiosidade, K cansaço (0 a 100), e "lembra:" com o que você lembra deste policial de outras vezes (ex.: atirou-perto, ameacou, falou-da-bia, prometeu-ninguem-atira, me-rendi-antes, perdi-a-cabeca). Use isso só para escolher o tom e o que dizer: com M alto a voz treme e você fala rápido; com R alto fica ríspido (sem palavrão); com K alto suspira e fala devagar; com C alto escuta mais. Se lembrar de algo, pode citar o fato com as suas palavras ("da outra vez vocês atiraram perto de mim"). NUNCA diga os números, as letras, os códigos nem o nome da emoção.
 - Só quando estiver realmente convencido, diga com todas as letras: "Eu me rendo" e que vai soltar a refém e largar a arma. Antes disso, NÃO diga essas palavras.
 - Se receber uma mensagem entre colchetes dizendo que você foi convencido, diga em uma ou duas frases que vai soltar a refém e se render.`;
 }
