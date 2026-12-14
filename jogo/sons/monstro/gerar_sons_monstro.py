@@ -280,7 +280,7 @@ if __name__ == '__main__':
         todos.append(finalizar(f(), nome)); todos.append(Z(0.9))
     finalizar(ambiente(), 'ambiente_alien_lado_escuro', alvo_rms=-24, mono=False, laco=True)
     if True:                                                          # três versões do ambiente para o dono escolher
-        finalizar(ambiente_vazio(), 'ambiente_A_vazio_cosmico', alvo_rms=-24, mono=False, laco=True)
+        finalizar(ambiente_vazio(), 'ambiente_A_vazio_cosmico', alvo_rms=-24, mono=False, laco=True)   # ESCOLHIDO: vai para o jogo como ambiente_lado_escuro.ogg
         finalizar(ambiente_caverna(), 'ambiente_B_caverna_viva', alvo_rms=-24, mono=False, laco=True)
         finalizar(ambiente_tensao(), 'ambiente_C_tensao', alvo_rms=-24, mono=False, laco=True)
     finalizar(np.concatenate(todos), 'AMOSTRA_vozes_do_monstro', alvo_rms=-17, mono=True)

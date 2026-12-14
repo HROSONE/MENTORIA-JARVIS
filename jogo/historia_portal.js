@@ -102,8 +102,24 @@ function criarSons(som) {
     pedido = Promise.all(VOZES.map(n => fetch(new URL(`./sons/monstro/monstro_${n}.ogg`, import.meta.url)).then(r => r.arrayBuffer()).then(a => c.decodeAudioData(a)).then(b => { buf[n] = b; }).catch(() => {})));
     return pedido;
   }
+  // ambiente do lado escuro da Lua ("vazio cósmico"), em laço, entra e sai com fade
+  let amb = null, ambBuf = null, ambPedido = null;
+  function ambiente(ligar) {
+    if (!som?.ctx) return; const c = som.ctx;
+    if (ligar && !ambBuf && !ambPedido) ambPedido = fetch(new URL('./sons/monstro/ambiente_lado_escuro.ogg', import.meta.url)).then(r => r.arrayBuffer()).then(a => c.decodeAudioData(a)).then(b => { ambBuf = b; }).catch(() => {});
+    const alvo = ligar && !som.mudo ? 0.55 : 0;
+    if (alvo > 0 && !amb && ambBuf) {
+      const g = c.createGain(), s = c.createBufferSource(); g.gain.value = 0.0001; s.buffer = ambBuf; s.loop = true;
+      s.connect(g); g.connect(c.destination); s.start(); amb = { g, s, alvo: 0 };
+    }
+    if (amb && amb.alvo !== alvo) {
+      amb.alvo = alvo; const t = c.currentTime; amb.g.gain.cancelScheduledValues(t); amb.g.gain.setValueAtTime(Math.max(0.0001, amb.g.gain.value), t);
+      amb.g.gain.linearRampToValueAtTime(Math.max(0.0001, alvo), t + (alvo ? 3 : 1.5));
+      if (!alvo) { const a0 = amb; setTimeout(() => { if (a0.alvo === 0) { try { a0.s.stop(); } catch (_) {} if (amb === a0) amb = null; } }, 1700); }
+    }
+  }
   return {
-    carregarVozes,
+    carregarVozes, ambiente, ambienteAlvo: () => amb?.alvo ?? 0,
     /** toca uma voz gravada; devolve false se ainda não carregou (aí quem chamou usa o som sintetizado) */
     voz(nome, vol = 1, dist = 0) {
       if (!ok()) return true; carregarVozes();
@@ -812,7 +828,8 @@ export class HistoriaPortal {
     // lado escuro: farol de cabeça e um pouco de luz em volta
     const escuro = !!lua?.ativa && ['sugado', 'fuga', 'caido', 'amigo'].includes(this.fase) || (lua?.ativa && this.cine && this.cine.nome !== 'O portão antigo');
     this.lanterna.intensity = escuro ? 60 : 0; this.luzAmbJog.intensity = escuro ? 3.5 : 0;
-    this.lanterna.visible = this.luzAmbJog.visible = escuro;                       // luz invisível não entra na conta das luzes (shader mais leve na cidade)
+    this.lanterna.visible = this.luzAmbJog.visible = escuro;
+    this.sons.ambiente(escuro);                                                   // som do vazio cósmico só no lado escuro                       // luz invisível não entra na conta das luzes (shader mais leve na cidade)
     this.luzMon.visible = escuro && !!this.monstro?.visible; this.luzMon.intensity = this.cine ? 45 : 22;
     if (this.luzMon.visible) this.luzMon.position.set(this.mon.x, (this.g.alturaChao(this.mon.x, this.mon.z) ?? 0) + 4.2, this.mon.z);
     if (escuro) {
@@ -874,6 +891,7 @@ export class HistoriaPortal {
   _soltou() { return !!this.armaNaAreia; }
   /** abertura/sala: esconde o HUD da história e, se a pessoa saiu do lado escuro no meio, desfaz a fuga */
   foraDoJogo() {
+    this.sons.ambiente(false);
     this.tela.btn.classList.add('oculto');
     if (['fuga', 'caido', 'amigo'].includes(this.fase) && !this.cine && !this.g.lua?.ativa) this._abortar();
     else if (this.fase === 'fuga') this.tela.fome.classList.add('oculto');
@@ -895,7 +913,7 @@ export class HistoriaPortal {
   info() {
     return {
       fase: this.fase, cine: this.cine ? `${this.cine.nome}#${this.cine.i}` : null, carregado: this.carregado,
-      energia: Math.round(this.energia), monstro: this.monstro?.visible ? { x: +this.mon.x.toFixed(1), z: +this.mon.z.toFixed(1), acao: this.mon.acao, dist: +Math.hypot(this.j.x - this.mon.x, this.j.z - this.mon.z).toFixed(1) } : null,
+      energia: Math.round(this.energia), ambiente: this.sons.ambienteAlvo(), monstro: this.monstro?.visible ? { x: +this.mon.x.toFixed(1), z: +this.mon.z.toFixed(1), acao: this.mon.acao, dist: +Math.hypot(this.j.x - this.mon.x, this.j.z - this.mon.z).toFixed(1) } : null,
       cerebro: { ...Object.fromEntries(Object.entries(this.cerebro.emo).map(([k, v]) => [k, Math.round(v * 100)])), magoa: Math.round(this.cerebro.magoa * 100), intencao: this.cerebro.intencao(), dist: +this.cerebro.distanciaSeguir().toFixed(1) },
       pedestal: { x: +this.pPedestal.x.toFixed(1), z: +this.pPedestal.z.toFixed(1) }, armaNaAreia: !!this.armaNaAreia, temArma: this.temArma,
     };
