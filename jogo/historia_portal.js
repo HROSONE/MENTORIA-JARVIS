@@ -653,6 +653,7 @@ export class HistoriaPortal {
         quadro: (u, dt) => { tt += dt; this.estavel.definir(1 - suave((u - 0.4) / 0.4), 2.0, tt); } },
     ], () => {
       this.fase = 'fim'; this._abriuEst = false; this.estavel.definir(0, 1, 0);
+      try { this.aoFim?.(); } catch (_) {}
       this._monAcao('Parado');
       this.g.toast(this.armaNaAreia ? '🦍 Seu amigo agora te segue em Marte. A arma que caiu está ali na areia: [E] para pegar.' : '🦍 Seu amigo agora te segue em Marte!');
     });

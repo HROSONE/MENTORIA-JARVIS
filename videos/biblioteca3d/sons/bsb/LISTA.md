@@ -120,3 +120,17 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0147 | Whistling of the wind 1 | vento ao longe no ambiente |
 | 1971 | Spaceship passage 1 | nave ao contrário, bem longe, no ambiente |
 | 2380 | Aerospace beep 1 | cristais tilintando no ambiente |
+
+## Usados na fase do Bombeiro do jogo (jogo/sons/bombeiro/gerar_sons_bombeiro.py)
+| id | nome | uso |
+|---|---|---|
+| 1341 | Gasoline fire | corpo do laço do fogo |
+| 3322 | Fire foley | estalos do laço do fogo |
+| 0204 | Water flow 1 | laço do jato de água |
+| 0703 | Agricultural automatic watering | spray do jato de água |
+| 0227 | Hiss of steam train 1 | laço do extintor de CO₂ |
+| 0202 | Water that burns | chiado de água no fogo (vapor) |
+| 0134 | Electric shock | faíscas do fogo elétrico |
+| 0064 | Electric transformer 1 | zumbido do quadro energizado |
+| 0086 | Electric transformer 2 | estouro quando jogam água no fogo elétrico |
+| 0268 | Fire alarm communities 1 | toque de cada chamado |

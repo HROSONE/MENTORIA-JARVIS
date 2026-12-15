@@ -195,7 +195,7 @@ export class Missao {
     this.t = 0; this.acoes = []; this.tFala = 2; this.iFala = 0; this.graca = 3;   // alguns segundos sem detecção ao (re)começar
     this._limparFalas?.();
     this._montarCena(); this._mostrar(true);
-    this.neg = new Negociacao(); this._ultConversa = -99; this._giro = 0; this._convenceu = false;
+    this.neg = new Negociacao(); this._ultConversa = -99; this._giro = 0; this._convenceu = false; this._traiu = false;   // _traiu: ameaçou, xingou ou atirou perto (campanha)
     this._iniciarCerebro();
     this._registrarFalantes();
     if (comIntro) return this._intro();
@@ -296,7 +296,7 @@ export class Missao {
     if (res.tipo === 'bandido' || res.tipo === 'arma') this._vitoria(res);
     else if (res.tipo === 'refem') this._falhar('Você acertou a refém.', { refemAtingida: true });
     else {
-      this.nervoso = 6; this.cerebro?.perceber('atirou_perto', 1);
+      this.nervoso = 6; this.cerebro?.perceber('atirou_perto', 1); this._traiu = true;
       this.bandido.rosto({ expressao: 'medo', forca: 1 });
       this.jogo.toast(this.armas.reserva.sniper > 0 ? 'Errou! O bandido se assustou, mas não sabe de onde veio o tiro. Tente de novo.' : 'Errou! E a sniper está sem balas: compre na Loja de Munição ($).');
     }
@@ -306,7 +306,7 @@ export class Missao {
   aoTiroComum(ponto, id) {
     if (!this.ativa || id === 'sniper') return;
     const j = this.jogo.jogador();
-    if (Math.hypot(j.x - CENA.x, j.z - CENA.z) < 140 || (ponto && Math.hypot(ponto.x - CENA.x, ponto.z - CENA.z) < 30)) { this.cerebro?.perceber('atirou_perto', 1); this._falhar('O bandido ouviu os tiros.'); }
+    if (Math.hypot(j.x - CENA.x, j.z - CENA.z) < 140 || (ponto && Math.hypot(ponto.x - CENA.x, ponto.z - CENA.z) < 30)) { this.cerebro?.perceber('atirou_perto', 1); this._traiu = true; this._falhar('O bandido ouviu os tiros.'); }
   }
 
   /** interação com E: subir/descer da torre (a loja é tratada pela própria loja) */
@@ -561,7 +561,7 @@ export class Missao {
     this._depois(4.2, () => {
       this.estado = 'concluida';
       this._card('MISSÃO CUMPRIDA!', `Tiro de <b>${res.dist.toFixed(0)} m</b>, acertou ${parte}.<br><br>A refém está salva e a polícia assumiu a ocorrência. 👏<br><br>Agora a cidade é sua: dirija, explore a Selva ou volte à loja.`,
-        'Continuar', () => this._fecharCard());
+        'Continuar', () => { this._fecharCard(); this.jogo.aoConcluir?.({ criterios: [true, false, false] }); });
     });
   }
 
@@ -652,6 +652,7 @@ export class Missao {
     if (r.palavras < 2) return null;
     if (cb) {
       if (r.ameaca) cb.perceber('ameacou', 1); else if (r.insulto) cb.perceber('xingou', 1);
+      if (r.ameaca || r.insulto) this._traiu = true;
       for (const s of new Set(r.temas.map(t => TEMA_PARA_SENTIDO[t]).filter(Boolean))) cb.perceber(s, 1);
     }
     const b = this.bandido;
@@ -709,7 +710,7 @@ export class Missao {
     this._depois(6.4, () => {
       this.estado = 'concluida';
       this._card('MISSÃO CUMPRIDA, SEM UM TIRO!', `Você convenceu <b>Jorge</b> a soltar a refém e se entregar, só na conversa (${this.neg.rodadas} falas).<br><br>A refém está salva e ele vai responder pelo que fez, com um advogado, como você prometeu. 🤝<br><br>Agora a cidade é sua: dirija, explore a Selva ou volte à loja.`,
-        'Continuar', () => this._fecharCard());
+        'Continuar', () => { this._fecharCard(); this.jogo.aoConcluir?.({ criterios: [true, true, !this._traiu] }); });
     });
   }
 

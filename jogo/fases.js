@@ -6,11 +6,12 @@
 //   - Cães (4)    → Vida de Cachorro (jogo/caes.js — faro, lixo, socializar, xixi, parceira e filhotes)
 //   - Ciber-Herói → Corrida Supersônica (portais de energia na Rodovia, 200 km/h, Mach 1, 2.000 km/h)
 //   - Kael        → Caçada ao T. rex (super pulo, rajada de energia, derrotar o T. rex na Selva)
-//   - Bombeiro    → Combate a Incêndios (4 focos de fogo 3D na cidade para apagar)
+//   - Bombeiro    → Emergência em Hryz (jogo/bombeiro.js: 3 chamados, fogo que espalha, fogo elétrico e vítima com IA)
 //   - Operador    → Grande Obra no Canteiro (operar escavadeira/máquinas e movimentar cargas)
 //   - Exploradores (Jovem A, Corredor, Silhueta) → Circuito Turístico de Hryz City
 // ====================================================================================================
 import * as THREE from 'three';
+import { FaseBombeiro } from './bombeiro.js';
 
 export const FASES_PERSONAGEM = {
   policial: {
@@ -97,9 +98,9 @@ export const FASES_PERSONAGEM = {
     id: 'bombeiro',
     badge: '🚒 Combate a Incêndios',
     titulo: 'Emergência em Hryz',
-    desc: 'Localize e apague os 4 focos de incêndio ativos espalhados pela cidade.',
-    localPadrao: 'delegacia',
-    veicPadrao: 'nenhum',
+    desc: 'Três chamados: fogo comum, fogo elétrico e um mercadinho com uma pessoa presa. Água, CO₂ e conversa.',
+    localPadrao: 'hospital',
+    veicPadrao: 'bombeiros',
     permiteVeic: true,
     apenasLua: false,
   },
@@ -150,8 +151,10 @@ export function obterFaseDef(persId) {
 }
 
 export class GerenciadorFases {
-  constructor({ scene, lua, som, toast, onPontos }) {
+  constructor({ scene, lua, som, toast, onPontos, onConcluir }) {
     this.scene = scene;
+    this.onConcluir = onConcluir;      // ({ id, tempo, criterios? }) quando a fase termina (campanha)
+    this.bombeiro = null; this._ctxBombeiro = null;
     this.lua = lua;
     this.som = som;
     this.toast = toast;
@@ -173,7 +176,11 @@ export class GerenciadorFases {
     this.elLista = document.getElementById('fase-objs');
   }
 
+  /** dependências da fase do bombeiro (npcsIA, colisores…), passadas pelo jogo depois que tudo existe */
+  configurarBombeiro(ctx) { this._ctxBombeiro = ctx; }
+
   limpar() {
+    if (this.bombeiro?.ativa) this.bombeiro.limpar();
     while (this.grupo.children.length) {
       const ch = this.grupo.children[0];
       this.grupo.remove(ch);
@@ -462,42 +469,26 @@ export class GerenciadorFases {
 
   // ---- FASE BOMBEIRO --------------------------------------------------------------------------------
   _montarFaseBombeiro() {
+    // fase refeita (jogo/bombeiro.js): 3 chamados em sequência, fogo que espalha, água e CO₂, fogo elétrico e a vítima com IA
     this.objs = [
-      { id: 'fogos', icone: '🔥', texto: 'Apagar focos de incêndio na cidade', atual: 0, meta: 4 },
+      { id: 'chamados', icone: '🚒', texto: 'Atender os chamados de incêndio', atual: 0, meta: 3 },
     ];
-    const locais = [
-      { nome: 'Praça Central', x: 205, z: 162 },
-      { nome: 'Avenida Comercial', x: 148, z: 210 },
-      { nome: 'Estádio Hryz', x: 378, z: 98 },
-      { nome: 'Jardim Hryz', x: 256, z: 302 },
-    ];
-    for (const loc of locais) {
-      const g = new THREE.Group();
-      g.position.set(loc.x, 0.08, loc.z);
-      const chamaExt = new THREE.Mesh(
-        new THREE.ConeGeometry(1.15, 2.8, 10),
-        new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })
-      );
-      chamaExt.position.y = 1.4;
-      const chamaInt = new THREE.Mesh(
-        new THREE.ConeGeometry(0.65, 1.9, 8),
-        new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })
-      );
-      chamaInt.position.y = 1.0;
-      const fumaca = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.7, 1.4, 9, 10, 1, true),
-        new THREE.MeshBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false })
-      );
-      fumaca.position.y = 5.2;
-      const anel = new THREE.Mesh(
-        new THREE.RingGeometry(1.6, 2.0, 28),
-        new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.8 })
-      );
-      anel.rotation.x = -Math.PI / 2; anel.position.y = 0.05;
-      g.add(chamaExt, chamaInt, fumaca, anel);
-      this.grupo.add(g);
-      this.itens.push({ tipo: 'fogo', nome: loc.nome, x: loc.x, z: loc.z, g, chamaExt, chamaInt, feito: false, raio: 5.5, prompt: `[E] 🧯 Apagar Incêndio (${loc.nome})` });
+    if (!this.bombeiro) {
+      const c = this._ctxBombeiro || {};
+      this.bombeiro = new FaseBombeiro({
+        ...c, scene: this.scene, som: this.som, toast: this.toast, onPontos: this.onPontos,
+        get npcsIA() { return c.npcsIA?.(); },
+        onConcluir: r => {
+          this._progresso('chamados', 3);
+          this.concluida = true; this._renderHud();
+          this.onConcluir?.({ id: 'bombeiro', ...r });
+        },
+        aoFalhar: () => { const o = this.objs.find(x => x.id === 'chamados'); if (o) { o.atual = 0; this._renderHud(); } },
+      });
     }
+    const q = new URLSearchParams(globalThis.location?.search || '');
+    this.bombeiro.iniciar(q.has('bombeiroseed') ? +q.get('bombeiroseed') : Date.now());
+    this.itens = [this.bombeiro.marcador];
   }
 
   // ---- FASE OPERADOR (Canteiro de Obras) ------------------------------------------------------------
@@ -525,7 +516,7 @@ export class GerenciadorFases {
     if (o.atual >= o.meta) {
       this.som?.tocarBeep?.(880, 0.16, 0.08);
       this.onPontos?.(150);
-      this._verificarVitoria();
+      if (this.ativa !== 'bombeiro') this._verificarVitoria();
       return true;
     }
     return false;
@@ -539,6 +530,7 @@ export class GerenciadorFases {
       this.onPontos?.(500);
       this.toast?.(`🏆 FASE CONCLUÍDA! +500 pts · Volte à Sala (P) para jogar outras fases!`);
       this._renderHud();
+      if (this.ativa !== 'astronauta') this.onConcluir?.({ id: this.ativa, tempo: this.t });
     }
   }
 
@@ -559,8 +551,9 @@ export class GerenciadorFases {
     if (this.ativa === 'explorador') this._progresso('cp', 1, true);
   }
 
-  obterInteracao(jx, jz) {
+  obterInteracao(jx, jz, noVeiculo = false) {
     if (!this.ativa) return null;
+    if (this.ativa === 'bombeiro' && this.bombeiro?.ativa) return this.bombeiro.interacao(jx, jz, noVeiculo);
     for (const it of this.itens) {
       if (it.feito || !it.prompt) continue;
       if (Math.hypot(jx - it.x, jz - it.z) <= it.raio) {
@@ -688,6 +681,11 @@ export class GerenciadorFases {
       }
     }
 
+    if (this.ativa === 'bombeiro' && this.bombeiro?.ativa && ctx.bombeiro) {
+      this.bombeiro.atualizar(dt, ctx.bombeiro);
+      const o = this.objs.find(x => x.id === 'chamados'), n = (this.bombeiro.ocorrencias || []).filter(x => x.controlada).length;
+      if (o && o.atual !== n && !this.concluida) { o.atual = n; this._renderHud(); }
+    }
     // Objetivos por estado do jogador
     if (this.ativa === 'velocista') {
       if (velCiberKmh >= 200) this._progresso('v200', 1);
