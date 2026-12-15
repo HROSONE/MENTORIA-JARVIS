@@ -48,6 +48,7 @@ import { GerenciadorInteriores } from './interiores.js';
 import { GerenciadorNpcsIA } from './npcs_ia.js';
 import { SistemaVisibilidade } from './visibilidade.js';
 import { HistoriaPortal } from './historia_portal.js';
+import { ArmazemCampanha, TelaCampanha, faseCampanha, criteriosPorTempo } from './campanha.js';
 import { ORIGEM_MARTE_SOLO } from './superficie_marte.js';
 import { ORIGEM as ORIGEM_LUA } from './lua.js';
 
@@ -1626,8 +1627,9 @@ export async function iniciarJogo() {
     elMira.classList.toggle('oculto', !armado || camModo === 2); elArma.classList.toggle('oculto', !inf);
     if (inf) elArma.textContent = `${{ pistola: '🔫', metralhadora: '🔫🔫', sniper: '🎯', fuzil_plasma: '⚡' }[inf.id] || '🔫'} ${inf.nome} · ${inf.recarregando ? 'recarregando…' : `${inf.municao}/${inf.pente}`} · reserva ${inf.reserva}`;
     if (elPataCentral) elPataCentral.classList.toggle('armado', armado);
-    if (elPataIcone) elPataIcone.textContent = cao ? '🐾' : (armado ? '🔥' : '👊');
-    if (elPataRotulo) elPataRotulo.textContent = cao ? 'Latir' : (armado ? 'Atirar' : 'Soco');
+    const bomb = !cao && !armado && document.body.classList.contains('pers-bombeiro');
+    if (elPataIcone) elPataIcone.textContent = cao ? '🐾' : (armado ? '🔥' : (bomb ? '💦' : '👊'));
+    if (elPataRotulo) elPataRotulo.textContent = cao ? 'Latir' : (armado ? 'Atirar' : (bomb ? 'Jato' : 'Soco'));
     if (elAgacharRotulo) elAgacharRotulo.textContent = cao ? 'Sentar' : 'Agachar';
     if (elBtnRecarregar) elBtnRecarregar.classList.toggle('oculto', !armado);
     if (elBtnMirar) elBtnMirar.classList.toggle('oculto', !armado);
@@ -1734,6 +1736,7 @@ export async function iniciarJogo() {
       mostrarToast('Missão reiniciada · você voltou para longe da rotatória');
     },
     hud: (rot, txt) => { hudRot.textContent = rot; elAlvoNome.textContent = txt; },
+    aoConcluir: r => registrarConclusao({ id: 'policial', ...r }),
   };
   const missao = new Missao({ scene, camera, armas, som, base: BASE_BIB, jogo: ganchos });
   const balacam = new BalaCam({
@@ -1843,17 +1846,38 @@ export async function iniciarJogo() {
   $('touch-faro').onclick = () => { som.desbloquear(); vidaCao.alternarFaro(); };
   $('touch-xixi').onclick = () => { som.desbloquear(); vidaCao.fazerXixiLivre(jogador, persAtual?.inst); };
 
+  // ---- Campanha: estrelas e recordes de cada fase (jogo/campanha.js)
+  const campanha = new ArmazemCampanha((() => { try { return localStorage; } catch (_) { return null; } })());
+  let telaCampanha = null;        // criada junto com a sala (precisa das miniaturas)
+  let jatoMouse = false, jatoToque = false;
+  /** uma fase terminou: grava as estrelas e mostra o resultado. r: { id, tempo?, criterios?: [{ok}] | [bool] } */
+  function registrarConclusao(r) {
+    const fc = faseCampanha(r.id); if (!fc || fc.livre) return;
+    const crit = r.criterios ? r.criterios.map(c => (typeof c === 'object' ? !!c.ok : !!c)) : criteriosPorTempo(fc, r.tempo || 0);
+    const res = campanha.registrar(fc.id, crit, r.tempo ?? null);
+    const persId = persAtual?.def?.id;
+    telaCampanha?.resultado({ id: fc.id, estrelas: res.estrelas, criterios: fc.criterios.map((texto, i) => ({ texto, ok: crit[i] })), tempo: r.tempo ?? null, novoRecorde: res.novoRecorde, melhorTempo: res.melhorTempo }, {
+      deNovo: () => { if (persId === 'policial') { missao.desativar(); missao.iniciar(false); } else { fases.iniciar(persId); atualizarHudArma(); } },
+    });
+  }
+  /** etapas da campanha longa do astronauta: cada uma vale uma estrela */
+  function marcarEtapaAstronauta(i) {
+    if (campanha.marcar('astronauta', i)) mostrarToast(`⭐ Campanha: ${faseCampanha('astronauta').criterios[i]}!`);
+  }
+
   const fases = new GerenciadorFases({
     scene,
     lua,
     som,
     toast: mostrarToast,
+    onConcluir: r => registrarConclusao(r),
     onPontos: pts => {
       score += pts;
       elScore.textContent = `${score} pts`;
       salvarProgresso();
     },
   });
+  fases.configurarBombeiro({ base: BASE_BIB, npcsIA: () => npcsIA, colisores: cidade.colisores, reindexar: () => cidade.reindexarColisores() });
 
   supMarte = new SuperficieMarte({
     scene,
@@ -1939,6 +1963,9 @@ export async function iniciarJogo() {
     irLadoEscuro: (x, z, ry) => irLadoEscuro(x, z, ry),
     voltarMarte: (x, z, ry) => voltarMarteDoPortal(x, z, ry),
   });
+  historia.aoFim = () => marcarEtapaAstronauta(2);                   // campanha: voltou do lado escuro com o Musgão
+  supMarte.aoTerraformado = () => marcarEtapaAstronauta(1);          // campanha: Marte 100% terraformado
+  let _marcouPouso = false;
   /** buraco de minhoca: Marte → lado escuro da Lua (mesmo terreno lunar, longe da base, sem Sol e com névoa preta) */
   async function irLadoEscuro(x, z, ry) {
     await lua.carregar();
@@ -1997,7 +2024,7 @@ export async function iniciarJogo() {
         fazer: () => { fases._progresso?.('marte', 1); iMarte.fazer(); },
       };
     }
-    const iFase = fases.obterInteracao(jx, jz);
+    const iFase = fases.obterInteracao(jx, jz, !!jogador.veiculo);
     if (iFase) return iFase;
     return interiores.interacao() || loja.interacao() || missao.interacao() || interacaoFoguete();
   }
@@ -2962,6 +2989,7 @@ export async function iniciarJogo() {
       else if (code === 'Digit2') trocarArma('metralhadora');
       else if (code === 'Digit3') trocarArma('sniper');
       else if (code === 'Digit4') trocarArma('fuzil_plasma');
+      else if (code === 'KeyT' && fases.bombeiro?.ativa) fases.bombeiro.trocarFerramenta();
       else if (code === 'KeyT' && !jogador.veiculo && ehCao()) { som.desbloquear(); vidaCao.fazerXixiLivre(jogador, persAtual?.inst); }
       else if (code === 'KeyT' && poderes?.ativo) poderes.forca();
       else if (code === 'KeyG') trocarArma(null);
@@ -3022,12 +3050,13 @@ export async function iniciarJogo() {
     if (e.button === 2) entrarMira(false);
     if (e.button === 0 && !jogador.veiculo) {
       if (armas.ativa) armas.gatilho(true);
+      else if (fases.bombeiro?.ativa) jatoMouse = true;           // bombeiro: segurar o clique = jato da mangueira
       else desferirGolpe();
     }
   });
   addEventListener('mouseup', e => {
     if (e.button === 2 && mira.ativa && !mira.fixa) sairMira(false);
-    if (e.button === 0) armas.gatilho(false);
+    if (e.button === 0) { armas.gatilho(false); jatoMouse = false; }
   });
   renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('pointermove', e => {
@@ -3334,8 +3363,10 @@ export async function iniciarJogo() {
   };
   bindSegurar('touch-atirar', v => {
     if (armas.ativa) armas.gatilho(v);
+    else if (fases.bombeiro?.ativa) jatoToque = v;               // bombeiro: segurar = jato
     else if (v) desferirGolpe();
   });
+  $('touch-ferramenta')?.addEventListener('click', () => { som.desbloquear(); fases.bombeiro?.trocarFerramenta(); });
 
   // ---- Mapa: fundo da cidade desenhado uma vez (ruas, rodovia, aeroporto, quadras, prédios pela altura), minimapa redondo que gira
   //      com a câmera e aproxima/afasta com a velocidade, e o mapa grande (Tab ou toque no minimapa) com teleporte pelos pontos.
@@ -3750,12 +3781,24 @@ export async function iniciarJogo() {
       } else {
         // 5) Demais personagens → Cada um com sua fase exclusiva
         fases.iniciar(persId);
+        atualizarHudArma();
         if (persId === 'kael') garantirTrex(false);
         mostrarToast(`${faseDef.badge} · ${faseDef.titulo}!`);
       }
     },
     aoRever: () => { sala.fechar(); iniciarAbertura(); },
   });
+  telaCampanha = new TelaCampanha(campanha, {
+    img: pers => `${MINI}/pers-${pers}.webp`,
+    aoJogar: async pers => {                               // "Jogar" num cartão da campanha: escolhe o personagem e começa a fase dele
+      if (modo === 'jogo') entrarSala();
+      sala.escolher('pers', pers);
+      // o botão da sala fica bloqueado ("Carregando…") enquanto o personagem escolhido carrega: espera liberar
+      for (let i = 0; i < 600 && sala.elJogar.disabled; i++) await new Promise(r => setTimeout(r, 100));
+      sala.elJogar.click();
+    },
+  });
+  $('sala-campanha')?.addEventListener('click', () => telaCampanha.abrir());
 
   function entrarSala() {
     sairMira(); jogador.plataforma = null; travado = false; persAtual.inst.obj.rotation.x = 0;
@@ -4663,7 +4706,15 @@ export async function iniciarJogo() {
     }
 
     if (jogando && !emInterior) {
+      if (!_marcouPouso && supMarte?.ativa && !marte.emVoo && persAtual?.def?.id === 'astronauta') { _marcouPouso = true; marcarEtapaAstronauta(0); }
+      if (fases.bombeiro?.ativa) fases.bombeiro.jato = jatoMouse || jatoToque || teclas.has('KeyF');
       fases.atualizar(dt, {
+        bombeiro: fases.ativa === 'bombeiro' ? {
+          jogador: { x: jogador.veiculo ? jogador.veiculo.x : jogador.x, z: jogador.veiculo ? jogador.veiculo.z : jogador.z, y: jogador.y },
+          noVeiculo: !!jogador.veiculo, camYaw: mira.ativa ? mira.yaw : camYaw,
+          caminhao: veiculos.find(v => v.id === 'bombeiros') || null, dentroCaminhao: jogador.veiculo?.id === 'bombeiros',
+          virar: ry => { if (!jogador.veiculo) { jogador.ry = ry; persAtual.inst.obj.rotation.y = ry; } },
+        } : null,
         jogador,
         velCiberKmh: Math.round((jogador.velCiber || 0) * 3.6),
         trexHp: trexState.hp,

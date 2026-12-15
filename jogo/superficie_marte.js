@@ -1355,6 +1355,7 @@ export class SuperficieMarte {
       this.onPontos(2500);
       this.som.ativarEstacao();
       this.toast('🌍 MARTE 100% TERRAFORMADO! Água líquida, céu azul, magnetosfera e biosfera ativa!');
+      try { this.aoTerraformado?.(); } catch (_) {}
     }
   }
 
