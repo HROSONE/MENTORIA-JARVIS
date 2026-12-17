@@ -6,7 +6,7 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | id | som (título no site) | duração | usado em |
 |---|---|---|---|
 | 0007 | Clock | 9 s | centrifuga: relógio de parede do laboratório de 1900 |
-| 0026 | Electric switch | 6 s | lucas_poder: a luz acaba |
+| 0026 | Electric switch | 6 s | lucas_poder: a luz acaba; bateria_sal: desliga a fonte |
 | 0037 | Interior door lock | 3 s | chave_quebrada: chave girando na fechadura |
 | 0043 | Long spray | 7 s | pneu_fogo: spray na fresta |
 | 0048 | Spray | 5 s | pneu_fogo: spray na fresta |
@@ -16,7 +16,7 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0100 | Forest ambience | 55 s | trex_corrida: leito da mata |
 | 0106 | Washing machine in drying mode | 198 s | centrifuga: motor do rotor (velocidade variável) |
 | 0137 | Footsteps in dead leaves | 64 s | trex_corrida: passos na mata |
-| 0146 | Strong Wind | 79 s | lucas_poder: vale, queda, voo noturno |
+| 0146 | Strong Wind | 79 s | lucas_poder: vale, queda, voo noturno; bateria_sal: vento na salina |
 | 0148 | Glass Burst | 2 s | lucas_poder: vidros na explosão |
 | 0155 | Whistling of the Wind | 43 s | lucas_poder: vento na queda |
 | 0191 | Lock | 9 s | reserva (chave abrindo e fechando trinco) |
@@ -32,7 +32,7 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0541 | Chalk on Blackboard | 23 s | lucas_poder: giz na lousa |
 | 0576 | Canvas bag on floor | 7 s | lucas_poder: gibi caindo |
 | 0596 | Bones cracking | 39 s | trex_corrida: mastigar (abafado) |
-| 0613 | Pen click | 15 s | centrifuga: tubo de plástico encaixando |
+| 0613 | Pen click | 15 s | centrifuga: tubo de plástico encaixando; bateria_sal: garras e catraca do botão |
 | 0616 | Creaking metallic door | 82 s | lucas_poder: carro levantado |
 | 0740 | Rain and Thunder | 158 s | lucas_poder: tempestade no quarto |
 | 0809 | Door of a washing machine clothes | 10 s | centrifuga: tampa fechando e travando |
@@ -51,7 +51,7 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 1299 | Twigs | 4 s | reserva (galhos) |
 | 1300 | Twig breaking | 1 s | trex_corrida: estalo da mordida |
 | 1301 | Twigs breaking | 16 s | trex_corrida: galhos sob o T. rex |
-| 1335 | Cheers, Champagne Flute | 0,8 s | centrifuga: tilintar do vidro |
+| 1335 | Cheers, Champagne Flute | 0,8 s | centrifuga: tilintar do vidro; bateria_sal: cristais no vidro |
 | 1340 | Gasoline fire 1 | 9 s | pneu_fogo: fogo saindo pela fresta, frente de fogo |
 | 1341 | Gasoline Fire | 29 s | lucas_poder: destroços queimando |
 | 1345 | Breathless Woman | — | reserva (ofego) |
@@ -67,11 +67,11 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 1639 | Strangled man #1 | 8 s | reserva (ofego) |
 | 1664 | Howling of a Boy #1 | 2,5 s | trex_corrida: grito (a 0,75x, voz de adulto) se a sessão VOX não estiver baixada |
 | 1679 | Howling of a boy #2 | 2,3 s | reserva (grito) |
-| 1735 | Raspberry Mouse, Single Click | 0,5 s | centrifuga: botão do painel |
+| 1735 | Raspberry Mouse, Single Click | 0,5 s | centrifuga: botão do painel; bateria_sal: garras jacaré e pontas de prova |
 | 1757 | Electric hand mixer | 17 s | centrifuga: vibração e chiado do rotor |
 | 1762 | Screaming Piha | 1,6 s | trex_corrida: pássaro de alarme |
-| 1796 | Whoosh | 1 s | lucas_poder: rebobinar, voo |
-| 1800 | Whoosh | 1 s | lucas_poder: bolhas (em meia velocidade), mochila |
+| 1796 | Whoosh | 1 s | lucas_poder: rebobinar, voo; bateria_sal: chicote e volta ao quadro 0 |
+| 1800 | Whoosh | 1 s | lucas_poder: bolhas (em meia velocidade), mochila; bateria_sal: mergulho no copo |
 | 1806 | Explosion far away | 1 s | reserva (explosão) |
 | 1807 | Explosion | 0,2 s | reserva (estalo) |
 | 1808 | Explosion | 0,3 s | lucas_poder: estalo da explosão |
@@ -84,9 +84,9 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 2107 | Zombie growl | — | trex_corrida: rouquidão do rugido |
 | 2110 | Zombie growl | 4 s | reserva (rosnado) |
 | 2131 | Cigarette ignition | 3 s | pneu_fogo: isqueiro acendendo |
-| 2195 | Man Breathing | 77 s | trex_corrida: respiração do maratonista |
-| 2254 | Watch beep | 0,4 s | trex_corrida: bipe do relógio |
-| 2255 | Digital watch, beep | 0,4 s | centrifuga: alarme de desequilíbrio |
+| 2195 | Man Breathing | 77 s | trex_corrida: respiração do maratonista; bateria_sal: respiração dentro da máscara |
+| 2254 | Watch beep | 0,4 s | trex_corrida: bipe do relógio; bateria_sal: bipe do multímetro e alarme de cloro |
+| 2255 | Digital watch, beep | 0,4 s | centrifuga: alarme de desequilíbrio; bateria_sal: bipe do multímetro |
 | 2361 | Cry of Pain | 0,6 s | trex_corrida: soluço antes do grito |
 | 2414 | Keys and lock #1 | 5 s | reserva (chaves na fechadura) |
 | 2425 | Keys and lock 5 | 4 s | chave_quebrada: cabeça da chave saindo |
@@ -134,3 +134,12 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0064 | Electric transformer 1 | zumbido do quadro energizado |
 | 0086 | Electric transformer 2 | estouro quando jogam água no fogo elétrico |
 | 0268 | Fire alarm communities 1 | toque de cada chamado |
+| 0201 | Raw rice poured into a saucepan | 25 s | bateria_sal: sal grosso despejado no pote e nos copos |
+| 1305 | Dig With a Shovel | 71 s | bateria_sal: pá entrando no monte de sal |
+| 1446 | Small waves and beach | 250 s | bateria_sal: mar ao fundo da salina |
+| 0150 | Water bubbles | 26 s | bateria_sal: dentro do copo (abafado) |
+| 0149 | Boiling water | 13 s | bateria_sal: borbulhar forte da eletrólise |
+| 0321 | Switch | 3 s | bateria_sal: liga a fonte de bancada |
+| 0651 | Water (mão mexendo na água) | 34 s | bateria_sal: sal dissolvendo, eletrodos entrando na água |
+| 1032 | Air extractor | 21 s | bateria_sal: ar da capela de exaustão |
+| 0267 | Sea Waves with Tern Calls | 58 s | bateria_sal: salina ao pôr do sol |

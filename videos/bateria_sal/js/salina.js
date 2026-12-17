@@ -6,6 +6,8 @@ import { criarAgua, UT } from '../../biblioteca3d/cidade/detalhe.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const SOL = V(0.15, 0.82, -0.55).normalize();
+export const SOL_DIA = SOL.clone(), SOL_POR = V(-0.32, 0.1, -0.94).normalize();
+export const POR = { value: 0 };
 export { UT };
 
 // ruído em GLSL (valor 3D) usado pelo chão e pelos montes
@@ -20,14 +22,17 @@ float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int k = 0; k < 4; k++) { s += a 
 function materialCeu(baixo = true) {
   return new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { uSol: { value: SOL }, uBaixo: { value: baixo ? 1 : 0 } },
+    uniforms: { uSol: { value: SOL }, uBaixo: { value: baixo ? 1 : 0 }, uPor: POR },
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
-    fragmentShader: `uniform vec3 uSol; uniform float uBaixo; varying vec3 vD;
+    fragmentShader: `uniform vec3 uSol; uniform float uBaixo; uniform float uPor; varying vec3 vD;
       void main(){ vec3 d = normalize(vD); float h = d.y;
         vec3 topo = vec3(0.16, 0.42, 0.86), hor = vec3(0.70, 0.86, 0.98);
         vec3 c = mix(hor, topo, pow(clamp(h, 0.0, 1.0), 0.55));
-        float s = max(dot(d, uSol), 0.0); c += vec3(1.0, 0.95, 0.85) * (pow(s, 12.0) * 0.35 + pow(s, 900.0) * 30.0);
-        if (h < 0.0) { vec3 mar = mix(vec3(0.05, 0.36, 0.48), vec3(0.02, 0.16, 0.26), clamp(-h * 4.0, 0.0, 1.0));
+        vec3 topoP = vec3(0.22, 0.25, 0.48), horP = vec3(1.0, 0.56, 0.26);
+        vec3 cp = mix(horP, topoP, pow(clamp(h, 0.0, 1.0), 0.45)); cp = mix(cp, vec3(0.98, 0.42, 0.36), smoothstep(0.25, 0.0, h) * (1.0 - smoothstep(0.0, 0.9, max(dot(d, uSol), 0.0))) * 0.4);
+        c = mix(c, cp, uPor); hor = mix(hor, horP, uPor);
+        float s = max(dot(d, uSol), 0.0); c += mix(vec3(1.0, 0.95, 0.85), vec3(1.0, 0.62, 0.3), uPor) * (pow(s, 12.0) * (0.35 + 0.6 * uPor) + pow(s, 900.0) * 30.0);
+        if (h < 0.0) { vec3 mar = mix(mix(vec3(0.05, 0.36, 0.48), vec3(0.45, 0.28, 0.25), uPor), vec3(0.02, 0.16, 0.26), clamp(-h * 4.0, 0.0, 1.0));
           vec3 chao = vec3(0.80, 0.66, 0.46); c = mix(mix(hor, mar, smoothstep(0.0, 0.02, -h)), chao, uBaixo * smoothstep(0.08, 0.3, -h)); }
         gl_FragColor = vec4(c, 1.0); }`,
   });
@@ -119,9 +124,11 @@ export function criarSalina() {
   const sol = new THREE.DirectionalLight(0xfff0d8, 2.6); sol.position.copy(SOL).multiplyScalar(30); sol.castShadow = true;
   sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 70 }); sol.shadow.bias = -0.0004; sol.shadow.normalBias = 0.02;
   g.add(sol, sol.target);
-  g.add(new THREE.HemisphereLight(0xa9cdf5, 0xa8814f, 0.8));
+  const hemi = new THREE.HemisphereLight(0xa9cdf5, 0xa8814f, 0.8); g.add(hemi);
   return {
     grupo: g, sol, montes, monteGrande: montes[0],
+    /** muda a hora: 0 = sol a pino, 1 = pôr do sol */
+    hora(k) { POR.value = k; SOL.copy(SOL_DIA).lerp(SOL_POR, k).normalize(); sol.color.setRGB(1, 0.94 - 0.34 * k, 0.85 - 0.55 * k); sol.intensity = 2.6 - 0.6 * k; hemi.color.setRGB(0.66 + 0.3 * k, 0.8 - 0.25 * k, 0.96 - 0.4 * k); hemi.intensity = 0.8 - 0.25 * k; },
     /** ambiente para reflexos (céu + mar embaixo do horizonte) */
     ambiente(renderer) { const sc = new THREE.Scene(); sc.add(new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), materialCeu(false))); const pm = new THREE.PMREMGenerator(renderer); const t = pm.fromScene(sc, 0.0).texture; pm.dispose(); return t; },
     /** sombra segue a câmera (caixa pequena = sombra nítida perto) */
@@ -202,7 +209,7 @@ export function criarCristais(N = 260) {
   const tam = Array.from({ length: N }, (_, i) => 0.0022 + 0.0028 * ((Math.sin(i * 12.9898) * 43758.5453) % 1 + 1) % 1);
   return {
     malha: im, N, tam,
-    pos(i, x, y, z, giro = 0) { e.set(giro * 1.3 + i, giro * 0.7 + i * 2.1, giro * 1.1); q.setFromEuler(e); const k = tam[i]; s.set(k, k, k); p.set(x, y, z); m.compose(p, q, s); im.setMatrixAt(i, m); },
+    pos(i, x, y, z, giro = 0, esc = 1) { e.set(giro * 1.3 + i, giro * 0.7 + i * 2.1, giro * 1.1); q.setFromEuler(e); const k = tam[i] * esc; s.set(k, k, k); p.set(x, y, z); m.compose(p, q, s); im.setMatrixAt(i, m); },
     esconder(i) { m.makeScale(0, 0, 0); im.setMatrixAt(i, m); },
     fim() { im.instanceMatrix.needsUpdate = true; },
   };
