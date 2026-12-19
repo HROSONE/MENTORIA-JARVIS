@@ -108,7 +108,7 @@ function faixas(t) {
   else if (t < 37.5) acab.set(pontoJ1(1.95), pontoJ1(alturaEsp(ue)));
   else acab.set(pontoJ1(2.45), pontoJ1(J1_INI));
 }
-const alturaEsp = ue => 1.92 - 0.9 * suave(clamp((ue - 2.55) / 2.3));
+const alturaEsp = ue => 1.92 - 0.45 * suave(clamp((ue - 2.55) / 1.9));
 const alturaRolo = ua => 1.78 - 0.85 * suave(clamp(ua / 2.4));
 
 /** fita dentro da ferramenta: do rolo até a roda (inteira) ou até um comprimento; `corte` some com o pedaço após a lâmina */
@@ -210,7 +210,7 @@ function cenaFita(u, t) {
   const mao = u < 1.6 ? rolo.clone().add(V(0, 0.01, 0.075)) : rolo.clone().add(V(0, 0.01, 0.075)).lerp(fim.add(V(0, 0.0, 0.05)), suave(clamp((u - 1.6) / 0.6)));
   corpoSegurando(t, V(0, 0, -1), mao, B.grupo.localToWorld(V(0, 0.95, 0)), { base: V(-0.22, 0, 1.47), passo: false, recua: 8, olhar: rolo, maoR: mao });
   const k = u / 3.5;
-  olhar(ponta.clone().add(V(lerp(-0.02, -0.06, k), lerp(0.5, 0.44, k), lerp(-0.55, -0.5, k))), ponta.clone().add(V(-0.15, 0.12, 0.1)), 50, 0.03);
+  olhar(ponta.clone().add(V(lerp(-0.02, -0.06, k), lerp(0.62, 0.56, k), lerp(-0.6, -0.55, k))), ponta.clone().add(V(-0.17, 0.2, 0.14)), 52, 0.03);
 }
 function cenaJ2(t, { afasta = 0 } = {}) {
   const h = alturaJ2(t), p = pontoJ2(h);
@@ -269,7 +269,7 @@ function cenaAcabamento(u, t) {
     espat.quaternion.setFromEuler(new THREE.Euler(-0.55, 0, 0)); espat.position.copy(p).add(V(0, 0, 0.004)); espat.updateMatrixWorld(true);
     const cabo = espat.localToWorld(V(0, -0.2, 0));
     const ag = clamp((1.25 - h) / 0.5);
-    corpoSegurando(t, V(0, 0, -1), cabo, null, { base: V(0.1, 0, 0.42), passo: false, recua: 10 + 30 * ag, agacha: 0.85 * ag, olhar: p, desce: 0.05 });
+    corpoSegurando(t, V(0, 0, -1), cabo, null, { base: V(0.05, 0, 0.4), passo: false, recua: 10 + 30 * ag, agacha: 0.85 * ag, olhar: p, desce: 0.05 });
     ges.dedos('r', 0.4, { polegar: 0.6 }); ges.grupo.updateMatrixWorld(true);
     const k = clamp((u - 2.5) / 2.5);
     olhar(V(-0.42, h + lerp(0.1, 0.06, k), 0.6), V(0.02, h - 0.1, 0), 46, 0.04);
@@ -282,7 +282,7 @@ function cenaFecho(u, t) {
   gesseiroNaBazuca(t, V(0, 0, -1), { atras: 0.32, lado: 0.12, olhar: p, passo: false });
   const k = suave(clamp(u / 3.3));
   const ini = V(-1.9, 2.15, 3.3), fim = p.clone().add(V(0.34, 0.13, 0.4));
-  const pc = ini.clone().lerp(fim, k); pc.y += Math.sin(k * Math.PI) * 0.1;
+  const ctl = V(0.95, 1.9, 1.5), pc = ini.clone().multiplyScalar((1 - k) * (1 - k)).addScaledVector(ctl, 2 * k * (1 - k)).addScaledVector(fim, k * k);   // curva por cima e pela direita: não cruza o tubo
   olhar(pc, V(-0.2, 1.2, 0).lerp(p.clone().add(V(0, -0.07, 0.06)), Math.pow(k, 0.7)), lerp(60, 46, k), 0.05 * k);
 }
 
@@ -315,7 +315,6 @@ export function efeitos(t) {
   let subs = { gancho: 5, revela: 6, encher: 4, fita: 4, comeco: 4, dentro: 5, corte: 4, canto: 5, acabamento: 4, fecho: 6 }[pl.id] || 4;
   let flash = 0;
   if (pl.id === 'fecho' && u > 3.1) flash = clamp((u - 3.1) / 0.35);
-  if (pl.id === 'gancho' && u < 0.25) flash = 1 - u / 0.25;
   if (Q.has('semflash')) flash = 0;
   return { subs, flash };
 }
