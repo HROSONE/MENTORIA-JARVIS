@@ -1,7 +1,7 @@
-# A "bazuca" do drywall: plano de cenas e decupagem (proposta, aguardando o dono)
+# A "bazuca" do drywall: plano de cenas e decupagem (versão produzida, 41 s)
 
 **O que é:** o aplicador automático de fita para juntas de drywall, apelidado de "bazuca" (*automatic taper*, "Bazooka" na marca Ames). É um tubo comprido cheio de massa de juntas com um rolo de fita de papel na cabeça: rolando na parede, ele cola a fita **e** põe a massa por baixo ao mesmo tempo, como um corretivo em fita gigante.
-**Formato:** Short vertical 1080×1920, 30 fps, cerca de 42 s. **Sem narração e sem legendas** (regra do canal). Só texto diegético: a marca no tubo e no balde.
+**Formato:** Short vertical 1080×1920, 30 fps, 41 s. **Sem narração e sem legendas** (regra do canal). Só texto diegético: a marca no tubo e no balde.
 **Protagonista:** um gesseiro de macacão branco, boné azul, óculos de proteção e luvas. O herói de verdade é a bazuca: a câmera fica nela.
 **História em uma frase:** numa sala de drywall ainda com as juntas abertas, o gesseiro enche a bazuca no balde, põe o rolo de fita e "risca" as juntas da parede até o teto; ela corta a fita sozinha no fim e dobra a fita no canto, e no final as emendas somem.
 **Pergunta que segura:** "que tubo é esse que solta fita sozinho na parede?" A resposta (massa por dentro e lâmina no fim) vem aos poucos.
@@ -19,7 +19,12 @@
 
 **Liberdade de imagem (não é fato):** o corte do tubo mostrando a massa e o pistão por dentro é uma ilustração (raio X). O comprimento da ferramenta não aparece em nenhuma fonte; o modelo segue a proporção das fotos (bem mais comprida que o braço). Não mostro números de velocidade, porque as fontes que achei não são confiáveis.
 
-## Plano de cenas (42 s)
+## Como ficou (versão produzida)
+Os tempos finais estão em `js/tempo.js`: gancho 0–3, revela 3–7, encher 7–13, fita 13–16,5, começo 16,5–20, dentro 20–25, corte 25–28,5, canto 28,5–32,5, acabamento 32,5–37,5, fecho 37,5–41 (clarão de volta ao quadro 0).
+Mudanças em relação à proposta: a sala ganhou cor com a placa rosa (resistente ao fogo) à esquerda, a verde (resistente à umidade) no canto e uma lona azul no chão; o rolo de canto é usado na vara, pelo próprio gesseiro; a lâmina fica escondida entre a cabeça e a parede, então o corte se mostra pelo puxão do tubo, pelo som do papel e pela fita que fica cortada quando a cabeça descola.
+Som: `sfx.py` (BigSoundBank: 0081 ar da sala, 0298 fita, 0623 massa e espátula, 0542 bomba, 0495 massa entrando, 0018 corte, 1735/0613 cliques, 0322 rolo de canto, 1796/1800 whoosh).
+
+## Plano de cenas (proposta original, 42 s)
 1. **Gancho (0–3 s):** de muito perto, a fita branca sai sozinha da cabeça da bazuca e sobe pela junta da parede, com a massa cinza brotando pelas bordas. Parece um corretivo gigante.
 2. **Revelação (3–7 s):** a câmera recua: o gesseiro, de baixo, empurra o tubo comprido pela junta até o teto, numa sala de drywall com as juntas ainda abertas e parafusos à mostra.
 3. **Encher (7–13 s):** a bomba no balde "HRYZ ANIMATION"; ele encaixa a bazuca no pescoço de ganso e bombeia; em raio X, a massa entra e o pistão sobe dentro do tubo.
