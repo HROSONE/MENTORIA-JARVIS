@@ -39,7 +39,7 @@ Fonte principal: a folha de instruções oficial do banjo de inox ([PDF do fabri
 | 10 | 30–34,2 | Raio X | De cima, olhando reto a tampa transparente | O rolo gira e a fita atravessa a massa até a ponta enquanto ele puxa. |
 | 11 | 34,2–37,2 | Corte | De baixo, perto da ponta | Segura com a espátula, torce: a lâmina serrilhada rasga a fita; passa a espátula no rabo. |
 | 12 | 37,2–41,5 | Excesso | Rente à parede, atrás da espátula | Troca de mão e passa a espátula na junta inteira tirando o excesso. |
-| 13 | 41,5–45 | Fecho | Do alto da sala, mergulho de volta ao gancho | A sala com a junta pronta; clarão e volta ao quadro 0 (laço). |
+| 13 | 41,5–45 | Fecho | Do alto da sala, desce pela direita, passa por baixo do banjo e volta ao gancho | A sala com a junta pronta; clarão e volta ao quadro 0 (laço). |
 
 ## Som (`sfx.py`, só gravações reais do BigSoundBank)
 0081 ar da sala · 0298 fita desenrolando · 0623 espátula na massa · 0495 massa · 0246 chapas assentando · 2414 metal (eixo e lâmina) · 0613 e 1735 cliques (bocal, dosadora, parafuso, trava, placa) · 0322 parafuso girando e rolo no eixo · 0809 tampa fechando · 0018 papel rasgando na lâmina · 1796 e 1800 whoosh.

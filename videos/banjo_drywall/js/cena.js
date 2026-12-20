@@ -175,13 +175,13 @@ function nivelMassa(t) {
 // ------------------------------------------------------------------------------------------------ planos
 function cenaGancho(u, t) {
   const s = cenaParede(t, pGancho(t), SEG1);
-  const alvo = naJunta(lerp(s.faca, s.ponta, 0.55), 0.03);
+  const alvo = naJunta(lerp(s.faca, s.ponta, 0.82), 0.03);
   const k = u / 3;
   olhar(alvo.clone().add(V(lerp(0.0, 0.01, k), lerp(-0.13, -0.11, k), lerp(0.27, 0.24, k))), alvo, 52, -0.6);
 }
 function cenaRevela(u, t) {
   const s = cenaParede(t, pGancho(t), SEG1), k = suave(clamp(u / 3.3));
-  const alvo0 = naJunta(lerp(s.faca, s.ponta, 0.55), 0.03);
+  const alvo0 = naJunta(lerp(s.faca, s.ponta, 0.82), 0.03);
   const ini = alvo0.clone().add(V(0.01, -0.11, 0.24)), fim = V(-0.55, 1.55, 2.75);
   const ctl = V(-2.0, 0.85, 0.85), pc = ini.clone().multiplyScalar((1 - k) * (1 - k)).addScaledVector(ctl, 2 * k * (1 - k)).addScaledVector(fim, k * k);
   olhar(pc, alvo0.clone().lerp(V(-1.75, 1.15, 0.3), k), 52, -0.6 * (1 - k));
@@ -330,9 +330,10 @@ function cenaFecho(u, t) {
   const s = cenaParede(t, pGancho(0), SEG1, {});
   B.nivel(0.45); B.desenrolar(0.2);
   const k = suave(clamp(u / 3.25));
-  const alvo = naJunta(lerp(s.faca, s.ponta, 0.55), 0.03);
-  const fim = alvo.clone().add(V(0.0, -0.13, 0.27)), ini = V(0.85, 1.95, 3.2), ctl = V(-0.6, 1.5, 1.7);
-  const pc = ini.clone().multiplyScalar((1 - k) * (1 - k)).addScaledVector(ctl, 2 * k * (1 - k)).addScaledVector(fim, k * k);
+  const alvo = naJunta(lerp(s.faca, s.ponta, 0.82), 0.03);
+  // curva cúbica: do alto da sala desce pela direita, passa por baixo do banjo (rente à parede) e chega ao enquadramento do quadro 0
+  const fim = alvo.clone().add(V(0.0, -0.13, 0.27)), ini = V(0.85, 1.95, 3.2), c1 = V(0.2, 1.1, 1.5), c2 = V(-1.25, 0.82, 0.2);
+  const j = 1 - k, pc = ini.clone().multiplyScalar(j * j * j).addScaledVector(c1, 3 * j * j * k).addScaledVector(c2, 3 * j * k * k).addScaledVector(fim, k * k * k);
   olhar(pc, V(-0.5, 1.2, 0).lerp(alvo, Math.pow(k, 0.7)), lerp(60, 52, k), -0.6 * k);
 }
 
