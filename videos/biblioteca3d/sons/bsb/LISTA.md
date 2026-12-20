@@ -6,7 +6,7 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | id | som (título no site) | duração | usado em |
 |---|---|---|---|
 | 0007 | Clock | 9 s | centrifuga: relógio de parede do laboratório de 1900 |
-| 0018 | Torn Paper | 5 s | bazuca_drywall: a lâmina corta a fita |
+| 0018 | Torn Paper | 5 s | bazuca_drywall: a lâmina corta a fita; banjo_drywall: a lâmina serrilhada rasga a fita |
 | 0026 | Electric switch | 6 s | lucas_poder: a luz acaba; bateria_sal: desliga a fonte |
 | 0037 | Interior door lock | 3 s | chave_quebrada: chave girando na fechadura |
 | 0043 | Long spray | 7 s | pneu_fogo: spray na fresta |
@@ -14,7 +14,7 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0049 | Lighter | 12 s | reserva (isqueiro) |
 | 0057 | Gas stove 1 | 22 s | pneu_fogo: o "uuf" do vapor pegando fogo |
 | 0078 | Electric fan | 10 s | centrifuga: ar do laboratório de hoje |
-| 0081 | Paris Apartment. Open Window | 243 s | bazuca_drywall: ar da obra vazia com a janela aberta |
+| 0081 | Paris Apartment. Open Window | 243 s | bazuca_drywall: ar da obra vazia com a janela aberta; banjo_drywall: ar da obra |
 | 0100 | Forest ambience | 55 s | trex_corrida: leito da mata |
 | 0106 | Washing machine in drying mode | 198 s | centrifuga: motor do rotor (velocidade variável) |
 | 0137 | Footsteps in dead leaves | 64 s | trex_corrida: passos na mata |
@@ -22,25 +22,25 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0148 | Glass Burst | 2 s | lucas_poder: vidros na explosão |
 | 0155 | Whistling of the Wind | 43 s | lucas_poder: vento na queda |
 | 0191 | Lock | 9 s | reserva (chave abrindo e fechando trinco) |
-| 0246 | Tin can | 2 s | lucas_poder: lata caindo no chão |
+| 0246 | Tin can | 2 s | lucas_poder: lata caindo no chão; banjo_drywall: chapas do banjo assentando |
 | 0290 | Motor car | 3 s | reserva (motor) |
 | 0291 | Car Engine | 7 s | lucas_poder: viatura vista de fora |
-| 0298 | Adhesive tape | 4 s | bazuca_drywall: fita desenrolando do rolo |
-| 0322 | Small metal grinding | 2 s | lucas_poder: lataria rangendo; bazuca_drywall: rodinhas do rolo de canto |
+| 0298 | Adhesive tape | 4 s | bazuca_drywall: fita desenrolando do rolo; banjo_drywall: fita puxada do banjo |
+| 0322 | Small metal grinding | 2 s | lucas_poder: lataria rangendo; bazuca_drywall: rodinhas do rolo de canto; banjo_drywall: parafuso girando, rolo no eixo |
 | 0425 | Nocturnal insect | 14 s | lucas_poder: fundos da delegacia |
 | 0445 | Keys in a hand | 28 s | chave_quebrada: buchas chacoalhando na caixa (abafado) |
 | 0486 | Grunts | 12 s | reserva (grunhidos) |
 | 0487 | Bottle clink | 22 s | reserva (garrafas) |
-| 0495 | Steps in the mud | 10 s | trex_corrida: terra das pisadas do T. rex, mastigar; bazuca_drywall: massa entrando no tubo |
+| 0495 | Steps in the mud | 10 s | trex_corrida: terra das pisadas do T. rex, mastigar; bazuca_drywall: massa entrando no tubo; banjo_drywall: massa no compartimento |
 | 0541 | Chalk on Blackboard | 23 s | lucas_poder: giz na lousa |
 | 0542 | Manual water pump and metal bucket | 47 s | bazuca_drywall: alavanca da bomba do balde |
 | 0576 | Canvas bag on floor | 7 s | lucas_poder: gibi caindo |
 | 0596 | Bones cracking | 39 s | trex_corrida: mastigar (abafado) |
-| 0613 | Pen click | 15 s | centrifuga: tubo de plástico encaixando; bateria_sal: garras e catraca do botão; bazuca_drywall: rolo encaixando, vincadora saindo |
+| 0613 | Pen click | 15 s | centrifuga: tubo de plástico encaixando; bateria_sal: garras e catraca do botão; bazuca_drywall: rolo encaixando, vincadora saindo; banjo_drywall: bocal, dosadora, parafuso, placa |
 | 0616 | Creaking metallic door | 82 s | lucas_poder: carro levantado |
-| 0623 | Stir concrete with a trowel | 3 s | bazuca_drywall: massa molhada saindo, espátula |
+| 0623 | Stir concrete with a trowel | 3 s | bazuca_drywall: massa molhada saindo, espátula; banjo_drywall: espátula na massa |
 | 0740 | Rain and Thunder | 158 s | lucas_poder: tempestade no quarto |
-| 0809 | Door of a washing machine clothes | 10 s | centrifuga: tampa fechando e travando |
+| 0809 | Door of a washing machine clothes | 10 s | centrifuga: tampa fechando e travando; banjo_drywall: tampa do banjo fechando |
 | 0834 | Coffee grinder | 30 s | centrifuga: roda dentada girando |
 | 0856 | Small air compressor | 33 s | reserva (compressor) |
 | 0930 | Blowtorch | 37 s | chave_quebrada: maçarico acendendo e chiando |
@@ -72,11 +72,11 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 1639 | Strangled man #1 | 8 s | reserva (ofego) |
 | 1664 | Howling of a Boy #1 | 2,5 s | trex_corrida: grito (a 0,75x, voz de adulto) se a sessão VOX não estiver baixada |
 | 1679 | Howling of a boy #2 | 2,3 s | reserva (grito) |
-| 1735 | Raspberry Mouse, Single Click | 0,5 s | centrifuga: botão do painel; bateria_sal: garras jacaré e pontas de prova; bazuca_drywall: tubo de controle (empurra e puxa) |
+| 1735 | Raspberry Mouse, Single Click | 0,5 s | centrifuga: botão do painel; bateria_sal: garras jacaré e pontas de prova; bazuca_drywall: tubo de controle (empurra e puxa); banjo_drywall: trava e parafuso |
 | 1757 | Electric hand mixer | 17 s | centrifuga: vibração e chiado do rotor |
 | 1762 | Screaming Piha | 1,6 s | trex_corrida: pássaro de alarme |
-| 1796 | Whoosh | 1 s | lucas_poder: rebobinar, voo; bateria_sal: chicote e volta ao quadro 0; bazuca_drywall: recuo da câmera e volta ao quadro 0 |
-| 1800 | Whoosh | 1 s | lucas_poder: bolhas (em meia velocidade), mochila; bateria_sal: mergulho no copo; bazuca_drywall: abertura do fecho |
+| 1796 | Whoosh | 1 s | lucas_poder: rebobinar, voo; bateria_sal: chicote e volta ao quadro 0; bazuca_drywall: recuo da câmera e volta ao quadro 0; banjo_drywall: whoosh |
+| 1800 | Whoosh | 1 s | lucas_poder: bolhas (em meia velocidade), mochila; bateria_sal: mergulho no copo; bazuca_drywall: abertura do fecho; banjo_drywall: whoosh |
 | 1806 | Explosion far away | 1 s | reserva (explosão) |
 | 1807 | Explosion | 0,2 s | reserva (estalo) |
 | 1808 | Explosion | 0,3 s | lucas_poder: estalo da explosão |
@@ -93,7 +93,7 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 2254 | Watch beep | 0,4 s | trex_corrida: bipe do relógio; bateria_sal: bipe do multímetro e alarme de cloro |
 | 2255 | Digital watch, beep | 0,4 s | centrifuga: alarme de desequilíbrio; bateria_sal: bipe do multímetro |
 | 2361 | Cry of Pain | 0,6 s | trex_corrida: soluço antes do grito |
-| 2414 | Keys and lock #1 | 5 s | reserva (chaves na fechadura) |
+| 2414 | Keys and lock #1 | 5 s | banjo_drywall: eixo e lâmina encaixando (metal) |
 | 2425 | Keys and lock 5 | 4 s | chave_quebrada: cabeça da chave saindo |
 | 2449 | Man/Woman Violence | 23 s | reserva (vozes) |
 | 2452 | Body Fall | 2 s | lucas_poder: pés tocando o chão, corpo caindo |
