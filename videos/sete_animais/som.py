@@ -10,7 +10,7 @@ from mesa import ler, filtro, SR
 
 ap = argparse.ArgumentParser(); ap.add_argument('voz'); ap.add_argument('saida')
 ap.add_argument('--trilha', help='uma faixa ou várias separadas por vírgula'); ap.add_argument('--ss', type=float, default=0);
-ap.add_argument('--por-secao', default='', help='índice da faixa para cada seção 0..7, ex.: 0,0,1,0,1,0,1,0'); ap.add_argument('--lufs', type=float, default=-21)
+ap.add_argument('--por-secao', default='', help='índice da faixa para cada seção 0..7, ex.: 0,0,1,0,1,0,1,0'); ap.add_argument('--lufs', type=float, default=-31); ap.add_argument('--fx', type=float, default=4, help='ganho dos efeitos em dB (4 com a voz a -15 LUFS)')
 A = ap.parse_args()
 L = json.load(open(os.path.join(AQUI, 'linha.json'))); PL = L['planos']; fim = L['fim']
 voz = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', A.voz, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
@@ -67,7 +67,7 @@ for i, p in enumerate(PL):
     if g == 'canudinho': somar(golpe, t0 + min(1.5, d * 0.42), -10); somar(golpe, t0 + min(1.5, d * 0.42) + 0.15, -10)
 for j, tt in enumerate(L.get('titulos', [])): somar(wh2 if j % 2 else wh1, tt['t0'] - 0.15, -24)
 
-mix = np.zeros((n, 2), np.float32); mix[:len(voz)] += voz; mix += fx * 10 ** (8 / 20)          # efeitos +8 dB: medidos uns 18 dB abaixo da voz
+mix = np.zeros((n, 2), np.float32); mix[:len(voz)] += voz; mix += fx * 10 ** (A.fx / 20)
 tmp = A.saida + '.sem_trilha.wav'
 pico = np.abs(mix).max()
 if pico > 0.98: mix *= 0.98 / pico
