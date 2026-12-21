@@ -75,8 +75,8 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 1735 | Raspberry Mouse, Single Click | 0,5 s | centrifuga: botão do painel; bateria_sal: garras jacaré e pontas de prova; bazuca_drywall: tubo de controle (empurra e puxa); banjo_drywall: trava e parafuso; irukandji: estalos do disparo |
 | 1757 | Electric hand mixer | 17 s | centrifuga: vibração e chiado do rotor |
 | 1762 | Screaming Piha | 1,6 s | trex_corrida: pássaro de alarme |
-| 1796 | Whoosh | 1 s | lucas_poder: rebobinar, voo; bateria_sal: chicote e volta ao quadro 0; bazuca_drywall: recuo da câmera e volta ao quadro 0; banjo_drywall: whoosh; irukandji: mão entrando no quadro |
-| 1800 | Whoosh | 1 s | lucas_poder: bolhas (em meia velocidade), mochila; bateria_sal: mergulho no copo; bazuca_drywall: abertura do fecho; banjo_drywall: whoosh; irukandji: passagens de água entre planos |
+| 1796 | Whoosh | 1 s | sete_animais: troca de animal; lucas_poder: rebobinar, voo; bateria_sal: chicote e volta ao quadro 0; bazuca_drywall: recuo da câmera e volta ao quadro 0; banjo_drywall: whoosh; irukandji: mão entrando no quadro |
+| 1800 | Whoosh | 1 s | sete_animais: troca de animal; lucas_poder: bolhas (em meia velocidade), mochila; bateria_sal: mergulho no copo; bazuca_drywall: abertura do fecho; banjo_drywall: whoosh; irukandji: passagens de água entre planos |
 | 1806 | Explosion far away | 1 s | reserva (explosão) |
 | 1807 | Explosion | 0,2 s | reserva (estalo) |
 | 1808 | Explosion | 0,3 s | lucas_poder: estalo da explosão |

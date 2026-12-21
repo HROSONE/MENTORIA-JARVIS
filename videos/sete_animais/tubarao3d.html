@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Tubarão 3D da abertura (16:9)</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<script type="module">
+// Abertura: o tubarão-branco sai do azul escuro e passa rente à câmera, abrindo a boca no fim (2,6 s).
+// Protocolo de render: window.__total / window.__frame(t). Quadros vão para midia/tub/ e entram no editor como sequência.
+import * as THREE from 'three';
+import { criarMotor } from '../core/motor.js';
+import { clamp, lerp, suave } from '../core/util.js';
+import { criarOceano, COR_NEVOA } from '../irukandji/js/oceano.js';
+import { criarTubarao } from '../biblioteca3d/animais/tubarao/tubarao.js';
+const TOTAL = 2.5;
+const { renderer, scene, cam, capturar } = criarMotor({ exposicao: 1.0, near: 0.05, far: 6000, fov: 32, largPadrao: 1920, altPadrao: 1080 });
+renderer.shadowMap.enabled = false;
+scene.fog = new THREE.FogExp2(COR_NEVOA, 0.028);
+scene.add(new THREE.HemisphereLight(0x9fdcff, 0x06203a, 1.6));
+const sol = new THREE.DirectionalLight(0xe8f6ff, 3.2); sol.position.set(0.2, 1, -0.3).multiplyScalar(100); scene.add(sol);
+const frente = new THREE.DirectionalLight(0x8fd2ff, 1.2); frente.position.set(0.3, 0.2, 1).multiplyScalar(100); scene.add(frente);
+const mar = criarOceano(scene);
+const T = await criarTubarao(); scene.add(T.grupo);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function desenhar(t) {
+  const u = clamp(t / TOTAL, 0, 1), k = suave(u);
+  // o tubarão nada em direção à câmera (a câmera olha para -Z) e cruza um pouco para a direita
+  const pos = V(lerp(-2.2, 0.15, k), lerp(-1.1, -0.55, k), lerp(-19, -6.4, Math.pow(u, 0.9)));
+  T.grupo.position.copy(pos);
+  const giro = lerp(0.35, 0.06, k);
+  T.grupo.rotation.set(0, -Math.PI / 2 - giro, lerp(0.10, -0.05, k));   // focinho para +Z (para a câmera), em leve diagonal
+  const tb = t - (TOTAL - 0.45);
+  if (tb > 0) T.posar({ t: tb, clip: 'Biting', mistura: clamp(tb / 0.25, 0, 1) }); else T.posar({ t: t * 1.15, clip: 'Swimming' });
+  const dir = V(Math.sin(-giro), 0, Math.cos(giro)).normalize();
+  const alvo = pos.clone().addScaledVector(dir, 2.6);
+  cam.position.set(0, 0, 0); cam.lookAt(lerp(alvo.x, alvo.x * 0.6, k), alvo.y + lerp(0.12, -0.5, k * k * k), alvo.z);
+  mar.atualizar(t, cam, cam.position, 60, 0.5);
+  renderer.render(scene, cam);
+}
+window.__setTime = desenhar;
+window.__frame = (t, opc = {}) => capturar(desenhar, t, { subs: opc.subs ?? 2, obturador: 0.45, flash: 0, jpeg: opc.jpeg ?? 0.92 });
+window.__total = TOTAL;
+window.__ready = true;
+desenhar(+(new URLSearchParams(location.search).get('t') || 1.5));
+</script>
+</body>
+</html>
