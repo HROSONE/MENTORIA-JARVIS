@@ -11,7 +11,12 @@ foto real quando existe em boa qualidade, 3D quando precisa de movimento (tubar�
 3. `placas.py`: deixa cada foto em 2304×1296 (corte no assunto; fotos em pé ficam inteiras sobre uma cópia desfocada).
 4. `index.html` + `js/`: editor em canvas (`editor.js`), gráficos 2D (`g_corpo.js`, `g_bichos.js`), mapas (`mapa.js`).
    3D: `tubarao3d.html` (tubarão da biblioteca) e os quadros da animação da irukandji (`../irukandji`).
-5. `render.js` → quadros; `som.py` → voz + whoosh nas trocas de animal; `../core/montar.sh --acabamento padrao`.
+   Segunda rodada (21/12, "melhorar a edição e as animações"):
+   - **Corpo em raio X 3D em tempo real** (`js/corpo3d.js` + `js/g_corpo3d.js`): pele de vidro (`vidro.glb`), 208 ossos e 13 órgãos do BodyParts3D; todos os sintomas, pulmões, coração, pressão, rins, UTI.
+   - **Cenas 3D pré-renderizadas** (30 fps, trechos em `segs_*.json`): `quarto3d.html` → `midia/qto` (quarto e morcego), `mar3d.html` → `midia/mar` (caracol-cone, peixe-pedra, picada), `micro3d.html` → `midia/mic` (mão nas fotos, vaso sanguíneo, vírus). Antes: `texturas_mar.py` e `../biblioteca3d/polyhaven/baixar.py`.
+     `node render.js --pagina "mar3d.html?q=1" --saida midia/mar`
+   - **Pele em corte** ilustrada (`js/g_pele.js`), efeitos por cima das cenas 3D (`SOBRE`) e vida nas fotos (`vidaFoto`: neve marinha, raios de luz, poeira).
+5. `render.js` → quadros; `som.py` → voz intacta + efeitos por plano + trilha (D "I Can Feel it Coming" e E "River of Io", alternando por animal); `../core/montar.sh --acabamento padrao`.
 
 ## Seções (início)
 | # | animal | início |

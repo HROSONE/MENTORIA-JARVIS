@@ -52,9 +52,11 @@
 "sec": 0
 },
 {
-"k": "g",
-"g": "quarto",
-"fase": "dorme",
+"k": "seq",
+"src": "qto",
+"seg": "perceber",
+"ini": 0,
+"ate": 38,
 "p": 1,
 "t0": 14.0,
 "t1": 15.2,
@@ -78,9 +80,13 @@
 "sec": 1
 },
 {
-"k": "g",
-"g": "palma",
+"k": "seq",
+"src": "mic",
+"seg": "palma",
+"ini": 0,
+"ate": 56,
 "f": "i:polvo_00",
+"sobre": "palma",
 "t0": 19.2,
 "t1": 20.96,
 "sec": 1
@@ -172,8 +178,12 @@
 "sec": 1
 },
 {
-"k": "g",
-"g": "mordida",
+"k": "seq",
+"src": "mic",
+"seg": "mordida",
+"ini": 57,
+"ate": 125,
+"sobre": "mordida",
 "p": 1,
 "t0": 44.62,
 "t1": 46.8,
@@ -328,34 +338,42 @@
 "sec": 2
 },
 {
-"k": "g",
-"g": "arpao",
-"fase": "dente",
+"k": "seq",
+"src": "mar",
+"seg": "dente",
+"ini": 0,
+"ate": 32,
 "t0": 100.16,
 "t1": 101.08,
 "sec": 2
 },
 {
-"k": "g",
-"g": "arpao",
-"fase": "tromba",
+"k": "seq",
+"src": "mar",
+"seg": "tromba",
+"ini": 33,
+"ate": 164,
 "t0": 101.08,
 "t1": 105.3,
 "sec": 2
 },
 {
-"k": "g",
-"g": "arpao",
-"fase": "disparo",
+"k": "seq",
+"src": "mar",
+"seg": "disparo",
+"ini": 165,
+"ate": 212,
 "p": 1,
 "t0": 105.3,
 "t1": 106.74,
 "sec": 2
 },
 {
-"k": "g",
-"g": "arpao",
-"fase": "veneno",
+"k": "seq",
+"src": "mar",
+"seg": "veneno",
+"ini": 213,
+"ate": 278,
 "p": 1,
 "t0": 106.74,
 "t1": 108.8,
@@ -485,8 +503,11 @@
 "sec": 3
 },
 {
-"k": "g",
-"g": "picada",
+"k": "seq",
+"src": "mar",
+"seg": "picada",
+"ini": 552,
+"ate": 593,
 "t0": 147.06,
 "t1": 148.22,
 "sec": 3
@@ -575,8 +596,11 @@
 "sec": 3
 },
 {
-"k": "g",
-"g": "picada",
+"k": "seq",
+"src": "mar",
+"seg": "picada2",
+"ini": 594,
+"ate": 755,
 "t0": 179.0,
 "t1": 184.28,
 "sec": 3
@@ -699,17 +723,21 @@
 "t1": 217.78
 },
 {
-"k": "g",
-"g": "pisao",
-"fase": "andar",
+"k": "seq",
+"src": "mar",
+"seg": "andar",
+"ini": 279,
+"ate": 359,
 "t0": 217.78,
 "t1": 220.32,
 "sec": 4
 },
 {
-"k": "g",
-"g": "pisao",
-"fase": "pisa",
+"k": "seq",
+"src": "mar",
+"seg": "pisa",
+"ini": 360,
+"ate": 473,
 "t0": 220.32,
 "t1": 223.96,
 "sec": 4
@@ -809,17 +837,18 @@
 "sec": 4
 },
 {
-"k": "g",
-"g": "espinhos",
-"fase": "erguer",
+"k": "seq",
+"src": "mar",
+"seg": "erguer",
+"ini": 474,
+"ate": 551,
 "t0": 255.06,
 "t1": 257.5,
 "sec": 4
 },
 {
 "k": "g",
-"g": "espinhos",
-"fase": "perfura",
+"g": "perfura",
 "p": 1,
 "t0": 257.5,
 "t1": 260.7,
@@ -910,9 +939,12 @@
 "t1": 285.74
 },
 {
-"k": "g",
-"g": "cerdas",
-"fase": "toque",
+"k": "seq",
+"src": "mic",
+"seg": "toque",
+"ini": 126,
+"ate": 254,
+"sobre": "toque",
 "t0": 285.74,
 "t1": 289.84,
 "sec": 5
@@ -979,8 +1011,7 @@
 },
 {
 "k": "g",
-"g": "cerdas",
-"fase": "quebra",
+"g": "quebra",
 "p": 1,
 "t0": 311.74,
 "t1": 317.1,
@@ -995,9 +1026,11 @@
 "sec": 5
 },
 {
-"k": "g",
-"g": "coagulacao",
-"modo": "lonomia",
+"k": "seq",
+"src": "mic",
+"seg": "coagl",
+"ini": 255,
+"ate": 410,
 "t0": 319.94,
 "t1": 325.0,
 "sec": 5
@@ -1187,8 +1220,7 @@
 },
 {
 "k": "g",
-"g": "bacteria",
-"fase": "transmite",
+"g": "transmite",
 "t0": 391.42,
 "t1": 396.22,
 "sec": 6
@@ -1202,9 +1234,11 @@
 "sec": 6
 },
 {
-"k": "g",
-"g": "bacteria",
-"fase": "rickettsia",
+"k": "seq",
+"src": "mic",
+"seg": "rick",
+"ini": 618,
+"ate": 695,
 "p": 1,
 "t0": 399.9,
 "t1": 402.36,
@@ -1287,6 +1321,7 @@
 {
 "k": "g",
 "g": "checar",
+"f": "i:carrapato3_08",
 "t0": 421.64,
 "t1": 426.38,
 "sec": 6
@@ -1301,34 +1336,42 @@
 "sec": 6
 },
 {
-"k": "g",
-"g": "quarto",
-"fase": "dorme",
+"k": "seq",
+"src": "qto",
+"seg": "dorme",
+"ini": 39,
+"ate": 230,
 "sec": 7,
 "tr": "chicote",
 "t0": 432.34,
 "t1": 438.56
 },
 {
-"k": "g",
-"g": "quarto",
-"fase": "entra",
+"k": "seq",
+"src": "qto",
+"seg": "entra",
+"ini": 231,
+"ate": 319,
 "t0": 438.56,
 "t1": 441.38,
 "sec": 7
 },
 {
-"k": "g",
-"g": "quarto",
-"fase": "pousa",
+"k": "seq",
+"src": "qto",
+"seg": "pousa",
+"ini": 320,
+"ate": 361,
 "t0": 441.38,
 "t1": 442.66,
 "sec": 7
 },
 {
-"k": "g",
-"g": "quarto",
-"fase": "corte",
+"k": "seq",
+"src": "qto",
+"seg": "corte",
+"ini": 362,
+"ate": 433,
 "p": 1,
 "t0": 442.66,
 "t1": 444.92,
@@ -1391,8 +1434,8 @@
 },
 {
 "k": "g",
-"g": "canudo",
-"fase": "canudo",
+"g": "canudinho",
+"f": "i:morcego_07",
 "t0": 462.06,
 "t1": 465.88,
 "sec": 7
@@ -1407,17 +1450,21 @@
 "sec": 7
 },
 {
-"k": "g",
-"g": "canudo",
-"fase": "lambe",
+"k": "seq",
+"src": "qto",
+"seg": "lambe",
+"ini": 992,
+"ate": 1081,
 "t0": 469.66,
 "t1": 470.82,
 "sec": 7
 },
 {
-"k": "g",
-"g": "coagulacao",
-"modo": "saliva",
+"k": "seq",
+"src": "mic",
+"seg": "coags",
+"ini": 411,
+"ate": 617,
 "t0": 470.82,
 "t1": 477.6,
 "sec": 7
@@ -1432,17 +1479,21 @@
 "sec": 7
 },
 {
-"k": "g",
-"g": "quarto",
-"fase": "corte",
+"k": "seq",
+"src": "qto",
+"seg": "corte2",
+"ini": 434,
+"ate": 523,
 "t0": 479.58,
 "t1": 482.42,
 "sec": 7
 },
 {
-"k": "g",
-"g": "virus",
-"fase": "particulas",
+"k": "seq",
+"src": "mic",
+"seg": "virus",
+"ini": 696,
+"ate": 827,
 "p": 1,
 "t0": 482.42,
 "t1": 486.72,
@@ -1450,8 +1501,7 @@
 },
 {
 "k": "g",
-"g": "virus",
-"fase": "nervo",
+"g": "nervoVirus",
 "p": 1,
 "t0": 486.72,
 "t1": 489.28,
@@ -1466,25 +1516,31 @@
 "sec": 7
 },
 {
-"k": "g",
-"g": "quarto",
-"fase": "pousa",
+"k": "seq",
+"src": "qto",
+"seg": "ferida",
+"ini": 524,
+"ate": 682,
 "t0": 490.82,
 "t1": 496.0,
 "sec": 7
 },
 {
-"k": "g",
-"g": "quarto",
-"fase": "voa",
+"k": "seq",
+"src": "qto",
+"seg": "voa",
+"ini": 683,
+"ate": 859,
 "t0": 496.0,
 "t1": 501.8,
 "sec": 7
 },
 {
-"k": "g",
-"g": "quarto",
-"fase": "espanta",
+"k": "seq",
+"src": "qto",
+"seg": "espanta",
+"ini": 860,
+"ate": 916,
 "t0": 501.8,
 "t1": 503.56,
 "sec": 7
@@ -1499,17 +1555,18 @@
 },
 {
 "k": "g",
-"g": "virus",
-"fase": "nervo",
+"g": "nervoVirus",
 "p": 1,
 "t0": 506.66,
 "t1": 510.64,
 "sec": 7
 },
 {
-"k": "g",
-"g": "quarto",
-"fase": "dorme",
+"k": "seq",
+"src": "qto",
+"seg": "manha",
+"ini": 917,
+"ate": 991,
 "p": 1,
 "fim": 1,
 "t0": 510.64,

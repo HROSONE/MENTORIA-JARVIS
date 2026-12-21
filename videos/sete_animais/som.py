@@ -1,5 +1,5 @@
 """Som da edição dos 7 animais: a voz do dono intacta + efeitos por tipo de plano + (opcional) trilha abaixada sob a voz.
-Uso: python3 som.py <voz_orig.wav> <saida.wav> [--trilha faixa.mp3 [--ss 0] [--lufs -21]]
+Uso: python3 som.py <voz_orig.wav> <saida.wav> [--trilha D.mp3,E.mp3 --por-secao 0,0,1,0,1,0,1,0 [--ss 0] [--lufs -21]]
 Efeitos (BigSoundBank): whoosh nas trocas de animal e nos títulos, baque grave ao entrar no perigo, coração, bipe de monitor,
 tique-taque, bolhas no mar, grilos e asas no quarto, golpe seco nas picadas."""
 import sys, json, os, subprocess, argparse
@@ -9,7 +9,8 @@ sys.path.insert(0, os.path.join(AQUI, '..', 'biblioteca3d', 'sons'))
 from mesa import ler, filtro, SR
 
 ap = argparse.ArgumentParser(); ap.add_argument('voz'); ap.add_argument('saida')
-ap.add_argument('--trilha'); ap.add_argument('--ss', type=float, default=0); ap.add_argument('--lufs', type=float, default=-21)
+ap.add_argument('--trilha', help='uma faixa ou várias separadas por vírgula'); ap.add_argument('--ss', type=float, default=0);
+ap.add_argument('--por-secao', default='', help='índice da faixa para cada seção 0..7, ex.: 0,0,1,0,1,0,1,0'); ap.add_argument('--lufs', type=float, default=-21)
 A = ap.parse_args()
 L = json.load(open(os.path.join(AQUI, 'linha.json'))); PL = L['planos']; fim = L['fim']
 voz = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', A.voz, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
@@ -37,6 +38,7 @@ bolhas = filtro(ler('0150'), lp=2500)
 grilos = filtro(ler('1880', ini=10, dur=40), hp=400)
 asas = ler('0840')
 golpe = filtro(ler('2460'), lp=3000)
+clique = ler('0613', dur=0.6)
 
 k = 0
 for i, p in enumerate(PL):
@@ -51,12 +53,18 @@ for i, p in enumerate(PL):
     if g == 'uti':
         for b in np.arange(t0 + 0.1, t1, 0.8): somar(bipe, b, -22)
     if g == 'relogio': somar(tique, t0, -18, dur=d)
-    if src in ('iru', 'tub') or g in ('picada', 'pisao', 'arpao', 'espinhos'): somar(bolhas, t0, -24, dur=d, fade=0.3)
-    if g == 'quarto':
+    seg = p.get('seg')
+    if src in ('iru', 'tub', 'mar') or seg in ('mordida',): somar(bolhas, t0, -24, dur=d, fade=0.3)
+    if src == 'qto' and seg != 'manha':
         somar(grilos, t0, -24, dur=d, fade=0.4)
-        if p.get('fase') in ('entra', 'voa', 'espanta'): somar(asas, t0 + 0.2, -14, dur=min(d, 2.0), fade=0.3)
-    if g in ('mordida', 'cerdas') or (g == 'espinhos' and p.get('fase') == 'perfura') or (g == 'arpao' and p.get('fase') == 'disparo') or (g == 'pisao' and p.get('fase') == 'pisa'):
-        somar(golpe, t0 + min(0.5, d * 0.4), -12)
+        if seg in ('entra', 'voa', 'espanta', 'perceber'):
+            for q in np.arange(0.1, d - 0.4, 1.6): somar(asas, t0 + q, -14 if seg != 'voa' else -17, dur=min(1.6, d - q), fade=0.3)
+        if seg == 'espanta': somar(clique, t0 + 0.08, -8, dur=0.5)
+    if src == 'mic' and seg in ('coagl', 'coags', 'rick', 'virus') or g in ('quebra', 'transmite', 'nervoVirus', 'corpo', 'pulmoes', 'consciente', 'rins'): somar(coracao, t0, -21, dur=d, fade=0.3)
+    # golpe seco no instante exato do contato de cada cena
+    toque = dict(disparo=0.32, pisa=1.55, mordida=0.85, toque=1.7, picada=0.35, picada2=1.7).get(seg, 0.30 if g == 'perfura' else 0.75 if g == 'quebra' else None)
+    if toque is not None and toque < d: somar(golpe, t0 + toque, -10 if seg in ('pisa', 'disparo') else -14)
+    if g == 'canudinho': somar(golpe, t0 + min(1.5, d * 0.42), -10); somar(golpe, t0 + min(1.5, d * 0.42) + 0.15, -10)
 for j, tt in enumerate(L.get('titulos', [])): somar(wh2 if j % 2 else wh1, tt['t0'] - 0.15, -24)
 
 mix = np.zeros((n, 2), np.float32); mix[:len(voz)] += voz; mix += fx * 10 ** (8 / 20)          # efeitos +8 dB: medidos uns 18 dB abaixo da voz
@@ -67,9 +75,31 @@ subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-
 if not A.trilha:
     os.replace(tmp, A.saida)
 else:
-    # trilha em laço, nivelada bem abaixo da voz e abaixada (sidechain) quando ele fala; entra e sai em fade
-    fc = (f'[1:a]aloop=loop=-1:size=2e9,atrim=0:{fim:.3f},loudnorm=I={A.lufs}:TP=-8,aresample={SR},afade=t=in:d=2,afade=t=out:st={fim - 3:.3f}:d=3[m];'
-          f'[0:a]asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.05:ratio=2:attack=40:release=500[md];[v][md]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.97[a]')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-ss', str(A.ss), '-i', A.trilha, '-filter_complex', fc, '-map', '[a]', '-c:a', 'pcm_s16le', A.saida], check=True)
+    # trilha: cada seção (gancho + 7 bichos) usa uma das faixas, que continua de onde parou; troca com crossfade de 1,5 s no chicote.
+    # Nivelada a --lufs (~10 dB abaixo da voz) sem abaixamento automático.
+    faixas = []
+    for f in A.trilha.split(','):
+        w = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(A.ss), '-i', f, '-af', f'loudnorm=I={A.lufs}:TP=-8', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+        faixas.append(np.frombuffer(w, np.float32).reshape(-1, 2))
+    ordem = [int(x) for x in A.por_secao.split(',')] if A.por_secao else [0] * 8
+    secs = []
+    for p in PL:
+        if not secs or p.get('sec', 0) != secs[-1][0]: secs.append([p.get('sec', 0), p['t0']])
+    bordas = [(sec, t0, (secs[i + 1][1] if i + 1 < len(secs) else fim)) for i, (sec, t0) in enumerate(secs)]
+    cab = [0] * len(faixas); bed = np.zeros((n, 2), np.float32); xf = int(1.5 * SR)
+    for sec, t0, t1 in bordas:
+        fi = ordem[sec % len(ordem)] % len(faixas); fa = faixas[fi]
+        i0 = max(0, int(t0 * SR) - xf // 2); i1 = min(n, int(t1 * SR) + xf // 2); m = i1 - i0
+        idx = (cab[fi] + np.arange(m)) % len(fa); seg = fa[idx].copy(); cab[fi] += m - xf
+        env = np.ones(m, np.float32); env[:xf] = np.linspace(0, 1, xf); env[-xf:] = np.minimum(env[-xf:], np.linspace(1, 0, xf))
+        if i0 == 0: env[:xf] = np.linspace(0, 1, xf) ** 0.5
+        bed[i0:i1] += seg * env[:, None]
+    fo = int(3 * SR); bed[int(fim * SR) - fo:int(fim * SR)] *= np.linspace(1, 0, fo)[:, None]
+    tmpm = A.saida + '.trilha.wav'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-t', f'{fim:.3f}', '-c:a', 'pcm_s16le', tmpm], input=bed.tobytes(), check=True)
+    # soma direta, no nível das prévias aprovadas pelo dono (o sidechain tirava ~7 dB e a trilha sumia); alimiter com latency=1 para não atrasar a voz
+    fc = '[0:a][1:a]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.97:level=0:latency=1[a]'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-i', tmpm, '-filter_complex', fc, '-map', '[a]', '-c:a', 'pcm_s16le', A.saida], check=True)
+    os.remove(tmpm)
     os.remove(tmp)
 print('ok: whooshes', k, 'títulos', len(L.get('titulos', [])))

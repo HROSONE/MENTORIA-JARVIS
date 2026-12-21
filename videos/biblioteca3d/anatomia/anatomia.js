@@ -71,14 +71,14 @@ export async function encaixarAnatomia(ator, { url = URL_ANATOMIA } = {}) {
     transf['coxa_' + s] = similaridade(fem.max, fem.min, Z, P('thigh_' + s), P('calf_' + s), Z);
     transf['perna_' + s] = similaridade(tib.max, tib.min, Z, P('calf_' + s), P('foot_' + s), Z);
     const peA0 = centro(g('pe_' + s).filter(m => /talus/.test(m.name))), peA1 = centro(g('pe_' + s).filter(m => /metatarsal/.test(m.name)));
-    transf['pe_' + s] = similaridade(peA0, peA1, Y, P('foot_' + s), P('ball_' + s), Y);
+    transf['pe_' + s] = similaridade(peA0, peA1, Y, P('foot_' + s), P('foot_' + s).lerp(P('ball_' + s), 0.62), Y);      // centro do metatarso fica no MEIO do pé, não na ponta
     const hum = extremos(g('braco_' + s), Y), rad = extremos(g('antebraco_' + s), Y);
     const sec = P('thumb_01_' + s).sub(P('pinky_01_' + s));
     transf['braco_' + s] = similaridade(hum.max, hum.min, Z, P('upperarm_' + s), P('lowerarm_' + s), Z);
     transf['antebraco_' + s] = similaridade(rad.max, rad.min, Z, P('lowerarm_' + s), P('hand_' + s), Z);
     const mc = n => centro(g('mao_' + s).filter(m => m.name.includes(n)));
     const carpo = centro(g('mao_' + s).filter(m => /capitate|lunate|scaphoid|hamate/.test(m.name)));
-    transf['mao_' + s] = similaridade(carpo, mc('third_metacarpal'), mc('first_metacarpal').sub(mc('fifth_metacarpal')), P('hand_' + s), P('middle_01_' + s), sec);
+    transf['mao_' + s] = similaridade(carpo, mc('third_metacarpal'), mc('first_metacarpal').sub(mc('fifth_metacarpal')), P('hand_' + s), P('hand_' + s).lerp(P('middle_01_' + s), 0.60), sec);      // centro do metacarpo fica no MEIO da palma (com a ponta, a mão saía do dobro)
   }
   const ossoDe = { coxa: 'thigh', perna: 'calf', pe: 'foot', braco: 'upperarm', antebraco: 'lowerarm', mao: 'hand' };
   for (const [k, lista] of Object.entries(grupos)) {

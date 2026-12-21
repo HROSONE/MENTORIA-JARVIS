@@ -4,15 +4,18 @@
 import { W, H, COR, clamp, lerp, suave, sai, FONTE, brilho, circulo } from './base.js';
 import * as GC from './g_corpo.js';
 import * as GB from './g_bichos.js';
+import * as G3 from './g_corpo3d.js';
+import * as GP from './g_pele.js';
+import { iniciarCorpo3d } from './corpo3d.js';
 import { mapa, iniciarMapa } from './mapa.js';
 
-const G = { ...GC, ...GB, mapa };
+const G = { ...GC, ...GB, ...G3, ...GP, mapa };
 const tela = document.createElement('canvas'); tela.width = W; tela.height = H; document.body.appendChild(tela);
 const ctx = tela.getContext('2d');
 const bufA = new OffscreenCanvas(W, H), bufB = new OffscreenCanvas(W, H);
 const L = await (await fetch('linha.json?' + Date.now())).json();
 const PL = L.planos;
-await iniciarMapa();
+await iniciarMapa(); await iniciarCorpo3d();
 
 // ------------------------------------------------------------------ imagens (carregadas sob demanda, cache limitado)
 const cache = new Map();
@@ -34,15 +37,16 @@ const SEQ_N = { tub: 75, iru: 720 };
 const SEG_IRU = [0, 150, 300, 450, 600, 720];
 function quadroSeq(pl, t) {
   const lt = Math.max(0, t - pl.t0), dur = pl.t1 - pl.t0;
-  let fimSeg = SEQ_N[pl.src]; if (pl.src === 'iru') fimSeg = SEG_IRU.find(x => x > pl.ini) ?? 720;
+  let fimSeg = pl.ate ? pl.ate + 1 : SEQ_N[pl.src]; if (pl.src === 'iru') fimSeg = SEG_IRU.find(x => x > pl.ini) ?? 720;
   const disp = fimSeg - pl.ini - 1, prec = dur * 30, vel = Math.min(1, disp / prec);
   return Math.min(pl.ini + Math.floor(lt * 30 * vel), fimSeg - 1);
 }
 function refsDe(pl, t) {
   if (pl.k === 'foto') return [pl.f];
-  if (pl.k === 'seq') return [`seq:${pl.src}:${quadroSeq(pl, t)}`];
+  if (pl.k === 'seq') return [`seq:${pl.src}:${quadroSeq(pl, t)}`, ...(pl.f ? [pl.f] : [])];
   const r = ['f', 'a', 'b', 'c'].map(k => pl[k]).filter(v => typeof v === 'string' && v.includes(':'));
   if (pl.g === 'aneis') r.push(pl.f + '#aneis');
+  if (pl.g === 'moeda') r.push(`seq:iru:${Math.min(299, 175 + Math.floor(Math.max(0, t - pl.t0) * 24))}`);
   if (pl.g === 'sete') r.push(...GB.SETE.filter(Boolean));
   return r;
 }
@@ -72,9 +76,9 @@ function desenharPlano(c, pl, t) {
           c.save(); c.globalAlpha = k; c.setLineDash([18, 12]); c.lineDashOffset = -lt * 30; brilho(c, COR.azul, 4, () => { c.beginPath(); c.ellipse(x, y, r * 1.25, r * 0.8, 0, 0, Math.PI * 2); }, 16); c.restore(); }
       }
     }
-    const v = c.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, W * 0.72); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.42)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
+    const v = c.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, W * 0.72); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.42)'); c.fillStyle = v; c.fillRect(0, 0, W, H); GP.vidaFoto(c, pl.f, t);
   } else if (pl.k === 'seq') {
-    const im = img(`seq:${pl.src}:${quadroSeq(pl, t)}`); if (im) c.drawImage(im, 0, 0, W, H);
+    const im = img(`seq:${pl.src}:${quadroSeq(pl, t)}`); if (im) c.drawImage(im, 0, 0, W, H); if (pl.sobre) GP.SOBRE[pl.sobre](c, { p, lt, dur, t, a: pl, img });
   } else {
     const fn = G[pl.g]; if (fn) fn(c, { p, lt, dur, t, a: pl, img }); else { c.fillStyle = '#300'; c.fillRect(0, 0, W, H); }
   }
@@ -82,7 +86,7 @@ function desenharPlano(c, pl, t) {
 }
 function compor(dest, buf, pl, t, prev) {
   const lt = t - pl.t0; const entra = pl.p && !(prev && prev.p);
-  const punch = entra ? 1 + 0.035 * (1 - sai(clamp(lt / 0.3))) : 1;
+  const punch = entra ? 1 + 0.06 * (1 - sai(clamp(lt / 0.32))) : pl.k === 'foto' && !pl.tr ? 1 + 0.030 * (1 - sai(clamp(lt / 0.45))) : 1;   // todo corte de foto assenta macio; no perigo, soco
   dest.save();
   if (pl.p) dest.filter = 'contrast(1.14) saturate(1.12) brightness(0.9)';
   if (punch !== 1) { dest.translate(W / 2, H / 2); dest.scale(punch, punch); dest.translate(-W / 2, -H / 2); }
