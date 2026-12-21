@@ -106,6 +106,27 @@ function selo(c, t, pl) {
   c.restore();
 }
 
+// ------------------------------------------------------------------ títulos grandes nos momentos importantes
+const COR_TIT = { nome: '#5fc8ff', perigo: '#ff4d5e', termo: '#ffd25e' };
+function titulo(c, t) {
+  for (const tt of (L.titulos || [])) {
+    if (t < tt.t0 || t > tt.t1) continue;
+    const u = t - tt.t0, ent = sai(clamp(u / 0.28)), sa = 1 - clamp((t - (tt.t1 - 0.3)) / 0.3), al = Math.min(ent, sa);
+    const cor = COR_TIT[tt.tipo] || '#fff', y = H - 190;
+    c.save(); c.globalAlpha = al;
+    const g = c.createLinearGradient(0, H - 380, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.72)'); c.fillStyle = g; c.fillRect(0, H - 380, W, 380);
+    let tam = 112; c.font = `900 ${tam}px ${FONTE}`; while (c.measureText(tt.txt).width > W - 240 && tam > 60) { tam -= 4; c.font = `900 ${tam}px ${FONTE}`; }
+    const larg = c.measureText(tt.txt).width, esc = 1.18 - 0.18 * ent;
+    c.translate(W / 2, y); c.scale(esc, esc);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineWidth = 10; c.strokeStyle = 'rgba(0,0,0,0.75)'; c.lineJoin = 'round'; c.strokeText(tt.txt, 0, 0);
+    c.shadowColor = cor; c.shadowBlur = 26; c.fillStyle = '#fff'; c.fillText(tt.txt, 0, 0); c.shadowBlur = 0;
+    const lb = (larg + 40) * sai(clamp((u - 0.12) / 0.35)); c.fillStyle = cor; c.fillRect(-lb / 2, tam * 0.58, lb, 8);
+    if (tt.sub) { c.font = `italic 600 44px ${FONTE}`; c.globalAlpha = al * clamp((u - 0.25) / 0.3); c.lineWidth = 6; c.strokeText(tt.sub, 0, tam * 0.58 + 52); c.fillStyle = cor; c.fillText(tt.sub, 0, tam * 0.58 + 52); }
+    c.restore();
+  }
+}
+
 // ------------------------------------------------------------------ quadro
 const TR = 0.34;
 const achar = t => { let i = PL.findIndex(q => t >= q.t0 && t < q.t1); return i < 0 ? PL.length - 1 : i; };
@@ -131,6 +152,7 @@ async function quadro(t) {
     ctx.fillStyle = `rgba(255,255,255,${0.12 * Math.sin(Math.PI * clamp(trans.m))})`; ctx.fillRect(0, 0, W, H);
   }
   selo(ctx, t, trans ? (trans.m > 0.5 ? trans.b : trans.a) : pl);
+  titulo(ctx, t);
   const fim = clamp((t - (L.fim - 0.9)) / 0.9); if (fim > 0) { ctx.fillStyle = `rgba(0,0,0,${fim})`; ctx.fillRect(0, 0, W, H); }
 }
 

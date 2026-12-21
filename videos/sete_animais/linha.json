@@ -1516,5 +1516,147 @@
 "t1": 512.98,
 "sec": 7
 }
+],
+"titulos": [
+{
+"t0": 15.79,
+"t1": 18.64,
+"txt": "POLVO-DE-ANÉIS-AZUIS",
+"sub": "gênero Hapalochlaena",
+"tipo": "nome"
+},
+{
+"t0": 46.83,
+"t1": 49.68,
+"txt": "TETRODOTOXINA",
+"sub": "neurotoxina",
+"tipo": "termo"
+},
+{
+"t0": 60.05,
+"t1": 62.9,
+"txt": "PARALISIA",
+"sub": "dos músculos da respiração",
+"tipo": "perigo"
+},
+{
+"t0": 88.21,
+"t1": 91.06,
+"txt": "CARACOL-CONE",
+"sub": "família Conidae",
+"tipo": "nome"
+},
+{
+"t0": 112.01,
+"t1": 114.86,
+"txt": "CONE-GEÓGRAFO",
+"sub": "Conus geographus",
+"tipo": "nome"
+},
+{
+"t0": 123.41,
+"t1": 126.26,
+"txt": "INSUFICIÊNCIA RESPIRATÓRIA",
+"sub": "",
+"tipo": "perigo"
+},
+{
+"t0": 154.31,
+"t1": 157.16,
+"txt": "ÁGUA-VIVA IRUKANDJI",
+"sub": "Carukia barnesi",
+"tipo": "nome"
+},
+{
+"t0": 177.33,
+"t1": 180.18,
+"txt": "SÍNDROME DE IRUKANDJI",
+"sub": "",
+"tipo": "perigo"
+},
+{
+"t0": 201.55,
+"t1": 204.4,
+"txt": "INSUFICIÊNCIA CARDÍACA",
+"sub": "",
+"tipo": "perigo"
+},
+{
+"t0": 228.71,
+"t1": 231.56,
+"txt": "PEIXE-PEDRA",
+"sub": "gênero Synanceia",
+"tipo": "nome"
+},
+{
+"t0": 295.29,
+"t1": 298.14,
+"txt": "LONOMIA OBLIQUA",
+"sub": "a taturana",
+"tipo": "nome"
+},
+{
+"t0": 322.31,
+"t1": 325.16,
+"txt": "COAGULAÇÃO DO SANGUE",
+"sub": "o veneno ataca",
+"tipo": "termo"
+},
+{
+"t0": 327.73,
+"t1": 330.58,
+"txt": "HEMORRAGIA INTERNA",
+"sub": "",
+"tipo": "perigo"
+},
+{
+"t0": 333.33,
+"t1": 336.18,
+"txt": "INSUFICIÊNCIA RENAL",
+"sub": "",
+"tipo": "perigo"
+},
+{
+"t0": 345.37,
+"t1": 348.22,
+"txt": "SORO ANTILONÔMICO",
+"sub": "Instituto Butantan",
+"tipo": "termo"
+},
+{
+"t0": 397.93,
+"t1": 400.78,
+"txt": "CARRAPATO-ESTRELA",
+"sub": "Amblyomma sculptum",
+"tipo": "nome"
+},
+{
+"t0": 401.23,
+"t1": 404.08,
+"txt": "FEBRE MACULOSA",
+"sub": "bactéria Rickettsia rickettsii",
+"tipo": "perigo"
+},
+{
+"t0": 446.07,
+"t1": 448.92,
+"txt": "MORCEGO-VAMPIRO",
+"sub": "Desmodus rotundus",
+"tipo": "nome"
+},
+{
+"t0": 472.19,
+"t1": 475.04,
+"txt": "ANTICOAGULANTES",
+"sub": "na saliva",
+"tipo": "termo"
+},
+{
+"t0": 484.99,
+"t1": 487.84,
+"txt": "RAIVA",
+"sub": "doença viral",
+"tipo": "perigo"
+}
 ]
 }

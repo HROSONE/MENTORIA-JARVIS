@@ -223,5 +223,35 @@ sec = 0
 for p in PLANOS:
     sec = p.get('sec', sec); p['sec'] = sec
 curtos = [(round(p['t0'], 2), p.get('g') or p.get('f') or p.get('src'), round(p['t1'] - p['t0'], 2)) for p in PLANOS if p['t1'] - p['t0'] < 0.9]
-json.dump(dict(fim=FIM, planos=PLANOS), open(os.path.join(AQUI, 'linha.json'), 'w'), ensure_ascii=False, indent=0)
+
+# ---------------------------------------------------------------- títulos grandes (nomes de bichos, toxinas, doenças)
+# (âncora, texto, subtítulo, tipo): tipo 'nome' = animal (azul), 'perigo' = efeito grave (vermelho), 'termo' = substância/tratamento (amarelo)
+TIT = [
+    (15.84, 'POLVO-DE-ANÉIS-AZUIS', 'gênero Hapalochlaena', 'nome'),
+    (46.88, 'TETRODOTOXINA', 'neurotoxina', 'termo'),
+    (60.10, 'PARALISIA', 'dos músculos da respiração', 'perigo'),
+    (88.26, 'CARACOL-CONE', 'família Conidae', 'nome'),
+    (112.06, 'CONE-GEÓGRAFO', 'Conus geographus', 'nome'),
+    (123.46, 'INSUFICIÊNCIA RESPIRATÓRIA', '', 'perigo'),
+    (154.36, 'ÁGUA-VIVA IRUKANDJI', 'Carukia barnesi', 'nome'),
+    (177.38, 'SÍNDROME DE IRUKANDJI', '', 'perigo'),
+    (201.60, 'INSUFICIÊNCIA CARDÍACA', '', 'perigo'),
+    (228.76, 'PEIXE-PEDRA', 'gênero Synanceia', 'nome'),
+    (295.34, 'LONOMIA OBLIQUA', 'a taturana', 'nome'),
+    (322.36, 'COAGULAÇÃO DO SANGUE', 'o veneno ataca', 'termo'),
+    (327.78, 'HEMORRAGIA INTERNA', '', 'perigo'),
+    (333.38, 'INSUFICIÊNCIA RENAL', '', 'perigo'),
+    (345.42, 'SORO ANTILONÔMICO', 'Instituto Butantan', 'termo'),
+    (397.98, 'CARRAPATO-ESTRELA', 'Amblyomma sculptum', 'nome'),
+    (401.28, 'FEBRE MACULOSA', 'bactéria Rickettsia rickettsii', 'perigo'),
+    (446.12, 'MORCEGO-VAMPIRO', 'Desmodus rotundus', 'nome'),
+    (472.24, 'ANTICOAGULANTES', 'na saliva', 'termo'),
+    (485.04, 'RAIVA', 'doença viral', 'perigo'),
+]
+TITULOS = []
+for i, (t, txt, sub, tipo) in enumerate(TIT):
+    prox = TIT[i + 1][0] if i + 1 < len(TIT) else FIM
+    TITULOS.append(dict(t0=round(t - 0.05, 2), t1=round(min(t + 2.8, prox - 0.15), 2), txt=txt, sub=sub, tipo=tipo))
+
+json.dump(dict(fim=FIM, planos=PLANOS, titulos=TITULOS), open(os.path.join(AQUI, 'linha.json'), 'w'), ensure_ascii=False, indent=0)
 print(len(PLANOS), 'planos; média', round(FIM / len(PLANOS), 2), 's; curtos:', curtos)
