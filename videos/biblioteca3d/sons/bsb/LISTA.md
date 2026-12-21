@@ -18,7 +18,7 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0100 | Forest ambience | 55 s | trex_corrida: leito da mata |
 | 0106 | Washing machine in drying mode | 198 s | centrifuga: motor do rotor (velocidade variável) |
 | 0137 | Footsteps in dead leaves | 64 s | trex_corrida: passos na mata |
-| 0146 | Strong Wind | 79 s | lucas_poder: vale, queda, voo noturno; bateria_sal: vento na salina |
+| 0146 | Strong Wind | 79 s | lucas_poder: vale, queda, voo noturno; bateria_sal: vento na salina; irukandji: pressão grave do fundo do mar (0,5x, passa-baixa) |
 | 0148 | Glass Burst | 2 s | lucas_poder: vidros na explosão |
 | 0155 | Whistling of the Wind | 43 s | lucas_poder: vento na queda |
 | 0191 | Lock | 9 s | reserva (chave abrindo e fechando trinco) |
@@ -36,7 +36,7 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0542 | Manual water pump and metal bucket | 47 s | bazuca_drywall: alavanca da bomba do balde |
 | 0576 | Canvas bag on floor | 7 s | lucas_poder: gibi caindo |
 | 0596 | Bones cracking | 39 s | trex_corrida: mastigar (abafado) |
-| 0613 | Pen click | 15 s | centrifuga: tubo de plástico encaixando; bateria_sal: garras e catraca do botão; bazuca_drywall: rolo encaixando, vincadora saindo; banjo_drywall: bocal, dosadora, parafuso, placa |
+| 0613 | Pen click | 15 s | centrifuga: tubo de plástico encaixando; bateria_sal: garras e catraca do botão; bazuca_drywall: rolo encaixando, vincadora saindo; banjo_drywall: bocal, dosadora, parafuso, placa; irukandji: disparo dos nematocistos |
 | 0616 | Creaking metallic door | 82 s | lucas_poder: carro levantado |
 | 0623 | Stir concrete with a trowel | 3 s | bazuca_drywall: massa molhada saindo, espátula; banjo_drywall: espátula na massa |
 | 0740 | Rain and Thunder | 158 s | lucas_poder: tempestade no quarto |
@@ -72,11 +72,11 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 1639 | Strangled man #1 | 8 s | reserva (ofego) |
 | 1664 | Howling of a Boy #1 | 2,5 s | trex_corrida: grito (a 0,75x, voz de adulto) se a sessão VOX não estiver baixada |
 | 1679 | Howling of a boy #2 | 2,3 s | reserva (grito) |
-| 1735 | Raspberry Mouse, Single Click | 0,5 s | centrifuga: botão do painel; bateria_sal: garras jacaré e pontas de prova; bazuca_drywall: tubo de controle (empurra e puxa); banjo_drywall: trava e parafuso |
+| 1735 | Raspberry Mouse, Single Click | 0,5 s | centrifuga: botão do painel; bateria_sal: garras jacaré e pontas de prova; bazuca_drywall: tubo de controle (empurra e puxa); banjo_drywall: trava e parafuso; irukandji: estalos do disparo |
 | 1757 | Electric hand mixer | 17 s | centrifuga: vibração e chiado do rotor |
 | 1762 | Screaming Piha | 1,6 s | trex_corrida: pássaro de alarme |
-| 1796 | Whoosh | 1 s | lucas_poder: rebobinar, voo; bateria_sal: chicote e volta ao quadro 0; bazuca_drywall: recuo da câmera e volta ao quadro 0; banjo_drywall: whoosh |
-| 1800 | Whoosh | 1 s | lucas_poder: bolhas (em meia velocidade), mochila; bateria_sal: mergulho no copo; bazuca_drywall: abertura do fecho; banjo_drywall: whoosh |
+| 1796 | Whoosh | 1 s | lucas_poder: rebobinar, voo; bateria_sal: chicote e volta ao quadro 0; bazuca_drywall: recuo da câmera e volta ao quadro 0; banjo_drywall: whoosh; irukandji: mão entrando no quadro |
+| 1800 | Whoosh | 1 s | lucas_poder: bolhas (em meia velocidade), mochila; bateria_sal: mergulho no copo; bazuca_drywall: abertura do fecho; banjo_drywall: whoosh; irukandji: passagens de água entre planos |
 | 1806 | Explosion far away | 1 s | reserva (explosão) |
 | 1807 | Explosion | 0,2 s | reserva (estalo) |
 | 1808 | Explosion | 0,3 s | lucas_poder: estalo da explosão |
@@ -142,7 +142,7 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0201 | Raw rice poured into a saucepan | 25 s | bateria_sal: sal grosso despejado no pote e nos copos |
 | 1305 | Dig With a Shovel | 71 s | bateria_sal: pá entrando no monte de sal |
 | 1446 | Small waves and beach | 250 s | bateria_sal: mar ao fundo da salina |
-| 0150 | Water bubbles | 26 s | bateria_sal: dentro do copo (abafado) |
+| 0150 | Water bubbles | 26 s | bateria_sal: dentro do copo (abafado); irukandji: bolhas distantes e larva nadando |
 | 0149 | Boiling water | 13 s | bateria_sal: borbulhar forte da eletrólise |
 | 0321 | Switch | 3 s | bateria_sal: liga a fonte de bancada |
 | 0651 | Water (mão mexendo na água) | 34 s | bateria_sal: sal dissolvendo, eletrodos entrando na água |
