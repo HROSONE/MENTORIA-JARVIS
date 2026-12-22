@@ -23,7 +23,7 @@ const P = [
 ];
 let ac = 0; for (const p of P) { p.t0 = ac; ac += p.d; } const TOTAL = ac;
 function desenhar(t) { t = clamp(t, 0, TOTAL - 1e-3); const p = P.find(x => t < x.t0 + x.d), l = t - p.t0; UV_.value = 0; A.toca(false); p.f(l, l / p.d); cam.updateMatrixWorld(true); A.atualizar(t, cam); desenharTela(); }
-if (Q.get('sem')) for (const n of Q.get('sem').split(',')) A.grupo.children[+n].visible = false; window.__A = A; window.__R = renderer; window.__AO = passAO;
+if (Q.get('sem')) for (const n of Q.get('sem').split(',')) A.grupo.children[+n].visible = false; window.__A = A; window.__R = renderer; window.__AO = passAO; window.__S = scene; window.__C = cam; window.__L = lente;
 window.__planos = P.map(p => ({ nome: p.n, t0: p.t0, d: p.d })); window.__setTime = desenhar; window.__total = TOTAL;
 window.__frame = (t, o = {}) => { const p = P.find(x => t < x.t0 + x.d) || P[P.length - 1]; return capturar(tk => desenhar(clamp(tk, p.t0, p.t0 + p.d - 1e-3)), t, { subs: p.n === 'ferrao' ? 3 : 1, flash: 0.75 * clamp(1 - (t - p.t0) / 0.10) * (p.t0 > 0 ? 1 : 0), jpeg: o.jpeg || 0.93 }); };
 desenhar(+(Q.get('t') || 0)); window.__ready = true;
