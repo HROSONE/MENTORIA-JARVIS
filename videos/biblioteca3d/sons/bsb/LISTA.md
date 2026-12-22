@@ -148,3 +148,10 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0651 | Water (mão mexendo na água) | 34 s | bateria_sal: sal dissolvendo, eletrodos entrando na água |
 | 1032 | Air extractor | 21 s | bateria_sal: ar da capela de exaustão |
 | 0267 | Sea Waves with Tern Calls | 58 s | bateria_sal: salina ao pôr do sol |
+| 2363 | Applause | | batalha_escorpiao: plateia da arena |
+| 0237 | Shouts and Applauses of Teens | | batalha_escorpiao: plateia da arena |
+| 1483 | Gong, strong | | batalha_escorpiao: abertura |
+| 1485 | Gong, very strong | | batalha_escorpiao: gongo da final |
+| 2338 | Bass Tom | | batalha_escorpiao: corte de cada round |
+| 1880 | Campaign at Night | | batalha_escorpiao: noite no deserto |
+| 0459 | Mouse screams | | batalha_escorpiao: uivo do rato-gafanhoto |

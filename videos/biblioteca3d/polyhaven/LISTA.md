@@ -100,3 +100,6 @@ A fonte exata de cada `_lod` (leve ou 1k) não ficou registrada: ao refazer, use
 
 ## Short "A chave quebrou dentro" (chave_quebrada): porta
 `textura oak_veneer_01 2k`
+
+## Batalha do escorpião (batalha_escorpiao): arena
+`textura gravelly_sand 2k` · `textura large_sandstone_blocks 2k` · `textura sandstone_cracks 2k` · `modelo namaqualand_boulder_02 1k` · `modelo namaqualand_boulder_05 1k`
