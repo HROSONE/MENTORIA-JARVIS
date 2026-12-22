@@ -50,5 +50,5 @@ async function quadro(T, subs) {
   for (const f of [ov].flat().filter(Boolean)) { g.save(); f(g); g.restore(); } titulo(g, T); selo(g, T);
   const l = T - p.t0, fl = (p.flash ?? 0.25) * clamp(1 - l / 0.12); if (fl > 0 && p.t0 > 0) { g.fillStyle = `rgba(255,255,255,${fl})`; g.fillRect(0, 0, 1920, 1080); } const es = Math.max(clamp(1 - T / 0.25), clamp((T - FIM + 0.5) / 0.45)); if (es > 0) { g.fillStyle = `rgba(0,0,0,${es})`; g.fillRect(0, 0, 1920, 1080); }
 }
-window.__planos = P.map(p => ({ t0: p.t0, t1: p.t1, m: p.m })); window.__total = FIM; window.__titulos = TITULOS; window.__setTime = async t => { await quadro(+t, 1); }; window.__frame = async (t, o = {}) => { await quadro(t); return acc.toDataURL('image/jpeg', o.jpeg || 0.93); };
+window.__planos = P.map(p => ({ t0: p.t0, t1: p.t1, m: p.m })); window.__total = FIM; window.__titulos = TITULOS; window.__setTime = async t => { await quadro(+t, 1); }; window.__frame = async (t, o = {}) => { await quadro(t); if (renderer.getContext().isContextLost()) throw new Error('WebGL perdido (falta de memória): quadro ' + t); return acc.toDataURL('image/jpeg', o.jpeg || 0.93); };
 await quadro(+(Q.get('t') || 0), 1); window.__ready = true;

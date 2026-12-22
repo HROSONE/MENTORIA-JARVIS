@@ -155,3 +155,18 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 2338 | Bass Tom | | batalha_escorpiao: corte de cada round |
 | 1880 | Campaign at Night | | batalha_escorpiao: noite no deserto |
 | 0459 | Mouse screams | | batalha_escorpiao: uivo do rato-gafanhoto |
+| 0021 | Applause: 600 People | | batalha_escorpiao: plateia nas vitórias |
+| 0218 | Heart Beat | | batalha_escorpiao: suspense depois da picada |
+| 0407 | Eat a Rusk | | batalha_escorpiao: mordidas |
+| 0952 | Short welds | | batalha_escorpiao: pulso no nervo |
+| 1000 | Bumblebee | | batalha_escorpiao: mosca |
+| 1020 | Field cricket | | batalha_escorpiao: deserto de dia |
+| 1114 | Apple crunched | | batalha_escorpiao: mordidas |
+| 1463 | Ambulance, 3 Ton Siren | | batalha_escorpiao: recado sério |
+| 1703 | Apartment Door, Opening | | batalha_escorpiao: porta do "imagina" |
+| 2118 | Neon or transformer | | batalha_escorpiao: luz negra e laboratório |
+| 2949 | Whip crack | | batalha_escorpiao: estalo de pinça e ferrão |
+| 2953 | Pack of Dogs | | batalha_escorpiao: lobisomem |
+| 3216 | Footsteps on Gravels | | batalha_escorpiao: patas na areia |
+| 0318 | Rattle slow | | batalha_escorpiao: aranha-camelo esfregando as mandíbulas |
+| 0352 | Mouth Noises | | batalha_escorpiao: rato se lambendo |
