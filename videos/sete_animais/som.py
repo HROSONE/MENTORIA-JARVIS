@@ -10,7 +10,7 @@ from mesa import ler, filtro, SR
 
 ap = argparse.ArgumentParser(); ap.add_argument('voz'); ap.add_argument('saida')
 ap.add_argument('--trilha', help='uma faixa ou várias separadas por vírgula'); ap.add_argument('--ss', type=float, default=0);
-ap.add_argument('--por-secao', default='', help='índice da faixa para cada seção 0..7, ex.: 0,0,1,0,1,0,1,0'); ap.add_argument('--lufs', type=float, default=-31); ap.add_argument('--fx', type=float, default=4, help='ganho dos efeitos em dB (4 com a voz a -15 LUFS)')
+ap.add_argument('--arranjo', default='', help='uma faixa só, reentrando em pontos da música: seção:segundo_da_faixa,... ex.: 0:0,2:24,3:0'); ap.add_argument('--por-secao', default='', help='índice da faixa para cada seção 0..7, ex.: 0,0,1,0,1,0,1,0'); ap.add_argument('--lufs', type=float, default=-35); ap.add_argument('--fx', type=float, default=4, help='ganho dos efeitos em dB (4 com a voz a -15 LUFS)')
 A = ap.parse_args()
 L = json.load(open(os.path.join(AQUI, 'linha.json'))); PL = L['planos']; fim = L['fim']
 voz = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', A.voz, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
@@ -75,30 +75,47 @@ subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-
 if not A.trilha:
     os.replace(tmp, A.saida)
 else:
-    # trilha: cada seção (gancho + 7 bichos) usa uma das faixas, que continua de onde parou; troca com crossfade de 1,5 s no chicote.
-    # Nivelada a --lufs (~10 dB abaixo da voz) sem abaixamento automático.
-    faixas = []
-    for f in A.trilha.split(','):
-        w = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(A.ss), '-i', f, '-af', f'loudnorm=I={A.lufs}:TP=-8', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
-        faixas.append(np.frombuffer(w, np.float32).reshape(-1, 2))
-    ordem = [int(x) for x in A.por_secao.split(',')] if A.por_secao else [0] * 8
-    secs = []
-    for p in PL:
-        if not secs or p.get('sec', 0) != secs[-1][0]: secs.append([p.get('sec', 0), p['t0']])
-    bordas = [(sec, t0, (secs[i + 1][1] if i + 1 < len(secs) else fim)) for i, (sec, t0) in enumerate(secs)]
-    cab = [0] * len(faixas); bed = np.zeros((n, 2), np.float32); xf = int(1.5 * SR)
-    for sec, t0, t1 in bordas:
-        fi = ordem[sec % len(ordem)] % len(faixas); fa = faixas[fi]
-        i0 = max(0, int(t0 * SR) - xf // 2); i1 = min(n, int(t1 * SR) + xf // 2); m = i1 - i0
-        idx = (cab[fi] + np.arange(m)) % len(fa); seg = fa[idx].copy(); cab[fi] += m - xf
-        env = np.ones(m, np.float32); env[:xf] = np.linspace(0, 1, xf); env[-xf:] = np.minimum(env[-xf:], np.linspace(1, 0, xf))
-        if i0 == 0: env[:xf] = np.linspace(0, 1, xf) ** 0.5
-        bed[i0:i1] += seg * env[:, None]
+    if A.arranjo:
+        # uma faixa: em cada troca de bicho ela sai e volta em outro ponto (sempre no compasso); nos trechos longos de perigo fica abafada
+        w = subprocess.run(['ffmpeg', '-v', 'error', '-i', A.trilha, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout; fa = np.frombuffer(w, np.float32).reshape(-1, 2)
+        r = subprocess.run(['ffmpeg', '-hide_banner', '-i', A.trilha, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr; I = float([l for l in r.splitlines() if ' I:' in l][-1].split()[1]); fa = fa * 10 ** ((A.lufs - I) / 20)
+        t0 = {}; [t0.setdefault(p.get('sec', 0), p['t0']) for p in PL]; ent = [(t0[int(q.split(':')[0])], float(q.split(':')[1])) for q in A.arranjo.split(',')]; bed = np.zeros((n, 2), np.float32)
+        for i, (ti, tm) in enumerate(ent):
+            te = ent[i + 1][0] - 0.15 if i + 1 < len(ent) else fim; i0, m0 = int(ti * SR), int(tm * SR); m = min(int((te - ti) * SR), len(fa) - m0, n - i0); seg = fa[m0:m0 + m].copy()
+            e, f = int((0.05 if tm else 0.4) * SR), int((1.1 if i + 1 < len(ent) else 3.0) * SR); seg[:e] *= np.linspace(0, 1, e)[:, None]; seg[-f:] *= (np.linspace(1, 0, f) ** 1.5)[:, None]; bed[i0:i0 + m] += seg
+        seco, tensao, ab = filtro(bed, hp=60), filtro(bed, lp=420, hp=60) * 1.25, np.zeros(n, np.float32); i = 0
+        while i < len(PL):
+            j = i
+            while j < len(PL) and PL[j].get('p'): j += 1
+            if j > i and PL[j - 1]['t1'] - PL[i]['t0'] >= 4: ab[int(PL[i]['t0'] * SR):int(PL[j - 1]['t1'] * SR)] = 1
+            i = max(j, i + 1)
+        jan = np.hanning(int(0.5 * SR)); ab = np.convolve(ab, jan / jan.sum(), 'same').astype(np.float32)[:, None]; bed = seco * (1 - ab) + tensao * ab
+        print('entradas', ent, 'abafado em', round(float(ab.mean()) * fim), 's')
+    else:
+        # trilha: cada seção (gancho + 7 bichos) usa uma das faixas, que continua de onde parou; troca com crossfade de 1,5 s no chicote.
+        # Nivelada a --lufs (~10 dB abaixo da voz) sem abaixamento automático.
+        faixas = []
+        for f in A.trilha.split(','):
+            w = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(A.ss), '-i', f, '-af', f'loudnorm=I={A.lufs}:TP=-8', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+            faixas.append(np.frombuffer(w, np.float32).reshape(-1, 2))
+        ordem = [int(x) for x in A.por_secao.split(',')] if A.por_secao else [0] * 8
+        secs = []
+        for p in PL:
+            if not secs or p.get('sec', 0) != secs[-1][0]: secs.append([p.get('sec', 0), p['t0']])
+        bordas = [(sec, t0, (secs[i + 1][1] if i + 1 < len(secs) else fim)) for i, (sec, t0) in enumerate(secs)]
+        cab = [0] * len(faixas); bed = np.zeros((n, 2), np.float32); xf = int(1.5 * SR)
+        for sec, t0, t1 in bordas:
+            fi = ordem[sec % len(ordem)] % len(faixas); fa = faixas[fi]
+            i0 = max(0, int(t0 * SR) - xf // 2); i1 = min(n, int(t1 * SR) + xf // 2); m = i1 - i0
+            idx = (cab[fi] + np.arange(m)) % len(fa); seg = fa[idx].copy(); cab[fi] += m - xf
+            env = np.ones(m, np.float32); env[:xf] = np.linspace(0, 1, xf); env[-xf:] = np.minimum(env[-xf:], np.linspace(1, 0, xf))
+            if i0 == 0: env[:xf] = np.linspace(0, 1, xf) ** 0.5
+            bed[i0:i1] += seg * env[:, None]
     fo = int(3 * SR); bed[int(fim * SR) - fo:int(fim * SR)] *= np.linspace(1, 0, fo)[:, None]
     tmpm = A.saida + '.trilha.wav'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-t', f'{fim:.3f}', '-c:a', 'pcm_s16le', tmpm], input=bed.tobytes(), check=True)
     # soma direta, no nível das prévias aprovadas pelo dono (o sidechain tirava ~7 dB e a trilha sumia); alimiter com latency=1 para não atrasar a voz
-    fc = '[0:a][1:a]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.97:level=0:latency=1[a]'
+    fc = '[1:a]equalizer=f=2200:t=q:w=0.6:g=-4[m];[0:a][m]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.97:level=0:latency=1[a]'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-i', tmpm, '-filter_complex', fc, '-map', '[a]', '-c:a', 'pcm_s16le', A.saida], check=True)
     os.remove(tmpm)
     os.remove(tmp)

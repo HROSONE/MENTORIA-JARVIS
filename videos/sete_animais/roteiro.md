@@ -16,7 +16,7 @@ foto real quando existe em boa qualidade, 3D quando precisa de movimento (tubar�
    - **Cenas 3D pré-renderizadas** (30 fps, trechos em `segs_*.json`): `quarto3d.html` → `midia/qto` (quarto e morcego), `mar3d.html` → `midia/mar` (caracol-cone, peixe-pedra, picada), `micro3d.html` → `midia/mic` (mão nas fotos, vaso sanguíneo, vírus). Antes: `texturas_mar.py` e `../biblioteca3d/polyhaven/baixar.py`.
      `node render.js --pagina "mar3d.html?q=1" --saida midia/mar`
    - **Pele em corte** ilustrada (`js/g_pele.js`), efeitos por cima das cenas 3D (`SOBRE`) e vida nas fotos (`vidaFoto`: neve marinha, raios de luz, poeira).
-5. `render.js` → quadros; `som.py` → voz intacta + efeitos por plano + trilha (D "I Can Feel it Coming" e E "River of Io", alternando por animal); `../core/montar.sh --acabamento padrao`.
+5. `render.js` → quadros; `som.py` → voz original decodificada em float (sem EQ: o dono preferiu a original às limpas de `core/voz.py`) + efeitos por plano + trilha ("Curiosity", Diego Nava, Mixkit, uns 20 dB abaixo da voz: `--arranjo 0:0,2:24,3:0,4:24,5:0,6:12,7:0 --lufs -35 --fx 2`, reentrando a cada animal); `../core/montar.sh --acabamento padrao`.
 
 ## Seções (início)
 | # | animal | início |
