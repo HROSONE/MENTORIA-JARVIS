@@ -18,6 +18,7 @@ async function renderizar(projDir, {
   jpegPadrao = 0.93,
   paginaPadrao = 'index.html',
   trabalhadoresPadrao = 4,
+  so = null,                 // lista de quadros: renderiza só estes (ex.: os que a edição usa)
 } = {}) {
   const K = +lerArg(argv, 'trabalhadores', trabalhadoresPadrao);
   const saida = lerArg(argv, 'saida', path.join(projDir, 'quadros'));
@@ -35,7 +36,9 @@ async function renderizar(projDir, {
     const ate = Math.min(+lerArg(argv, 'ate', N - 1), N - 1);
     const t0 = Date.now();
     let feitos = 0;
-    for (let i = de + w; i <= ate; i += K) {
+    const fila = so ? so.filter(i => i >= de && i <= ate) : Array.from({ length: Math.max(0, ate - de + 1) }, (_, k) => de + k);
+    for (let n = w; n < fila.length; n += K) {
+      const i = fila[n];
       const f = path.join(saida, 'f' + String(i).padStart(5, '0') + '.jpg');
       if (fs.existsSync(f)) continue;
       const url = await p.evaluate(({ t, q }) => window.__frame(t, { jpeg: q }), { t: i / fps, q: jpeg });

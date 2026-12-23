@@ -103,3 +103,6 @@ A fonte exata de cada `_lod` (leve ou 1k) não ficou registrada: ao refazer, use
 
 ## Batalha do escorpião (batalha_escorpiao): arena
 `textura gravelly_sand 2k` · `textura large_sandstone_blocks 2k` · `textura sandstone_cracks 2k` · `modelo namaqualand_boulder_02 1k` · `modelo namaqualand_boulder_05 1k`
+
+## 10 nascimentos (dez_nascimentos)
+`hdri safari_sunset_2k` · `hdri kloppenheim_05_2k` · `hdri rainforest_trail_2k e 4k` · `hdri dikhololo_sunset_4k` · `hdri noga_4k` · `textura withered_grass` · `textura sparse_grass` · `textura forest_leaves_03` · `textura brown_mud_03` · `textura brown_leather` · `textura red_dirt_mud_01` · `textura forrest_ground_01`

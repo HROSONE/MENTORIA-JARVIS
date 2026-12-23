@@ -14,5 +14,7 @@ const quadro = await D.criar(); await ocioso();
 const acc = document.createElement('canvas'), W = acc.width = tela.larg, H = acc.height = tela.alt, g = acc.getContext('2d'); renderer.domElement.style.display = 'none'; document.body.appendChild(acc); acc.style.cssText = 'display:block;width:100vw';
 async function pintar(t, subs = D.subs || 1) { for (let k = 0; k < subs; k++) { await quadro(Math.max(0, t + (subs > 1 ? (k / subs - 0.5) / 60 : 0))); desenharTela(); g.globalAlpha = 1 / (k + 1); g.drawImage(renderer.domElement, 0, 0, W, H); } g.globalAlpha = 1; }
 window.__total = D.dur; window.__setTime = t => pintar(+t, 1); window.__frame = async (t, o = {}) => { await pintar(t); if (renderer.getContext().isContextLost()) throw new Error('contexto perdido'); return acc.toDataURL('image/jpeg', o.jpeg ?? 0.93); };
+// fundo em textura vira um plano 2x2 que o passe de oclusão desenhava de pé na origem (quadrado escuro): tira o fundo só durante o passe
+{ const r = passAO.render.bind(passAO); passAO.render = (...x) => { const b = scene.background; scene.background = null; try { r(...x); } finally { scene.background = b; } }; }
 lente({}); passAO.updateGtaoMaterial({ radius: D.ao ?? 0.35, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 10 });
 await pintar(+(Q.get('t') || 0), 1); window.__ready = true;

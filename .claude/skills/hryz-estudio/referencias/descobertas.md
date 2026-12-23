@@ -158,3 +158,11 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Letreiros criados em código não vão no GLB da cidade:** ao renderizar no Blender, recriar (ver `placa_escola` em `jogo/sala/arte/criar_artes.py`).
 - **Teste por script:** abrir o jogo leva ~40 s sem GPU; reaproveitar um navegador para vários personagens e rodar em segundo plano, nunca abrir um por personagem.
 - **Arte da sala sem cortar o assunto:** `cover` corta teto e cabeça em celular comprido (o do dono é 2,17:1). Personagem, veículo e lugar mostram a arte 16:9 inteira, encostada à direita, com a própria arte desfocada (`.sf-tras`) atrás do texto; só os mapas usam `cover`. Conferir sempre **todas** as opções em 890×411, 412×890 e 1366×768, não só uma por aba.
+
+## 10 nascimentos (23/12)
+- **Mostrar um lugar real sem filmagem:** baixar o relevo (`s3.amazonaws.com/elevation-tiles-prod/terrarium/z/x/y.png`) e o satélite (`tiles.maps.eox.at`, camada `s2cloudless_3857`, a de 2016, CC BY 4.0) e voar por cima em Three.js. Subtrair a névoa azul, multiplicar por amarelo claro e dar ganho; ilha pequena precisa separar terra de mar pela cor. Árvores procedurais vistas de cima ficam com cara de brócolis.
+- **Amazônia e outros vistos do espaço:** `images-api.nasa.gov` (domínio público) tem fotos de astronauta em alta.
+- **Fontes de mídia neste servidor:** Coverr, iNaturalist (1 pedido por segundo) e NASA funcionam; Pexels, Pixabay e Unsplash recusam; Wikimedia, Openverse e Mixkit limitam por horas. Insistir em laço só prolonga o bloqueio.
+- **Plano fantasma com fundo de textura:** o passe de oclusão (GTAO) desenha o fundo como um quadrado na origem. Zerar `scene.background` só durante o passe (`dez_nascimentos/js/base3d.js`).
+- **`core/render.js` pula quadros que já existem:** para refazer uma cena, mover a pasta antiga antes. A opção `so` renderiza só os quadros que a edição usa (`usados.py`).
+- **world-atlas:** a Austrália (id 036) vem em dois pedaços; juntar com `addPath`.
