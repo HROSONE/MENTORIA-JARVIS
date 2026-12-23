@@ -89,8 +89,8 @@ export function criarTravesseiro({ cor = AZUL, velho = false, etiqueta = false, 
 }
 
 // ------------------------------------------------------------------------------------------------ edredom moldado sobre o corpo
-function geoEdredom(corpo) {
-  const NX = 110, NZ = 120, x0 = -0.95, x1 = 0.95, z0 = CAMA.z0 + 0.62, z1 = CAMA.z0 + CAMA.comp + 0.25;
+function geoEdredom(corpo, fim = 0.25) {          // fim < 0: o edredom acaba antes do pé da cama (pés de fora)
+  const NX = 110, NZ = 120, x0 = -0.95, x1 = 0.95, z0 = CAMA.z0 + 0.62, z1 = CAMA.z0 + CAMA.comp + fim;
   const g = new THREE.PlaneGeometry(1, 1, NX, NZ); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position, uv = g.attributes.uv, R = mulberry32(8), meio = CAMA.larg / 2 + 0.015;
   // altura do corpo numa grade, borrada (o edredom é grosso e não marca cada osso)
@@ -116,6 +116,7 @@ function geoEdredom(corpo) {
     if (dz > 0) { z = CAMA.z0 + CAMA.comp + 0.035; y = CAMA.topo + 0.03 - dz * 1.05; }      // cai no pé da cama
     // dobra de cima (a barra virada), mais grossa
     const dzc = z - z0; if (dzc < 0.09) y += 0.018 * (1 - dzc / 0.09);
+    if (fim < 0) y -= 0.035 * clamp((v - 0.86) / 0.14) * (1 - clamp(Hc[i] / 0.06));              // a barra solta encosta no colchão entre as pernas
     p.setXYZ(i, x, y, z); uv.setXY(i, u * 2, v * 2);
   }
   g.computeVertexNormals(); return g;
@@ -149,7 +150,7 @@ function texDiaFora() {
 }
 
 // ------------------------------------------------------------------------------------------------ o quarto
-export async function construirQuarto(pai) {
+export async function construirQuarto(pai, { pessoa = 'trilheiro', fimEdredom = 0.25, folga = 0 } = {}) {
   const G = new THREE.Group(); G.name = 'quarto'; pai.add(G);
   // piso, paredes, teto
   const piso = new THREE.Mesh(new THREE.PlaneGeometry(2 * QX, QZ1 - QZ0), materialPH('wood_floor_worn', { rep: [2.6, 2.6] }));
@@ -195,7 +196,7 @@ export async function construirQuarto(pai) {
   const colchao = new THREE.Mesh(new RoundedBoxGeometry(CAMA.larg, 0.17, CAMA.comp, 4, 0.05), lencol); colchao.position.set(CAMA.x, CAMA.topo - 0.085, zc); colchao.castShadow = colchao.receiveShadow = true; G.add(colchao);
 
   // pessoa dormindo de barriga para cima, cabeça no travesseiro, virada um pouco para a câmera
-  const P = await criarLucasReal({ url: URL_REAL('trilheiro') });
+  const P = await criarLucasReal({ url: URL_REAL(pessoa) });
   P.grupo.rotation.x = -Math.PI / 2; G.add(P.grupo);
   const TRAV = { x: CAMA.x - 0.28, z: CAMA.z0 + 0.32 };                                     // travesseiro do lado esquerdo da cama (o do dono)
   P.reset(); P.grupo.position.set(0, 0, 0); P.grupo.updateMatrixWorld(true);
@@ -223,7 +224,7 @@ export async function construirQuarto(pai) {
   // edredom por cima do corpo (até o peito)
   // volume do corpo por baixo do edredom: cápsulas nos ossos (posições reais do personagem deitado)
   const caps = [['spine_03', 'pelvis', 0.15], ['spine_02', 'spine_02', 0.16], ['thigh_l', 'calf_l', 0.085], ['thigh_r', 'calf_r', 0.085], ['calf_l', 'foot_l', 0.065], ['calf_r', 'foot_r', 0.065], ['foot_l', 'ball_l', 0.07], ['foot_r', 'ball_r', 0.07],
-    ['upperarm_l', 'hand_l', 0.1], ['upperarm_r', 'hand_r', 0.1], ['hand_l', 'middle_03_l', 0.1], ['hand_r', 'middle_03_r', 0.1], ['clavicle_l', 'clavicle_r', 0.12], ['spine_03', 'spine_01', 0.17]].map(([a, b, r]) => [P.pos(a), P.pos(b), r]);
+    ['upperarm_l', 'hand_l', 0.1], ['upperarm_r', 'hand_r', 0.1], ['hand_l', 'middle_03_l', 0.1], ['hand_r', 'middle_03_r', 0.1], ['clavicle_l', 'clavicle_r', 0.12], ['spine_03', 'spine_01', 0.17]].map(([a, b, r]) => [P.pos(a), P.pos(b), r + (/pelvis|spine|thigh/.test(a) ? folga : 0)]);
   const _p = new THREE.Vector3(), _ab = new THREE.Vector3(), _ap = new THREE.Vector3();
   const corpo = (x, z) => {
     let h = 0;
@@ -237,7 +238,7 @@ export async function construirQuarto(pai) {
   };
   const edMat = new THREE.MeshStandardMaterial({ map: texPano(0xeef0f3, 12), normalMap: texRugas(12, 70, 1.4), normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.92, side: THREE.DoubleSide });
   edMat.map.repeat.set(2, 2);
-  const edredom = new THREE.Mesh(geoEdredom(corpo), edMat); edredom.castShadow = edredom.receiveShadow = true; G.add(edredom);
+  const edredom = new THREE.Mesh(geoEdredom(corpo, fimEdredom), edMat); edredom.castShadow = edredom.receiveShadow = true; G.add(edredom);
 
   // criado-mudo com termo-higrômetro e despertador
   const cm = await modeloPH('painted_wooden_nightstand'); cm.position.set(CAMA.x + L2 + 0.38, 0, QZ0 + 0.3); G.add(cm);

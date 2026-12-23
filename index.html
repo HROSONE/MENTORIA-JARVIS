@@ -1347,6 +1347,7 @@
     body.ia-barra-visivel:not(.ia-chat-aberto) #prompt-acao { bottom: 266px; }
   }
 </style>
+<link rel="stylesheet" href="jogo/interface.css">
 </head>
 <body>
 
@@ -1381,7 +1382,7 @@
 
   <!-- Sala de entrada: personagem, veículo e local -->
   <div id="sala" class="oculto">
-    <header class="sala-topo"><div class="logo-jogo">HRYZ <span>CITY</span></div><div class="sala-titulo">Escolha seu personagem — cada um tem uma fase e missão exclusivas</div></header>
+    <header class="sala-topo"><div class="logo-jogo">HRYZ <span>CITY</span></div><div class="sala-titulo">Escolha o mapa e o personagem</div></header>
     <div id="sala-acoes"><button type="button" class="btn-instalar oculto" title="Instalar o Hryz City no celular">📲 Instalar</button><button type="button" id="sala-campanha" title="Campanha: estrelas e recordes de cada fase">🗺️ Campanha</button><button id="sala-config-ia" title="Configurar chave de API Gemini 4 Live">⚙️ IA</button><button id="sala-tela" title="Tela cheia / modo horizontal">⛶<span> Horizontal</span></button><button id="sala-rever">↺ Ver a abertura</button></div>
     <div class="sala-painel glass">
       <nav id="sala-abas"></nav>
@@ -1406,7 +1407,6 @@
     <div class="glass mm-box">
       <canvas id="minimap" width="300" height="300" title="Abrir o mapa (Tab)"></canvas>
       <div id="mm-zona" class="mm-zona">Delegacia</div>
-      <div class="mm-legenda"><span>⭐ Alvo</span><span>🔴 T. rex</span><span>🗺️ Tab</span></div>
     </div>
     <div class="glass" id="hud-alvo-box">
       <div class="rot" id="hud-alvo-rot">Próximo Checkpoint</div>
@@ -1572,6 +1572,7 @@
   <div id="mira" class="oculto"></div>
   <div id="hud-arma" class="glass pill oculto"></div>
   <div id="toast" class="glass"></div>
+  <button type="button" id="btn-ferramenta" class="oculto" title="Ferramenta da máquina (F)"><b>Cavar</b><small>F</small></button>
 
   <!-- HUD Base Direita: Velocímetro / A pé -->
   <div id="hud-base-dir">

@@ -1,0 +1,1719 @@
+{
+"fim": 512.98,
+"planos": [
+{
+"k": "seq",
+"src": "tub",
+"ini": 0,
+"t0": 0.0,
+"t1": 2.44,
+"sec": 0
+},
+{
+"k": "foto",
+"f": "w:Great_white_shark_07",
+"kb": "in",
+"p": 1,
+"t0": 2.44,
+"t1": 3.81,
+"sec": 0
+},
+{
+"k": "foto",
+"f": "w:Great_white_shark_05",
+"kb": "out",
+"p": 1,
+"t0": 3.81,
+"t1": 5.68,
+"sec": 0
+},
+{
+"k": "g",
+"g": "sete",
+"t0": 5.68,
+"t1": 11.26,
+"sec": 0
+},
+{
+"k": "g",
+"g": "cova",
+"p": 1,
+"t0": 11.26,
+"t1": 12.22,
+"sec": 0
+},
+{
+"k": "foto",
+"f": "i:morcego_06",
+"kb": "in",
+"p": 1,
+"t0": 12.22,
+"t1": 14.0,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "qto",
+"seg": "perceber",
+"ini": 0,
+"ate": 38,
+"p": 1,
+"t0": 14.0,
+"t1": 15.2,
+"sec": 0
+},
+{
+"k": "foto",
+"f": "i:polvo_00",
+"kb": "in",
+"sec": 1,
+"tr": "chicote",
+"t0": 15.2,
+"t1": 16.98
+},
+{
+"k": "foto",
+"f": "i:polvo_12",
+"kb": "esq",
+"t0": 16.98,
+"t1": 19.2,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "mic",
+"seg": "palma",
+"ini": 0,
+"ate": 56,
+"f": "i:polvo_00",
+"sobre": "palma",
+"t0": 19.2,
+"t1": 20.96,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:polvo_04",
+"kb": "in",
+"p": 1,
+"t0": 20.96,
+"t1": 22.88,
+"sec": 1
+},
+{
+"k": "g",
+"g": "regua",
+"f": "i:polvo_12",
+"mn": 10,
+"mx": 20,
+"tot": 30,
+"t0": 22.88,
+"t1": 26.24,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:polvo_21",
+"kb": "in",
+"t0": 26.24,
+"t1": 27.32,
+"sec": 1
+},
+{
+"k": "g",
+"g": "mapa",
+"reg": "indopac",
+"t0": 27.32,
+"t1": 30.28,
+"sec": 1
+},
+{
+"k": "g",
+"g": "mapa",
+"reg": "indopac",
+"foco": "aus_asia",
+"t0": 30.28,
+"t1": 32.22,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:polvo_05",
+"kb": "in",
+"t0": 32.22,
+"t1": 34.38,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:polvo_13",
+"kb": "dir",
+"t0": 34.38,
+"t1": 35.5,
+"sec": 1
+},
+{
+"k": "g",
+"g": "aneis",
+"f": "i:polvo_00",
+"t0": 35.5,
+"t1": 40.94,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:polvo_16",
+"kb": "in",
+"p": 1,
+"t0": 40.94,
+"t1": 42.16,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:polvo_22",
+"kb": "in",
+"t0": 42.16,
+"t1": 44.62,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "mic",
+"seg": "mordida",
+"ini": 57,
+"ate": 125,
+"sobre": "mordida",
+"p": 1,
+"t0": 44.62,
+"t1": 46.8,
+"sec": 1
+},
+{
+"k": "g",
+"g": "tetro",
+"t0": 46.8,
+"t1": 48.24,
+"sec": 1
+},
+{
+"k": "g",
+"g": "igual",
+"a": "i:polvo_04",
+"b": "i:baiacu_07",
+"t0": 48.24,
+"t1": 50.92,
+"sec": 1
+},
+{
+"k": "g",
+"g": "nervo",
+"modo": "bloqueio",
+"t0": 50.92,
+"t1": 53.86,
+"sec": 1
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "paralisia",
+"t0": 53.86,
+"t1": 57.74,
+"sec": 1
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "dormencia",
+"t0": 57.74,
+"t1": 60.02,
+"sec": 1
+},
+{
+"k": "g",
+"g": "pulmoes",
+"modo": "para",
+"p": 1,
+"t0": 60.02,
+"t1": 64.52,
+"sec": 1
+},
+{
+"k": "g",
+"g": "consciente",
+"p": 1,
+"t0": 64.52,
+"t1": 67.9,
+"sec": 1
+},
+{
+"k": "g",
+"g": "antidoto",
+"tem": 0,
+"t0": 67.9,
+"t1": 71.2,
+"sec": 1
+},
+{
+"k": "g",
+"g": "uti",
+"t0": 71.2,
+"t1": 74.2,
+"sec": 1
+},
+{
+"k": "g",
+"g": "eliminar",
+"t0": 74.2,
+"t1": 76.24,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:cone_14",
+"kb": "in",
+"sec": 2,
+"tr": "chicote",
+"t0": 76.24,
+"t1": 81.02
+},
+{
+"k": "foto",
+"f": "i:cone_06",
+"kb": "in",
+"t0": 81.02,
+"t1": 83.96,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:cone_18",
+"kb": "in",
+"p": 1,
+"t0": 83.96,
+"t1": 88.18,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:cone_15",
+"kb": "out",
+"t0": 88.18,
+"t1": 90.48,
+"sec": 2
+},
+{
+"k": "g",
+"g": "regua",
+"f": "i:cone_14",
+"mn": 5,
+"mx": 15,
+"tot": 20,
+"t0": 90.48,
+"t1": 92.84,
+"sec": 2
+},
+{
+"k": "g",
+"g": "mapa",
+"reg": "indopac",
+"t0": 92.84,
+"t1": 96.3,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:cone_16",
+"kb": "in",
+"t0": 96.3,
+"t1": 98.88,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:cone_10",
+"kb": "in",
+"t0": 98.88,
+"t1": 100.16,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "mar",
+"seg": "dente",
+"ini": 0,
+"ate": 32,
+"t0": 100.16,
+"t1": 101.08,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "mar",
+"seg": "tromba",
+"ini": 33,
+"ate": 164,
+"t0": 101.08,
+"t1": 105.3,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "mar",
+"seg": "disparo",
+"ini": 165,
+"ate": 212,
+"p": 1,
+"t0": 105.3,
+"t1": 106.74,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "mar",
+"seg": "veneno",
+"ini": 213,
+"ate": 278,
+"p": 1,
+"t0": 106.74,
+"t1": 108.8,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:cone_18",
+"kb": "esq",
+"t0": 108.8,
+"t1": 112.52,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:cone_14",
+"kb": "in",
+"t0": 112.52,
+"t1": 114.78,
+"sec": 2
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "alerta",
+"p": 1,
+"t0": 114.78,
+"t1": 116.42,
+"sec": 2
+},
+{
+"k": "g",
+"g": "nervo",
+"modo": "juncao",
+"t0": 116.42,
+"t1": 120.12,
+"sec": 2
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "dor_mao",
+"t0": 120.12,
+"t1": 120.78,
+"sec": 2
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "dormencia",
+"t0": 120.78,
+"t1": 122.4,
+"sec": 2
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "paralisia",
+"t0": 122.4,
+"t1": 123.38,
+"sec": 2
+},
+{
+"k": "g",
+"g": "pulmoes",
+"modo": "para",
+"p": 1,
+"t0": 123.38,
+"t1": 126.26,
+"sec": 2
+},
+{
+"k": "g",
+"g": "antidoto",
+"tem": 0,
+"t0": 126.26,
+"t1": 129.96,
+"sec": 2
+},
+{
+"k": "g",
+"g": "uti",
+"t0": 129.96,
+"t1": 134.38,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:cone_14",
+"kb": "out",
+"t0": 134.38,
+"t1": 138.08,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:cone_08",
+"kb": "out",
+"t0": 138.08,
+"t1": 140.66,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:cone_16",
+"kb": "in",
+"p": 1,
+"t0": 140.66,
+"t1": 142.66,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "iru",
+"ini": 0,
+"sec": 3,
+"tr": "chicote",
+"t0": 142.66,
+"t1": 145.58
+},
+{
+"k": "foto",
+"f": "w:Snorkeling_01",
+"kb": "in",
+"t0": 145.58,
+"t1": 147.06,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "mar",
+"seg": "picada",
+"ini": 552,
+"ate": 593,
+"t0": 147.06,
+"t1": 148.22,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "w:Snorkeling_09",
+"kb": "dir",
+"t0": 148.22,
+"t1": 149.44,
+"sec": 3
+},
+{
+"k": "g",
+"g": "relogio",
+"modo": "minutos",
+"t0": 149.44,
+"t1": 151.56,
+"sec": 3
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "sindrome",
+"p": 1,
+"t0": 151.56,
+"t1": 153.62,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "iru",
+"ini": 150,
+"t0": 153.62,
+"t1": 158.92,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "w:Irukandji_jellyfish_00",
+"kb": "in",
+"t0": 158.92,
+"t1": 160.94,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "iru",
+"ini": 300,
+"t0": 160.94,
+"t1": 163.5,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "iru",
+"ini": 450,
+"t0": 163.5,
+"t1": 167.28,
+"sec": 3
+},
+{
+"k": "g",
+"g": "mapa",
+"reg": "aus_norte",
+"t0": 167.28,
+"t1": 172.34,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "iru",
+"ini": 500,
+"p": 1,
+"t0": 172.34,
+"t1": 177.3,
+"sec": 3
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "sindrome",
+"p": 1,
+"t0": 177.3,
+"t1": 179.0,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "mar",
+"seg": "picada2",
+"ini": 594,
+"ate": 755,
+"t0": 179.0,
+"t1": 184.28,
+"sec": 3
+},
+{
+"k": "g",
+"g": "relogio",
+"modo": "minutos",
+"t0": 184.28,
+"t1": 187.06,
+"sec": 3
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "costas",
+"p": 1,
+"t0": 187.06,
+"t1": 188.66,
+"sec": 3
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "abdomen",
+"p": 1,
+"t0": 188.66,
+"t1": 189.32,
+"sec": 3
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "vomito",
+"t0": 189.32,
+"t1": 190.46,
+"sec": 3
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "suor",
+"t0": 190.46,
+"t1": 191.64,
+"sec": 3
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "ansiedade",
+"t0": 191.64,
+"t1": 192.58,
+"sec": 3
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "pavor",
+"p": 1,
+"t0": 192.58,
+"t1": 196.1,
+"sec": 3
+},
+{
+"k": "g",
+"g": "pressao",
+"p": 1,
+"t0": 196.1,
+"t1": 200.26,
+"sec": 3
+},
+{
+"k": "g",
+"g": "coracao",
+"modo": "arritmia",
+"p": 1,
+"t0": 200.26,
+"t1": 201.52,
+"sec": 3
+},
+{
+"k": "g",
+"g": "coracao",
+"modo": "falha",
+"p": 1,
+"t0": 201.52,
+"t1": 203.0,
+"sec": 3
+},
+{
+"k": "g",
+"g": "moeda",
+"t0": 203.0,
+"t1": 207.88,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "iru",
+"ini": 600,
+"t0": 207.88,
+"t1": 210.4,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "iru",
+"ini": 20,
+"t0": 210.4,
+"t1": 215.12,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "i:pedra_18",
+"kb": "in",
+"sec": 4,
+"tr": "chicote",
+"t0": 215.12,
+"t1": 217.78
+},
+{
+"k": "seq",
+"src": "mar",
+"seg": "andar",
+"ini": 279,
+"ate": 359,
+"t0": 217.78,
+"t1": 220.32,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "mar",
+"seg": "pisa",
+"ini": 360,
+"ate": 473,
+"t0": 220.32,
+"t1": 223.96,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pedra_17",
+"kb": "in",
+"p": 1,
+"t0": 223.96,
+"t1": 227.94,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pedra_04",
+"kb": "in",
+"t0": 227.94,
+"t1": 229.92,
+"sec": 4
+},
+{
+"k": "g",
+"g": "regua",
+"f": "i:pedra_03",
+"mn": 30,
+"mx": 40,
+"tot": 50,
+"t0": 229.92,
+"t1": 233.2,
+"sec": 4
+},
+{
+"k": "g",
+"g": "mapa",
+"reg": "indopac",
+"t0": 233.2,
+"t1": 235.7,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pedra_10",
+"kb": "esq",
+"t0": 235.7,
+"t1": 238.4,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pedra_05",
+"kb": "in",
+"spot": [
+0.47,
+0.5,
+0.3
+],
+"t0": 238.4,
+"t1": 242.28,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pedra_08",
+"kb": "in",
+"t0": 242.28,
+"t1": 244.5,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pedra_15",
+"kb": "dir",
+"t0": 244.5,
+"t1": 248.2,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pedra_06",
+"kb": "in",
+"spot": [
+0.5,
+0.45,
+0.32
+],
+"t0": 248.2,
+"t1": 251.56,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pedra_13",
+"kb": "in",
+"t0": 251.56,
+"t1": 255.06,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "mar",
+"seg": "erguer",
+"ini": 474,
+"ate": 551,
+"t0": 255.06,
+"t1": 257.5,
+"sec": 4
+},
+{
+"k": "g",
+"g": "perfura",
+"p": 1,
+"t0": 257.5,
+"t1": 260.7,
+"sec": 4
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "dor_pe",
+"p": 1,
+"t0": 260.7,
+"t1": 263.36,
+"sec": 4
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "inchaco",
+"t0": 263.36,
+"t1": 263.84,
+"sec": 4
+},
+{
+"k": "g",
+"g": "pressao",
+"t0": 263.84,
+"t1": 265.58,
+"sec": 4
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "fraqueza",
+"t0": 265.58,
+"t1": 267.96,
+"sec": 4
+},
+{
+"k": "g",
+"g": "coracao",
+"modo": "arritmia",
+"p": 1,
+"t0": 267.96,
+"t1": 269.08,
+"sec": 4
+},
+{
+"k": "g",
+"g": "pulmoes",
+"modo": "para",
+"p": 1,
+"t0": 269.08,
+"t1": 269.62,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pedra_07",
+"kb": "in",
+"t0": 269.62,
+"t1": 274.22,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pedra_21",
+"kb": "in",
+"t0": 274.22,
+"t1": 277.22,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pedra_17",
+"kb": "in",
+"p": 1,
+"t0": 277.22,
+"t1": 281.88,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:lonlarva_09",
+"kb": "out",
+"sec": 5,
+"tr": "chicote",
+"t0": 281.88,
+"t1": 285.74
+},
+{
+"k": "seq",
+"src": "mic",
+"seg": "toque",
+"ini": 126,
+"ate": 254,
+"sobre": "toque",
+"t0": 285.74,
+"t1": 289.84,
+"sec": 5
+},
+{
+"k": "foto",
+"f": "i:lonlarva_08",
+"kb": "in",
+"p": 1,
+"t0": 289.84,
+"t1": 294.88,
+"sec": 5
+},
+{
+"k": "foto",
+"f": "i:lonlarva_04",
+"kb": "in",
+"t0": 294.88,
+"t1": 298.38,
+"sec": 5
+},
+{
+"k": "g",
+"g": "mapa",
+"reg": "brasil_sse",
+"t0": 298.38,
+"t1": 301.16,
+"sec": 5
+},
+{
+"k": "g",
+"g": "regua",
+"f": "i:lonlarva_05",
+"mn": 5,
+"mx": 7,
+"tot": 10,
+"t0": 301.16,
+"t1": 304.5,
+"sec": 5
+},
+{
+"k": "foto",
+"f": "i:lonlarva_06",
+"kb": "cima",
+"t0": 304.5,
+"t1": 306.34,
+"sec": 5
+},
+{
+"k": "foto",
+"f": "i:lonlarva_00",
+"kb": "in",
+"t0": 306.34,
+"t1": 309.12,
+"sec": 5
+},
+{
+"k": "foto",
+"f": "i:lonlarva_03",
+"kb": "in",
+"t0": 309.12,
+"t1": 311.74,
+"sec": 5
+},
+{
+"k": "g",
+"g": "quebra",
+"p": 1,
+"t0": 311.74,
+"t1": 317.1,
+"sec": 5
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "alerta",
+"t0": 317.1,
+"t1": 319.94,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "mic",
+"seg": "coagl",
+"ini": 255,
+"ate": 410,
+"t0": 319.94,
+"t1": 325.0,
+"sec": 5
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "hematomas",
+"p": 1,
+"t0": 325.0,
+"t1": 326.26,
+"sec": 5
+},
+{
+"k": "g",
+"g": "rosto",
+"p": 1,
+"t0": 326.26,
+"t1": 327.7,
+"sec": 5
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "hemorragia",
+"p": 1,
+"t0": 327.7,
+"t1": 331.46,
+"sec": 5
+},
+{
+"k": "g",
+"g": "rins",
+"p": 1,
+"t0": 331.46,
+"t1": 334.74,
+"sec": 5
+},
+{
+"k": "g",
+"g": "ecg",
+"modo": "para",
+"p": 1,
+"t0": 334.74,
+"t1": 335.28,
+"sec": 5
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "leve",
+"t0": 335.28,
+"t1": 339.08,
+"sec": 5
+},
+{
+"k": "g",
+"g": "relogio",
+"modo": "horas",
+"t0": 339.08,
+"t1": 343.04,
+"sec": 5
+},
+{
+"k": "g",
+"g": "antidoto",
+"tem": 1,
+"t0": 343.04,
+"t1": 349.2,
+"sec": 5
+},
+{
+"k": "foto",
+"f": "i:lonlarva_09",
+"kb": "in",
+"t0": 349.2,
+"t1": 353.46,
+"sec": 5
+},
+{
+"k": "foto",
+"f": "i:lonlarva_07",
+"kb": "in",
+"t0": 353.46,
+"t1": 359.4,
+"sec": 5
+},
+{
+"k": "foto",
+"f": "i:lonlarva_02",
+"kb": "in",
+"p": 1,
+"t0": 359.4,
+"t1": 360.76,
+"sec": 5
+},
+{
+"k": "foto",
+"f": "i:carrapato_00",
+"kb": "in",
+"sec": 6,
+"tr": "chicote",
+"t0": 360.76,
+"t1": 364.24
+},
+{
+"k": "foto",
+"f": "i:carrapato_05",
+"kb": "esq",
+"t0": 364.24,
+"t1": 368.56,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:carrapato2_02",
+"kb": "in",
+"p": 1,
+"t0": 368.56,
+"t1": 371.96,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:carrapato_03",
+"kb": "in",
+"t0": 371.96,
+"t1": 373.26,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:carrapato_02",
+"kb": "in",
+"t0": 373.26,
+"t1": 376.22,
+"sec": 6
+},
+{
+"k": "g",
+"g": "crescer",
+"a": "i:carrapato3_07",
+"b": "i:carrapato2_02",
+"t0": 376.22,
+"t1": 379.76,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:carrapato_00",
+"kb": "in",
+"t0": 379.76,
+"t1": 382.06,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:boi_02",
+"kb": "in",
+"t0": 382.06,
+"t1": 383.34,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:carrapato3_06",
+"kb": "in",
+"t0": 383.34,
+"t1": 384.62,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:cavalo_04",
+"kb": "in",
+"t0": 384.62,
+"t1": 386.86,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:carrapato2_02",
+"kb": "in",
+"t0": 386.86,
+"t1": 391.42,
+"sec": 6
+},
+{
+"k": "g",
+"g": "transmite",
+"t0": 391.42,
+"t1": 396.22,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:carrapato_04",
+"kb": "in",
+"t0": 396.22,
+"t1": 399.9,
+"sec": 6
+},
+{
+"k": "seq",
+"src": "mic",
+"seg": "rick",
+"ini": 618,
+"ate": 695,
+"p": 1,
+"t0": 399.9,
+"t1": 402.36,
+"sec": 6
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "febre",
+"t0": 402.36,
+"t1": 405.18,
+"sec": 6
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "cabeca",
+"t0": 405.18,
+"t1": 406.26,
+"sec": 6
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "musculos",
+"t0": 406.26,
+"t1": 407.14,
+"sec": 6
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "vomito",
+"t0": 407.14,
+"t1": 407.7,
+"sec": 6
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "manchas",
+"p": 1,
+"t0": 407.7,
+"t1": 409.4,
+"sec": 6
+},
+{
+"k": "g",
+"g": "remedio",
+"t0": 409.4,
+"t1": 413.84,
+"sec": 6
+},
+{
+"k": "g",
+"g": "corpo",
+"ef": "alerta",
+"p": 1,
+"t0": 413.84,
+"t1": 415.28,
+"sec": 6
+},
+{
+"k": "g",
+"g": "ecg",
+"modo": "para",
+"p": 1,
+"t0": 415.28,
+"t1": 416.0,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:carrapato3_08",
+"kb": "in",
+"t0": 416.0,
+"t1": 421.64,
+"sec": 6
+},
+{
+"k": "g",
+"g": "checar",
+"f": "i:carrapato3_08",
+"t0": 421.64,
+"t1": 426.38,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:carrapato3_06",
+"kb": "out",
+"p": 1,
+"t0": 426.38,
+"t1": 432.34,
+"sec": 6
+},
+{
+"k": "seq",
+"src": "qto",
+"seg": "dorme",
+"ini": 39,
+"ate": 230,
+"sec": 7,
+"tr": "chicote",
+"t0": 432.34,
+"t1": 438.56
+},
+{
+"k": "seq",
+"src": "qto",
+"seg": "entra",
+"ini": 231,
+"ate": 319,
+"t0": 438.56,
+"t1": 441.38,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "qto",
+"seg": "pousa",
+"ini": 320,
+"ate": 361,
+"t0": 441.38,
+"t1": 442.66,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "qto",
+"seg": "corte",
+"ini": 362,
+"ate": 433,
+"p": 1,
+"t0": 442.66,
+"t1": 444.92,
+"sec": 7
+},
+{
+"k": "foto",
+"f": "i:morcego_00",
+"kb": "in",
+"p": 1,
+"t0": 444.92,
+"t1": 448.42,
+"sec": 7
+},
+{
+"k": "g",
+"g": "mapa",
+"reg": "americas",
+"foco": "brasil",
+"t0": 448.42,
+"t1": 450.26,
+"sec": 7
+},
+{
+"k": "g",
+"g": "regua",
+"f": "i:morcego_07",
+"mn": 7,
+"mx": 9,
+"tot": 12,
+"t0": 450.26,
+"t1": 454.04,
+"sec": 7
+},
+{
+"k": "foto",
+"f": "i:morcego_15",
+"kb": "in",
+"t0": 454.04,
+"t1": 456.32,
+"sec": 7
+},
+{
+"k": "g",
+"g": "trio",
+"a": "i:boi_00",
+"b": "i:cavalo_05",
+"c": "i:galinha_03",
+"t0": 456.32,
+"t1": 458.9,
+"sec": 7
+},
+{
+"k": "foto",
+"f": "i:morcego_07",
+"kb": "in",
+"t0": 458.9,
+"t1": 462.06,
+"sec": 7
+},
+{
+"k": "g",
+"g": "canudinho",
+"f": "i:morcego_07",
+"t0": 462.06,
+"t1": 465.88,
+"sec": 7
+},
+{
+"k": "foto",
+"f": "i:morcego_14",
+"kb": "in",
+"p": 1,
+"t0": 465.88,
+"t1": 469.66,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "qto",
+"seg": "lambe",
+"ini": 992,
+"ate": 1081,
+"t0": 469.66,
+"t1": 470.82,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "mic",
+"seg": "coags",
+"ini": 411,
+"ate": 617,
+"t0": 470.82,
+"t1": 477.6,
+"sec": 7
+},
+{
+"k": "foto",
+"f": "i:morcego_13",
+"kb": "in",
+"p": 1,
+"t0": 477.6,
+"t1": 479.58,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "qto",
+"seg": "corte2",
+"ini": 434,
+"ate": 523,
+"t0": 479.58,
+"t1": 482.42,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "mic",
+"seg": "virus",
+"ini": 696,
+"ate": 827,
+"p": 1,
+"t0": 482.42,
+"t1": 486.72,
+"sec": 7
+},
+{
+"k": "g",
+"g": "nervoVirus",
+"p": 1,
+"t0": 486.72,
+"t1": 489.28,
+"sec": 7
+},
+{
+"k": "foto",
+"f": "i:morcego_22",
+"kb": "in",
+"t0": 489.28,
+"t1": 490.82,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "qto",
+"seg": "ferida",
+"ini": 524,
+"ate": 682,
+"t0": 490.82,
+"t1": 496.0,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "qto",
+"seg": "voa",
+"ini": 683,
+"ate": 859,
+"t0": 496.0,
+"t1": 501.8,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "qto",
+"seg": "espanta",
+"ini": 860,
+"ate": 916,
+"t0": 501.8,
+"t1": 503.56,
+"sec": 7
+},
+{
+"k": "foto",
+"f": "i:morcego_19",
+"kb": "in",
+"t0": 503.56,
+"t1": 506.66,
+"sec": 7
+},
+{
+"k": "g",
+"g": "nervoVirus",
+"p": 1,
+"t0": 506.66,
+"t1": 510.64,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "qto",
+"seg": "manha",
+"ini": 917,
+"ate": 991,
+"p": 1,
+"fim": 1,
+"t0": 510.64,
+"t1": 512.98,
+"sec": 7
+}
+],
+"titulos": [
+{
+"t0": 15.79,
+"t1": 18.64,
+"txt": "POLVO-DE-ANÉIS-AZUIS",
+"sub": "gênero Hapalochlaena",
+"tipo": "nome"
+},
+{
+"t0": 46.83,
+"t1": 49.68,
+"txt": "TETRODOTOXINA",
+"sub": "neurotoxina",
+"tipo": "termo"
+},
+{
+"t0": 60.05,
+"t1": 62.9,
+"txt": "PARALISIA",
+"sub": "dos músculos da respiração",
+"tipo": "perigo"
+},
+{
+"t0": 88.21,
+"t1": 91.06,
+"txt": "CARACOL-CONE",
+"sub": "família Conidae",
+"tipo": "nome"
+},
+{
+"t0": 112.01,
+"t1": 114.86,
+"txt": "CONE-GEÓGRAFO",
+"sub": "Conus geographus",
+"tipo": "nome"
+},
+{
+"t0": 123.41,
+"t1": 126.26,
+"txt": "INSUFICIÊNCIA RESPIRATÓRIA",
+"sub": "",
+"tipo": "perigo"
+},
+{
+"t0": 154.31,
+"t1": 157.16,
+"txt": "ÁGUA-VIVA IRUKANDJI",
+"sub": "Carukia barnesi",
+"tipo": "nome"
+},
+{
+"t0": 177.33,
+"t1": 180.18,
+"txt": "SÍNDROME DE IRUKANDJI",
+"sub": "",
+"tipo": "perigo"
+},
+{
+"t0": 201.55,
+"t1": 204.4,
+"txt": "INSUFICIÊNCIA CARDÍACA",
+"sub": "",
+"tipo": "perigo"
+},
+{
+"t0": 228.71,
+"t1": 231.56,
+"txt": "PEIXE-PEDRA",
+"sub": "gênero Synanceia",
+"tipo": "nome"
+},
+{
+"t0": 295.29,
+"t1": 298.14,
+"txt": "LONOMIA OBLIQUA",
+"sub": "a taturana",
+"tipo": "nome"
+},
+{
+"t0": 322.31,
+"t1": 325.16,
+"txt": "COAGULAÇÃO DO SANGUE",
+"sub": "o veneno ataca",
+"tipo": "termo"
+},
+{
+"t0": 327.73,
+"t1": 330.58,
+"txt": "HEMORRAGIA INTERNA",
+"sub": "",
+"tipo": "perigo"
+},
+{
+"t0": 333.33,
+"t1": 336.18,
+"txt": "INSUFICIÊNCIA RENAL",
+"sub": "",
+"tipo": "perigo"
+},
+{
+"t0": 345.37,
+"t1": 348.22,
+"txt": "SORO ANTILONÔMICO",
+"sub": "Instituto Butantan",
+"tipo": "termo"
+},
+{
+"t0": 397.93,
+"t1": 400.78,
+"txt": "CARRAPATO-ESTRELA",
+"sub": "Amblyomma sculptum",
+"tipo": "nome"
+},
+{
+"t0": 401.23,
+"t1": 404.08,
+"txt": "FEBRE MACULOSA",
+"sub": "bactéria Rickettsia rickettsii",
+"tipo": "perigo"
+},
+{
+"t0": 446.07,
+"t1": 448.92,
+"txt": "MORCEGO-VAMPIRO",
+"sub": "Desmodus rotundus",
+"tipo": "nome"
+},
+{
+"t0": 472.19,
+"t1": 475.04,
+"txt": "ANTICOAGULANTES",
+"sub": "na saliva",
+"tipo": "termo"
+},
+{
+"t0": 484.99,
+"t1": 487.84,
+"txt": "RAIVA",
+"sub": "doença viral",
+"tipo": "perigo"
+}
+]
+}

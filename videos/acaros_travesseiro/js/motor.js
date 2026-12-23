@@ -33,6 +33,7 @@ passAO.blendIntensity = 0.85;
 export const passBrilho = new UnrealBloomPass(new THREE.Vector2(larg / 2, alt / 2), 0.35, 0.55, 0.85);
 export const passFoco = new BokehPass(scene, cam, { focus: 3, aperture: 0.0, maxblur: 0.008 });
 composer.addPass(passRender);
+if (Q.get('aomeio')) { const f = passAO.setSize.bind(passAO); passAO.setSize = (w, h) => f(Math.round(w / 2), Math.round(h / 2)); passAO.setSize(larg, alt); }   // oclusão em meia resolução: bem mais rápida
 if (Q.get('ao') !== '0') composer.addPass(passAO);
 composer.addPass(passBrilho);
 if (Q.get('dof') !== '0') composer.addPass(passFoco);
@@ -45,6 +46,7 @@ export function lente({ foco = 3, abertura = 0, desfoque = 0.010, brilho = 0.35,
   passAO.blendIntensity = ao; passAO.enabled = ao > 0;
 }
 export function desenharTela() { composer.render(); }
+window.__passes = { passRender, passAO, passBrilho, passFoco, composer };
 
 // ---------------------------------------------------------------------------------------------------- texturas procedurais
 export function canvasTex(w, h, desenhar, { repete = false, aniso = 8, srgb = true } = {}) {

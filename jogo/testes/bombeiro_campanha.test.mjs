@@ -60,8 +60,9 @@ t('total ignora fases livres e sem armazenamento não quebra', () => {
   assert.equal(a.total(), 3); assert.equal(a.maximo(), FASES_CAMPANHA.filter(f => !f.livre).length * 3);
 });
 t('fases por tempo dão estrelas pelo relógio', () => {
-  const f = faseCampanha('velocista'); assert.ok(f);
+  const f = { tempos: { prata: 300, ouro: 120 } };
   const c = criteriosPorTempo(f, 60); assert.deepEqual(c, [true, true, true]);
   assert.deepEqual(criteriosPorTempo(f, 1000), [true, false, false]);
+  assert.deepEqual(criteriosPorTempo(faseCampanha('velocista'), 60), [true, false, false]);       // fases com módulo próprio mandam as estrelas delas
 });
 console.log(`\n${ok} testes passaram`);

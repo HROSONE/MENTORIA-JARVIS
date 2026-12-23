@@ -14,3 +14,11 @@ Descartado: o "T-REX" de slang107123456789 (70 animações) é extraído do jogo
 Para baixar de novo: API do Sketchfab com a chave da conta (`/v3/models/<id>/download`), formato glb.
 - **Edmontosaurus** — `edmontosaurus/edmontosaurus.glb`: "Dino Raul's Edmontosaurus 3" by Sammy the Citipati, licensed under CC BY 4.0
   (https://sketchfab.com/3d-models/dino-rauls-edmontosaurus-3-521ee9021ac44ff1a75582cf7639fd81). Usado como carcaça no Short dos braços do T. rex.
+
+## Batalha do escorpião (`arena_deserto/`): colar os créditos CC BY na descrição do vídeo
+- `escorpiao.glb`: "Scorpion" by anthonyvanoo, CC BY 4.0 (https://sketchfab.com/3d-models/none-4c0fd62d33ab4d2592ee0a1d985a480d). Cor e pinças mudadas pelo canal.
+- `louva.glb`: "Mantis (Downloadable version)" by Andrey, CC BY 4.0 (https://sketchfab.com/3d-models/none-2d03c2e919da4e909ec4c8b28d2d4e0d). Sem o galho.
+- `aranha.glb`: "Wolf Spider (Rigged) - (Rabidosa rabida)" by Dreaming In Alternation 27, CC BY 4.0 (https://sketchfab.com/3d-models/none-6392e4cfb64d407182fdad2cea9e0abe). Pelo acrescentado pelo canal.
+- `rato.glb`: "House Mouse" by Jean-Christophe Sekinger, CC BY 4.0 (https://sketchfab.com/3d-models/none-b2737ba987794081bfb9cebc6aa6b55e). Esqueleto, cauda curta, cores e pelo de rato-gafanhoto feitos pelo canal.
+- `lacraia.glb`: escaneamento de um exemplar real, "Chinese Red-headed Centipede" by ffish.asia / floraZia.com, CC0 (https://sketchfab.com/3d-models/none-8f8d1c0305d04637b7abaf4cb54d25a8). Esqueleto feito pelo canal.
+- Aranha-camelo: modelada pelo canal em `bichos.js`.

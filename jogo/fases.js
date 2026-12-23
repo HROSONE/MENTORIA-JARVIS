@@ -12,6 +12,10 @@
 // ====================================================================================================
 import * as THREE from 'three';
 import { FaseBombeiro } from './bombeiro.js';
+import { FaseCorrida } from './corrida.js';
+import { ChefeTrex } from './chefe_trex.js';
+import { FaseObra } from './obra.js';
+import { FaseDescobertas, DESCOBERTAS } from './descobertas.js';
 
 export const FASES_PERSONAGEM = {
   policial: {
@@ -76,9 +80,9 @@ export const FASES_PERSONAGEM = {
   },
   ciber_heroi: {
     id: 'velocista',
-    badge: '⚡ Corrida 2.000 km/h',
+    badge: '⚡ Corrida supersônica',
     titulo: 'Circuito Supersônico',
-    desc: 'Atinge 200 km/h em 1s até 2.000 km/h: cruze os 5 portais de energia e quebre Mach 1!',
+    desc: 'Três provas contra rivais numa pista suspensa: arrancada, slalom e supersônica com turbo.',
     localPadrao: 'rodovia',
     veicPadrao: 'nenhum',
     permiteVeic: true,
@@ -86,9 +90,9 @@ export const FASES_PERSONAGEM = {
   },
   kael: {
     id: 'heroi',
-    badge: '🦖 Caçada ao T. rex',
-    titulo: 'Patrulha Titânica',
-    desc: 'Use super pulo, super força e rajada de energia para vencer o T. rex na Selva Jurássica!',
+    badge: '🦖 O Rei da Selva',
+    titulo: 'O Rei da Selva',
+    desc: 'Chefe em 3 etapas: desvie da investida, espere ele cansar e ataque o ponto fraco.',
     localPadrao: 'selva',
     veicPadrao: 'nenhum',
     permiteVeic: true,
@@ -106,9 +110,9 @@ export const FASES_PERSONAGEM = {
   },
   operador: {
     id: 'operador',
-    badge: '🏗️ Canteiro de Obras',
-    titulo: 'Grande Obra Hryz',
-    desc: 'Assuma as máquinas pesadas no canteiro, escave terra e opere a obra.',
+    badge: '🏗️ HRYZ TOWER',
+    titulo: 'HRYZ TOWER',
+    desc: 'Cave a fundação, compacte o acesso e empilhe os andares com o guindaste. A torre fica na cidade.',
     localPadrao: 'canteiro',
     veicPadrao: 'nenhum',
     permiteVeic: true,
@@ -116,9 +120,9 @@ export const FASES_PERSONAGEM = {
   },
   jovem_a: {
     id: 'explorador',
-    badge: '🏁 Tour Hryz City',
-    titulo: 'Circuito Urbano',
-    desc: 'Explore a cidade livremente, visite os marcos turísticos e bata recordes de velocidade.',
+    badge: '🔎 Caçadores de Curiosidades',
+    titulo: 'Caçadores de Curiosidades',
+    desc: 'Ache 12 descobertas de ciência escondidas pela cidade. O radar esquenta quando você chega perto.',
     localPadrao: 'praca',
     veicPadrao: 'nenhum',
     permiteVeic: true,
@@ -126,9 +130,9 @@ export const FASES_PERSONAGEM = {
   },
   corredor: {
     id: 'explorador',
-    badge: '🏁 Circuito Urbano',
-    titulo: 'Maratona Hryz',
-    desc: 'Percorra os pontos de controle da cidade a pé ou em alta velocidade.',
+    badge: '🔎 Caçadores de Curiosidades',
+    titulo: 'Caçadores de Curiosidades',
+    desc: 'Ache 12 descobertas de ciência escondidas pela cidade. O radar esquenta quando você chega perto.',
     localPadrao: 'praca',
     veicPadrao: 'nenhum',
     permiteVeic: true,
@@ -136,9 +140,9 @@ export const FASES_PERSONAGEM = {
   },
   silhueta: {
     id: 'explorador',
-    badge: '👤 Circuito Noturno',
-    titulo: 'Vulto da Cidade',
-    desc: 'Explore Hryz City pelos pontos secretos e complete o circuito urbano.',
+    badge: '🔎 Caçadores de Curiosidades',
+    titulo: 'Caçadores de Curiosidades',
+    desc: 'Ache 12 descobertas de ciência escondidas pela cidade. O radar esquenta quando você chega perto.',
     localPadrao: 'praca',
     veicPadrao: 'nenhum',
     permiteVeic: true,
@@ -149,6 +153,9 @@ export const FASES_PERSONAGEM = {
 export function obterFaseDef(persId) {
   return FASES_PERSONAGEM[persId] || FASES_PERSONAGEM.jovem_a;
 }
+
+/** fases com módulo próprio: elas mesmas avisam quando terminam (com as estrelas) */
+const FASES_PROPRIAS = new Set(['bombeiro', 'velocista', 'heroi', 'operador', 'explorador']);
 
 export class GerenciadorFases {
   constructor({ scene, lua, som, toast, onPontos, onConcluir }) {
@@ -178,9 +185,12 @@ export class GerenciadorFases {
 
   /** dependências da fase do bombeiro (npcsIA, colisores…), passadas pelo jogo depois que tudo existe */
   configurarBombeiro(ctx) { this._ctxBombeiro = ctx; }
+  /** peças do jogo que as fases novas usam (corrida, chefe, obra, descobertas) */
+  configurarFases(ctx) { this._ctx = ctx; }
 
   limpar() {
     if (this.bombeiro?.ativa) this.bombeiro.limpar();
+    for (const m of [this.corrida, this.chefe, this.obra, this.descobertas]) if (m?.ativa) m.limpar();
     while (this.grupo.children.length) {
       const ch = this.grupo.children[0];
       this.grupo.remove(ch);
@@ -428,43 +438,31 @@ export class GerenciadorFases {
 
   // ---- FASE VELOCISTA (Ciber-Herói) -----------------------------------------------------------------
   _montarFaseVelocista() {
-    this.objs = [
-      { id: 'v200', icone: '⚡', texto: 'Atingir 200 km/h no arranque', atual: 0, meta: 1 },
-      { id: 'portais', icone: '🌀', texto: 'Cruzar Portais de Energia na Rodovia', atual: 0, meta: 5 },
-      { id: 'mach1', icone: '💥', texto: 'Quebrar a Barreira do Som (1.235 km/h)', atual: 0, meta: 1 },
-      { id: 'v2000', icone: '🔥', texto: 'Atingir Velocidade Máxima (2.000 km/h)', atual: 0, meta: 1 },
-    ];
-
-    // 5 portais luminosos gigantes ao longo da reta da Rodovia (x = 18)
-    const zPortais = [0, 120, 250, 380, 500];
-    for (let i = 0; i < zPortais.length; i++) {
-      const z = zPortais[i];
-      const g = new THREE.Group();
-      g.position.set(18, 0, z);
-      const cor = i === zPortais.length - 1 ? 0xf43f5e : 0x38bdf8;
-      const arco = new THREE.Mesh(
-        new THREE.TorusGeometry(4.4, 0.28, 12, 36),
-        new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.92 })
-      );
-      arco.position.y = 4.2;
-      const brilho = new THREE.Mesh(
-        new THREE.CircleGeometry(4.1, 28),
-        new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
-      );
-      brilho.position.y = 4.2;
-      g.add(arco, brilho);
-      this.grupo.add(g);
-      this.itens.push({ tipo: 'portal', x: 18, z, g, anim: arco, feito: false, raio: 6.5 });
+    // Grande Prêmio Supersônico (jogo/corrida.js): 3 provas contra 3 rivais e o fantasma do melhor tempo
+    this.objs = [{ id: 'provas', icone: '🏁', texto: 'Correr as 3 provas do Grande Prêmio', atual: 0, meta: 3 }];
+    if (!this.corrida) {
+      this.corrida = new FaseCorrida({
+        ...this._ctx, scene: this.scene, som: this.som, toast: this.toast, onPontos: this.onPontos,
+        aoProva: n => this._progresso('provas', n),
+        onConcluir: r => { this.concluida = true; this._renderHud(); this.onConcluir?.({ id: 'velocista', ...r }); },
+      });
     }
+    this.corrida.iniciar();
   }
 
   // ---- FASE HERÓI (Kael) ----------------------------------------------------------------------------
   _montarFaseHeroi() {
+    // o Rei da Selva (jogo/chefe_trex.js): 3 etapas, golpes com aviso e ponto fraco
     this.objs = [
-      { id: 'pulo', icone: '🦘', texto: 'Executar Super Pulo alto (segure Espaço)', atual: 0, meta: 1 },
-      { id: 'selva', icone: '🌿', texto: 'Chegar à Selva Jurássica', atual: 0, meta: 1 },
-      { id: 'trex', icone: '🦖', texto: 'Derrotar o T. rex com seus poderes', atual: 0, meta: 1 },
+      { id: 'selva', icone: '🌿', texto: 'Desafiar o Rei da Selva na clareira', atual: 0, meta: 1 },
+      { id: 'trex', icone: '🦖', texto: 'Desviar, cansar e vencer o T. rex', atual: 0, meta: 1 },
     ];
+    this.chefe = this.chefe || new ChefeTrex(this._ctxFase('heroi', { aoEtapa: id => this._progresso(id, 1) }));
+    this.itens = [this.chefe.marcador]; this.chefe.iniciar();
+  }
+  /** contexto comum das fases com módulo próprio */
+  _ctxFase(id, extra = {}) {
+    return { ...this._ctx, scene: this.scene, som: this.som, toast: this.toast, onPontos: this.onPontos, onConcluir: r => { this.concluida = true; this._renderHud(); this.onConcluir?.({ id, ...r }); }, ...extra };
   }
 
   // ---- FASE BOMBEIRO --------------------------------------------------------------------------------
@@ -493,19 +491,24 @@ export class GerenciadorFases {
 
   // ---- FASE OPERADOR (Canteiro de Obras) ------------------------------------------------------------
   _montarFaseOperador() {
+    // HRYZ TOWER (jogo/obra.js): cavar, levar a terra, compactar e empilhar os andares com o guindaste
     this.objs = [
-      { id: 'maquina', icone: '🚜', texto: 'Entrar em uma máquina de obra', atual: 0, meta: 1 },
-      { id: 'cavar', icone: '⛏️', texto: 'Operar ferramenta / movimentar carga no canteiro', atual: 0, meta: 1 },
-      { id: 'canteiro', icone: '🏗️', texto: 'Visitar o Canteiro de Obras', atual: 0, meta: 1 },
+      { id: 'e1', icone: '⛏️', texto: 'Cavar a fundação e levar a terra', atual: 0, meta: 1 },
+      { id: 'e2', icone: '🚜', texto: 'Compactar o acesso com o rolo', atual: 0, meta: 1 },
+      { id: 'e3', icone: '🏗️', texto: 'Erguer a HRYZ TOWER', atual: 0, meta: 1 },
     ];
+    this.obra.c.aoEtapa = n => this._progresso('e' + n, 1);
+    this.itens = [this.obra.marcador]; this.obra.iniciar();
   }
+  /** a obra existe desde o começo do jogo: a torre já construída aparece em qualquer fase */
+  prepararObra() { this.obra = new FaseObra(this._ctxFase('operador')); }
 
   // ---- FASE EXPLORADOR (Jovem A, Corredor, Silhueta) ------------------------------------------------
   _montarFaseExplorador() {
-    this.objs = [
-      { id: 'cp', icone: '⭐', texto: 'Completar Checkpoints Turísticos', atual: 0, meta: 4 },
-      { id: 'vel', icone: '🏎️', texto: 'Atingir 100 km/h em qualquer veículo', atual: 0, meta: 1 },
-    ];
+    // Caçadores de Curiosidades (jogo/descobertas.js): 12 descobertas de ciência com radar e álbum
+    this.objs = [{ id: 'desc', icone: '🔎', texto: 'Encontrar as descobertas com o radar', atual: 0, meta: DESCOBERTAS.length }];
+    this.descobertas = this.descobertas || new FaseDescobertas(this._ctxFase('explorador', { aoAchar: n => { const o = this.objs.find(x => x.id === 'desc'); if (o) { o.atual = n; if (n >= o.meta) this.concluida = true; this._renderHud(); } } }));
+    this.descobertas.iniciar();
   }
 
   _progresso(id, valor, somar = false) {
@@ -516,7 +519,7 @@ export class GerenciadorFases {
     if (o.atual >= o.meta) {
       this.som?.tocarBeep?.(880, 0.16, 0.08);
       this.onPontos?.(150);
-      if (this.ativa !== 'bombeiro') this._verificarVitoria();
+      if (!FASES_PROPRIAS.has(this.ativa)) this._verificarVitoria();
       return true;
     }
     return false;
@@ -547,13 +550,10 @@ export class GerenciadorFases {
     }
   }
 
-  registrarCheckpoint() {
-    if (this.ativa === 'explorador') this._progresso('cp', 1, true);
-  }
-
   obterInteracao(jx, jz, noVeiculo = false) {
     if (!this.ativa) return null;
     if (this.ativa === 'bombeiro' && this.bombeiro?.ativa) return this.bombeiro.interacao(jx, jz, noVeiculo);
+    if (this.obra?.ativa) return this.obra.interacao(jx, jz, noVeiculo);
     for (const it of this.itens) {
       if (it.feito || !it.prompt) continue;
       if (Math.hypot(jx - it.x, jz - it.z) <= it.raio) {
@@ -612,7 +612,7 @@ export class GerenciadorFases {
   atualizar(dt, ctx) {
     if (!this.ativa) return;
     this.t += dt;
-    const { jogador, velCiberKmh, trexHp, maxVelKmh, frustum, vis } = ctx;
+    const { jogador, frustum, vis } = ctx;
     const jx = jogador.veiculo ? jogador.veiculo.x : jogador.x;
     const jz = jogador.veiculo ? jogador.veiculo.z : jogador.z;
 
@@ -642,15 +642,6 @@ export class GerenciadorFases {
           this._progresso('cristais', 1, true);
           continue;
         }
-      } else if (it.tipo === 'portal' && !it.feito) {
-        if (Math.hypot(jx - it.x, jz - it.z) < it.raio) {
-          it.feito = true;
-          it.g.visible = false;
-          this.som?.tocarBeep?.(980, 0.14, 0.09);
-          this.toast?.('🌀 Portal de Energia atravessado! +150 pts');
-          this._progresso('portais', 1, true);
-          continue;
-        }
       }
 
       if (!it.feito && it.g) {
@@ -670,8 +661,6 @@ export class GerenciadorFases {
           } else if (it.tipo === 'cristal') {
             it.anim.rotation.y += dt * 1.8;
             it.anim.position.y = 0.9 + Math.sin(this.t * 3 + it.x) * 0.18;
-          } else if (it.tipo === 'portal') {
-            it.anim.rotation.z += dt * 1.5;
           } else if (it.tipo === 'fogo') {
             const s = 0.9 + 0.18 * Math.sin(this.t * 14 + it.x);
             it.chamaExt.scale.set(1, s, 1);
@@ -686,25 +675,9 @@ export class GerenciadorFases {
       const o = this.objs.find(x => x.id === 'chamados'), n = (this.bombeiro.ocorrencias || []).filter(x => x.controlada).length;
       if (o && o.atual !== n && !this.concluida) { o.atual = n; this._renderHud(); }
     }
-    // Objetivos por estado do jogador
-    if (this.ativa === 'velocista') {
-      if (velCiberKmh >= 200) this._progresso('v200', 1);
-      if (velCiberKmh >= 1235) this._progresso('mach1', 1);
-      if (velCiberKmh >= 1980) this._progresso('v2000', 1);
-    } else if (this.ativa === 'heroi') {
-      if (jogador.y > 7.5) this._progresso('pulo', 1);
-      if (jx > 430 && jz > 190) this._progresso('selva', 1);
-      if (trexHp <= 0) this._progresso('trex', 1);
-    } else if (this.ativa === 'operador') {
-      if (jx > 130 && jx < 230 && jz > -45 && jz < 30) this._progresso('canteiro', 1);
-      if (jogador.veiculo?.api?.eixos) {
-        this._progresso('maquina', 1);
-        const carga = jogador.veiculo.api.cargaAtual?.() || 0;
-        if (carga > 0.15) this._progresso('cavar', 1);
-      }
-    } else if (this.ativa === 'explorador') {
-      if (maxVelKmh >= 100) this._progresso('vel', 1);
-    }
+    if (this.obra?.ativa) this.obra.atualizar(dt, { x: jx, z: jz, veiculo: jogador.veiculo });
+    if (this.descobertas?.ativa) this.descobertas.atualizar(dt, { x: jx, z: jz, noVeiculo: !!jogador.veiculo });
+    if (this.corrida?.controla && jogador.veiculo) this._ctx.aPe?.();          // começou a corrida dentro de um veículo: desce
   }
 
   desenharMinimapa(ctx, toMM, W, H) {
@@ -714,7 +687,7 @@ export class GerenciadorFases {
       const [rx, ry] = toMM(it.x, it.z);
       const x = Math.max(8, Math.min(W - 8, rx));
       const y = Math.max(8, Math.min(H - 8, ry));
-      ctx.fillStyle = it.tipo === 'fogo' ? '#f97316' : (it.tipo === 'terminal_foguete' ? '#facc15' : '#38bdf8');
+      ctx.fillStyle = it.tipo === 'fogo' || it.tipo === 'chefe' ? '#f97316' : (it.tipo === 'terminal_foguete' ? '#facc15' : '#38bdf8');
       ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
     }

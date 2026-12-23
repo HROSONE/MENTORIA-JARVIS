@@ -6,7 +6,7 @@ async function capturarQuadros(projDir, argv = process.argv.slice(2)) {
   const [pre, ...ts] = argv;
   const W = +(process.env.W || 1080);
   const H = +(process.env.H || 1920);
-  const { p, fechar } = await abrir(projDir, 'index.html', W, H);
+  const { p, fechar } = await abrir(projDir, process.env.PAGINA || 'index.html', W, H);
   console.log('planos', JSON.stringify(await p.evaluate(() => window.__planos)));
   for (const t of ts) {
     const t0 = Date.now();

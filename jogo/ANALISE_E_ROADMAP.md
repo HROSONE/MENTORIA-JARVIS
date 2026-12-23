@@ -203,3 +203,11 @@ Ideias que aproveitam o que o jogo já tem (cidade, IA com voz, cérebros, veíc
 | **6. História "As Fendas"** | missão Crise na Cidade com troca de personagem, lado escuro da Lua expandido, Europa | amarra tudo e dá um final |
 
 **Se for escolher uma coisa só para começar:** a etapa 1 junto com o **Bombeiro com fogo que espalha e vítima com IA**. Ela mostra, numa fase curta, as três ideias que mais valem: risco, estrelas e um personagem de IA com emoção.
+
+---
+
+## Situação (atualizado em dezembro)
+
+**Feito:** campanha com estrelas, modo economia e menu único; música adaptativa baixa; bombeiro, velocista, operador, explorador e T. rex aprofundados; dia e noite, eventos e garagem; Autódromo HRYZ com 3 pistas; aba Mapas e sala com artes próprias.
+
+**Ainda falta:** medir quadros por segundo em celulares reais, Detetive e mais casos de negociação, perseguição policial, versões simples ao longe (LOD), texturas KTX2 e a história "As Fendas".

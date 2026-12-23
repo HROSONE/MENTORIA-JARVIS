@@ -1,8 +1,12 @@
 // Sala de entrada do Hryz City: o jogador escolhe personagem, veículo e local antes de começar.
-// O fundo é o próprio mundo 3D: a câmera gira em volta do personagem escolhido, ao lado do carro escolhido,
-// no lugar escolhido. Só a interface (abas, cartões e botão Jogar) mora aqui.
+// Na aba Mapas o fundo é a arte do mapa (sala_fundo.js); nas outras abas é o próprio mundo 3D, com a câmera girando
+// em volta do personagem, ao lado do carro, no lugar escolhido. Só a interface mora aqui.
+import { SalaFundo } from './sala_fundo.js';
+
+const limpo = t => (t || '').replace(/^[^\p{L}\d]+/u, '');       // os cartões já têm imagem: tira o emoji do começo do nome
 
 const ABAS = [
+  { id: 'mapa', rotulo: 'Mapas', icone: '🗺️' },
   { id: 'pers', rotulo: 'Personagem', icone: '🧍' },
   { id: 'veic', rotulo: 'Veículo', icone: '🚗' },
   { id: 'local', rotulo: 'Local', icone: '📍' },
@@ -14,12 +18,14 @@ export class Sala {
    * escolha: { pers, veic, local } (ids); ganchos: { aoMudar(escolha, campo), aoJogar(escolha), aoRever() }
    */
   constructor(opcoes, escolha, ganchos) {
-    this.op = opcoes; this.escolha = { ...escolha }; this.g = ganchos; this.aba = 'pers';
+    this.op = opcoes; this.escolha = { ...escolha }; this.g = ganchos; this.aba = 'mapa';
     this.el = document.getElementById('sala');
     this.elAbas = document.getElementById('sala-abas');
     this.elGrade = document.getElementById('sala-grade');
     this.elResumo = document.getElementById('sala-resumo');
     this.elJogar = document.getElementById('sala-jogar');
+    this.fundo = new SalaFundo(this.el);
+    this.elGrade.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); this.elGrade.scrollLeft += e.deltaY; } }, { passive: false });
     this.elAbas.innerHTML = ABAS.map(a => `<button data-aba="${a.id}"><span>${a.icone}</span> ${a.rotulo}</button>`).join('');
     this.elAbas.addEventListener('click', e => { const b = e.target.closest('button[data-aba]'); if (b) this.mostrarAba(b.dataset.aba); });
     this.elGrade.addEventListener('click', e => {
@@ -34,7 +40,7 @@ export class Sala {
       const ae = document.activeElement;
       if ((ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) || !document.getElementById('modal-config-ia')?.classList.contains('oculto')) return;
       if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); e.stopImmediatePropagation(); this.elJogar.click(); }
-      else if (e.code === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); const i = ABAS.findIndex(a => a.id === this.aba); this.mostrarAba(ABAS[(i + (e.shiftKey ? 2 : 1)) % 3].id); }
+      else if (e.code === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); const i = ABAS.findIndex(a => a.id === this.aba); this.mostrarAba(ABAS[(i + (e.shiftKey ? ABAS.length - 1 : 1)) % ABAS.length].id); }
       else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(e.code)) {
         e.preventDefault(); e.stopImmediatePropagation();
         const lista = this.op[this.aba], i = lista.findIndex(o => o.id === this.escolha[this.aba]);
@@ -56,7 +62,7 @@ export class Sala {
 
   fechar() {
     this.aberta = false;
-    this.el.classList.add('oculto');
+    this.el.classList.add('oculto'); this.fundo.esconder();
     document.body.classList.remove('em-cine', 'na-sala');
     removeEventListener('keydown', this._tecla, true);
   }
@@ -66,15 +72,34 @@ export class Sala {
     for (const b of this.elAbas.children) b.classList.toggle('ativa', b.dataset.aba === id);
     const atual = this.escolha[id];
     const lista = this._opcoesFiltradas(id);
-    this.elGrade.innerHTML = lista.map(o => `
-      <button class="sala-cartao${o.id === atual ? ' ativo' : ''}" data-id="${o.id}">
-        <div class="sala-img">${o.img ? `<img src="${o.img}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="sala-icone">${o.icone || ''}</span></div>
-        ${o.fase ? `<div class="sala-fase">${o.fase}</div>` : ''}
-        <div class="sala-nome">${o.nome}</div>
-        ${o.desc ? `<div class="sala-desc">${o.desc}</div>` : ''}
+    this.el.dataset.aba = id;
+    this.elGrade.innerHTML = lista.map((o, i) => `
+      <button class="sala-cartao${o.id === atual ? ' ativo' : ''}" data-id="${o.id}" style="--i:${Math.min(i, 9)}${o.cor ? `;--cor:${o.cor}` : ''}">
+        <div class="sala-img">${o.img || o.id === 'nenhum' ? `<img src="${o.img || this._persAtual().img}" alt="" ${i > 7 ? 'loading="lazy"' : ''} onerror="this.remove()">` : ''}<span class="sala-icone">${o.icone || ''}</span></div>
+        <div class="sala-rotulo"><div class="sala-nome">${limpo(o.nome)}</div>${id === 'pers' ? this._estrelas(o, 'sala-est') : (id === 'mapa' && o.fase ? this._estrelas({ id: o.fase }, 'sala-est') : '')}</div>
       </button>`).join('');
-    this.elGrade.querySelector('.ativo')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    this.elGrade.scrollLeft = 0; this._centralizar('auto');
+    this._ambiente(); this._resumo();
   }
+
+  _centralizar(behavior = 'smooth') { const c = this.elGrade.querySelector('.ativo'); if (c) this.elGrade.scrollTo({ left: c.offsetLeft - (this.elGrade.clientWidth - c.offsetWidth) / 2, behavior }); }
+
+  /** arte em tela cheia do que está escolhido na aba; a pé, a do personagem; sem arte, aparece o mundo 3D */
+  _ambiente() {
+    const mapa = l => this.op.mapa.find(o => o.local === l), aPe = this.aba === 'veic' && this.escolha.veic === 'nenhum', atual = aPe ? this._persAtual() : this.op[this.aba].find(o => o.id === this.escolha[this.aba]);
+    const o = atual || (this.aba === 'mapa' ? (mapa(this.escolha.local) || this.op.mapa[0]) : null), clima = this.aba === 'mapa' ? o?.id : mapa(this.escolha.local)?.id;
+    this.el.style.setProperty('--cor', (this.aba === 'mapa' ? o : mapa(this.escolha.local))?.cor || '#38bdf8');
+    this.el.dataset.arte = aPe ? 'pers' : this.aba; this.el.style.setProperty('--pos', o?.pos || '');
+    if (o?.fundo && this.aberta) this.fundo.mostrar(o.fundo, o.fundo, o.img, clima || 'cidade'); else this.fundo.esconder();
+  }
+
+  /** a arte cobre tudo: o jogo não precisa desenhar o 3D */
+  get cobre() { return this.aberta && this.fundo.cobre; }
+
+  /** estrelas da fase do personagem (vêm da campanha) */
+  _estrelas(o, cls) { const n = this.g.estrelas?.(o.id); return n == null ? '' : `<div class="${cls}" aria-label="${n} de 3 estrelas">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}">★</i>`).join('')}</div>`; }
+
+  _mapaAtual() { return this.op.mapa?.find(o => o.id === this.escolha.mapa) || null; }
 
   _persAtual() {
     return this.op.pers.find(o => o.id === this.escolha.pers) || this.op.pers[0];
@@ -103,6 +128,16 @@ export class Sala {
     if (!lista.some(o => o.id === id)) return;
     const mudou = this.escolha[campo] !== id;
     this.escolha[campo] = id;
+    if (campo === 'mapa') {                                    // o mapa já traz personagem e lugar; dá para trocar depois nas outras abas
+      const m = this._mapaAtual(), antes = { ...this.escolha };
+      if (m.pers && !(m.aceita || []).includes(this.escolha.pers)) { this.escolha.pers = m.pers; this.escolha.veic = this._persAtual()?.permiteVeic === false ? 'nenhum' : (this._persAtual()?.veicPadrao || 'nenhum'); }
+      if (m.local) this.escolha.local = m.local;
+      for (const c of this.elGrade.children) c.classList.toggle('ativo', c.dataset.id === id);
+      this._centralizar(); this._ambiente(); this._resumo();
+      if (!m.especial && (antes.pers !== this.escolha.pers || antes.local !== this.escolha.local)) this.g.aoMudar?.({ ...this.escolha }, antes.pers !== this.escolha.pers ? 'pers' : 'local');
+      return;
+    }
+    this.escolha.mapa = null;
     if (campo === 'pers') {
       const p = this._persAtual();
       if (p?.localPadrao && this._opcoesFiltradas('local').some(o => o.id === p.localPadrao)) {
@@ -117,17 +152,24 @@ export class Sala {
     }
     if (!mudou && campo !== 'pers') return;
     for (const c of this.elGrade.children) c.classList.toggle('ativo', c.dataset.id === id);
-    this.elGrade.querySelector('.ativo')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    this._centralizar();
+    this._ambiente();
     this._resumo();
     this.g.aoMudar?.({ ...this.escolha }, campo);
   }
 
   _resumo() {
-    const p = this._persAtual();
-    const nome = (c) => this.op[c].find(o => o.id === this.escolha[c])?.nome ?? '';
-    const faseTxt = p?.fase ? ` · <em class="res-fase">${p.fase}</em>` : '';
-    this.elResumo.innerHTML = `<b>${nome('pers')}</b>${faseTxt} · <span>${nome('local')}</span>`;
+    const nome = c => limpo(this.op[c].find(o => o.id === this.escolha[c])?.nome), p = this._persAtual(), mp = this._mapaAtual();
+    const v = this.escolha.veic !== 'nenhum' ? nome('veic') : '', quem = `<div class="sr-onde"><b>${nome('pers')}</b><span>${nome('local')}</span>${v ? `<span>${v}</span>` : ''}</div>`;
+    const lista = f => { const cr = this.g.criterios?.(f) || []; return cr.length ? `<ul>${cr.map(c => `<li class="${c.ok ? 'ok' : ''}">${c.texto}</li>`).join('')}</ul>` : ''; };
+    const bloco = (t, sub, f, desc, tags = []) => `<div class="sr-fase">${t}</div>${sub ? `<div class="sr-sub">${sub}</div>` : ''}${f ? this._estrelas({ id: f }, 'sr-est') : ''}${tags.length ? `<div class="sr-tags">${tags.map(x => `<span>${x}</span>`).join('')}</div>` : ''}<p>${desc || ''}</p>${lista(f)}`;
+    const fase = limpo(p?.fase);
+    this.elResumo.innerHTML = this.aba === 'mapa' && mp ? bloco(mp.nome, '', mp.fase, mp.desc, mp.tags) + (mp.especial ? '' : quem)
+      : this.aba === 'veic' ? bloco(v || 'A pé', '', null, v ? 'Você começa ao volante. Dá para trocar de veículo na cidade a qualquer hora.' : 'Você começa andando e pega qualquer veículo pelo caminho.') + quem
+      : this.aba === 'local' ? bloco(nome('local'), fase, null, p?.desc) + quem
+      : bloco(nome('pers'), fase, p?.id, p?.desc) + quem;
+    this.elResumo.classList.remove('entra'); void this.elResumo.offsetWidth; this.elResumo.classList.add('entra');
   }
 
-  ocupado(sim) { this.elJogar.disabled = !!sim; this.elJogar.textContent = sim ? 'Carregando…' : 'JOGAR ▶'; }
+  ocupado(sim) { this.elJogar.disabled = !!sim; this.elJogar.textContent = sim ? 'Carregando…' : 'JOGAR'; }
 }

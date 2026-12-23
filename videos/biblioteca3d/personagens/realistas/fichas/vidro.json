@@ -1,0 +1,2 @@
+{ "nome": "vidro", "descricao": "Corpo inteiro sem roupa e sem textura (manequim liso, adulto de uns 35 anos) para usar como pele de vidro em raio X",
+  "corpo": { "genero": 1, "idade": 35, "musculo": 0.55, "peso": 0.48, "altura": 0.5 }, "cabelo": { "tipo": "nenhum" }, "roupa": { "suit": "" } }

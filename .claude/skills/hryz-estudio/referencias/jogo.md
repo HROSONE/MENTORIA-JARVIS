@@ -156,3 +156,14 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
   - Lição: o "Jogar ▶" de um cartão chamava `sala.elJogar.click()` logo depois de `sala.escolher`, com o botão ainda desabilitado ("Carregando…") → nada acontecia. Agora espera o botão liberar.
   - Lição: cartão de grade com `overflow:hidden` pode encolher até 0 (mínimo automático do grid vira 0); usar `grid-auto-rows:max-content`.
 - Testes no Node: `node jogo/testes/bombeiro_campanha.test.mjs`.
+
+## Atualização grande (dezembro): sala, mapas, corrida, cidade viva
+- **Sala** (`jogo/sala.js` + `jogo/sala_fundo.js` + `jogo/interface.css`): abas Mapas, Personagem, Veículo e Local. O que está escolhido aparece em arte de tela cheia, com zoom lento, paralaxe e partículas do lugar. Enquanto a arte cobre a tela (`sala.cobre`), `passo()` não chama `renderer.render`: a sala não esquenta o celular. "A pé" usa a arte do personagem. Sem arte, aparece o mundo 3D.
+- **Artes** (`jogo/sala/arte/`), três passos:
+  1. `node extrair.js <pasta> pers|veic|cidade|pista|obra` (com `THREE_DIR` e o jogo no ar em `PORTA`): congela os modelos do próprio jogo na pose e exporta GLB.
+  2. `blender -b -t 2 -P criar_artes.py -- <pasta_glb> <saida> <arte>… [--rapido]`: monta a cena e renderiza no Cycles. Artes: `pista selva mapa_cidade mapa_rodovia mapa_canteiro lua marte locais pessoas pers_lua pers_marte pers_selva veiculos`. `EX=id1,id2` faz só alguns.
+  3. `python3 converter.py <saida>`: grava `jogo/sala/fundos/*.webp` e `jogo/sala/cartas/*.webp`.
+- **Autódromo HRYZ** (mapa Pista): `pistas.js` (peças → fita 3D), `pista_fisica.js` (física sem Three.js), `pista_cenario.js` e `autodromo.js`. Cena e câmera próprias; `passo()` sai cedo quando `autodromo.ativa`. Três pistas (praia, cânion, órbita), 4 carros, 3 voltas, recorde em `hryz_pista_v1`. Abrir por script: `__jogo.abrirPista()`, `__jogo.pista()`.
+- **Fases aprofundadas:** `corrida.js` (GP Supersônico, 3 provas), `chefe_trex.js` (Rei da Selva em 3 etapas), `obra.js` (HRYZ TOWER em 4 etapas), `descobertas.js` (12 cartões com fonte).
+- **Cidade viva** (`vida_urbana.js`): dia de 16 minutos e eventos no passeio livre. `garagem.js`: neon por pontos e rastro por estrelas, nada é gasto. `musica.js`: Kevin MacLeod CC BY 4.0, volume máximo de 30%. `menu.js`: um botão só.
+- Testes: `node jogo/testes/{pistas,bombeiro_campanha,cerebro}.test.mjs`.

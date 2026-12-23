@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block;width:100vw!important;height:auto!important}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { renderer, scene, cam, passAO, lente, desenharTela, Q } from '../acaros_travesseiro/js/motor.js'; import * as M from './js/mundo.js';
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; cam.near=0.5; cam.far=14000; renderer.localClippingEnabled=true;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z), n=Q.get('m'); let W, F; const o=(p,a,f)=>{cam.up.set(0,1,0);cam.position.copy(p);cam.lookAt(a);cam.fov=f;cam.updateProjectionMatrix();cam.updateMatrixWorld(true)};
+if(n==='globo'){W=await M.criarGlobo(scene);cam.near=0.05;F=t=>W.voo(['australia','argelia','arizona'][Math.floor(t)],t%1,cam,t);}
+else if(n==='toca'){W=await M.criarToca(scene);F=t=>o(V(-1,-4+t,30),V(-1,-5.5,0),38);}
+else if(n==='casa'){W=await M.criarCasa(scene);F=t=>{W.porta.rotation.y=t<0.5?0:1.4;[()=>o(V(230,120,230),V(-160,80,0),52),()=>o(V(60,90,250),V(20,80,-150),45),()=>o(V(20,12,60),V(-20,6,0),40)][Math.floor(t)]();};}
+else if(n==='lab'){W=await M.criarLab(scene);W.tela.pintar((c,w,h)=>{c.fillStyle='#062a4a';c.fillRect(0,0,w,h);});F=t=>{W.luz({dois:t>=1});o(V(10,22,78),V(0,16,0),40);};}
+else if(n==='nervo'){W=M.criarNervo(scene);F=t=>{W.posar({t,encaixe:t<1?0:t-1+0.5,pulso:t<1?-6:null});o(V(-3,5.5,13),V(0,-0.4,0),42);};}
+else{const [a,b]=n.split('.');W=M.criarDeserto(a,b,scene);F=t=>b==='aereo'?o(V(-20+t*30,48-t*14,220-t*110),V(10,10,-160-t*110),50):o(V(6-4*t,3+t*2,16),V(0,2.2,0),40);}
+W.luz();scene.add(W.g);lente({ao:Q.get('ao')==='0'?0:0.8,brilho:0.3,limiar:0.95});passAO.updateGtaoMaterial({radius:n.includes('aereo')?4:1.2,distanceExponent:1.4,thickness:1.5,scale:1,samples:10});
+window.__setTime=t=>{F(t);cam.updateMatrixWorld(true);W.atualizar(t,cam);desenharTela();};window.__total=3;window.__setTime(0);window.__ready=true;
+</script>
