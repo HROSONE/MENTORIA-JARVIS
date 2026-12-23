@@ -9,6 +9,7 @@
 /* ---------------------------------------------------------------- corrida */
 #hud-corrida { position: fixed; z-index: 24; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: min(520px, 62vw); pointer-events: none; color: var(--texto); font-family: system-ui, sans-serif; text-shadow: 0 1px 4px rgba(0, 0, 0, .7); }
 #hud-corrida.oculto { display: none; }
+#hud-corrida { background: rgba(3, 17, 29, .62); border-radius: 14px; padding: 8px 14px 10px; box-sizing: border-box; }
 .co-topo { display: flex; align-items: center; gap: 12px; }
 .co-pos { font-size: 46px; font-weight: 900; line-height: 1; min-width: 74px; text-align: center; color: #fff; }
 .co-pos[data-pos="1"] { color: var(--ouro); }
