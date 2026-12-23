@@ -257,7 +257,7 @@ body.menu-aberto #controles-touch { display: none !important; }
   .sr-fase { font-size: 38px; }
   .sf-arte, #sala[data-arte="pers"] .sf-arte { background-position: 74% 50%; } .sf-mov { bottom: 18vh; }
   #sala[data-arte="veic"] .sf-mov, #sala[data-arte="local"] .sf-mov { top: 15vh; bottom: auto; left: auto; right: -3vw; width: 172vw; height: 96.75vw; }
-  #sala[data-arte="pers"] .sf-mov { top: 10vh; bottom: auto; left: auto; right: -35vw; width: 240vw; height: 135vw; }
+  #sala[data-arte="pers"] .sf-mov { top: 10vh; bottom: auto; left: auto; right: -15vw; width: 225vw; height: 126.6vw; }
   #sala:not([data-arte="mapa"]) .sf-arte { background-size: 100% 100%; -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 78%, transparent); mask-image: linear-gradient(180deg, transparent, #000 12%, #000 78%, transparent); }
   #sala-resumo ul, .sr-onde { display: none; }
   #sala-jogar { width: 100%; }
