@@ -73,7 +73,7 @@ export function edificio({ x, z, nx, nz, andares, est, rua = 'S', porta = null, 
       else if (sac.has(b)) col = 3;
       else if (cego && (b % 2 === 0)) col = 4;
       else { const q = R(); col = est === 1 ? Math.floor(q * 3) : q < 0.42 ? 0 : q < 0.76 ? 1 : 2; }
-      const linhaLoja = col === 5 && R() < 0.45 ? [0, 2, 3, 4, 6, 7][Math.floor(R() * 6)] : est;
+      let linhaLoja = est; if (col === 5) { if (R() < 0.45) R(); const c = P((b + 0.5) * VL, 0, 0); linhaLoja = ((Math.round((c[0] + c[2]) / VAO) * 3 + Math.round((L.m[0] ? c[0] : c[2]) / 60)) % 8 + 8) % 8; }   // a vizinha nunca é a mesma loja
       if (ehPorta && aberta) {                                                     // vão livre de 1,5 x 2,4 m: parede dos dois lados e em cima, com batente
         const s = b * VL, g0 = VL / 2 - 0.75, g1 = VL / 2 + 0.75, pd = (a0, a1, h0, h1) => F.quad(P(s + a0, y + h0), P(s + a1, y + h0), P(s + a1, y + h1), P(s + a0, y + h1), L.m[0], 0, L.m[1], uvCel(est, 4, Math.max(h0 / VAO, 0.06), h1 / VAO, a0 / VL * 0.4, a1 / VL * 0.4), tinta);
         pd(0, g0, 0, VAO); pd(g1, VL, 0, VAO); pd(g0, g1, 2.4, VAO); cx(s + g0 - 0.16, s + g0, y, 2.4, -0.2, 0.07, det); cx(s + g1, s + g1 + 0.16, y, 2.4, -0.2, 0.07, det); cx(s + g0 - 0.2, s + g1 + 0.2, y + 2.4, 0.16, -0.2, 0.1, det); cx(s + g0, s + g1, y - 0.02, 0.05, -0.2, 0.3, det);
