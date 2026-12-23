@@ -3719,6 +3719,21 @@ export async function iniciarJogo() {
     ciber_heroi: '⚡', guerreiro_marte: '🪖', caramelo: '🐕', pastor: '🐕‍🦺', dalmata: '🐾', pug: '🐶',
     kael: '✋', policial: '👮', jovem_a: '🧑', bombeiro: '🧑‍🚒', astronauta: '👩‍🚀', operador: '👷', corredor: '🏃', silhueta: '👤',
   };
+  const DESC_LOCAL = {
+    delegacia: 'Comece ao lado da viatura, em frente à delegacia.',
+    escola: 'Entre na escola e faça a prova da Sala 101.',
+    hospital: 'Entre no plantão do hospital, ao lado da ambulância.',
+    selva: 'A clareira do Rei da Selva, longe da cidade.',
+    praca: 'O centro da cidade, perto de tudo e com táxi na porta.',
+    rotatoria: 'A rotatória onde as avenidas se encontram.',
+    rodovia: 'Reta comprida, boa para correr de carro.',
+    aeroporto: 'Pista de pouso, aviões e muito espaço aberto.',
+    estadio: 'O gramado e as arquibancadas do estádio.',
+    condominio: 'As casas do Jardim Hryz, atrás da portaria.',
+    parque: 'Gramado, árvores e um campinho para explorar a pé.',
+    canteiro: 'Máquinas, terra e a HRYZ TOWER em construção.',
+    foguete: 'A plataforma de onde o foguete sai rumo à Lua.',
+  };
   const sala = new Sala({
     mapa: [
       { id: 'cidade', nome: 'Hryz City', desc: 'A cidade inteira: eventos, veículos, curiosidades e missões.', icone: '🏙️', img: `${MINI}/mapa-cidade.webp`, fundo: `${FUNDO}/cidade.webp`, cor: '#38bdf8', tags: ['Mundo aberto', 'Eventos ao vivo', 'Carros para dirigir'], pers: 'jovem_a', local: 'praca', fase: 'jovem_a' },
@@ -3742,7 +3757,7 @@ export async function iniciarJogo() {
       ...veiculos.map(v => ({ id: v.id, nome: v.nome, desc: v.temSirene ? 'Com sirene (L)' : '', icone: '🚗', img: `${MINI}/veic-${v.id}.webp`, fundo: `${FUNDO}/veic-${v.id}.webp`, apenasMarte: !!v.apenasMarte }))],
     local: [
       { id: 'marte', nome: '🔴 Marte · Exosfera & Terraformação', desc: 'Chegue voando pelas nuvens e montanhas, pouse e terraforme Marte!', icone: '🪐', img: `${MINI}/local-marte.webp`, fundo: `${FUNDO}/marte.webp` },
-      ...PONTOS_TELEPORTE.map(p => ({ id: p.id, nome: p.nome.replace(/^\S+\s(?=Selva)/, ''), icone: '📍', img: `${MINI}/local-${p.id}.webp`, fundo: `${FUNDO}/${p.id === 'selva' ? 'selva' : 'local-' + p.id}.webp` })),
+      ...PONTOS_TELEPORTE.map(p => ({ id: p.id, desc: DESC_LOCAL[p.id], nome: p.nome.replace(/^\S+\s(?=Selva)/, ''), icone: '📍', img: `${MINI}/local-${p.id}.webp`, fundo: `${FUNDO}/${p.id === 'selva' ? 'selva' : 'local-' + p.id}.webp` })),
       { id: 'lua', nome: '🌙 Lua · Expedição Lunar', desc: 'Base Lunar e Nave rumo a Marte', icone: '🌙', img: `${MINI}/local-lua.webp`, fundo: `${FUNDO}/lua.webp` },
     ],
   }, { pers: 'policial', veic: 'p71', local: 'delegacia' }, {
