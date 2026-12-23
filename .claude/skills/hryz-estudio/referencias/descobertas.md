@@ -143,3 +143,13 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Luz invisível não conta**: `light.visible = false` tira a luz do cálculo dos shaders (a lanterna do lado escuro só existe lá; na cidade não pesa).
 - Teste da história: `index.html?direto&semmissao&qualidade=leve&portal`, `__jogo.irParaMarte()`, `supMarte.pularDescida()`, `supMarte.pularCutscenePouso()`, depois `__jogo.historia` (`disparar()`, `pularCine()`, `esgotar()`, `info()`); E de verdade com `keyboard.press('KeyE')`.
 
+
+## Levar modelos do jogo (Three.js) para o Blender
+- **`COLOR_0` muda a cor no Blender:** o Three.js ignora a cor de vértice quando `material.vertexColors` é falso; o importador do Blender multiplica assim mesmo e o carro saía azul-escuro. Remover o atributo na exportação.
+- **Pintura feita em `onBeforeCompile` não vai no GLB** (viatura P71, projeção triplanar): na exportação ela é refeita em 3 malhas (lado, topo, frente) com UV e textura comuns.
+- **Contorno de desenho (casca invertida)** cobre o personagem no Cycles: não exportar as malhas `Contorno`.
+- **Cycles sem placa de vídeo:** com redução de ruído, 26 amostras bastam para fundo e cartão. Com 96, cada imagem de 1600×900 passava de 10 minutos.
+- **Arte com texto por cima:** `camera.data.shift_x/shift_y` leva o assunto para a direita e para cima sem mudar a perspectiva.
+
+## Corrida entre carregamentos
+- Trocar de personagem baixa o GLB em segundo plano. Se o jogador toca no que **já estava ativo**, nada é baixado, e o pedido anterior terminava depois e trocava o herói pelo errado. Todo toque precisa invalidar o pedido anterior (`pedidoPers`), mesmo quando não há nada para baixar.
