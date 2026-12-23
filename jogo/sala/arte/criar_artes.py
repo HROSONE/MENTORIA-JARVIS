@@ -94,11 +94,11 @@ def lua():
     s = limpa(); grad([(0, '#000000'), (1, '#02040a')], 1); estrelas(); sol(24, 58, 5.2, '#fff6ea', .5); traz('lua_terreno.glb', pasta=BIB + '/cenarios/lua'); chao = altura(P(0, 0, 0)); traz('pers_astronauta.glb', P(0, chao, 0), .55)
     esfera(P(150, 118, -420), 74, BIB + '/cenarios/lua/terra.jpg', giro=(.35, .2, 2.3), brilho='#6fb4ff'); traz('foguete_hryz.glb', P(17, altura(P(17, 0, -30)), -30), .4, pasta=BIB + '/veiculos/foguete')
     chao_rico(['Lua', 'lua'], 1.1, .7, .5); luzes(4); area(P(-5, 4, 6), P(0, chao + 1.2, 0), 260, 4, '#7fb8ff'); area(P(3, 3, -4), P(0, chao + 1.3, 0), 330, 2, '#bfe0ff'); rochas(BIB + '/cenarios/lua/lua_rochas.glb', 60, 40)
-    camera(P(-1.9, chao + 1.05, 4.6), P(1.75, chao + 2.0, -3), 30, foco=P(0, chao + 1.3, .3), f=4); fim('mapa_lua')
+    camera(P(-1.9, chao + 1.05, 4.6), P(1.75, chao + 2.0, -3), 30, foco=P(0, chao + 1.3, .3), f=4, desloca=(-.17, 0)); fim('mapa_lua')
 def marte():
     limpa(); grad([(0, '#c98a5c'), (.5, '#f2c08a'), (.56, '#e7a877'), (.75, '#b9785a'), (1, '#6d4a48')], .85); sol(20, -60, 4.6, '#ffdcb4'); traz('marte_terreno.glb', pasta=BIB + '/cenarios/marte_superficie'); c = altura(P(0, 0, 0)); traz('pers_guerreiro_marte.glb', P(0, c, 0), .45)
     chao_rico(['Marte', 'marte'], 1.0, .7, .4); traz('marte_estruturas.glb', P(-13, altura(P(-13, 0, -32)), -32), .2, pasta=BIB + '/cenarios/marte_superficie'); luzes(5); area(P(-4, 3.5, 5), P(0, c + 1.2, 0), 300, 4, '#9fd4ff'); rochas(BIB + '/cenarios/marte_superficie/marte_rochas.glb', 70, 45); nevoa(.0012, '#ffc79a', 1500, 140)
-    camera(P(-1.5, c + .95, 4.4), P(1.6, c + 1.9, -3), 27, foco=P(0, c + 1.3, .3), f=4); fim('mapa_marte')
+    camera(P(-1.5, c + .95, 4.4), P(1.6, c + 1.9, -3), 27, foco=P(0, c + 1.3, .3), f=4, desloca=(-.17, 0)); fim('mapa_marte')
 def selva():
     floresta(); c = altura(P(4.0, 0, 17.6)); pai, n = traz('trex.glb', P(4.0, c - .05, 17.6), TREX, pasta=BIB + '/animais/trex'); arm = next(o for o in n if o.type == 'ARMATURE'); gira_osso(arm, 'mandibula', (0, 1, 0), BOCA); gira_osso(arm, 'cabeca', (0, 1, 0), -.12)
     y = altura(P(2.5, 0, 26.2)); traz('pers_kael.glb', P(2.5, y, 26.2), 2.75); luzes(4); area(P(-4, y + 5, 30), P(1.5, y + 2, 20), 1800, 5, '#e6f2ff'); area(P(8, y + 6, 26), P(4, y + 3.4, 20), 1500, 4, '#ffe6b8'); area(P(5.4, y + 3, 28), P(2.5, y + 1.2, 26.2), 420, 2, '#ffd08a')
