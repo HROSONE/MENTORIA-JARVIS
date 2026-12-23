@@ -166,6 +166,7 @@ export function api(G, { L, W, H, R, luzes, rodas: rd, fachos = [], pontos = [],
   const set = (lista, k) => (lista || []).forEach(m => { m.emissiveIntensity = k; });
   const o = {
     grupo: G, rodas: rd, dims: { L, W, H },
+    lampadasFarol: luzes.farol || [],
     farois(on, forca = 70) { set(luzes.farol, on ? 1.3 : 0); fachos.forEach(f => f.intensity = on ? forca : 0); },
     freio(on) { set(luzes.freio, on ? 2.6 : 0.2); },
     re(on) { set(luzes.re, on ? 2.5 : 0); },

@@ -167,3 +167,20 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 - **Fases aprofundadas:** `corrida.js` (GP Supersônico, 3 provas), `chefe_trex.js` (Rei da Selva em 3 etapas), `obra.js` (HRYZ TOWER em 4 etapas), `descobertas.js` (12 cartões com fonte).
 - **Cidade viva** (`vida_urbana.js`): dia de 16 minutos e eventos no passeio livre. `garagem.js`: neon por pontos e rastro por estrelas, nada é gasto. `musica.js`: Kevin MacLeod CC BY 4.0, volume máximo de 30%. `menu.js`: um botão só.
 - Testes: `node jogo/testes/{pistas,bombeiro_campanha,cerebro}.test.mjs`.
+
+## Carros HRYZ e versão de longe
+- **Carros do Blender:** `videos/biblioteca3d/veiculos/carros_hryz/` (`carrosGLB.js`). Entram no jogo por `frotaCanal` com os ids antigos (`sedan-sports`, `race`, `race-future`, `suv-luxury`, `suv`). `focoAlt` por carro deixa os baixinhos acima do velocímetro; `capoY`/`capoZ` posicionam a 1ª pessoa.
+- **GLB quantizado:** no r160 `InterleavedBufferAttribute` não tem `getComponent`; ler com `getX/getY/getZ/getW` ao passar para Float32.
+- **Versão de longe** (`jogo/lod_veiculos.js`): junta cada veículo distante em 1 desenho (2 à noite), feito a partir do próprio modelo por agrupamento de vértices. Quem consulta "o veículo está à vista?" deve olhar `v.obj.visible || v.longe?.visible`. Medido em seis pontos da cidade: na fila de carros, leve 268 → 164 desenhos e alto 648 → 417; onde não há carro longe, não muda nada.
+- **Arte refeita da sala:** o `sw.js` guarda webp pelo endereço completo. Trocar a imagem no mesmo caminho exige `?v=N` (`novaArte` em `jogo.js`), senão o celular mostra a antiga.
+
+## Desempenho no celular: luz pintada, KTX2, 30 quadros e batida justa
+- **Luz pintada** (`jogo/luz_pintada/`): sombra e claridade da cidade já calculadas. `assar.js` fotografa a altura da cidade vista do sol, `preparar.py` gera `chao_dia/noite.ktx2` (R = sol, A = céu aberto) e `altura_dia/noite.png`. `pintar(mat)` ensina o material a ler a luz; `pintarObjeto(obj)` faz isso no objeto inteiro. **Mudou prédio, árvore ou rua: assar de novo.** Se a textura falhar, volta a sombra calculada (`?semluz` força isso).
+- Com a luz pintada, a sombra calculada cobre só 12 m (Média) ou 18 m (Alta) em volta do jogador. Lua e Marte continuam com a sombra grande.
+- **Materiais simples** (`MAT_MEDIO` em `cidade.js`): chão, parede e vegetação usam Lambert + cor do céu na Média e na Alta. O material realista neles custava metade do quadro e quase não aparecia. Vidro, metal e rua molhada continuam realistas.
+- **KTX2** (`jogo/tex/`): cópias dos GLB com textura de celular; `jogo/texturas.js` troca o endereço sozinho pelo `mapa.json` e volta ao original se falhar. Os 15 modelos caem de ~460 MB para ~83 MB de memória. Mudou o modelo: rodar `comprimir.mjs` e subir `VERSAO`. `?semktx` desliga.
+- **Relevo cinza ligado como mapa de normais** dá pontos pretos (era o caso do Soldado HRYZ). `comprimir.mjs` converte sozinho.
+- **30 quadros firmes** é o padrão no celular; o próximo quadro tem hora marcada. A resolução automática compara com `limiteQps` (antes comparava com 60 e, a 30, a imagem caía sempre para o mínimo).
+- **Colisão de veículo**: `formaVeic(v)` mede o modelo e cria uma fila de círculos da largura do carro. Antes era um círculo do comprimento, que batia a 1 m da parede. `moverVeiculo` também anda em passos curtos (não atravessa parede fina) e desliza de raspão.
+- **Medir sem GPU:** textura comprimida é lentíssima no llvmpipe; o `getExtension` de compressão deve ser desligado no teste para a medida valer.
+- Medição (llvmpipe, 890×411, Média, ms por quadro): praça 173→142, fila 243→186, rotatória 155→137, hospital 177→134, prédios 192→141.

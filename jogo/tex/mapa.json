@@ -1,0 +1,17 @@
+{
+ "animais/trex/trex.glb": "animais_trex_trex.glb",
+ "aviao/jato-hryz.glb": "aviao_jato-hryz.glb",
+ "cenarios/lua/lua_terreno.glb": "cenarios_lua_lua_terreno.glb",
+ "cenarios/marte/marte.glb": "cenarios_marte_marte.glb",
+ "cenarios/marte/nave_inimiga.glb": "cenarios_marte_nave_inimiga.glb",
+ "cenarios/marte_superficie/marte_terreno.glb": "cenarios_marte_superficie_marte_terreno.glb",
+ "cidade/equipamentos/cinema.glb": "cidade_equipamentos_cinema.glb",
+ "cidade/equipamentos/hospital.glb": "cidade_equipamentos_hospital.glb",
+ "cidade/equipamentos/supermercado.glb": "cidade_equipamentos_supermercado.glb",
+ "cidade/esporte/estadio-futebol.glb": "cidade_esporte_estadio-futebol.glb",
+ "personagens/ciber_heroi/ciber_heroi_jogo.glb": "personagens_ciber_heroi_ciber_heroi_jogo.glb",
+ "personagens/hryz_trooper/hryz_trooper_jogo.glb": "personagens_hryz_trooper_hryz_trooper_jogo.glb",
+ "personagens/monstro_lunar/monstro_lunar.glb": "personagens_monstro_lunar_monstro_lunar.glb",
+ "veiculos/foguete/foguete_hryz.glb": "veiculos_foguete_foguete_hryz.glb",
+ "veiculos/nave_marte/nave_marte.glb": "veiculos_nave_marte_nave_marte.glb"
+}

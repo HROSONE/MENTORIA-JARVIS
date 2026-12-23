@@ -25,6 +25,9 @@ import { construirCanteiro, monteDeTerra } from './canteiro.js';
 import { ControleMaquina, POSES } from './obra.js';
 import { Musica } from './musica.js';
 import { Garagem } from './garagem.js';
+import { LodVeiculos } from './lod_veiculos.js';
+import { iniciarTexturas } from './texturas.js';
+import { LuzPintada, pintarObjeto, definirCeu } from './luz_pintada/luz_pintada.js';
 import { VidaUrbana, dourado, noiteEm } from './vida_urbana.js';
 import { MenuJogo } from './menu.js';
 import { TerrenoCavavel } from './terreno.js';
@@ -41,6 +44,7 @@ import { BalaCam } from './balacam.js';
 import { Loja } from './loja.js';
 import { PoderesKael } from './poderes.js';
 import { PilotoMoto } from './pilotar.js';
+import * as CarrosGLB from '../videos/biblioteca3d/veiculos/carros_hryz/carrosGLB.js';
 import * as MotoGLB from '../videos/biblioteca3d/veiculos/moto/motoGLB.js';
 import * as MotoProc from '../videos/biblioteca3d/veiculos/moto/moto.js';
 import { carregarCao, RACAS_CAES } from '../videos/biblioteca3d/animais/caes/cao.js';
@@ -1147,6 +1151,7 @@ export async function iniciarJogo() {
   renderer.toneMapping = qualAtual.pbr ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
   renderer.toneMappingExposure = ehNoite ? 1.15 : 1.06;
   document.body.prepend(renderer.domElement);
+  const luzPintada = new LuzPintada(renderer, iniciarTexturas(renderer));                // sombra e claridade da cidade já prontas (jogo/luz_pintada)
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, 0.4, qualAtual.camFar);
@@ -1178,11 +1183,12 @@ export async function iniciarJogo() {
 
   let envDia = null;
   let envNoite = null;
+  const CEU_DIA = { sol: [-0.55, 0.72, 0.45], zenite: [0.18, 0.46, 0.90], horizonte: [0.78, 0.90, 0.98], chao: [0.28, 0.35, 0.26] }, CEU_NOITE = { sol: [0.45, 0.55, -0.55], zenite: [0.03, 0.06, 0.14], horizonte: [0.08, 0.13, 0.24], chao: [0.04, 0.05, 0.08] };
   function obterAmbiente(noite) {
     if (noite) {
       if (!envNoite) {
         envNoite = criarAmbiente(renderer, {
-          sol: [0.45, 0.55, -0.55], zenite: [0.03, 0.06, 0.14], horizonte: [0.08, 0.13, 0.24], chao: [0.04, 0.05, 0.08],
+          ...CEU_NOITE,
           paineis: [
             { pos: [12, 8, 6], w: 12, h: 2, cor: [1.0, 0.86, 0.55], k: 2.2 },
             { pos: [-12, 8, -6], w: 12, h: 2, cor: [0.4, 0.65, 1.0], k: 1.8 },
@@ -1193,7 +1199,7 @@ export async function iniciarJogo() {
     }
     if (!envDia) {
       envDia = criarAmbiente(renderer, {
-        sol: [-0.55, 0.72, 0.45], zenite: [0.18, 0.46, 0.90], horizonte: [0.78, 0.90, 0.98], chao: [0.28, 0.35, 0.26],
+        ...CEU_DIA,
       });
     }
     return envDia;
@@ -1221,7 +1227,7 @@ export async function iniciarJogo() {
     const fNear = ehChuva ? Math.min(qualAtual.fogNear, 65) : qualAtual.fogNear;
     const fFar = ehChuva ? Math.min(qualAtual.fogFar, 220) : qualAtual.fogFar;
     scene.fog = new THREE.Fog(fundo, fNear, fFar);
-    scene.environment = qualAtual.pbr ? obterAmbiente(ehNoite) : null;
+    scene.environment = qualAtual.pbr ? obterAmbiente(ehNoite) : null; definirCeu(qualAtual.pbr ? (ehNoite ? CEU_NOITE : CEU_DIA) : null);
     renderer.toneMapping = qualAtual.id !== 'leve' ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
     renderer.toneMappingExposure = ehNoite ? 1.18 : (ehChuva ? 0.98 : (qualAtual.pbr ? 1.06 : 1.16));
 
@@ -1235,6 +1241,7 @@ export async function iniciarJogo() {
 
     cidade.alternarNoite(ehNoite);
     cidade.alternarChuva(ehChuva);
+    if (!Q.has('semluz')) luzPintada.definir(ehNoite).then(() => { snapSombra = true; });
 
     for (const v of veiculos) {
       if (v.api?.farois) v.api.farois(v.farois || ehNoite);
@@ -1294,50 +1301,23 @@ export async function iniciarJogo() {
     p71.definirModo(pbrAtivo, sombraAtiva);
   }
 
-  // 2. Frota extra dirigível (Kenney)
-  atualizarProgresso(0.88, 'Estacionando frota dirigível…');
-  const frotaExtra = [
-    { nome: 'Esportivo Hryz',  arq: 'sedan-sports', x: 196, z: 166.2, ry: Math.PI / 2,  acel: 27, velMax: 55, raio: 1.9 },
-    { nome: 'Fórmula Hryz',    arq: 'race',         x: 290, z: 238.2, ry: -Math.PI / 2, acel: 34, velMax: 68, raio: 1.85 },   // (fora do cerco da missão na rotatória)
-    { nome: 'Fórmula Pista',   arq: 'race-future',  x: 132, z: 567,   ry: Math.PI / 2,  acel: 36, velMax: 72, raio: 1.85 },
-    { nome: 'SUV de Luxo',     arq: 'suv-luxury',   x: 256, z: 313.8, ry: -Math.PI / 2, acel: 20, velMax: 44, raio: 2.0 },
-    { nome: 'Jipe da Selva',   arq: 'suv',          x: 454, z: 266.5, ry: Math.PI / 2 - 0.14, acel: 22, velMax: 46, raio: 2.0 },
-  ];
-  await Promise.all(frotaExtra.map(async f => {
-    try {
-      const g = await glbLoader.loadAsync(`${BASE_BIB}/veiculos/${f.arq}.glb`);
-      const o = g.scene;
-      o.scale.setScalar(ESCALA_VEICULO);
-      mesclarEstaticos(o);
-      converterParaLambert(o);
-      o.traverse(m => {
-        if (m.isMesh) {
-          if (!qualAtual.pbr && m.userData.matLeve) m.material = m.userData.matLeve;
-          m.castShadow = qualAtual.sombraPrincipal && projetaSombra(m);
-          m.receiveShadow = true;
-        }
-      });
-      o.position.set(f.x, 0, f.z);
-      o.rotation.y = f.ry;
-      scene.add(o);
-      veiculos.push({
-        id: f.arq, nome: f.nome, obj: o, api: null,
-        x: f.x, z: f.z, ry: f.ry,
-        vel: 0, steer: 0, dist: 0,
-        acel: f.acel, velMax: f.velMax, velRe: 13, freio: 32, raio: f.raio,
-        sirene: false, farois: false, ehPolicia: false,
-        camDist: 6.4, camAlt: 2.5, capoY: 1.55, capoZ: 0.4,
-      });
-    } catch (e) { console.warn('carro skip', f.arq, e); }
-  }));
-
   // 3. Frota própria do canal (biblioteca3d/veiculos: kit procedural em metros reais, com luzes, setas, freio, ré e rodas que giram)
   //    Os SpotLights/PointLights de cada carro são removidos no jogo (cada luz a mais encarece o shader de toda a cena);
   //    faróis, lanternas e giroflex continuam acendendo pelos materiais emissivos.
   atualizarProgresso(0.90, 'Estacionando a frota do canal…');
   let cenaMoto = null;                                                             // moto do Blender (GLB) — a do Three.js é feita em código
   try { cenaMoto = await MotoGLB.carregar(`${BASE_BIB}/veiculos/moto/moto.glb`); } catch (e) { console.warn('moto.glb não carregou', e); }
+  // cinco carros do canal feitos no Blender (videos/biblioteca3d/veiculos/carros_hryz)
+  const cenasCarro = {};
+  await Promise.all(['esportivo', 'formula', 'formula_pista', 'suv', 'jipe'].map(async n => {
+    try { cenasCarro[n] = CarrosGLB.preparar((await glbLoader.loadAsync(`${BASE_BIB}/veiculos/carros_hryz/${n}.glb`)).scene); } catch (e) { console.warn('carro não carregou', n, e); }
+  }));
   const frotaCanal = [
+    { id: 'sedan-sports', nome: 'Esportivo Hryz', criar: () => CarrosGLB.criar(cenasCarro.esportivo, 'esportivo'), x: 196, z: 166.2, ry: Math.PI / 2, acel: 27, velMax: 55, velRe: 13, raio: 2.0, camDist: 6.6, camAlt: 2.2, capoY: 1.10, capoZ: 0.95, focoAlt: 0.75 },
+    { id: 'race', nome: 'Fórmula Hryz', criar: () => CarrosGLB.criar(cenasCarro.formula, 'formula'), x: 290, z: 238.2, ry: -Math.PI / 2, acel: 34, velMax: 68, velRe: 13, raio: 2.1, camDist: 7.0, camAlt: 2.2, capoY: 1.16, capoZ: -0.42, focoAlt: 0.6 },   // (fora do cerco da missão na rotatória)
+    { id: 'race-future', nome: 'Fórmula Pista', criar: () => CarrosGLB.criar(cenasCarro.formula_pista, 'formula_pista'), x: 132, z: 567, ry: Math.PI / 2, acel: 36, velMax: 72, velRe: 13, raio: 2.0, camDist: 6.8, camAlt: 2.2, capoY: 1.16, capoZ: -0.35, focoAlt: 0.6 },
+    { id: 'suv-luxury', nome: 'SUV de Luxo', criar: () => CarrosGLB.criar(cenasCarro.suv, 'suv'), x: 256, z: 313.8, ry: -Math.PI / 2, acel: 20, velMax: 44, velRe: 13, raio: 2.2, camDist: 7.4, camAlt: 2.8, capoY: 1.56, capoZ: 0.4, focoAlt: 1.05 },
+    { id: 'suv', nome: 'Jipe da Selva', criar: () => CarrosGLB.criar(cenasCarro.jipe, 'jipe'), x: 454, z: 266.5, ry: Math.PI / 2 - 0.14, acel: 22, velMax: 46, velRe: 13, raio: 2.1, camDist: 7.4, camAlt: 3.0, capoY: 1.60, capoZ: 0.35, focoAlt: 1.1 },
     { id: 'hatch', nome: 'Hatch Hryz',        criar: () => Hatch.criar(),     x: 172, z: 166.2, ry: Math.PI / 2,  acel: 21, velMax: 44, raio: 2.0, camDist: 6.6, camAlt: 2.4, capoY: 1.30, capoZ: 0.3 },
     { id: 'taxi', nome: 'Táxi da Praça',     criar: () => Taxi.criar(),      x: 218, z: 169.8, ry: -Math.PI / 2, acel: 20, velMax: 42, raio: 2.2, camDist: 7.0, camAlt: 2.5, capoY: 1.32, capoZ: 0.4 },
     { id: 'picape', nome: 'Picape Cabine Dupla', criar: () => Picape.criar(),  x: 240, z: 169.8, ry: -Math.PI / 2, acel: 19, velMax: 42, raio: 2.6, camDist: 8.0, camAlt: 2.9, capoY: 1.75, capoZ: 0.6 },
@@ -1429,10 +1409,12 @@ export async function iniciarJogo() {
         vel: 0, steer: 0, dist: 0,
         acel: f.acel, velMax: f.velMax, velRe: f.velRe ?? 12, freio: 30, raio: f.raio,
         sirene: false, farois: false, ehPolicia: false, temSirene: !!f.sirene, maquina: !!f.maquina, moto: !!f.moto, incl: 0,
-        camDist: f.camDist, camAlt: f.camAlt, capoY: f.capoY, capoZ: f.capoZ, detalhado: true,
+        camDist: f.camDist, camAlt: f.camAlt, capoY: f.capoY, capoZ: f.capoZ, focoAlt: f.focoAlt, detalhado: true,
       });
     } catch (e) { console.warn('veículo do canal não montou', f.nome, e); }
   }
+
+  const lodVeic = new LodVeiculos(scene, veiculos);                               // de longe, cada veículo vira 1 ou 2 desenhos
 
   // canteiro de obras (terreno cercado ao norte, com o operador)
   let canteiro = null;
@@ -1574,8 +1556,8 @@ export async function iniciarJogo() {
           console.warn('Animações universais fallback:', e);
         }
       }
-      inst.obj.traverse(m => { if (m.isMesh && m.geometry?.type !== 'PlaneGeometry') { m.castShadow = qualAtual.sombraDetalhe; m.receiveShadow = false; } });
-      inst.obj.visible = false;
+      inst.obj.traverse(m => { if (m.isMesh && m.geometry?.type !== 'PlaneGeometry') { m.castShadow = qualAtual.sombras; m.receiveShadow = false; } });
+      pintarObjeto(inst.obj); inst.obj.visible = false;
       scene.add(inst.obj);
       cachePers.set(def.id, { inst, def });
     }
@@ -2346,6 +2328,47 @@ export async function iniciarJogo() {
     return { x: nx, z: nz, bateu };
   }
 
+  // ---- Forma real do veículo: uma fila de círculos da largura do carro, do para-choque da frente ao de trás.
+  // (Antes era um círculo só, do tamanho do comprimento: de lado o carro batia a 1 m da parede.)
+  const _fmM = new THREE.Matrix4(), _fmL = new THREE.Matrix4(), _fmB = new THREE.Box3(), _fmT = new THREE.Box3();
+  function formaVeic(v) {
+    if (v.contorno) return v.contorno;
+    v.obj.updateWorldMatrix(true, true); _fmM.copy(v.obj.matrixWorld).invert(); _fmT.makeEmpty();
+    v.obj.traverse(m => {
+      if (!m.isMesh || !m.geometry?.attributes?.position || /sombra|farol|feixe|luz|brilho/i.test(m.name)) return;
+      const mt = [].concat(m.material)[0]; if (mt?.transparent && mt.depthWrite === false) return;
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      _fmT.union(_fmB.copy(m.geometry.boundingBox).applyMatrix4(_fmL.multiplyMatrices(_fmM, m.matrixWorld)));
+    });
+    const vazio = _fmT.isEmpty(), larg = vazio ? 1 : Math.max(-_fmT.min.x, _fmT.max.x) * 0.95, comp = vazio ? v.raio : (_fmT.max.z - _fmT.min.z) / 2 * 0.98, meio = vazio || v.maquina ? 0 : (_fmT.max.z + _fmT.min.z) / 2;
+    const L = v.moto ? 0.38 : THREE.MathUtils.clamp(larg, 0.7, 1.75), C = Math.max(L, v.maquina ? Math.min(comp, v.raio) : THREE.MathUtils.clamp(comp, v.raio * 0.7, v.raio * 1.8));
+    const n = Math.max(1, Math.ceil((C - L) * 2 / L) + 1), pts = []; for (let i = 0; i < n; i++) pts.push(meio + (n > 1 ? -(C - L) + (C - L) * 2 * i / (n - 1) : 0));
+    return (v.contorno = { L, C, meio, pts });
+  }
+  /** anda (dx, dz) sem atravessar parede; devolve a posição, se encostou e para que lado a parede empurra (nx, nz) */
+  function moverVeiculo(v, dx, dz) {
+    if (lua.ativa || supMarte?.ativa) { const c = resolverColisoes(v.x + dx, v.z + dz, v.raio); return { ...c, nx: 0, nz: 0 }; }
+    const f = formaVeic(v), sn = Math.sin(v.ry), cs = Math.cos(v.ry), passos = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (f.L * 0.7)));
+    let x = v.x, z = v.z, ex = 0, ez = 0, bateu = false;
+    for (let p = 0; p < passos; p++) {
+      x += dx / passos; z += dz / passos; let tocou = false;
+      for (let k = 0; k < 3; k++) {
+        let mexeu = false;
+        for (const o of f.pts) { const px = x + sn * o, pz = z + cs * o, r = resolverColisoes(px, pz, f.L), ax = r.x - px, az = r.z - pz; if (Math.abs(ax) + Math.abs(az) > 1e-4) { x += ax; z += az; ex += ax; ez += az; mexeu = true; } }
+        if (!mexeu) break; tocou = true;
+      }
+      if (tocou) { bateu = true; break; }
+    }
+    const d = Math.hypot(ex, ez) || 1; return { x, z, bateu, nx: ex / d, nz: ez / d };
+  }
+  /** encosto entre dois veículos pela forma real: { nx, nz, sob } empurrando a para longe de b, ou null */
+  function encostoVeic(a, b) {
+    const A = formaVeic(a), B = formaVeic(b), R = A.L + B.L; if (Math.hypot(a.x - b.x, a.z - b.z) > A.C + B.C + 1.5) return null;
+    const as = Math.sin(a.ry), ac = Math.cos(a.ry), bs = Math.sin(b.ry), bc = Math.cos(b.ry); let m = null;
+    for (const i of A.pts) for (const j of B.pts) { const x = a.x + as * i - b.x - bs * j, z = a.z + ac * i - b.z - bc * j, d = Math.hypot(x, z); if (d < R && d > 1e-3 && (!m || R - d > m.sob)) m = { nx: x / d, nz: z / d, sob: R - d }; }
+    return m;
+  }
+
   // chão com telhados: o topo mais alto dos prédios sob (x, z) que esteja abaixo de `y` (o Kael pousa e anda nos telhados)
   function telhado(x, z, y) {
     let h = -1e9;
@@ -2405,8 +2428,9 @@ export async function iniciarJogo() {
     sincronizarBotoesPata();
     if (jogador.veiculo) {
       const v = jogador.veiculo;
-      const lx = Math.cos(v.ry) * (v.raio + 1.15);
-      const lz = -Math.sin(v.ry) * (v.raio + 1.15);
+      const saida = lua.ativa || supMarte?.ativa ? v.raio + 1.15 : formaVeic(v).L + 1.0;         // desce ao lado da porta
+      const lx = Math.cos(v.ry) * saida;
+      const lz = -Math.sin(v.ry) * saida;
       const res = resolverColisoes(v.x + lx, v.z + lz, 0.45);
       jogador.x = res.x; jogador.z = res.z; jogador.y = alturaChao(res.x, res.z) ?? CALCADA; jogador.vy = 0; jogador.noChao = true;
       jogador.ry = v.ry;
@@ -2732,8 +2756,9 @@ export async function iniciarJogo() {
     if (ativo && trexState.carregado && trexState.inst?.grupo) trexState.inst.grupo.visible = false;
     if (ativo) {
       for (const v of veiculos) v.obj.visible = false;
+      lodVeic.esconder();
     }
-    const sombPers = ativo ? false : qualAtual.sombraDetalhe;
+    const sombPers = ativo ? false : qualAtual.sombras;
     for (const entry of cachePers.values()) {
       entry.inst.obj.traverse(m => { if (m.isMesh) m.castShadow = sombPers; });
     }
@@ -2758,6 +2783,18 @@ export async function iniciarJogo() {
     }
   }
 
+  // o que entra em cena depois (missões, eventos, pedestres) também passa a ler a luz pintada
+  const jaPintados = new WeakSet(); let nCena = 0; const semPintura = new Set(['Lua', 'MarteSuperficie', 'MissaoMarte', 'HistoriaPortal']);
+  function pintarNovos() { if (scene.children.length === nCena) return; nCena = scene.children.length; for (const o of scene.children) if (!jaPintados.has(o)) { jaPintados.add(o); if (!semPintura.has(o.name)) pintarObjeto(o); } }
+  // Sombra calculada na hora. Na cidade com luz pintada ela cobre só o que se mexe, em volta do jogador (área e textura pequenas); na Lua e em Marte continua grande.
+  let modoSombra = '', raioSombra = SR;
+  function ajustarSombra() {
+    const pintada = luzPintada.tem && !lua.ativa && !supMarte?.ativa, q = qualAtual, m = `${q.id}${pintada}`; luzPintada.forca(pintada ? 1 : 0);
+    if (m === modoSombra) return; modoSombra = m; snapSombra = true; cidade.sombraFixaViva(!pintada);
+    const res = pintada ? (q.id === 'alto' ? 1024 : 512) : (q.sombraRes || 1024), c = sun.shadow.camera; raioSombra = pintada ? (q.id === 'alto' ? 18 : 12) : q.sombraRaio;
+    if (sun.shadow.mapSize.x !== res) { sun.shadow.mapSize.set(res, res); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+    c.left = c.bottom = -raioSombra; c.right = c.top = raioSombra; c.updateProjectionMatrix();
+  }
   function aplicarQualidade(id, avisar = false) {
     const q = QUALIDADES[id] || QUALIDADES.medio;
     qualAtual = q;
@@ -2770,17 +2807,7 @@ export async function iniciarJogo() {
     else camera.far = q.camFar;
     camera.updateProjectionMatrix();
 
-    sun.castShadow = q.sombras;
-    if (q.sombras && q.sombraRes && (sun.shadow.mapSize.x !== q.sombraRes || sun.shadow.mapSize.y !== q.sombraRes)) {
-      sun.shadow.mapSize.set(q.sombraRes, q.sombraRes);
-      if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
-    }
-    const sr = q.sombraRaio;
-    sun.shadow.camera.left = -sr;
-    sun.shadow.camera.right = sr;
-    sun.shadow.camera.top = sr;
-    sun.shadow.camera.bottom = -sr;
-    sun.shadow.camera.updateProjectionMatrix();
+    sun.castShadow = q.sombras; modoSombra = ''; ajustarSombra();
 
     sincronizarViaturaPolicia(q.pbr, q.sombras);
     sincronizarTrexQualidade();
@@ -2800,7 +2827,7 @@ export async function iniciarJogo() {
       }
     }
     for (const entry of cachePers.values()) {
-      entry.inst.obj.traverse(m => { if (m.isMesh) m.castShadow = q.sombraDetalhe; });
+      entry.inst.obj.traverse(m => { if (m.isMesh) m.castShadow = q.sombras; });
     }
 
     rainGeo.setDrawRange(0, Math.min(RAIN_N, q.rainN) * 2);
@@ -3715,6 +3742,7 @@ export async function iniciarJogo() {
   }
 
   const MINI = './jogo/sala/cartas', FUNDO = './jogo/sala/fundos';   // artes feitas no Blender (jogo/sala/arte/)
+  const novaArte = id => ['sedan-sports', 'race', 'race-future', 'suv-luxury', 'suv', 'rodovia'].includes(id) ? '?v=2' : '';   // arte refeita: endereço novo, para o celular não usar a guardada
   const ICONE_PERS = {
     ciber_heroi: '⚡', guerreiro_marte: '🪖', caramelo: '🐕', pastor: '🐕‍🦺', dalmata: '🐾', pug: '🐶',
     kael: '✋', policial: '👮', jovem_a: '🧑', bombeiro: '🧑‍🚒', astronauta: '👩‍🚀', operador: '👷', corredor: '🏃', silhueta: '👤',
@@ -3741,7 +3769,7 @@ export async function iniciarJogo() {
       { id: 'lua', nome: 'Lua', desc: 'Base lunar, pouca gravidade e a nave que leva até Marte.', icone: '🌙', img: `${MINI}/mapa-lua.webp`, fundo: `${FUNDO}/lua.webp`, cor: '#a9c4ff', tags: ['Baixa gravidade', 'Base lunar'], pers: 'astronauta', local: 'lua', fase: 'astronauta' },
       { id: 'marte', nome: 'Marte', desc: 'Desça pela atmosfera, pouse entre as montanhas e terraforme o planeta.', icone: '🪐', img: `${MINI}/mapa-marte.webp`, fundo: `${FUNDO}/marte.webp`, cor: '#ff8a5c', tags: ['Voo e pouso', 'Terraformação'], pers: 'astronauta', local: 'marte', fase: 'astronauta' },
       { id: 'selva', nome: 'Selva do T. rex', desc: 'Enfrente o Rei da Selva numa luta em 3 etapas.', icone: '🦖', img: `${MINI}/mapa-selva.webp`, fundo: `${FUNDO}/selva.webp`, cor: '#8ee05a', pos: '8%', tags: ['Chefe em 3 etapas', 'Ponto fraco'], pers: 'kael', local: 'selva', fase: 'kael' },
-      { id: 'rodovia', nome: 'Rodovia', desc: 'Corrida a pé, mais rápida que os carros, com três rivais.', icone: '⚡', img: `${MINI}/mapa-rodovia.webp`, fundo: `${FUNDO}/rodovia.webp`, cor: '#4fc3ff', tags: ['Supervelocidade', '3 rivais'], pers: 'ciber_heroi', local: 'rodovia', fase: 'ciber_heroi' },
+      { id: 'rodovia', nome: 'Rodovia', desc: 'Corrida a pé, mais rápida que os carros, com três rivais.', icone: '⚡', img: `${MINI}/mapa-rodovia.webp${novaArte('rodovia')}`, fundo: `${FUNDO}/rodovia.webp${novaArte('rodovia')}`, cor: '#4fc3ff', tags: ['Supervelocidade', '3 rivais'], pers: 'ciber_heroi', local: 'rodovia', fase: 'ciber_heroi' },
       { id: 'canteiro', nome: 'Obra', desc: 'Escavadeira, rolo e guindaste para erguer a torre.', icone: '🏗️', img: `${MINI}/mapa-canteiro.webp`, fundo: `${FUNDO}/canteiro.webp`, cor: '#facc15', tags: ['Escavadeira', 'Guindaste'], pers: 'operador', local: 'canteiro', fase: 'operador' },
     ],
     pers: PERSONAGENS_DEF.filter(d => !d.ocultoNaSala).map(d => {
@@ -3754,10 +3782,10 @@ export async function iniciarJogo() {
       };
     }),
     veic: [{ id: 'nenhum', nome: 'A pé', desc: 'Começar andando', icone: '🚶' },
-      ...veiculos.map(v => ({ id: v.id, nome: v.nome, desc: v.temSirene ? 'Com sirene (L)' : '', icone: '🚗', img: `${MINI}/veic-${v.id}.webp`, fundo: `${FUNDO}/veic-${v.id}.webp`, apenasMarte: !!v.apenasMarte }))],
+      ...veiculos.map(v => ({ id: v.id, nome: v.nome, desc: v.temSirene ? 'Com sirene (L)' : '', icone: '🚗', img: `${MINI}/veic-${v.id}.webp${novaArte(v.id)}`, fundo: `${FUNDO}/veic-${v.id}.webp${novaArte(v.id)}`, apenasMarte: !!v.apenasMarte }))],
     local: [
       { id: 'marte', nome: '🔴 Marte · Exosfera & Terraformação', desc: 'Chegue voando pelas nuvens e montanhas, pouse e terraforme Marte!', icone: '🪐', img: `${MINI}/local-marte.webp`, fundo: `${FUNDO}/marte.webp` },
-      ...PONTOS_TELEPORTE.map(p => ({ id: p.id, desc: DESC_LOCAL[p.id], nome: p.nome.replace(/^\S+\s(?=Selva)/, ''), icone: '📍', img: `${MINI}/local-${p.id}.webp`, fundo: `${FUNDO}/${p.id === 'selva' ? 'selva' : 'local-' + p.id}.webp` })),
+      ...PONTOS_TELEPORTE.map(p => ({ id: p.id, desc: DESC_LOCAL[p.id], nome: p.nome.replace(/^\S+\s(?=Selva)/, ''), icone: '📍', img: `${MINI}/local-${p.id}.webp${novaArte(p.id)}`, fundo: `${FUNDO}/${p.id === 'selva' ? 'selva' : 'local-' + p.id}.webp` })),
       { id: 'lua', nome: '🌙 Lua · Expedição Lunar', desc: 'Base Lunar e Nave rumo a Marte', icone: '🌙', img: `${MINI}/local-lua.webp`, fundo: `${FUNDO}/lua.webp` },
     ],
   }, { pers: 'policial', veic: 'p71', local: 'delegacia' }, {
@@ -3890,7 +3918,8 @@ export async function iniciarJogo() {
   const vida2 = new VidaUrbana({ scene, som, toast: mostrarToast, tile: TILE, ruas: cidade.mapaInfo.RUA, pontos: n => { score += n; elScore.textContent = `${score} pts`; salvarProgresso(); garagem.conferir(); } });
   const musica = new Musica(guarda);
   const garagem = new Garagem({ scene, armazem: guarda, pontos: () => score, estrelas: () => campanha.total(), toast: mostrarToast }); garagem.conferir();
-  economia = guarda?.getItem('hryz_economia') === '1'; if (economia) limiteQps = 30;
+  // celular e tablet começam em 30 quadros firmes (menos calor e bateria); no menu dá para voltar aos 60
+  { const v = guarda?.getItem('hryz_economia'); economia = v === '1' || (v == null && matchMedia('(pointer: coarse)').matches); if (economia) limiteQps = 30; }
   let tHora = 0, tGar = 0;
   /** hora do dia: a cada 2 s mistura a luz dourada por cima do clima de dia; ao cruzar o anoitecer troca o clima inteiro */
   function aplicarHora() {
@@ -3967,6 +3996,7 @@ export async function iniciarJogo() {
     if (cidade.npcs?.[0]?.p?.obj) renderer.compile(cidade.npcs[0].p.obj, camera, scene);
   } catch (_) {}
   atualizarProgresso(1, 'Cidade pronta!');
+  lodVeic.iniciar();
   setTimeout(() => {
     try { loja.carregar().catch(() => {}); } catch (_) {}
     try { missao.carregar().catch(() => {}); } catch (_) {}
@@ -4041,6 +4071,7 @@ export async function iniciarJogo() {
 
     // Atualiza luzes da viatura P71 (mesmo quando você está a pé!)
     for (const v of veiculos) {
+      v.api?.ocupado?.(v === jogador.veiculo);
       if (!v.api?.luzes) continue;
       const mLuz = v.sirene || (v.maquina && v === jogador.veiculo) ? 'ligado' : 'off';
       if (v._ultModoLuz !== mLuz || v.obj.visible) {
@@ -4210,19 +4241,23 @@ export async function iniciarJogo() {
 
       const dx = Math.sin(v.ry) * v.vel * dt;
       const dz = Math.cos(v.ry) * v.vel * dt;
-      const col = resolverColisoes(v.x + dx, v.z + dz, v.raio);
+      const col = moverVeiculo(v, dx, dz);
       v.x = col.x; v.z = col.z;
       if (col.bateu) {
-        const imp = Math.abs(v.vel);
-        if (imp > 6) { v.dano?.((imp - 6) * 2.4, v.obj.position.clone().add(new THREE.Vector3(Math.sin(v.ry) * v.raio, 1, Math.cos(v.ry) * v.raio))); if (imp > 10) vida.dano((imp - 10) * 1.6, 'batida'); som.tocarBeep?.(90, 0.12, 0.25); }
-        v.vel *= -0.25;
+        const sen = Math.sign(v.vel) || 1, fx = Math.sin(v.ry) * sen, fz = Math.cos(v.ry) * sen, temLado = col.nx || col.nz, frente = temLado ? Math.max(0, -(fx * col.nx + fz * col.nz)) : 1, imp = Math.abs(v.vel) * frente;
+        if (imp > 6) { v.dano?.((imp - 6) * 2.4, v.obj.position.clone().add(new THREE.Vector3(-col.nx * v.raio, 1, -col.nz * v.raio))); if (imp > 10) vida.dano((imp - 10) * 1.6, 'batida'); som.tocarBeep?.(90, 0.12, 0.25); }
+        if (frente > 0.6) v.vel *= -0.25;                                          // de frente: para e volta um pouco
+        else {                                                                     // de raspão: desliza na parede e o carro se alinha com ela
+          v.vel *= Math.exp(-dt * (0.6 + 5 * frente));
+          const lado = fx * -col.nz + fz * col.nx >= 0 ? 1 : -1, tx = -col.nz * lado * sen, tz = col.nx * lado * sen, dif = Math.atan2(Math.sin(Math.atan2(tx, tz) - v.ry), Math.cos(Math.atan2(tx, tz) - v.ry));
+          v.ry += dif * Math.min(1, dt * 5);
+        }
       }
       // carro × carro: empurra o outro (mais leve anda mais), os dois amassam pela velocidade do impacto
       for (const o of veiculos) {
         if (o === v || !o.obj.visible || o.voando) continue;
-        const ddx = v.x - o.x, ddz = v.z - o.z, d = Math.hypot(ddx, ddz), min = (v.raio + o.raio) * 0.72;
-        if (d >= min || d < 1e-3) continue;
-        const nx = ddx / d, nz = ddz / d, sob = min - d, mv = v.raio * v.raio * (v.maquina ? 3 : 1), mo = o.raio * o.raio * (o.maquina ? 3 : 1);
+        const enc = encostoVeic(v, o); if (!enc) continue;
+        const { nx, nz, sob } = enc, mv = v.raio * v.raio * (v.maquina ? 3 : 1), mo = o.raio * o.raio * (o.maquina ? 3 : 1);
         v.x += nx * sob * mo / (mv + mo); v.z += nz * sob * mo / (mv + mo);
         o.x -= nx * sob * mv / (mv + mo); o.z -= nz * sob * mv / (mv + mo); o.obj.position.x = o.x; o.obj.position.z = o.z;
         const imp = Math.abs(v.vel * (Math.sin(v.ry) * -nx + Math.cos(v.ry) * -nz));
@@ -4311,7 +4346,7 @@ export async function iniciarJogo() {
           if (!piloto.aplicar(inst, v.obj, v.api.pontos)) inst.obj.visible = false;
         } else inst.obj.visible = false;
       }
-      focoX = v.x; focoY = (alturaChao(v.x, v.z) ?? 0) + (v.moto ? 1.15 : 1.3); focoZ = v.z; focoYaw = v.ry;
+      focoX = v.x; focoY = (alturaChao(v.x, v.z) ?? 0) + (v.focoAlt ?? (v.moto ? 1.15 : 1.3)); focoZ = v.z; focoYaw = v.ry;
       velAbs = Math.abs(v.vel);
 
       const kmh = Math.round(velAbs * 3.6);
@@ -4420,8 +4455,9 @@ export async function iniciarJogo() {
         }
         if (!jogador.plataforma && !lua.ativa && !supMarte.ativa) for (const o of veiculos) {   // não atravessa os carros (só na Terra)
           if (o.voando || o.apenasMarte || jogador.y > 2.5) continue;
-          const ddx = jogador.x - o.x, ddz = jogador.z - o.z, d = Math.hypot(ddx, ddz), min = o.raio * 0.78 + 0.35;
-          if (d < min && d > 1e-3) { jogador.x = o.x + ddx / d * min; jogador.z = o.z + ddz / d * min; }
+          if (Math.hypot(jogador.x - o.x, jogador.z - o.z) > 9) continue;
+          const f = formaVeic(o), sn = Math.sin(o.ry), cs = Math.cos(o.ry), min = f.L + 0.3;
+          for (const q of f.pts) { const ox = o.x + sn * q, oz = o.z + cs * q, ddx = jogador.x - ox, ddz = jogador.z - oz, d = Math.hypot(ddx, ddz); if (d < min && d > 1e-3) { jogador.x = ox + ddx / d * min; jogador.z = oz + ddz / d * min; } }
         }
         velAbs = velBase * fatorGolpe * (movendo ? Math.min(1, mag) : 1) * fAc;
       }
@@ -4758,7 +4794,7 @@ export async function iniciarJogo() {
       for (let i = 0; i < veiculos.length; i++) {
         const v = veiculos[i];
         if (v.apenasMarte) { v.obj.visible = false; continue; }
-        if (v === jogador.veiculo) { v.obj.visible = true; continue; }
+        if (v === jogador.veiculo) { v.obj.visible = true; if (v.longe) v.longe.visible = false; continue; }
         const rVeh = v.moto ? 1.45 : Math.max(2.3, (v.raio || 2.2) * 1.3);
         const dVehMax = v.moto
           ? (qualAtual.id === 'leve' ? 24 : (qualAtual.id === 'medio' ? 30 : 58))
@@ -4769,6 +4805,7 @@ export async function iniciarJogo() {
         v.obj.visible = visibilidade.esferaVisivel(
           v.x, 1.35, v.z, rVeh, dVehMax * dVehMax, camX, camZ, minPxVeh
         );
+        lodVeic.escolher(v, false, camX, camZ, qualAtual.id, ehNoite, camera.fov / 60);
       }
       if (trexState.carregado && trexState.inst?.grupo) {
         const dxT = trexState.x - focoX, dzT = trexState.z - focoZ;
@@ -4783,6 +4820,7 @@ export async function iniciarJogo() {
       frustumAtivo = _frustumLua;
       for (let i = 0; i < veiculos.length; i++) {
         const v = veiculos[i];
+        if (v.longe) v.longe.visible = false;
         if (!!v.apenasMarte !== !!supMarte.ativa) { v.obj.visible = false; continue; }
         v.obj.visible = v === jogador.veiculo || v.apenasMarte;
       }
@@ -4811,6 +4849,7 @@ export async function iniciarJogo() {
       });
     }
 
+    ajustarSombra(); pintarNovos();
     // ---- Sombra dinâmica segue o jogador (somente quando sombras estão ligadas)
     if (qualAtual.sombras && !emInterior) {
       // Lua e Marte: sol mais baixo no horizonte gerando sombras dramáticas nas rochas e montanhas!
@@ -4819,7 +4858,7 @@ export async function iniciarJogo() {
         : (lua.ativa ? vSol.set(-130, 70, 110) : vSol.set(ehNoite ? 55 : -75, ehNoite ? 110 : 130, ehNoite ? -65 : 60));
       // a câmera da sombra anda em passos de 1 texel no plano da luz: sem isso a sombra "nada" e cintila a cada passo do jogador
       const dirL = vDirL.copy(off).normalize(), dirR = vDirR.crossVectors(vCima, dirL).normalize(), dirU = vDirU.crossVectors(dirL, dirR);
-      const texel = 2 * qualAtual.sombraRaio / sun.shadow.mapSize.x, fy = (lua.ativa || supMarte.ativa) ? focoY : 0;
+      const texel = 2 * raioSombra / sun.shadow.mapSize.x, fy = (lua.ativa || supMarte.ativa) ? focoY : 0;
       vFoco.set(focoX, fy, focoZ);
       const a = Math.round(vFoco.dot(dirR) / texel) * texel, b = Math.round(vFoco.dot(dirU) / texel) * texel, c = vFoco.dot(dirL);
       sun.target.position.copy(dirR).multiplyScalar(a).addScaledVector(dirU, b).addScaledVector(dirL, c);
@@ -4870,12 +4909,14 @@ export async function iniciarJogo() {
   let quadroSombra = 0, janelaT = 0, janelaN = 0, boasSeguidas = 0;
   // Aparelho que não segura: depois de ~6 s abaixo de 38 qps JÁ no piso de resolução, o jogo desce uma qualidade sozinho (e no Leve passa a 30 qps fixos:
   // 30 estáveis são mais suaves e esquentam menos que 35 oscilando). Mexer na qualidade à mão dá 15 s de folga e volta aos 60 qps.
-  let janelasRuins = 0, semAutoAte = 0;
+  let janelasRuins = 0, semAutoAte = 0, proximoQuadro = 0;
   const PISO_PR = { leve: 0.6, medio: 0.75, alto: 0.85 };
   function loop(agora = performance.now()) {
     requestAnimationFrame(loop);
     if (pausado) return;
-    if (agora - ultimoQuadro < 1000 / limiteQps - 4) return;                        // no máximo 60 qps (30 no modo econômico); em tela de 120 Hz pula 1 de 2, em 60 Hz nunca pula
+    // Ritmo firme: o próximo quadro tem hora marcada, então o intervalo não oscila (em tela de 60 Hz desenha 1 a cada 2; em 120 Hz, 1 a cada 4)
+    const falta = 1000 / limiteQps; if (agora < proximoQuadro - 4) return;
+    proximoQuadro = agora - proximoQuadro > falta ? agora + falta : proximoQuadro + falta;
     const dtq = ultimoQuadro ? agora - ultimoQuadro : 16.7; ultimoQuadro = agora;
     passo();
     janelaT += dtq; janelaN++;
@@ -4883,23 +4924,23 @@ export async function iniciarJogo() {
       const qps = janelaN * 1000 / janelaT; janelaT = 0; janelaN = 0;
       const teto = Math.min(devicePixelRatio, qualAtual.pixelRatio), piso = Math.min(teto, PISO_PR[qualAtual.id] ?? 0.65);
       let novo = prAtual;
-      boasSeguidas = qps > 58 ? boasSeguidas + 1 : 0;
-      if (qps < 46 && prAtual > piso) { novo = Math.max(piso, prAtual - 0.12); boasSeguidas = -3; }    // depois de descer, espera ~12 s para tentar subir
+      boasSeguidas = qps > limiteQps * 0.965 ? boasSeguidas + 1 : 0;                   // sempre em relação ao limite: a 30 qps, 30 é ótimo e a imagem fica nítida
+      if (qps < limiteQps * 0.78 && prAtual > piso) { novo = Math.max(piso, prAtual - 0.12); boasSeguidas = -3; }    // depois de descer, espera ~12 s para tentar subir
       else if (boasSeguidas >= 3 && prAtual < teto) { novo = Math.min(teto, prAtual + 0.06); boasSeguidas = 0; }
       if (Math.abs(novo - prAtual) > 0.01) { prAtual = novo; renderer.setPixelRatio(prAtual); }
-      const sofrendo = qps < 38 && limiteQps === 60 && prAtual <= piso + 0.01 && modo === 'jogo' && !abertura.ativa && !lua.cineAtiva && !balacam.ativa && missao.estado !== 'intro';
+      const sofrendo = qps < limiteQps * 0.64 && prAtual <= piso + 0.01 && modo === 'jogo' && !abertura.ativa && !lua.cineAtiva && !balacam.ativa && missao.estado !== 'intro';
       janelasRuins = sofrendo ? janelasRuins + 1 : 0;
       if (janelasRuins >= 3 && agora > semAutoAte) {
         janelasRuins = 0; semAutoAte = agora + 8000;
         const i = ORDEM_QUAL.indexOf(qualAtual.id);
         if (i > 0) { aplicarQualidade(ORDEM_QUAL[i - 1], false); mostrarToast(`📱 Aparelho no limite: qualidade ${qualAtual.rotulo} (menos calor)`); }
-        else { limiteQps = 30; mostrarToast('🔋 Modo econômico: 30 quadros por segundo (menos calor)'); }
+        else if (limiteQps > 30) { limiteQps = 30; mostrarToast('🔋 Modo econômico: 30 quadros por segundo (menos calor)'); }
       }
     }
   }
   window.__jogo = {
     pausar: v => { pausado = v; },
-    persInst: () => persAtual?.inst, animar: (n, o) => tocarAcao(n, 0, { forcar: true, ...o }), listaVeiculos: () => veiculos,
+    persInst: () => persAtual?.inst, animar: (n, o) => tocarAcao(n, 0, { forcar: true, ...o }), listaVeiculos: () => veiculos, formaVeic: id => formaVeic(veiculos.find(v => v.id === id)), lodVeic: () => lodVeic,
     vidaUrbana: () => vida2, pista: () => autodromo, abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
     pers: async id => { const i = PERSONAGENS_DEF.findIndex(d => d.id === id); if (i >= 0) await carregarPersonagem(i); return persAtual.def.id; },
     poderes: () => ({ ativo: poderes.ativo, segurando: !!poderes.segurando, voando: poderes.voando.length, rombos: poderes.rombos.length, detritos: poderes.detritos.length, y: +jogador.y.toFixed(2), noChao: jogador.noChao, vida: vida.hp,
