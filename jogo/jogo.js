@@ -1234,7 +1234,7 @@ export async function iniciarJogo() {
 
     hemi.color.setHex(ehNoite ? 0x7d8fc4 : (ehChuva ? 0x9fb2c4 : 0xdcecff));
     hemi.groundColor.setHex(ehNoite ? 0x3a3a48 : (ehChuva ? 0x6b7680 : 0x7c705a));
-    hemi.intensity = ehNoite ? 2.1 : (ehChuva ? 1.12 : (qualAtual.pbr ? 0.98 : 1.95));
+    hemi.intensity = ehNoite ? 2.1 : (ehChuva ? 1.12 : (qualAtual.pbr ? 0.98 : 2.5));
     sun.color.setHex(ehNoite ? 0x9db4ea : 0xffe8c6);
     sun.intensity = ehNoite ? 1.15 : (ehChuva ? 1.25 : (qualAtual.pbr ? 3.25 : 2.5));
     fillSun.color.setHex(ehNoite ? 0x3b5998 : (ehChuva ? 0x8ea3b8 : 0x93c5fd));
@@ -3760,7 +3760,7 @@ export async function iniciarJogo() {
   }
 
   const MINI = './jogo/sala/cartas', FUNDO = './jogo/sala/fundos';   // artes feitas no Blender (jogo/sala/arte/)
-  const novaArte = id => ['sedan-sports', 'race', 'race-future', 'suv-luxury', 'suv', 'rodovia'].includes(id) ? '?v=2' : '';   // arte refeita: endereço novo, para o celular não usar a guardada
+  const novaArte = id => ['cidade', 'praca', 'vista', 'delegacia', 'escola', 'hospital', 'rotatoria', 'rodovia', 'condominio', 'parque'].includes(id) ? '?v=3' : ['sedan-sports', 'race', 'race-future', 'suv-luxury', 'suv'].includes(id) ? '?v=2' : '';   // arte refeita: endereço novo, para o celular não usar a guardada
   const ICONE_PERS = {
     ciber_heroi: '⚡', guerreiro_marte: '🪖', caramelo: '🐕', pastor: '🐕‍🦺', dalmata: '🐾', pug: '🐶',
     kael: '✋', policial: '👮', jovem_a: '🧑', bombeiro: '🧑‍🚒', astronauta: '👩‍🚀', operador: '👷', corredor: '🏃', silhueta: '👤',
@@ -3775,6 +3775,7 @@ export async function iniciarJogo() {
     rodovia: 'Reta comprida, boa para correr de carro.',
     aeroporto: 'Pista de pouso, aviões e muito espaço aberto.',
     estadio: 'O gramado e as arquibancadas do estádio.',
+    vista: 'Torre em que se entra: o síndico leva você até o 52.',
     condominio: 'As casas do Jardim Hryz, atrás da portaria.',
     parque: 'Gramado, árvores e um campinho para explorar a pé.',
     canteiro: 'Máquinas, terra e a HRYZ TOWER em construção.',

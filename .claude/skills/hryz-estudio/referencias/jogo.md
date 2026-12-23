@@ -184,3 +184,13 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 - **Colisão de veículo**: `formaVeic(v)` mede o modelo e cria uma fila de círculos da largura do carro. Antes era um círculo do comprimento, que batia a 1 m da parede. `moverVeiculo` também anda em passos curtos (não atravessa parede fina) e desliza de raspão.
 - **Medir sem GPU:** textura comprimida é lentíssima no llvmpipe; o `getExtension` de compressão deve ser desligado no teste para a medida valer.
 - Medição (llvmpipe, 890×411, Média, ms por quadro): praça 173→142, fila 243→186, rotatória 155→137, hospital 177→134, prédios 192→141.
+
+## Cidade nova (23/12): quarteirões, casas em que se entra e condomínio com síndico
+- **Peças:** `jogo/quarteiroes.js` (prédios e quarteirões), `jogo/moradias.js` (casas com porta que abre sozinha, móveis e quintal), `jogo/condominio.js` (Vista HRYZ: portaria, elevador, 5º andar, apto 52, síndico), `jogo/cidade_nova/` (fotos das fachadas). `jogo/testes/predios.html` mostra os prédios sem abrir o jogo.
+- **Fachada = foto feita no Blender.** `videos/biblioteca3d/cidade_nova/fachadas.py` modela 8 estilos × 8 peças (janela, sacada, loja, entrada…) e fotografa um atlas de 4096 px, mais um de luzes acesas para a noite. Cada prédio usa um material só; a cor de cada um vem do vértice.
+- **Colisor exato:** quem cria a parede cria a caixa de colisão. Casa e portaria são ocas: só as paredes seguram, e o vão da porta fica livre. Nunca usar a caixa do modelo inteiro.
+- **Miudezas (`new Lote(true)`):** grades, vasos, bancos e flores vão sozinhos para o grupo `finoGroup`, que só aparece de perto, em **todas** as qualidades. Não usar o grupo de decoração para coisa com colisor, porque o Leve o esconde e sobra um banco invisível.
+- **Câmera:** `folgaCamera` (jogo.js) aproxima a câmera quando há parede atrás; telhadinho de varanda só existe para ela (`moradias.varandas`). Dentro de cômodo, `comodoEm` limita ao cômodo.
+- **Mudou prédio, árvore ou rua? Reassar a luz:** `assar.js` (altura_dia, altura_noite, ceu, em paralelo, ~40 s) → `preparar.py` dia e noite em paralelo (~35 s) → subir `?v=` em `luz_pintada.js`. Também refazer as artes da sala (`extrair.js cidade` → `criar_artes.py mapa_cidade locais` com `fachadas.png` na pasta dos GLB → `converter.py`) e o `?v=` em `novaArte`.
+- **Pontos fixos** (missão, incêndios, cães, cones, descobertas): depois de mexer nos quarteirões, conferir se algum caiu dentro de um colisor.
+- **Medido:** 176 de 176 casas com entrada e saída andando; viatura, esportivo e moto param a no máximo 8 cm da parede; peso por quadro parecido com o da cidade antiga (casas mais leves, praça um pouco mais pesada no Médio).

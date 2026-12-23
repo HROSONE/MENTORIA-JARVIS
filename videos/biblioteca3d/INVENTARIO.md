@@ -19,6 +19,10 @@ Regra do canal: **antes de modelar qualquer coisa, procure aqui.** Se já existe
 - **equipamentos** (5): cinema, delegacia, estacionamento, hospital, supermercado
 - **esporte** (2): campo-futebol, estadio-futebol
 
+## Cidade nova do jogo (prédios, casas mobiliadas, condomínio)
+- **Fachadas fotografadas** (`biblioteca3d/cidade_nova/fachadas.py`, Blender): atlas 8 estilos × 8 peças de 3,2 m (art déco, vidro, tijolo, branco e madeira, colonial azul, concreto, terracota, pedra) + versão com as luzes acesas. Prontas em `jogo/cidade_nova/`.
+- **Geradores em Three.js** reutilizáveis em vídeo: `jogo/quarteiroes.js` (`edificio`, `quarteirao`), `jogo/moradias.js` (`casa` com sala, cozinha, quarto e banheiro), `jogo/condominio.js` (portaria, corredor, apartamento, piscina, quadra). Visor: `jogo/testes/predios.html`.
+
 ## Detalhe automático da cidade (`biblioteca3d/cidade/detalhe.js`, `extras.js`, `detalhe.html`): **já vem ligado em `Kit.carregar()`**
 - Asfalto com brita, trincas, remendos, trilhas de pneu, óleo e areia na sarjeta; faixas gastas; calçada em lajes com juntas, mato e manchas; meio-fio; grama com tufos, manchas e flores; terra; paredes de reboco, tijolo e concreto com faixas de chuva, umidade, mofo e tinta descascando; telhas; vidro com **interior por janela** (cortina, persiana, sala escura) e reflexo do céu; piscina com ondas; metal e madeira.
 - Geometria acrescentada sozinha: peitoril e pingadeira nas janelas, ar-condicionado, calhas, **bueiros e bocas de lobo** nas ruas.

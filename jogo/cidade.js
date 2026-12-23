@@ -406,7 +406,7 @@ export async function construirCidade({
     selvaChao: new THREE.MeshLambertMaterial({ vertexColors: true, map: texSelva, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     selvaVeg:  new THREE.MeshLambertMaterial({ vertexColors: true, map: texSelva }),
     agua:      new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 120, specular: 0x8ae6e0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-    fachada:   new THREE.MeshLambertMaterial({ vertexColors: true, map: texFachada, emissive: 0x000000, emissiveMap: texFachadaLuz }),
+    fachada:   new THREE.MeshLambertMaterial({ name: 'fachada', vertexColors: true, map: texFachada, emissive: 0x000000, emissiveMap: texFachadaLuz }),
   };
   const MAT_MEDIO = {}; let chaoMatMedio = null;                                     // Média e Alta (preenchido no fim da construção)
   const copiaSimples = (m, macro, ao) => { const c = new THREE.MeshLambertMaterial(); for (const k of ['map', 'vertexColors', 'transparent', 'opacity', 'alphaTest', 'side', 'emissiveMap', 'polygonOffset', 'polygonOffsetFactor', 'polygonOffsetUnits']) c[k] = m[k]; c.color.copy(m.color); c.emissive.copy(m.emissive); if (macro) variacaoNoChao(c, macro, ao); return c; };
@@ -420,7 +420,7 @@ export async function construirCidade({
     selvaChao: new THREE.MeshStandardMaterial({ vertexColors: true, map: texSelva, bumpMap: bumpGrama, bumpScale: 0.05, roughness: 0.90, metalness: 0.0, envMapIntensity: 0.8, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     selvaVeg:  new THREE.MeshStandardMaterial({ vertexColors: true, map: texSelva, roughness: 0.82, metalness: 0.0, envMapIntensity: 0.85 }),
     agua:      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.32, envMapIntensity: 1.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
-    fachada:   new THREE.MeshStandardMaterial({ vertexColors: true, map: texFachada, emissive: 0x000000, emissiveMap: texFachadaLuz, roughness: 0.8, metalness: 0, envMapIntensity: 0.8 }),
+    fachada:   new THREE.MeshStandardMaterial({ name: 'fachada', vertexColors: true, map: texFachada, emissive: 0x000000, emissiveMap: texFachadaLuz, roughness: 0.8, metalness: 0, envMapIntensity: 0.8 }),
   };
 
   for (const m of [MAT_LAMBERT.fosco, MAT_LAMBERT.asfalto, MAT_LAMBERT.fachada, MAT_PBR.fosco, MAT_PBR.asfalto, MAT_PBR.fachada]) variacaoNoChao(m, 1, true);
@@ -780,7 +780,7 @@ export async function construirCidade({
   /** faixa de mosaico, floreiras, bancos e mesinhas de café na calçada em volta da quadra; pula(x,z) = onde não pôr nada */
   function mobiliaCalcada(x0, z0, lado = 60, pula = null) {
     const V = new Lote(true), cols = [], y = CALCADA, c = h => corLin(h), x1 = x0 + lado, z1 = z0 + lado, flores = [0xe0394b, 0xf5c945, 0xf2a5bd, 0xffffff, 0xb06fd0, 0xf08a3c];
-    for (const [k, w, h] of [[0.42, 0.1, 0xf0e6d2], [0.32, 0.42, 0xa8553a], [-0.1, 0.1, 0xf0e6d2]]) { const a = k, b = k - w; V.caixa(x0 + 3, x1 - 3, y, y + 0.012, z0 - a, z0 - b, c(h)); V.caixa(x0 + 3, x1 - 3, y, y + 0.012, z1 + b, z1 + a, c(h)); V.caixa(x0 - a, x0 - b, y, y + 0.012, z0 + 3, z1 - 3, c(h)); V.caixa(x1 + b, x1 + a, y, y + 0.012, z0 + 3, z1 - 3, c(h)); }
+    for (const [k, w, h] of [[0.42, 0.1, 0xf0e6d2], [0.32, 0.42, 0xa8553a], [-0.1, 0.1, 0xf0e6d2]]) { const a = k, b = k - w, n = (lado - 6) / 6; for (let i = 0; i < n; i++) { const t0 = 3 + i * 6, t1 = t0 + 6, m = t0 + 3, f = (px, pz, X0, X1, Z0, Z1) => { if (!pula?.(px, pz)) V.caixa(X0, X1, y, y + 0.012, Z0, Z1, c(h)); }; f(x0 + m, z0, x0 + t0, x0 + t1, z0 - a, z0 - b); f(x0 + m, z1, x0 + t0, x0 + t1, z1 + b, z1 + a); f(x0, z0 + m, x0 - a, x0 - b, z0 + t0, z0 + t1); f(x1, z0 + m, x1 + b, x1 + a, z0 + t0, z0 + t1); } }
     for (let l = 0; l < 4; l++) for (let t = 7; t < lado - 6; t += 4.6 + R() * 2.2) {
       const deitada = l < 2, px = deitada ? x0 + t : l === 2 ? x0 - 0.1 : x1 + 0.1, pz = deitada ? (l === 0 ? z0 - 0.1 : z1 + 0.1) : z0 + t, tipo = R(); if (pula?.(px, pz)) continue;
       const cx = (u0, u1, h0, h1, v0, v1, h) => deitada ? V.caixa(px + u0, px + u1, y + h0, y + h1, pz + v0, pz + v1, c(h)) : V.caixa(px + v0, px + v1, y + h0, y + h1, pz + u0, pz + u1, c(h)), em = (u, v) => deitada ? [px + u, pz + v] : [px + v, pz + u], solido = (u, v, h) => cols.push(deitada ? { minX: px - u, maxX: px + u, minZ: pz - v, maxZ: pz + v, maxY: y + h } : { minX: px - v, maxX: px + v, minZ: pz - u, maxZ: pz + u, maxY: y + h });

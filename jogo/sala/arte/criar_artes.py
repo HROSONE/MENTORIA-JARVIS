@@ -169,12 +169,20 @@ LIVRES = [(5, 13, 7), (3.6, 19, 6), (0, 25, 4), (.4, 30, 3.4)]
 def cidade(alt=22, az=0, forca=.12, sol_f=4.2, cor='#ffe0b0', refaz=False):
     b = os.path.join(GLB, 'cidade.blend'); limpa()
     if not os.path.exists(b):
-        traz('cidade.glb'); bpy.ops.wm.save_as_mainfile(filepath=b, compress=False)
+        traz('cidade.glb'); foto_fachadas(); bpy.ops.wm.save_as_mainfile(filepath=b, compress=False)
     else: bpy.ops.wm.open_mainfile(filepath=b)
     c = bpy.context.scene.cycles; c.samples = 24 if RAP else 26; c.adaptive_threshold = .06 if RAP else .05
     for m in list(bpy.context.scene.world.node_tree.nodes):
         if m.type not in ('BACKGROUND', 'OUTPUT_WORLD'): bpy.context.scene.world.node_tree.nodes.remove(m)
     ceu_cidade(); luzes(2.5)
+def foto_fachadas():
+    """prédios da cidade nova: a foto das fachadas (<pasta>/fachadas.png, feita por videos/biblioteca3d/cidade_nova/fachadas.py) vezes a cor de cada prédio"""
+    im = bpy.data.images.load(os.path.join(GLB, 'fachadas.png')); im.pack()
+    for m in bpy.data.materials:
+        if not m.name.startswith('fachada') or not m.use_nodes: continue
+        n = m.node_tree; b = next(x for x in n.nodes if x.type == 'BSDF_PRINCIPLED'); t = n.nodes.new('ShaderNodeTexImage'); t.image = im; c = n.nodes.new('ShaderNodeVertexColor'); x = n.nodes.new('ShaderNodeMixRGB'); x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1
+        o = next(o for o in bpy.data.objects if o.type == 'MESH' and any(k.material == m for k in o.material_slots)); c.layer_name = o.data.color_attributes[0].name if o.data.color_attributes else ''; print('FACHADA', m.name, c.layer_name, [u.name for u in o.data.uv_layers])
+        n.links.new(t.outputs[0], x.inputs[1]); n.links.new(c.outputs[0], x.inputs[2]); n.links.new(x.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .6
 def ceu_cidade(hora='tarde'):
     for m in bpy.data.materials:   # cores mais cheias nos gramados e na pintura dos prédios
         b = next((x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED'), None) if m.use_nodes else None
@@ -197,7 +205,7 @@ def explora():
         camera(P(*p), P(*a), l, (960, 540)); fim('ex_' + nome)
 EX = os.environ.get('EX', '').split(',') if os.environ.get('EX') else None
 LOCAIS = {   # câmera, alvo, lente
-    'praca': ((228, 2.2, 171), (206, 5.5, 140), 26), 'delegacia': ((158, 2.4, 170), (141, 6, 150), 24), 'escola': ((172.6, 2.3, 163), (165.2, 4.7, 184), 22), 'hospital': ((154, 2.4, 93.5), (140, 8.6, 122), 22), 'rotatoria': ((270, 11, 246), (249, 2, 219), 26),
+    'praca': ((239, 15, 177), (213, 1.5, 133), 24), 'vista': ((69.5, 1.9, 245), (72.8, 8, 212), 22), 'delegacia': ((158, 2.4, 170), (141, 6, 150), 24), 'escola': ((172.6, 2.3, 163), (165.2, 4.7, 184), 22), 'hospital': ((154, 2.4, 93.5), (140, 8.6, 122), 22), 'rotatoria': ((262, 9, 262), (249, 5, 215), 22),
     'rodovia': ((20, 1.6, 262), (15, 4, 190), 26), 'aeroporto': ((92, 3, 590), (130, 6, 545), 24), 'estadio': ((392, 62, 140), (424, -6, 50), 22), 'condominio': ((245, 2.4, 312.6), (280, 4.6, 302), 24), 'parque': ((330, 3.2, 170), (344, 3, 140), 24), 'canteiro': ((192, 3, 13), (186, 11, -14), 22), 'foguete': ((566, 2.5, 548), (590, 17, 520), 22),
     'canteiro_b': ((140, 6, 16), (190, 14, -20), 24), 'canteiro_c': ((214, 5, 24), (180, 16, -22), 24), 'canteiro_d': ((186, 40, 60), (184, 5, -10), 24), 'foguete_b': ((500, 30, 590), (572, 10, 510), 24), 'foguete_c': ((620, 8, 560), (572, 20, 512), 24),
     'cidade_a': ((206, 44, 214), (240, 16, 130), 26), 'cidade_b': ((236, 1.9, 196), (258, 16, 150), 22), 'cidade_d': ((196, 2.0, 170), (262, 17, 150), 24), 'estadio_b': ((396, 7, 84), (420, 4, 52), 22),
@@ -259,7 +267,7 @@ def placa_escola():
 def locais():
     cidade(); sol(26, 40, 4.8, '#ffd9a2'); obra(); placa_escola(); area(P(160, 9, 88), P(144, 5, 108), 5200, 7, '#ffe6c4'); area(P(178, 8, 160), P(168, 4, 175), 2600, 5, '#ffe6c4'); y = 0; bib = BIB + '/veiculos/foguete'; traz('plataforma_foguete.glb', P(590, 0, 520), 0, pasta=bib) if False else None; traz('foguete_hryz.glb', P(590, altura(P(590, 0, 520)) + 1.7, 520), .4, 1.6, pasta=bib)
     for a, x, z, g in (('p71', 150, 166.3, 1.57), ('ambulancia', 150.5, 103, 2.6), ('taxi', 214, 166.3, 1.57), ('onibus', 190, 169.8, -1.57), ('hatch', 257, 232, .4), ('race', 16, 246, 0), ('suv', 12.5, 230, 0), ('escavadeira', 196, 4, .7), ('basculante', 184, 6, .9)): verniz_em(traz(f'veic_{a}.glb', P(x, altura(P(x, 0, z)), z), g))
-    for nome in ('praca', 'delegacia', 'escola', 'hospital', 'rotatoria', 'rodovia', 'aeroporto', 'estadio', 'condominio', 'parque', 'canteiro', 'foguete'):
+    for nome in ('praca', 'vista', 'delegacia', 'escola', 'hospital', 'rotatoria', 'rodovia', 'aeroporto', 'estadio', 'condominio', 'parque', 'canteiro', 'foguete'):
         if EX and nome not in EX: continue
         a, b, l = LOCAIS[nome]; camera(P(*a), P(*b), l * .95, (1280, 720), desloca=(0, -.045)); fim('local-' + nome)
 def retrato(nome, arq, x, z, chao, olha=0, giro=.3, dist=2.75, alvo=1.24, cam=1.35, lente=50, luz=('#fff0dc', '#9fd0ff'), f=1.8, extra=None):
