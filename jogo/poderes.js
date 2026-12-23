@@ -81,7 +81,7 @@ export class PoderesKael {
     const j = this.jogo.jogador();
     let melhor = null, dMelhor = 1e9;
     for (const v of this.jogo.veiculos()) {
-      if (v.voando || !v.obj.visible) continue;
+      if (v.voando || !(v.obj.visible || v.longe?.visible)) continue;
       const d = Math.hypot(v.x - j.x, v.z - j.z) - (v.raio || 2) * 0.75;
       if (d < 2.4 && d < dMelhor) { melhor = v; dMelhor = d; }
     }
@@ -107,7 +107,7 @@ export class PoderesKael {
       if (ang > 0.21) return;
       const n = ang + d / 400; if (n < nota) { nota = n; melhor = p.clone(); }
     };
-    for (const v of this.jogo.veiculos()) if (v.obj.visible && !v.voando && !v.queimado && v !== j.veiculo) avaliar(V(v.x, 1.0, v.z));
+    for (const v of this.jogo.veiculos()) if ((v.obj.visible || v.longe?.visible) && !v.voando && !v.queimado && v !== j.veiculo) avaliar(V(v.x, 1.0, v.z));
     for (const n of this.jogo.cidade.npcs || []) if (!n.morto && n.p.obj.visible) avaliar(n.p.obj.position.clone().add(V(0, 1.25, 0)));
     for (const g of this.jogo.alvosExtra?.() || []) avaliar(g.getWorldPosition(V()).add(V(0, 2.2, 0)));
     this.alvo = melhor || o.clone().addScaledVector(base, 120);                  // ponto mirado (o braço aponta para ele, o feixe sai da palma até ele)
@@ -116,7 +116,7 @@ export class PoderesKael {
 
   _alvos() {
     const lista = [this.jogo.cidade.mundo];
-    for (const v of this.jogo.veiculos()) if (v.obj.visible && !v.voando) lista.push(v.obj);
+    for (const v of this.jogo.veiculos()) if ((v.obj.visible || v.longe?.visible) && !v.voando) lista.push(v.obj);
     return lista.concat(this.jogo.alvosExtra?.() || []);
   }
 
@@ -236,7 +236,7 @@ export class PoderesKael {
       for (const n of npcs) if (!n.morto && n.p.obj.visible && Math.hypot(n.p.obj.position.x - v.x, n.p.obj.position.z - v.z) < (v.raio || 2) * 0.7 + 0.5 && o.position.y < 2.4) this.jogo.cidade.atingirNpc(n, 2);
       // outros carros
       for (const q of this.jogo.veiculos()) {
-        if (q === v || q.voando || !q.obj.visible) continue;
+        if (q === v || q.voando || !(q.obj.visible || q.longe?.visible)) continue;
         if (Math.hypot(q.x - v.x, q.z - v.z) < ((v.raio || 2) + (q.raio || 2)) * 0.6 && o.position.y < 2.6) { q.dano?.(200, q.obj.position.clone().add(V(0, 1, 0))); explode = true; fim = true; }
       }
       // prédios e muros

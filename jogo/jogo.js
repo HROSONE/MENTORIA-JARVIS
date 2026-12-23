@@ -25,6 +25,7 @@ import { construirCanteiro, monteDeTerra } from './canteiro.js';
 import { ControleMaquina, POSES } from './obra.js';
 import { Musica } from './musica.js';
 import { Garagem } from './garagem.js';
+import { LodVeiculos } from './lod_veiculos.js';
 import { VidaUrbana, dourado, noiteEm } from './vida_urbana.js';
 import { MenuJogo } from './menu.js';
 import { TerrenoCavavel } from './terreno.js';
@@ -41,6 +42,7 @@ import { BalaCam } from './balacam.js';
 import { Loja } from './loja.js';
 import { PoderesKael } from './poderes.js';
 import { PilotoMoto } from './pilotar.js';
+import * as CarrosGLB from '../videos/biblioteca3d/veiculos/carros_hryz/carrosGLB.js';
 import * as MotoGLB from '../videos/biblioteca3d/veiculos/moto/motoGLB.js';
 import * as MotoProc from '../videos/biblioteca3d/veiculos/moto/moto.js';
 import { carregarCao, RACAS_CAES } from '../videos/biblioteca3d/animais/caes/cao.js';
@@ -1294,50 +1296,23 @@ export async function iniciarJogo() {
     p71.definirModo(pbrAtivo, sombraAtiva);
   }
 
-  // 2. Frota extra dirigível (Kenney)
-  atualizarProgresso(0.88, 'Estacionando frota dirigível…');
-  const frotaExtra = [
-    { nome: 'Esportivo Hryz',  arq: 'sedan-sports', x: 196, z: 166.2, ry: Math.PI / 2,  acel: 27, velMax: 55, raio: 1.9 },
-    { nome: 'Fórmula Hryz',    arq: 'race',         x: 290, z: 238.2, ry: -Math.PI / 2, acel: 34, velMax: 68, raio: 1.85 },   // (fora do cerco da missão na rotatória)
-    { nome: 'Fórmula Pista',   arq: 'race-future',  x: 132, z: 567,   ry: Math.PI / 2,  acel: 36, velMax: 72, raio: 1.85 },
-    { nome: 'SUV de Luxo',     arq: 'suv-luxury',   x: 256, z: 313.8, ry: -Math.PI / 2, acel: 20, velMax: 44, raio: 2.0 },
-    { nome: 'Jipe da Selva',   arq: 'suv',          x: 454, z: 266.5, ry: Math.PI / 2 - 0.14, acel: 22, velMax: 46, raio: 2.0 },
-  ];
-  await Promise.all(frotaExtra.map(async f => {
-    try {
-      const g = await glbLoader.loadAsync(`${BASE_BIB}/veiculos/${f.arq}.glb`);
-      const o = g.scene;
-      o.scale.setScalar(ESCALA_VEICULO);
-      mesclarEstaticos(o);
-      converterParaLambert(o);
-      o.traverse(m => {
-        if (m.isMesh) {
-          if (!qualAtual.pbr && m.userData.matLeve) m.material = m.userData.matLeve;
-          m.castShadow = qualAtual.sombraPrincipal && projetaSombra(m);
-          m.receiveShadow = true;
-        }
-      });
-      o.position.set(f.x, 0, f.z);
-      o.rotation.y = f.ry;
-      scene.add(o);
-      veiculos.push({
-        id: f.arq, nome: f.nome, obj: o, api: null,
-        x: f.x, z: f.z, ry: f.ry,
-        vel: 0, steer: 0, dist: 0,
-        acel: f.acel, velMax: f.velMax, velRe: 13, freio: 32, raio: f.raio,
-        sirene: false, farois: false, ehPolicia: false,
-        camDist: 6.4, camAlt: 2.5, capoY: 1.55, capoZ: 0.4,
-      });
-    } catch (e) { console.warn('carro skip', f.arq, e); }
-  }));
-
   // 3. Frota própria do canal (biblioteca3d/veiculos: kit procedural em metros reais, com luzes, setas, freio, ré e rodas que giram)
   //    Os SpotLights/PointLights de cada carro são removidos no jogo (cada luz a mais encarece o shader de toda a cena);
   //    faróis, lanternas e giroflex continuam acendendo pelos materiais emissivos.
   atualizarProgresso(0.90, 'Estacionando a frota do canal…');
   let cenaMoto = null;                                                             // moto do Blender (GLB) — a do Three.js é feita em código
   try { cenaMoto = await MotoGLB.carregar(`${BASE_BIB}/veiculos/moto/moto.glb`); } catch (e) { console.warn('moto.glb não carregou', e); }
+  // cinco carros do canal feitos no Blender (videos/biblioteca3d/veiculos/carros_hryz)
+  const cenasCarro = {};
+  await Promise.all(['esportivo', 'formula', 'formula_pista', 'suv', 'jipe'].map(async n => {
+    try { cenasCarro[n] = CarrosGLB.preparar((await glbLoader.loadAsync(`${BASE_BIB}/veiculos/carros_hryz/${n}.glb`)).scene); } catch (e) { console.warn('carro não carregou', n, e); }
+  }));
   const frotaCanal = [
+    { id: 'sedan-sports', nome: 'Esportivo Hryz', criar: () => CarrosGLB.criar(cenasCarro.esportivo, 'esportivo'), x: 196, z: 166.2, ry: Math.PI / 2, acel: 27, velMax: 55, velRe: 13, raio: 2.0, camDist: 6.6, camAlt: 2.2, capoY: 1.10, capoZ: 0.95, focoAlt: 0.75 },
+    { id: 'race', nome: 'Fórmula Hryz', criar: () => CarrosGLB.criar(cenasCarro.formula, 'formula'), x: 290, z: 238.2, ry: -Math.PI / 2, acel: 34, velMax: 68, velRe: 13, raio: 2.1, camDist: 7.0, camAlt: 2.2, capoY: 1.16, capoZ: -0.42, focoAlt: 0.6 },   // (fora do cerco da missão na rotatória)
+    { id: 'race-future', nome: 'Fórmula Pista', criar: () => CarrosGLB.criar(cenasCarro.formula_pista, 'formula_pista'), x: 132, z: 567, ry: Math.PI / 2, acel: 36, velMax: 72, velRe: 13, raio: 2.0, camDist: 6.8, camAlt: 2.2, capoY: 1.16, capoZ: -0.35, focoAlt: 0.6 },
+    { id: 'suv-luxury', nome: 'SUV de Luxo', criar: () => CarrosGLB.criar(cenasCarro.suv, 'suv'), x: 256, z: 313.8, ry: -Math.PI / 2, acel: 20, velMax: 44, velRe: 13, raio: 2.2, camDist: 7.4, camAlt: 2.8, capoY: 1.56, capoZ: 0.4, focoAlt: 1.05 },
+    { id: 'suv', nome: 'Jipe da Selva', criar: () => CarrosGLB.criar(cenasCarro.jipe, 'jipe'), x: 454, z: 266.5, ry: Math.PI / 2 - 0.14, acel: 22, velMax: 46, velRe: 13, raio: 2.1, camDist: 7.4, camAlt: 3.0, capoY: 1.60, capoZ: 0.35, focoAlt: 1.1 },
     { id: 'hatch', nome: 'Hatch Hryz',        criar: () => Hatch.criar(),     x: 172, z: 166.2, ry: Math.PI / 2,  acel: 21, velMax: 44, raio: 2.0, camDist: 6.6, camAlt: 2.4, capoY: 1.30, capoZ: 0.3 },
     { id: 'taxi', nome: 'Táxi da Praça',     criar: () => Taxi.criar(),      x: 218, z: 169.8, ry: -Math.PI / 2, acel: 20, velMax: 42, raio: 2.2, camDist: 7.0, camAlt: 2.5, capoY: 1.32, capoZ: 0.4 },
     { id: 'picape', nome: 'Picape Cabine Dupla', criar: () => Picape.criar(),  x: 240, z: 169.8, ry: -Math.PI / 2, acel: 19, velMax: 42, raio: 2.6, camDist: 8.0, camAlt: 2.9, capoY: 1.75, capoZ: 0.6 },
@@ -1429,10 +1404,12 @@ export async function iniciarJogo() {
         vel: 0, steer: 0, dist: 0,
         acel: f.acel, velMax: f.velMax, velRe: f.velRe ?? 12, freio: 30, raio: f.raio,
         sirene: false, farois: false, ehPolicia: false, temSirene: !!f.sirene, maquina: !!f.maquina, moto: !!f.moto, incl: 0,
-        camDist: f.camDist, camAlt: f.camAlt, capoY: f.capoY, capoZ: f.capoZ, detalhado: true,
+        camDist: f.camDist, camAlt: f.camAlt, capoY: f.capoY, capoZ: f.capoZ, focoAlt: f.focoAlt, detalhado: true,
       });
     } catch (e) { console.warn('veículo do canal não montou', f.nome, e); }
   }
+
+  const lodVeic = new LodVeiculos(scene, veiculos);                               // de longe, cada veículo vira 1 ou 2 desenhos
 
   // canteiro de obras (terreno cercado ao norte, com o operador)
   let canteiro = null;
@@ -2732,6 +2709,7 @@ export async function iniciarJogo() {
     if (ativo && trexState.carregado && trexState.inst?.grupo) trexState.inst.grupo.visible = false;
     if (ativo) {
       for (const v of veiculos) v.obj.visible = false;
+      lodVeic.esconder();
     }
     const sombPers = ativo ? false : qualAtual.sombraDetalhe;
     for (const entry of cachePers.values()) {
@@ -3715,6 +3693,7 @@ export async function iniciarJogo() {
   }
 
   const MINI = './jogo/sala/cartas', FUNDO = './jogo/sala/fundos';   // artes feitas no Blender (jogo/sala/arte/)
+  const novaArte = id => ['sedan-sports', 'race', 'race-future', 'suv-luxury', 'suv', 'rodovia'].includes(id) ? '?v=2' : '';   // arte refeita: endereço novo, para o celular não usar a guardada
   const ICONE_PERS = {
     ciber_heroi: '⚡', guerreiro_marte: '🪖', caramelo: '🐕', pastor: '🐕‍🦺', dalmata: '🐾', pug: '🐶',
     kael: '✋', policial: '👮', jovem_a: '🧑', bombeiro: '🧑‍🚒', astronauta: '👩‍🚀', operador: '👷', corredor: '🏃', silhueta: '👤',
@@ -3741,7 +3720,7 @@ export async function iniciarJogo() {
       { id: 'lua', nome: 'Lua', desc: 'Base lunar, pouca gravidade e a nave que leva até Marte.', icone: '🌙', img: `${MINI}/mapa-lua.webp`, fundo: `${FUNDO}/lua.webp`, cor: '#a9c4ff', tags: ['Baixa gravidade', 'Base lunar'], pers: 'astronauta', local: 'lua', fase: 'astronauta' },
       { id: 'marte', nome: 'Marte', desc: 'Desça pela atmosfera, pouse entre as montanhas e terraforme o planeta.', icone: '🪐', img: `${MINI}/mapa-marte.webp`, fundo: `${FUNDO}/marte.webp`, cor: '#ff8a5c', tags: ['Voo e pouso', 'Terraformação'], pers: 'astronauta', local: 'marte', fase: 'astronauta' },
       { id: 'selva', nome: 'Selva do T. rex', desc: 'Enfrente o Rei da Selva numa luta em 3 etapas.', icone: '🦖', img: `${MINI}/mapa-selva.webp`, fundo: `${FUNDO}/selva.webp`, cor: '#8ee05a', pos: '8%', tags: ['Chefe em 3 etapas', 'Ponto fraco'], pers: 'kael', local: 'selva', fase: 'kael' },
-      { id: 'rodovia', nome: 'Rodovia', desc: 'Corrida a pé, mais rápida que os carros, com três rivais.', icone: '⚡', img: `${MINI}/mapa-rodovia.webp`, fundo: `${FUNDO}/rodovia.webp`, cor: '#4fc3ff', tags: ['Supervelocidade', '3 rivais'], pers: 'ciber_heroi', local: 'rodovia', fase: 'ciber_heroi' },
+      { id: 'rodovia', nome: 'Rodovia', desc: 'Corrida a pé, mais rápida que os carros, com três rivais.', icone: '⚡', img: `${MINI}/mapa-rodovia.webp${novaArte('rodovia')}`, fundo: `${FUNDO}/rodovia.webp${novaArte('rodovia')}`, cor: '#4fc3ff', tags: ['Supervelocidade', '3 rivais'], pers: 'ciber_heroi', local: 'rodovia', fase: 'ciber_heroi' },
       { id: 'canteiro', nome: 'Obra', desc: 'Escavadeira, rolo e guindaste para erguer a torre.', icone: '🏗️', img: `${MINI}/mapa-canteiro.webp`, fundo: `${FUNDO}/canteiro.webp`, cor: '#facc15', tags: ['Escavadeira', 'Guindaste'], pers: 'operador', local: 'canteiro', fase: 'operador' },
     ],
     pers: PERSONAGENS_DEF.filter(d => !d.ocultoNaSala).map(d => {
@@ -3754,10 +3733,10 @@ export async function iniciarJogo() {
       };
     }),
     veic: [{ id: 'nenhum', nome: 'A pé', desc: 'Começar andando', icone: '🚶' },
-      ...veiculos.map(v => ({ id: v.id, nome: v.nome, desc: v.temSirene ? 'Com sirene (L)' : '', icone: '🚗', img: `${MINI}/veic-${v.id}.webp`, fundo: `${FUNDO}/veic-${v.id}.webp`, apenasMarte: !!v.apenasMarte }))],
+      ...veiculos.map(v => ({ id: v.id, nome: v.nome, desc: v.temSirene ? 'Com sirene (L)' : '', icone: '🚗', img: `${MINI}/veic-${v.id}.webp${novaArte(v.id)}`, fundo: `${FUNDO}/veic-${v.id}.webp${novaArte(v.id)}`, apenasMarte: !!v.apenasMarte }))],
     local: [
       { id: 'marte', nome: '🔴 Marte · Exosfera & Terraformação', desc: 'Chegue voando pelas nuvens e montanhas, pouse e terraforme Marte!', icone: '🪐', img: `${MINI}/local-marte.webp`, fundo: `${FUNDO}/marte.webp` },
-      ...PONTOS_TELEPORTE.map(p => ({ id: p.id, desc: DESC_LOCAL[p.id], nome: p.nome.replace(/^\S+\s(?=Selva)/, ''), icone: '📍', img: `${MINI}/local-${p.id}.webp`, fundo: `${FUNDO}/${p.id === 'selva' ? 'selva' : 'local-' + p.id}.webp` })),
+      ...PONTOS_TELEPORTE.map(p => ({ id: p.id, desc: DESC_LOCAL[p.id], nome: p.nome.replace(/^\S+\s(?=Selva)/, ''), icone: '📍', img: `${MINI}/local-${p.id}.webp${novaArte(p.id)}`, fundo: `${FUNDO}/${p.id === 'selva' ? 'selva' : 'local-' + p.id}.webp` })),
       { id: 'lua', nome: '🌙 Lua · Expedição Lunar', desc: 'Base Lunar e Nave rumo a Marte', icone: '🌙', img: `${MINI}/local-lua.webp`, fundo: `${FUNDO}/lua.webp` },
     ],
   }, { pers: 'policial', veic: 'p71', local: 'delegacia' }, {
@@ -3967,6 +3946,7 @@ export async function iniciarJogo() {
     if (cidade.npcs?.[0]?.p?.obj) renderer.compile(cidade.npcs[0].p.obj, camera, scene);
   } catch (_) {}
   atualizarProgresso(1, 'Cidade pronta!');
+  lodVeic.iniciar();
   setTimeout(() => {
     try { loja.carregar().catch(() => {}); } catch (_) {}
     try { missao.carregar().catch(() => {}); } catch (_) {}
@@ -4041,6 +4021,7 @@ export async function iniciarJogo() {
 
     // Atualiza luzes da viatura P71 (mesmo quando você está a pé!)
     for (const v of veiculos) {
+      v.api?.ocupado?.(v === jogador.veiculo);
       if (!v.api?.luzes) continue;
       const mLuz = v.sirene || (v.maquina && v === jogador.veiculo) ? 'ligado' : 'off';
       if (v._ultModoLuz !== mLuz || v.obj.visible) {
@@ -4311,7 +4292,7 @@ export async function iniciarJogo() {
           if (!piloto.aplicar(inst, v.obj, v.api.pontos)) inst.obj.visible = false;
         } else inst.obj.visible = false;
       }
-      focoX = v.x; focoY = (alturaChao(v.x, v.z) ?? 0) + (v.moto ? 1.15 : 1.3); focoZ = v.z; focoYaw = v.ry;
+      focoX = v.x; focoY = (alturaChao(v.x, v.z) ?? 0) + (v.focoAlt ?? (v.moto ? 1.15 : 1.3)); focoZ = v.z; focoYaw = v.ry;
       velAbs = Math.abs(v.vel);
 
       const kmh = Math.round(velAbs * 3.6);
@@ -4758,7 +4739,7 @@ export async function iniciarJogo() {
       for (let i = 0; i < veiculos.length; i++) {
         const v = veiculos[i];
         if (v.apenasMarte) { v.obj.visible = false; continue; }
-        if (v === jogador.veiculo) { v.obj.visible = true; continue; }
+        if (v === jogador.veiculo) { v.obj.visible = true; if (v.longe) v.longe.visible = false; continue; }
         const rVeh = v.moto ? 1.45 : Math.max(2.3, (v.raio || 2.2) * 1.3);
         const dVehMax = v.moto
           ? (qualAtual.id === 'leve' ? 24 : (qualAtual.id === 'medio' ? 30 : 58))
@@ -4769,6 +4750,7 @@ export async function iniciarJogo() {
         v.obj.visible = visibilidade.esferaVisivel(
           v.x, 1.35, v.z, rVeh, dVehMax * dVehMax, camX, camZ, minPxVeh
         );
+        lodVeic.escolher(v, false, camX, camZ, qualAtual.id, ehNoite, camera.fov / 60);
       }
       if (trexState.carregado && trexState.inst?.grupo) {
         const dxT = trexState.x - focoX, dzT = trexState.z - focoZ;
@@ -4783,6 +4765,7 @@ export async function iniciarJogo() {
       frustumAtivo = _frustumLua;
       for (let i = 0; i < veiculos.length; i++) {
         const v = veiculos[i];
+        if (v.longe) v.longe.visible = false;
         if (!!v.apenasMarte !== !!supMarte.ativa) { v.obj.visible = false; continue; }
         v.obj.visible = v === jogador.veiculo || v.apenasMarte;
       }
@@ -4899,7 +4882,7 @@ export async function iniciarJogo() {
   }
   window.__jogo = {
     pausar: v => { pausado = v; },
-    persInst: () => persAtual?.inst, animar: (n, o) => tocarAcao(n, 0, { forcar: true, ...o }), listaVeiculos: () => veiculos,
+    persInst: () => persAtual?.inst, animar: (n, o) => tocarAcao(n, 0, { forcar: true, ...o }), listaVeiculos: () => veiculos, lodVeic: () => lodVeic,
     vidaUrbana: () => vida2, pista: () => autodromo, abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
     pers: async id => { const i = PERSONAGENS_DEF.findIndex(d => d.id === id); if (i >= 0) await carregarPersonagem(i); return persAtual.def.id; },
     poderes: () => ({ ativo: poderes.ativo, segurando: !!poderes.segurando, voando: poderes.voando.length, rombos: poderes.rombos.length, detritos: poderes.detritos.length, y: +jogador.y.toFixed(2), noChao: jogador.noChao, vida: vida.hp,

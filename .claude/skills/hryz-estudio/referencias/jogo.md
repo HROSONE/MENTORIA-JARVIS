@@ -167,3 +167,9 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 - **Fases aprofundadas:** `corrida.js` (GP Supersônico, 3 provas), `chefe_trex.js` (Rei da Selva em 3 etapas), `obra.js` (HRYZ TOWER em 4 etapas), `descobertas.js` (12 cartões com fonte).
 - **Cidade viva** (`vida_urbana.js`): dia de 16 minutos e eventos no passeio livre. `garagem.js`: neon por pontos e rastro por estrelas, nada é gasto. `musica.js`: Kevin MacLeod CC BY 4.0, volume máximo de 30%. `menu.js`: um botão só.
 - Testes: `node jogo/testes/{pistas,bombeiro_campanha,cerebro}.test.mjs`.
+
+## Carros HRYZ e versão de longe
+- **Carros do Blender:** `videos/biblioteca3d/veiculos/carros_hryz/` (`carrosGLB.js`). Entram no jogo por `frotaCanal` com os ids antigos (`sedan-sports`, `race`, `race-future`, `suv-luxury`, `suv`). `focoAlt` por carro deixa os baixinhos acima do velocímetro; `capoY`/`capoZ` posicionam a 1ª pessoa.
+- **GLB quantizado:** no r160 `InterleavedBufferAttribute` não tem `getComponent`; ler com `getX/getY/getZ/getW` ao passar para Float32.
+- **Versão de longe** (`jogo/lod_veiculos.js`): junta cada veículo distante em 1 desenho (2 à noite), feito a partir do próprio modelo por agrupamento de vértices. Quem consulta "o veículo está à vista?" deve olhar `v.obj.visible || v.longe?.visible`. Medido em seis pontos da cidade: na fila de carros, leve 268 → 164 desenhos e alto 648 → 417; onde não há carro longe, não muda nada.
+- **Arte refeita da sala:** o `sw.js` guarda webp pelo endereço completo. Trocar a imagem no mesmo caminho exige `?v=N` (`novaArte` em `jogo.js`), senão o celular mostra a antiga.
