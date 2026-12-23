@@ -22,6 +22,7 @@ import * as Carregadeira from '../videos/biblioteca3d/veiculos/carregadeira/carr
 import * as Rolo from '../videos/biblioteca3d/veiculos/rolo/rolo.js';
 import * as Basculante from '../videos/biblioteca3d/veiculos/basculante/basculante.js';
 import { construirCanteiro, monteDeTerra } from './canteiro.js';
+import { ControleMaquina, POSES } from './obra.js';
 import { TerrenoCavavel } from './terreno.js';
 import { Efeitos, VidaJogador, danoVeiculo } from './dano.js';
 import { mesclarEstaticos } from './otimizar.js';
@@ -1696,6 +1697,7 @@ export async function iniciarJogo() {
       persAtual.inst.obj.rotation.x = 0; travado = false; vida.reviver();
       if (loja.dentro) { loja.dentro = false; loja.grupo.visible = false; }
       interiores?.sairForcado(); npcsIA?.aoMudarLocal('cidade');
+      if (fases.chefe?.lutando) { irPara(fases.chefe.renascer(), null); mostrarToast('De volta à clareira! O Rei da Selva recomeça esta etapa.'); return; }
       irPara({ x: 150, z: 100.6, ry: Math.PI }, null);
       mostrarToast('Você acordou no Hospital Hryz. Cuidado lá fora!');
     }), 2600);
@@ -1707,6 +1709,7 @@ export async function iniciarJogo() {
     let o = obj; while (o && o.parent) { const v = veiculos.find(x => x.obj === o); if (v) { v.dano?.(DANO_TIRO[id] || 5, ponto); return; } if (trexState.inst && o === trexState.inst.grupo) { danoTrex(DANO_TIRO[id] || 5); return; } o = o.parent; }
   }
   function danoTrex(n) {
+    if (fases.chefe?.ativa) { fases.chefe.dano(n); return; }
     const tr = trexState; if (tr.estado === 'morto') return;
     tr.hp -= n;
     if (tr.hp <= 0) { tr.estado = 'morto'; tr.tMorto = 0; som.tocarRugidoTrex(0.6); mostrarToast('🦖 O T. rex caiu! Ele volta daqui a pouco…'); return; }
@@ -1877,6 +1880,28 @@ export async function iniciarJogo() {
       salvarProgresso();
     },
   });
+  /** corredor de energia da corrida (rivais e fantasma): silhueta pintada de uma cor só, com brilho próprio */
+  let promCorredorEnergia = null;
+  async function criarCorredorEnergia(cor, opacidade = 1) {
+    promCorredorEnergia = promCorredorEnergia || Corredor.carregar(`${BASE_BIB}/personagens/corredor/corredor.glb`);
+    const inst = (await promCorredorEnergia).clonar();
+    const mat = new THREE.MeshLambertMaterial({ color: cor, emissive: cor, emissiveIntensity: 0.45, transparent: opacidade < 1, opacity: opacidade, depthWrite: opacidade >= 1 });
+    inst.obj.traverse(m => { if (m.isMesh) { m.material = mat; m.castShadow = false; m.frustumCulled = false; } });
+    return inst;
+  }
+  fases.configurarFases({
+    criarCorredor: criarCorredorEnergia, tremer: k => { tremor = Math.max(tremor, k); },
+    armazem: (() => { try { return localStorage; } catch (_) { return null; } })(),
+    aPe: () => sairSemAnimar(), irPara: pos => { sairSemAnimar(); irPara(pos, null); },
+    trex: () => trexState, garantirTrex: () => garantirTrex(false), selva: SELVA_INFO,
+    ferir: (n, motivo) => { const v = jogador.veiculo; if (v) { v.dano?.(n * 1.4, new THREE.Vector3(v.x, 1.2, v.z)); vida.dano(n * 0.4, motivo); } else vida.dano(n, motivo); },
+    empurrar: (dx, dz, vy) => { if (jogador.veiculo) { jogador.veiculo.vel *= 0.4; return; } const r = resolverColisoes(jogador.x + dx, jogador.z + dz, 0.45); jogador.x = r.x; jogador.z = r.z; jogador.vy = vy; jogador.noChao = false; jogador.yPico = jogador.y; },
+    efeito: (tipo, p, v, vidaE, tam) => efeitos.emitir(tipo, p, v, vidaE, tam, 1.4),
+    veiculo: id => veiculos.find(v => v.id === id), colisores: cidade.colisores, reindexar: () => cidade.reindexarColisores(),
+    marcarEstrela: i => { if (campanha.marcar('explorador', i)) mostrarToast(`⭐ Estrela ${i + 1} da campanha!`); },
+  });
+  fases.prepararObra();
+  const ctrlMaquina = new ControleMaquina({ som });
   fases.configurarBombeiro({ base: BASE_BIB, npcsIA: () => npcsIA, colisores: cidade.colisores, reindexar: () => cidade.reindexarColisores() });
 
   supMarte = new SuperficieMarte({
@@ -2361,6 +2386,7 @@ export async function iniciarJogo() {
   let camPitchFP = 0;                                  // 1ª pessoa: ângulo do olhar (+ = para cima)
   let camRoll = 0;                                     // inclinação da câmera (curva do carro, passada)
   let bobFase = 0, bobAmp = 0;                         // balanço da cabeça a pé (1ª pessoa)
+  let flashDobra = 0;                                          // clarão ao atravessar o portal da corrida
   const camOff = new THREE.Vector3(); let camOffOk = false;   // 3ª pessoa dirigindo: posição da câmera relativa ao veículo
   let fpOculto = null;                                 // { obj, osso }: o que foi escondido para o olho não ficar dentro da cabeça
   let camYaw = -0.35;
@@ -2442,6 +2468,7 @@ export async function iniciarJogo() {
     $('touch-carro-esq')?.classList.toggle('oculto', !dir);
     $('touch-carro-dir')?.classList.toggle('oculto', !dir);
     $('touch-ferr')?.classList.toggle('oculto', !(dir && jogador.veiculo.api?.ferr));
+    atualizarBotaoFerr();
     if (dir) {
       elVeiculoNome.textContent = jogador.veiculo.nome;
       $('btn-sirene').classList.toggle('oculto', !jogador.veiculo.temSirene);
@@ -2516,6 +2543,7 @@ export async function iniciarJogo() {
 
   function atualizarTrex(dt, t, px, py, pz) {
     const tr = trexState;
+    if (fases.chefe?.ativa && fases.chefe.atualizar(dt, t, { x: px, y: jogador.y, z: pz }) !== 'morto') return;
     if (tr.estado === 'morto') {
       tr.tMorto += dt;
       if (tr.inst) { const u = Math.min(1, tr.tMorto / 1.2); tr.inst.grupo.rotation.set(0, -tr.rumo, 0); tr.inst.grupo.rotateX(u * u * 1.45); tr.inst.grupo.position.y = 0.05 + u * 0.2; }
@@ -2970,6 +2998,7 @@ export async function iniciarJogo() {
       else if (historia.cineAtiva) {
         if (code === 'Enter' || code === 'Escape' || code === 'Space') historia.pularCine();
       }
+      else if (fases.obra?.controla) { if (code === 'Space' || code === 'Enter' || code === 'KeyE') fases.obra.soltar(); else if (code === 'KeyP') entrarSala(); }
       else if (code === 'KeyF' && historia.temArma && !jogador.veiculo) historia.disparar();
       else if (code === 'KeyE') { const it = interacaoAtual(); if (it) it.fazer(); else entrarOuSairVeiculo(); }
       else if ((code === 'KeyB' || code === 'ControlLeft' || code === 'ControlRight') && !jogador.veiculo) alternarAgachar();
@@ -3004,6 +3033,7 @@ export async function iniciarJogo() {
       }
       else if (code === 'KeyF' && !jogador.veiculo && ehCao()) { som.desbloquear(); vidaCao.alternarFaro(); }
       else if (code === 'KeyF' && !jogador.veiculo && poderes?.ativo) poderes.rajada();
+      else if (code === 'KeyF' && POSES[jogador.veiculo?.id]) acionarFerramenta();
       else if (code === 'KeyF' && jogador.veiculo?.api?.farois) {
         jogador.veiculo.farois = !jogador.veiculo.farois;
         jogador.veiculo.api.farois(jogador.veiculo.farois || ehNoite);
@@ -3329,6 +3359,10 @@ export async function iniciarJogo() {
   bindSegurar('touch-pular', v => { touch.pular = v; });
   bindSegurar('touch-grau', v => { touch.grau = v; });
   bindSegurar('touch-babalu', v => { touch.babalu = v; });
+  /** botão único da máquina: cavar → levantar → despejar (ou vibrar, no rolo) */
+  function acionarFerramenta() { const v = jogador.veiculo; if (v && ctrlMaquina.acionar(v)) atualizarBotaoFerr(); }
+  function atualizarBotaoFerr() { const n = ctrlMaquina.proxima(jogador.veiculo), b = $('btn-ferramenta'); b.classList.toggle('oculto', !n); if (n) b.querySelector('b').textContent = n; }
+  $('btn-ferramenta').onclick = () => { som.desbloquear(); acionarFerramenta(); };
   let tToqueCorrer = 0;
   bindSegurar('touch-correr', v => {
     touch.correr = v;
@@ -4028,6 +4062,11 @@ export async function iniciarJogo() {
     if (rLua) { camera.position.copy(rLua.p); camera.lookAt(rLua.a); if (camera.fov !== rLua.fov) { camera.fov = rLua.fov; camera.updateProjectionMatrix(); } cine = { foco: { x: rLua.a.x, z: rLua.a.z }, trexAlvo: [1e5, 0, 1e5] }; }
     const rHist = modo === 'jogo' ? historia.atualizar(dt) : (historia.foraDoJogo(), null);
     if (rHist) { if (mira.ativa) sairMira(); camera.position.copy(rHist.p); camera.lookAt(rHist.a); const fv = rHist.fov || 48; if (camera.fov !== fv) { camera.fov = fv; camera.updateProjectionMatrix(); } cine = { foco: { x: rHist.a.x, z: rHist.a.z }, trexAlvo: [1e5, 0, 1e5] }; }
+    const corrida = fases.corrida?.ativa ? fases.corrida : null, emProva = !!corrida?.controla;
+    const rCor = corrida?.camCena();
+    const rObra = fases.obra?.controla && modo === 'jogo' ? fases.obra.camCena() : null;
+    if (rObra) { camera.position.copy(rObra.p); camera.lookAt(rObra.a); if (camera.fov !== rObra.fov) { camera.fov = rObra.fov; camera.updateProjectionMatrix(); } cine = { foco: { x: rObra.a.x, z: rObra.a.z }, trexAlvo: [1e5, 0, 1e5] }; snapCam = true; }
+    if (rCor && modo === 'jogo') { camera.position.copy(rCor.p); camera.lookAt(rCor.a); if (camera.fov !== rCor.fov) { camera.fov = rCor.fov; camera.updateProjectionMatrix(); } cine = { foco: { x: rCor.a.x, z: rCor.a.z }, trexAlvo: [1e5, 0, 1e5] }; }
     if (camFixa) { camera.position.copy(camFixa.p); camera.lookAt(camFixa.a); cine = { foco: { x: camFixa.a.x, z: camFixa.a.z }, trexAlvo: [1e5, 0, 1e5] }; }
     let frente = !jogando ? 0 : (teclas.has('KeyW') || teclas.has('ArrowUp') ? 1 : 0) - (teclas.has('KeyS') || teclas.has('ArrowDown') ? 1 : 0) + tFrente;
     let lado = !jogando ? 0 : (teclas.has('KeyD') || teclas.has('ArrowRight') ? 1 : 0) - (teclas.has('KeyA') || teclas.has('ArrowLeft') ? 1 : 0) + tLado;
@@ -4159,33 +4198,35 @@ export async function iniciarJogo() {
 
       // ferramentas da máquina de obra: 1/2 primeiro eixo, 3/4 segundo, 5/6 terceiro, 7/8 quarto (no celular: ▲ ▼ e o eixo escolhido)
       if (v.api?.ferr) {
+        let manualFerr = false;
         v.api.ferr.eixos.forEach((e, i) => {
           if (e.id === 'vibracao') return;
           const mais = (jogando && teclas.has('Digit' + (2 * i + 1))) || (touch.ferrEixo === i && touch.ferrMais);
           const menos = (jogando && teclas.has('Digit' + (2 * i + 2))) || (touch.ferrEixo === i && touch.ferrMenos);
-          if (mais !== menos) v.api.ferr.mover(i, (mais ? 1 : -1) * dt);
+          if (mais !== menos) { v.api.ferr.mover(i, (mais ? 1 : -1) * dt); manualFerr = true; }
         });
+        ctrlMaquina.atualizar(dt, v, manualFerr);
         if (v.api.vibrar) som.atualizarVibracao?.(v.api.vibrar(dt));
         // caçambas: a ponta abaixo do chão cava (tira terra e enche); virada para despejar, a terra cai (no basculante, se estiver embaixo)
         for (const c of v.api.cacambas || []) {
           const p = c.ponta(), h = alturaChao(p.x, p.z);
           if (h !== null && p.y < h - 0.04 && c.carga < c.cap) {
             const tirado = terreno.cavar(p.x, p.z, c.cap > 2 ? 1.3 : 0.8, Math.min(c.cap - c.carga, (c.cap > 2 ? 2.4 : 1.4) * dt));
-            if (tirado > 0) { c.definirCarga(c.carga + tirado); if (Math.random() < dt * 14) efeitos.emitir('poeira', p, new THREE.Vector3((Math.random() - 0.5) * 1.5, 1.2, (Math.random() - 0.5) * 1.5), 1.2, 0.5, 1.2); }
+            if (tirado > 0) { c.definirCarga(c.carga + tirado); fases.obra?.aoCavar(p.x, p.z, tirado); if (Math.random() < dt * 14) efeitos.emitir('poeira', p, new THREE.Vector3((Math.random() - 0.5) * 1.5, 1.2, (Math.random() - 0.5) * 1.5), 1.2, 0.5, 1.2); }
           }
           if (c.carga > 0.001 && c.despejando()) {
             const q = Math.min(c.carga, 1.8 * dt * (c.cap > 2 ? 1.6 : 1)), ce = c.centro();
             const bas = veiculos.find(o => o.id === 'basculante' && !o.queimado && o.api?.caixaCacamba && (() => { const cx = o.api.caixaCacamba(), mid = cx.a.clone().lerp(cx.b, 0.5), L = cx.a.distanceTo(cx.b);
               const d = new THREE.Vector3(ce.x - mid.x, 0, ce.z - mid.z), ax = cx.b.clone().sub(cx.a).setY(0).normalize(), lo = d.dot(ax), la = Math.abs(d.x * ax.z - d.z * ax.x);
               return Math.abs(lo) < L / 2 + 0.3 && la < cx.larg / 2 + 0.3 && ce.y > mid.y - 0.3; })());
-            if (bas) bas.api.adicionarCarga(q); else { const hc = alturaChao(ce.x, ce.z) ?? 0; despejarTerra(ce.x, ce.z, q, c.cap > 2 ? 1.6 : 1.0); if (hc < ce.y && Math.random() < dt * 10) efeitos.emitir('terra', ce, new THREE.Vector3(0, -2, 0), 0.6, 0.5, 0.4, 6); }
+            if (bas) bas.api.adicionarCarga(q); else { const hc = alturaChao(ce.x, ce.z) ?? 0; despejarTerra(ce.x, ce.z, q, c.cap > 2 ? 1.6 : 1.0); fases.obra?.aoDespejar(ce.x, ce.z, q); if (hc < ce.y && Math.random() < dt * 10) efeitos.emitir('terra', ce, new THREE.Vector3(0, -2, 0), 0.6, 0.5, 0.4, 6); }
             if (Math.random() < dt * 16) efeitos.emitir('terra', ce, new THREE.Vector3((Math.random() - 0.5), -3, (Math.random() - 0.5)), 0.5, 0.45, 0.3, 8);
             c.definirCarga(c.carga - q);
           }
         }
         if (v.id === 'basculante' && v.api.cargaAtual() > 0.001 && v.api.ferr.valor('cacamba') > 0.5) {     // a caçamba levantada despeja a terra atrás
           const q = Math.min(v.api.cargaAtual(), 5 * dt), p = v.obj.localToWorld(new THREE.Vector3(0, 0, -5.6 - Math.random() * 0.8));
-          v.api.adicionarCarga(-q); despejarTerra(p.x, p.z, q, 1.8);
+          v.api.adicionarCarga(-q); despejarTerra(p.x, p.z, q, 1.8); fases.obra?.aoDespejar(p.x, p.z, q);
           if (Math.random() < dt * 18) efeitos.emitir('terra', v.obj.localToWorld(new THREE.Vector3((Math.random() - 0.5) * 1.6, 1.4, -4.4)), new THREE.Vector3(0, -2, -1.5), 0.7, 0.55, 0.4, 6);
         }
       }
@@ -4244,7 +4285,13 @@ export async function iniciarJogo() {
       // Curva de super-velocidade do Ciber-Herói (velocista):
       // - 0 -> 200 km/h no 1º segundo (56 m/s²)
       // - 200 -> 2.000 km/h crescendo gradualmente (~10–12 s de corrida contínua!)
-      if (ehCiber && !jogador.agachado && sprint && movendo && jogador.rolando <= 0) {
+      if (emProva) {                                                                // Grande Prêmio: a corrida move o herói (faixa, pulo e freio são do jogador)
+        jogador.rolando = 0; jogador.agachado = false; jogador.golpeando = 0;
+        const rp = modo === 'jogo' ? corrida.atualizar(dt, jogador, { lado: Math.max(-1, Math.min(1, lado)), freio: frente < -0.3, pulo: espaco }) : null;
+        if (rp?.teleZ) { camera.position.z += rp.teleZ; flashDobra = 1; }
+        if (rp?.posicionou) snapCam = true;
+        camYaw = 0; if (!arrastando) camPitch += (0.2 - camPitch) * Math.min(1, dt * 3);
+      } else if (ehCiber && !jogador.agachado && sprint && movendo && jogador.rolando <= 0) {
         const diffAng = Math.abs(anguloDiff(jogador.ry, dirMundo));
         if (diffAng > 1.35 && jogador.velCiber > VEL_200) jogador.velCiber *= Math.max(0.55, 1 - dt * 2.2);
         const acel = jogador.velCiber < VEL_200
@@ -4258,7 +4305,8 @@ export async function iniciarJogo() {
         if (jogador.velCiber < 1235 / 3.6 * 0.72) jogador.machQuebrado = false;
       }
 
-      if (jogador.rolando > 0) {
+      if (emProva) velAbs = jogador.velCiber;
+      else if (jogador.rolando > 0) {
         if (movendo) jogador.ry += anguloDiff(jogador.ry, dirMundo) * Math.min(1, dt * 6);
         const velRolar = 7.2 * (ehCiber ? 1.28 : 1) * (0.62 + 0.38 * (jogador.rolando / 0.66));
         const passo = velRolar * dt;
@@ -4329,7 +4377,7 @@ export async function iniciarJogo() {
       }
 
       const kael = ehKael();
-      const chaoAqui = jogador.plataforma ? jogador.plataforma.y : (kael ? chaoComTelhado(jogador.x, jogador.z, jogador.y) : (alturaChao(jogador.x, jogador.z) ?? CALCADA));
+      const chaoAqui = emProva ? corrida.altura : jogador.plataforma ? jogador.plataforma.y : (kael ? chaoComTelhado(jogador.x, jogador.z, jogador.y) : (alturaChao(jogador.x, jogador.z) ?? CALCADA));
       if (jogador.noChao) {
         if (chaoAqui < jogador.y - 0.6) { jogador.noChao = false; jogador.vy = 0; jogador.yPico = jogador.y; }     // saiu da beira (buraco, prédio)
         else jogador.y = chaoAqui;
@@ -4344,7 +4392,7 @@ export async function iniciarJogo() {
           tocarAcao('PularAr', 0.08, { loop: false });
           if (k > 0.35) { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; efeitos.emitir('poeira', new THREE.Vector3(jogador.x + Math.cos(a) * 0.5, jogador.y + 0.2, jogador.z + Math.sin(a) * 0.5), new THREE.Vector3(Math.cos(a) * 4, 0.5, Math.sin(a) * 4), 1.2, 0.8, 1.5); } tremor = Math.max(tremor, 0.2 * k); }
         }
-      } else if (espaco && jogador.noChao && jogador.rolando <= 0 && !kael) {
+      } else if (espaco && jogador.noChao && jogador.rolando <= 0 && !kael && (!emProva || (corrida.corre && corrida.tp > 0.45))) {
         if (jogador.agachado) { jogador.agachado = false; sincronizarBotoesPata(); }
         jogador.golpeando = 0;
         jogador.vy = supMarte.ativa ? 5.4 : (lua.ativa ? (ehCiber ? 5.6 : 4.7) : (defAtual.puloVy || 6.3));
@@ -4358,7 +4406,7 @@ export async function iniciarJogo() {
         jogador.vy -= gAtivo * dt;
         jogador.y += jogador.vy * dt;
         jogador.yPico = Math.max(jogador.yPico ?? jogador.y, jogador.y);
-        const chao = jogador.plataforma ? jogador.plataforma.y : (kael ? chaoComTelhado(jogador.x, jogador.z, jogador.y - jogador.vy * dt) : (alturaChao(jogador.x, jogador.z) ?? CALCADA));
+        const chao = emProva ? corrida.altura : jogador.plataforma ? jogador.plataforma.y : (kael ? chaoComTelhado(jogador.x, jogador.z, jogador.y - jogador.vy * dt) : (alturaChao(jogador.x, jogador.z) ?? CALCADA));
         if (jogador.y <= chao) {
           const queda = ((jogador.yPico ?? chao) - chao) * (supMarte.ativa ? G_MARTE / 17.5 : (lua.ativa ? G_LUA / 17.5 : 1));
           const limQueda = supMarte.ativa ? 8.5 : (ehCiber ? 5.5 : 3.5);
@@ -4406,7 +4454,8 @@ export async function iniciarJogo() {
         }
       }
       if (elSpeedLines) {
-        const opSL = (ehCiber && jogando && velCiberKmh > 140) ? Math.min(0.62, ((velCiberKmh - 140) / 1860) * 0.62).toFixed(2) : '0';
+        flashDobra = Math.max(0, flashDobra - dt * 3.2);
+        const opSL = (ehCiber && jogando && velCiberKmh > 140) ? Math.min(0.95, ((velCiberKmh - 140) / 1860) * 0.62 + flashDobra * 0.5).toFixed(2) : '0';
         if (_ultOpSL !== opSL) { _ultOpSL = opSL; elSpeedLines.style.opacity = opSL; }
       }
 
@@ -4520,7 +4569,7 @@ export async function iniciarJogo() {
       som.tocarBeep(660, 0.16, 0.09);
       setTimeout(() => som.tocarBeep(880, 0.18, 0.09), 90);
       mostrarToast(`⭐ Checkpoint: ${cp.nome} (+100 pts)`);
-      fases.registrarCheckpoint();
+      
       cpIdx = (cpIdx + 1) % CHECKPOINTS.length;
       posicionarCheckpoint();
       salvarProgresso();

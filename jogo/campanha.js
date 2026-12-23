@@ -17,13 +17,13 @@ export const CHAVE_CAMPANHA = 'hryz_campanha_v1';
 const minTxt = s => `${Math.round(s / 60)} min`;
 /** fases da campanha, na ordem da tela. tempos: { prata, ouro } em segundos para as fases que só têm "terminar" */
 export const FASES_CAMPANHA = [
-  { id: 'bombeiro', pers: 'bombeiro', icone: '🚒', titulo: 'Emergência em Hryz', desc: 'Três chamados: caçamba, transformador e um mercadinho com uma pessoa presa.', novo: true, criterios: ESTRELAS_BOMBEIRO },
+  { id: 'bombeiro', pers: 'bombeiro', icone: '🚒', titulo: 'Emergência em Hryz', desc: 'Três chamados: caçamba, transformador e um mercadinho com uma pessoa presa.', criterios: ESTRELAS_BOMBEIRO },
   { id: 'policial', pers: 'policial', icone: '🚔', titulo: 'Resgate na Rotatória', desc: 'Um assaltante fez uma refém. Convença-o ou use a sniper.', criterios: ['Salvar a refém', 'Convencer o bandido, sem disparar', 'Convencer sem ameaçar, xingar nem atirar perto'] },
   { id: 'astronauta', pers: 'astronauta', icone: '🚀', titulo: 'Rumo a Marte', desc: 'Terra, Lua e Marte: terraforme o planeta e descubra o portão antigo.', criterios: ['Pousar em Marte', 'Terraformar Marte 100%', 'Voltar do lado escuro da Lua com o Musgão'] },
-  { id: 'heroi', pers: 'kael', icone: '🦖', titulo: 'Caçada ao T. rex', desc: 'Super pulo, Selva Jurássica e a luta contra o T. rex.', tempos: { prata: 300, ouro: 150 } },
-  { id: 'velocista', pers: 'ciber_heroi', icone: '⚡', titulo: 'Circuito Supersônico', desc: 'Portais na rodovia, Mach 1 e 2.000 km/h.', tempos: { prata: 150, ouro: 75 } },
-  { id: 'operador', pers: 'operador', icone: '🏗️', titulo: 'Grande Obra Hryz', desc: 'Máquinas de obra e o canteiro.', tempos: { prata: 180, ouro: 90 } },
-  { id: 'explorador', pers: 'jovem_a', icone: '🏁', titulo: 'Tour Hryz City', desc: 'Checkpoints pela cidade e 100 km/h.', tempos: { prata: 480, ouro: 240 } },
+  { id: 'heroi', pers: 'kael', icone: '🦖', titulo: 'O Rei da Selva', desc: 'Luta contra o T. rex em 3 etapas: desvie, canse e ataque o ponto fraco.', novo: true, criterios: ['Vencer o Rei da Selva', 'Levar no máximo 4 golpes', 'Vencer em menos de 3 minutos'] },
+  { id: 'velocista', pers: 'ciber_heroi', icone: '⚡', titulo: 'Grande Prêmio Supersônico', desc: 'Três provas na rodovia contra três rivais e o fantasma do seu recorde.', novo: true, criterios: ['Terminar as 3 provas', 'Vencer pelo menos 2 provas', 'Vencer as 3 provas'] },
+  { id: 'operador', pers: 'operador', icone: '🏗️', titulo: 'HRYZ TOWER', desc: 'Cave, compacte e empilhe os andares. A torre fica na cidade.', novo: true, criterios: ['Erguer a HRYZ TOWER', 'Precisão de 80% ou mais nos andares', 'Terminar em menos de 6 minutos'] },
+  { id: 'explorador', pers: 'jovem_a', icone: '🔎', titulo: 'Caçadores de Curiosidades', desc: 'Doze descobertas de ciência escondidas pela cidade. O radar esquenta perto delas.', novo: true, criterios: ['Encontrar 4 descobertas', 'Encontrar 8 descobertas', 'Completar o álbum com as 12'] },
   { id: 'cao', pers: 'caramelo', icone: '🐾', titulo: 'Vida de Cachorro', desc: 'Faro, matilha, a Luna e os filhotes.', livre: true },
 ];
 for (const f of FASES_CAMPANHA) if (f.tempos && !f.criterios) f.criterios = ['Concluir a fase', `Concluir em menos de ${minTxt(f.tempos.prata)}`, `Concluir em menos de ${minTxt(f.tempos.ouro)}`];
@@ -33,7 +33,8 @@ export function faseCampanha(id) { return FASES_CAMPANHA.find(f => f.id === id |
 
 /** estrelas das fases que só contam o tempo */
 export function criteriosPorTempo(fase, tempo) {
-  const t = fase.tempos; return [true, tempo <= t.prata, tempo <= t.ouro];
+  const t = fase.tempos; if (!t) return [true, false, false];
+  return [true, tempo <= t.prata, tempo <= t.ouro];
 }
 
 export class ArmazemCampanha {
