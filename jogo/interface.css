@@ -142,7 +142,19 @@ body.menu-aberto #controles-touch { display: none !important; }
 #sala-fundo.fora { opacity: 0; }
 .sf-mov { position: absolute; inset: -24px -24px 13vh; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
 .sf-arte { position: absolute; inset: 0; background-size: cover; background-position: 50% var(--pos, 88%); opacity: 0; transition: opacity .7s; }
-#sala[data-arte="pers"] .sf-mov { bottom: -24px; } #sala[data-arte="pers"] .sf-arte { background-position: 50% 14%; }
+/* personagem, veículo e lugar: a arte 16:9 aparece INTEIRA (nunca corta teto, cabeça ou fachada). Em tela mais larga ela encosta à direita e
+   o lado do texto é preenchido pela própria arte desfocada (.sf-tras) */
+.sf-tras { position: absolute; inset: -40px; background-size: cover; background-position: 50% 30%; filter: blur(20px) saturate(1.1); }
+#sala[data-arte="mapa"] .sf-tras { display: none; }
+#sala:not([data-arte="mapa"]) .sf-mov { inset: 0; }
+#sala:not([data-arte="mapa"]) .sf-arte { background-position: 50% 0; transform-origin: 72% 34%; animation-name: sf-zoom-leve; }
+@keyframes sf-zoom-leve { from { transform: scale(1); } to { transform: scale(1.035); } }
+@media (min-aspect-ratio: 1790/1000) {
+  #sala:not([data-arte="mapa"]) .sf-mov { left: auto; width: calc(177.8vh * var(--fk, 1.02)); height: calc(100vh * var(--fk, 1.02)); bottom: auto; }
+  #sala:not([data-arte="mapa"]) .sf-arte { background-size: 100% 100%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%); mask-image: linear-gradient(90deg, transparent, #000 26%); }
+  #sala[data-arte="veic"] .sf-mov, #sala[data-arte="local"] .sf-mov { top: 5vh; }
+  #sala[data-arte="veic"] .sf-arte, #sala[data-arte="local"] .sf-arte { -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%), linear-gradient(180deg, transparent, #000 6%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 26%), linear-gradient(180deg, transparent, #000 6%); mask-composite: intersect; }
+}
 .sf-arte.on { opacity: 1; animation: sf-zoom 26s ease-in-out infinite alternate; }
 @keyframes sf-zoom { from { transform: scale(1); } to { transform: scale(1.09) translate(-.8%, -.6%); } }
 #sala-fundo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -244,6 +256,9 @@ body.menu-aberto #controles-touch { display: none !important; }
   .sala-cartao { flex-basis: 132px; } #sala[data-aba="mapa"] .sala-cartao { flex-basis: 190px; }
   .sr-fase { font-size: 38px; }
   .sf-arte, #sala[data-arte="pers"] .sf-arte { background-position: 74% 50%; } .sf-mov { bottom: 18vh; }
+  #sala[data-arte="veic"] .sf-mov, #sala[data-arte="local"] .sf-mov { top: 15vh; bottom: auto; left: auto; right: -3vw; width: 172vw; height: 96.75vw; }
+  #sala[data-arte="pers"] .sf-mov { top: 10vh; bottom: auto; left: auto; right: -35vw; width: 240vw; height: 135vw; }
+  #sala:not([data-arte="mapa"]) .sf-arte { background-size: 100% 100%; -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 78%, transparent); mask-image: linear-gradient(180deg, transparent, #000 12%, #000 78%, transparent); }
   #sala-resumo ul, .sr-onde { display: none; }
   #sala-jogar { width: 100%; }
 }

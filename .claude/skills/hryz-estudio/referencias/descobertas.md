@@ -157,3 +157,4 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Perfil leve escurece:** sem `scene.environment` nem luz de preenchimento, compensar na força do hemisfério e do sol (custo zero), em vez de ligar efeitos.
 - **Letreiros criados em código não vão no GLB da cidade:** ao renderizar no Blender, recriar (ver `placa_escola` em `jogo/sala/arte/criar_artes.py`).
 - **Teste por script:** abrir o jogo leva ~40 s sem GPU; reaproveitar um navegador para vários personagens e rodar em segundo plano, nunca abrir um por personagem.
+- **Arte da sala sem cortar o assunto:** `cover` corta teto e cabeça em celular comprido (o do dono é 2,17:1). Personagem, veículo e lugar mostram a arte 16:9 inteira, encostada à direita, com a própria arte desfocada (`.sf-tras`) atrás do texto; só os mapas usam `cover`. Conferir sempre **todas** as opções em 890×411, 412×890 e 1366×768, não só uma por aba.

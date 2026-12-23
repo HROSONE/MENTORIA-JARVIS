@@ -89,7 +89,8 @@ export class Sala {
     const mapa = l => this.op.mapa.find(o => o.local === l), aPe = this.aba === 'veic' && this.escolha.veic === 'nenhum', atual = aPe ? this._persAtual() : this.op[this.aba].find(o => o.id === this.escolha[this.aba]);
     const o = atual || (this.aba === 'mapa' ? (mapa(this.escolha.local) || this.op.mapa[0]) : null), clima = this.aba === 'mapa' ? o?.id : mapa(this.escolha.local)?.id;
     this.el.style.setProperty('--cor', (this.aba === 'mapa' ? o : mapa(this.escolha.local))?.cor || '#38bdf8');
-    this.el.dataset.arte = aPe ? 'pers' : this.aba; this.el.style.setProperty('--pos', o?.pos || '');
+    this.el.dataset.arte = o?.fundo?.match(/\/(pers|veic|local)-/)?.[1] || 'mapa';      // retrato (pers, veic, local) mostra a arte inteira; mapa preenche a tela
+    this.el.style.setProperty('--pos', o?.pos || this.op.mapa.find(m => m.fundo === o?.fundo)?.pos || '');
     if (o?.fundo && this.aberta) this.fundo.mostrar(o.fundo, o.fundo, o.img, clima || 'cidade'); else this.fundo.esconder();
   }
 
@@ -166,7 +167,7 @@ export class Sala {
     const fase = limpo(p?.fase);
     this.elResumo.innerHTML = this.aba === 'mapa' && mp ? bloco(mp.nome, '', mp.fase, mp.desc, mp.tags) + (mp.especial ? '' : quem)
       : this.aba === 'veic' ? bloco(v || 'A pé', '', null, v ? 'Você começa ao volante. Dá para trocar de veículo na cidade a qualquer hora.' : 'Você começa andando e pega qualquer veículo pelo caminho.') + quem
-      : this.aba === 'local' ? bloco(nome('local'), fase, null, p?.desc) + quem
+      : this.aba === 'local' ? bloco(nome('local'), '', null, this.op.local.find(o => o.id === this.escolha.local)?.desc) + quem
       : bloco(nome('pers'), fase, p?.id, p?.desc) + quem;
     this.elResumo.classList.remove('entra'); void this.elResumo.offsetWidth; this.elResumo.classList.add('entra');
   }

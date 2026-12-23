@@ -15,9 +15,9 @@ const CLIMAS = {
 export class SalaFundo {
   constructor(pai) {
     this.el = document.createElement('div'); this.el.id = 'sala-fundo'; this.el.className = 'fora';
-    this.el.innerHTML = '<div class="sf-mov"><div class="sf-arte"></div><div class="sf-arte"></div></div><canvas></canvas><div class="sf-sombra"></div>';
+    this.el.innerHTML = '<div class="sf-tras"></div><div class="sf-mov"><div class="sf-arte"></div><div class="sf-arte"></div></div><canvas></canvas><div class="sf-sombra"></div>';
     pai.prepend(this.el);
-    this.mov = this.el.firstChild; this.camadas = [...this.mov.children]; this.cv = this.el.querySelector('canvas'); this.q = this.cv.getContext('2d');
+    this.tras = this.el.firstChild; this.mov = this.tras.nextSibling; this.camadas = [...this.mov.children]; this.cv = this.el.querySelector('canvas'); this.q = this.cv.getContext('2d');
     this.atual = 0; this.id = null; this.pronto = false; this.visivel = false; this.raf = 0;
     this.calmo = matchMedia('(prefers-reduced-motion: reduce)');
     addEventListener('pointermove', e => { if (this.visivel && e.pointerType === 'mouse' && !this.calmo.matches) this.mov.style.transform = `translate(${(.5 - e.clientX / innerWidth) * 22}px, ${(.5 - e.clientY / innerHeight) * 14}px)`; });
@@ -35,7 +35,7 @@ export class SalaFundo {
     const carrega = url => { const i = new Image(); i.src = url; return i.decode().then(() => url); };
     c.classList.remove('on'); let cheia = false;
     carrega(grande).then(u => { cheia = true; entra(u); }).catch(() => { if (vez === this.vez && !c.classList.contains('on')) this.esconder(); });
-    if (pequena) carrega(pequena).then(u => { if (!cheia) entra(u); }).catch(() => {});     // a cartinha já serve de fundo enquanto a grande baixa
+    if (pequena) carrega(pequena).then(u => { if (vez === this.vez) this.tras.style.backgroundImage = `url("${u}")`; if (!cheia) entra(u); }).catch(() => {});     // a cartinha já serve de fundo enquanto a grande baixa
     if (this.nomeClima !== clima) { this.nomeClima = clima; this._semear(clima); }
   }
 
