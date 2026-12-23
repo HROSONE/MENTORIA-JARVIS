@@ -10,6 +10,7 @@ const preto = () => { const t = new THREE.DataTexture(new Uint8Array([0]), 1, 1,
 export const U = {                                                                    // os mesmos uniformes servem a todos os materiais
   tLpChao: { value: branco() }, tLpAlt: { value: preto() }, lpReg: { value: new THREE.Vector4(REGIAO.x, REGIAO.z, 1 / REGIAO.lado, 0) },
   lpDir: { value: new THREE.Vector2(SOL.dia[0] / SOL.dia[1], SOL.dia[2] / SOL.dia[1]) },
+  lpMin: { value: 0 },                                                             // quanto do sol ainda chega na sombra (a qualidade Leve não tem a cor do céu, então a sombra dela é mais clara)
   lpCima: { value: new THREE.Color(0, 0, 0) }, lpLado: { value: new THREE.Color(0, 0, 0) }, lpBaixo: { value: new THREE.Color(0, 0, 0) },
 };
 /** cor média do céu vista por uma superfície virada para cima, para o lado e para baixo (o mesmo céu de criarAmbiente, já somado) */
@@ -22,7 +23,7 @@ function corDoCeu({ sol, zenite, horizonte, chao }) {
 }
 const ceus = new Map();
 /** cor do céu usada pelos materiais simples nas qualidades Média e Alta; null apaga (na Leve a luz geral já é mais forte) */
-export function definirCeu(cfg) { if (!cfg) { for (const k of ['lpCima', 'lpLado', 'lpBaixo']) U[k].value.setRGB(0, 0, 0); return; } const id = JSON.stringify(cfg); if (!ceus.has(id)) ceus.set(id, corDoCeu(cfg)); const [a, b, c] = ceus.get(id); U.lpCima.value.setRGB(...a); U.lpLado.value.setRGB(...b); U.lpBaixo.value.setRGB(...c); }
+export function definirCeu(cfg) { U.lpMin.value = cfg ? 0 : 0.42; if (!cfg) { for (const k of ['lpCima', 'lpLado', 'lpBaixo']) U[k].value.setRGB(0, 0, 0); return; } const id = JSON.stringify(cfg); if (!ceus.has(id)) ceus.set(id, corDoCeu(cfg)); const [a, b, c] = ceus.get(id); U.lpCima.value.setRGB(...a); U.lpLado.value.setRGB(...b); U.lpBaixo.value.setRGB(...c); }
 const VERT_DEF = 'varying vec3 vLpP; varying vec3 vLpN;';
 const VERT = `
 { vec4 lpW = vec4(transformed, 1.0); vec3 lpN = objectNormal;
@@ -51,12 +52,12 @@ const feitos = new WeakSet();
 export function pintar(mat, ceu = false) {
   ceu = ceu === true;
   if (!mat || feitos.has(mat) || !(mat.isMeshLambertMaterial || mat.isMeshPhongMaterial || mat.isMeshStandardMaterial)) return mat;
-  feitos.add(mat); const antes = mat.onBeforeCompile, chave = mat.customProgramCacheKey.call(mat); mat.customProgramCacheKey = () => `luzpintada3${ceu ? 'c' : ''}|` + chave;
+  feitos.add(mat); const antes = mat.onBeforeCompile, chave = mat.customProgramCacheKey.call(mat); mat.customProgramCacheKey = () => `luzpintada4${ceu ? 'c' : ''}|` + chave;
   mat.onBeforeCompile = (sh, r) => {
     antes?.call(mat, sh, r); Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_DEF).replace('#include <project_vertex>', '#include <project_vertex>' + VERT);
-    const luzes = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n#if UNROLLED_LOOP_INDEX == 0\n directLight.color *= lpLuz.x;\n#endif');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DEF + (ceu ? '\nuniform vec3 lpCima, lpLado, lpBaixo;' : ''))
+    const luzes = THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n#if UNROLLED_LOOP_INDEX == 0\n directLight.color *= mix(lpMin, 1.0, lpLuz.x);\n#endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_DEF + (ceu ? '\nuniform vec3 lpCima, lpLado, lpBaixo;' : '') + '\nuniform float lpMin;')
       .replace('#include <lights_fragment_begin>', 'vec2 lpLuz = luzPintada();\n' + luzes)
       .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + (ceu ? ' { float lpY = normalize(vLpN).y; vec3 lpC = mix(lpLado, lpY > 0.0 ? lpCima : lpBaixo, lpY * lpY); reflectedLight.indirectDiffuse += (diffuseColor.rgb + 0.05) * lpC; }\n' : '') + ' reflectedLight.indirectDiffuse *= lpLuz.y;');
   };

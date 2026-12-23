@@ -434,9 +434,9 @@ export async function construirCidade({
     const mudou = estadoChuva !== molhado; estadoChuva = molhado; if (mudou && cfgQual?.pbr) for (const m of malhasMescladas) if (m.balde === 'asfalto') m.mesh.material = molhado ? MAT_PBR.asfalto : MAT_MEDIO.asfalto;   // rua molhada volta a refletir
     MAT_LAMBERT.asfalto.color.setHex(molhado ? 0x9aa4b0 : 0xffffff);
     MAT_PBR.asfalto.color.setHex(molhado ? 0x9ca6b2 : 0xffffff);
-    MAT_PBR.asfalto.roughness = molhado ? 0.16 : 0.82;
+    MAT_PBR.asfalto.roughness = molhado ? 0.24 : 0.82;
     MAT_PBR.asfalto.metalness = molhado ? 0.22 : 0.04;
-    MAT_PBR.asfalto.envMapIntensity = molhado ? 1.55 : 0.9;
+    MAT_PBR.asfalto.envMapIntensity = molhado ? 0.62 : 0.9;
   }
 
   // Chão base de grama dividido em grade espacial (tiles de 128 m) p/ frustum culling real pela câmera!
