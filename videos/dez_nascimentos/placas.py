@@ -7,6 +7,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); FONTE = sys.argv[1]
 OUT = os.path.join(AQUI, 'midia', 'placas'); os.makedirs(OUT, exist_ok=True)
 W, H = 2304, 1296
 FOCO = {}
+CORTE = {'i:girafa_07': (0, 0, 0.84, 0.84)}   # fração usada da foto (esta tem a data da câmera no canto)
 def origem(ref): return os.path.join(FONTE, ref.split(':', 1)[1] + '.jpg')
 
 def cobrir(im, w, h, fx=0.5, fy=0.5):
@@ -18,6 +19,7 @@ def placa(ref):
     dst = os.path.join(OUT, ref.replace(':', '_') + '.jpg')
     if os.path.exists(dst): return
     im = ImageOps.exif_transpose(Image.open(origem(ref))).convert('RGB')
+    if ref in CORTE: a, b, c, d = CORTE[ref]; im = im.crop((round(a * im.width), round(b * im.height), round(c * im.width), round(d * im.height)))
     # contraste suave: metade do autocontraste, para fotos lavadas de água rasa
     im = Image.blend(im, ImageOps.autocontrast(im, cutoff=0.6), 0.5); im = ImageEnhance.Color(im).enhance(1.08)
     fx, fy = FOCO.get(ref, (0.5, 0.5))
