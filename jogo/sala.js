@@ -3,6 +3,7 @@
 // no lugar escolhido. Só a interface (abas, cartões e botão Jogar) mora aqui.
 
 const ABAS = [
+  { id: 'mapa', rotulo: 'Mapas', icone: '🗺️' },
   { id: 'pers', rotulo: 'Personagem', icone: '🧍' },
   { id: 'veic', rotulo: 'Veículo', icone: '🚗' },
   { id: 'local', rotulo: 'Local', icone: '📍' },
@@ -14,7 +15,7 @@ export class Sala {
    * escolha: { pers, veic, local } (ids); ganchos: { aoMudar(escolha, campo), aoJogar(escolha), aoRever() }
    */
   constructor(opcoes, escolha, ganchos) {
-    this.op = opcoes; this.escolha = { ...escolha }; this.g = ganchos; this.aba = 'pers';
+    this.op = opcoes; this.escolha = { ...escolha }; this.g = ganchos; this.aba = 'mapa';
     this.el = document.getElementById('sala');
     this.elAbas = document.getElementById('sala-abas');
     this.elGrade = document.getElementById('sala-grade');
@@ -34,7 +35,7 @@ export class Sala {
       const ae = document.activeElement;
       if ((ae && ['INPUT', 'TEXTAREA', 'SELECT'].includes(ae.tagName)) || !document.getElementById('modal-config-ia')?.classList.contains('oculto')) return;
       if (e.code === 'Enter' || e.code === 'NumpadEnter') { e.preventDefault(); e.stopImmediatePropagation(); this.elJogar.click(); }
-      else if (e.code === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); const i = ABAS.findIndex(a => a.id === this.aba); this.mostrarAba(ABAS[(i + (e.shiftKey ? 2 : 1)) % 3].id); }
+      else if (e.code === 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); const i = ABAS.findIndex(a => a.id === this.aba); this.mostrarAba(ABAS[(i + (e.shiftKey ? ABAS.length - 1 : 1)) % ABAS.length].id); }
       else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'].includes(e.code)) {
         e.preventDefault(); e.stopImmediatePropagation();
         const lista = this.op[this.aba], i = lista.findIndex(o => o.id === this.escolha[this.aba]);
@@ -69,12 +70,16 @@ export class Sala {
     this.elGrade.innerHTML = lista.map(o => `
       <button class="sala-cartao${o.id === atual ? ' ativo' : ''}" data-id="${o.id}">
         <div class="sala-img">${o.img ? `<img src="${o.img}" alt="" loading="lazy" onerror="this.remove()">` : ''}<span class="sala-icone">${o.icone || ''}</span></div>
-        ${o.fase ? `<div class="sala-fase">${o.fase}</div>` : ''}
         <div class="sala-nome">${o.nome}</div>
-        ${o.desc ? `<div class="sala-desc">${o.desc}</div>` : ''}
+        ${id === 'pers' ? this._estrelas(o, 'sala-est') : ''}
       </button>`).join('');
     this.elGrade.querySelector('.ativo')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
+
+  /** estrelas da fase do personagem (vêm da campanha) */
+  _estrelas(o, cls) { const n = this.g.estrelas?.(o.id); return n == null ? '' : `<div class="${cls}" aria-label="${n} de 3 estrelas">${[0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}">★</i>`).join('')}</div>`; }
+
+  _mapaAtual() { return this.op.mapa?.find(o => o.id === this.escolha.mapa) || null; }
 
   _persAtual() {
     return this.op.pers.find(o => o.id === this.escolha.pers) || this.op.pers[0];
@@ -103,6 +108,16 @@ export class Sala {
     if (!lista.some(o => o.id === id)) return;
     const mudou = this.escolha[campo] !== id;
     this.escolha[campo] = id;
+    if (campo === 'mapa') {                                    // o mapa já traz personagem e lugar; dá para trocar depois nas outras abas
+      const m = this._mapaAtual(), antes = { ...this.escolha };
+      if (m.pers && !(m.aceita || []).includes(this.escolha.pers)) { this.escolha.pers = m.pers; this.escolha.veic = this._persAtual()?.permiteVeic === false ? 'nenhum' : (this._persAtual()?.veicPadrao || 'nenhum'); }
+      if (m.local) this.escolha.local = m.local;
+      for (const c of this.elGrade.children) c.classList.toggle('ativo', c.dataset.id === id);
+      this._resumo();
+      if (!m.especial && (antes.pers !== this.escolha.pers || antes.local !== this.escolha.local)) this.g.aoMudar?.({ ...this.escolha }, antes.pers !== this.escolha.pers ? 'pers' : 'local');
+      return;
+    }
+    this.escolha.mapa = null;
     if (campo === 'pers') {
       const p = this._persAtual();
       if (p?.localPadrao && this._opcoesFiltradas('local').some(o => o.id === p.localPadrao)) {
@@ -123,10 +138,16 @@ export class Sala {
   }
 
   _resumo() {
+    const mp = this._mapaAtual();
+    if (mp) {
+      const cr = this.g.criterios?.(mp.fase) || [];
+      this.elResumo.innerHTML = `<div class="sr-fase">${mp.nome}</div>${mp.fase ? this._estrelas({ id: mp.fase }, 'sr-est') : ''}<p>${mp.desc}</p>${cr.length ? `<ul>${cr.map(c => `<li class="${c.ok ? 'ok' : ''}">${c.texto}</li>`).join('')}</ul>` : ''}${mp.especial ? '' : `<div class="sr-onde"><b>${this._persAtual().nome}</b></div>`}`;
+      return;
+    }
     const p = this._persAtual();
     const nome = (c) => this.op[c].find(o => o.id === this.escolha[c])?.nome ?? '';
-    const faseTxt = p?.fase ? ` · <em class="res-fase">${p.fase}</em>` : '';
-    this.elResumo.innerHTML = `<b>${nome('pers')}</b>${faseTxt} · <span>${nome('local')}</span>`;
+    const v = this.escolha.veic !== 'nenhum' ? ` · ${nome('veic')}` : '', crit = this.g.criterios?.(p?.id) || [];
+    this.elResumo.innerHTML = `<div class="sr-fase">${(p?.fase || '').replace(/^\S+\s/, '')}</div>${this._estrelas(p, 'sr-est')}<p>${p?.desc || ''}</p>${crit.length ? `<ul>${crit.map(c => `<li class="${c.ok ? 'ok' : ''}">${c.texto}</li>`).join('')}</ul>` : ''}<div class="sr-onde"><b>${nome('pers')}</b> · ${nome('local')}${v}</div>`;
   }
 
   ocupado(sim) { this.elJogar.disabled = !!sim; this.elJogar.textContent = sim ? 'Carregando…' : 'JOGAR ▶'; }

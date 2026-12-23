@@ -24,6 +24,7 @@ export const FASES_CAMPANHA = [
   { id: 'velocista', pers: 'ciber_heroi', icone: '⚡', titulo: 'Grande Prêmio Supersônico', desc: 'Três provas na rodovia contra três rivais e o fantasma do seu recorde.', novo: true, criterios: ['Terminar as 3 provas', 'Vencer pelo menos 2 provas', 'Vencer as 3 provas'] },
   { id: 'operador', pers: 'operador', icone: '🏗️', titulo: 'HRYZ TOWER', desc: 'Cave, compacte e empilhe os andares. A torre fica na cidade.', novo: true, criterios: ['Erguer a HRYZ TOWER', 'Precisão de 80% ou mais nos andares', 'Terminar em menos de 6 minutos'] },
   { id: 'explorador', pers: 'jovem_a', icone: '🔎', titulo: 'Caçadores de Curiosidades', desc: 'Doze descobertas de ciência escondidas pela cidade. O radar esquenta perto delas.', novo: true, criterios: ['Encontrar 4 descobertas', 'Encontrar 8 descobertas', 'Completar o álbum com as 12'] },
+  { id: 'pista', pers: 'pista', icone: '🏁', titulo: 'Autódromo HRYZ', desc: 'Protótipo de corrida em pistas com looping, saltos e parafuso.', novo: true, criterios: ['Vencer no Circuito da Praia', 'Vencer no Cânion Radical', 'Vencer no Anel de Órbita'] },
   { id: 'cao', pers: 'caramelo', icone: '🐾', titulo: 'Vida de Cachorro', desc: 'Faro, matilha, a Luna e os filhotes.', livre: true },
 ];
 for (const f of FASES_CAMPANHA) if (f.tempos && !f.criterios) f.criterios = ['Concluir a fase', `Concluir em menos de ${minTxt(f.tempos.prata)}`, `Concluir em menos de ${minTxt(f.tempos.ouro)}`];

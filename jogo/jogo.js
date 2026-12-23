@@ -23,6 +23,10 @@ import * as Rolo from '../videos/biblioteca3d/veiculos/rolo/rolo.js';
 import * as Basculante from '../videos/biblioteca3d/veiculos/basculante/basculante.js';
 import { construirCanteiro, monteDeTerra } from './canteiro.js';
 import { ControleMaquina, POSES } from './obra.js';
+import { Musica } from './musica.js';
+import { Garagem } from './garagem.js';
+import { VidaUrbana, dourado, noiteEm } from './vida_urbana.js';
+import { MenuJogo } from './menu.js';
 import { TerrenoCavavel } from './terreno.js';
 import { Efeitos, VidaJogador, danoVeiculo } from './dano.js';
 import { mesclarEstaticos } from './otimizar.js';
@@ -73,17 +77,6 @@ const PERSONAGENS_DEF = [
   { id: 'silhueta',    nome: 'Silhueta Hryz', tipo: 'silhueta', url: `${BASE_BIB}/personagens/corredor/corredor.glb` },
 ];
 
-const CHECKPOINTS = [
-  { nome: 'Praça Central',      x: 216, z: 168 },
-  { nome: '🦖 Selva do T. rex', x: 510, z: 280 },
-  { nome: 'Rotatória Central',  x: 252, z: 222 },
-  { nome: 'Entrada da Rodovia', x: 18,  z: 96  },
-  { nome: 'Reta da Rodovia',    x: 18,  z: 360 },
-  { nome: 'Pista do Aeroporto', x: 260, z: 567 },
-  { nome: 'Jardim Hryz',        x: 248, z: 312 },
-  { nome: 'Estádio Hryz',       x: 396, z: 84  },
-  { nome: 'Delegacia Central',  x: 146, z: 168 },
-];
 
 // ====================================================================================================
 // Áudio procedural leve (WebAudio): motor, sirene P71, porta, checkpoint e rugido do T. rex
@@ -515,6 +508,12 @@ function criarCeuLeve() {
         mat.uniforms.uNuvem.value.setHex(0xfffdf8); mat.uniforms.uNuvemSombra.value.setHex(0x9cb3cc); mat.uniforms.uNuvemK.value = 0.92;
         mat.uniforms.uSerra.value.setHex(0x7c9ec2); mat.uniforms.uMorro.value.setHex(0x5d7e6b);
       }
+    },
+    /** luz dourada do começo e do fim do dia (0..1) por cima do céu de dia */
+    dourar(k) {
+      const u = mat.uniforms, c = new THREE.Color(), M = (n, a, b) => u[n].value.setHex(a).lerp(c.setHex(b), k);
+      M('uTopo', 0x1b5ec2, 0x3a62b8); M('uHor', 0xc5dff4, 0xf7cba4); M('uSolCor', 0xfff1cc, 0xffb066); M('uNuvem', 0xfffdf8, 0xffd6b0); M('uNuvemSombra', 0x9cb3cc, 0xb98a9c); M('uSerra', 0x7c9ec2, 0x9a7d9c); M('uMorro', 0x5d7e6b, 0x6d6a62);
+      u.uSolForca.value = 1 + 0.45 * k; u.uSolDir.value.set(-0.55, 0.56 - 0.4 * k, 0.45).normalize();
     },
   };
 }
@@ -1078,7 +1077,7 @@ export async function iniciarJogo() {
     if (_ultPromptTxt === t) return;
     _ultPromptTxt = t;
     if (t) {
-      elPrompt.textContent = t;
+      elPrompt.textContent = document.body.classList.contains('modo-touch') ? t.replace(/^\[E\]\s*/, '') : t;
       elPrompt.classList.remove('oculto');
       document.body.classList.add('prompt-visivel');
     } else {
@@ -1112,6 +1111,7 @@ export async function iniciarJogo() {
   addEventListener('keydown', desbloquearSom, { passive: true });
 
   let toastTimer = null;
+  let pausado = false, limiteQps = 60, economia = false, ultimoQuadro = 0, douradoAgora = 0; const corTmp = new THREE.Color();
   function mostrarToast(msg) {
     elToast.textContent = msg;
     elToast.classList.add('visivel');
@@ -1121,6 +1121,7 @@ export async function iniciarJogo() {
 
   // ---- Renderer, Qualidade e Cena (padrão = Leve para rodar liso em qualquer PC ou celular!)
   const Q = new URLSearchParams(location.search);
+  pausado = Q.has('pausa');
   let ehNoite = Q.has('noite');
   let ehChuva = Q.has('chuva');
   if (Q.has('touch')) document.body.classList.add('modo-touch');
@@ -2235,36 +2236,13 @@ export async function iniciarJogo() {
     });
   }
 
-  // ---- Checkpoint Tour (anéis dourados nos marcos da cidade)
-  let cpIdx = 0;
-  // progresso salvo no aparelho: pontos e o próximo checkpoint voltam na próxima vez que o jogo abrir
+  // progresso salvo no aparelho: os pontos voltam na próxima vez que o jogo abrir
   const CHAVE_PROG = 'hryz_progresso_v1';
-  function salvarProgresso() { try { localStorage.setItem(CHAVE_PROG, JSON.stringify({ score, cpIdx })); } catch (_) {} }
+  function salvarProgresso() { try { localStorage.setItem(CHAVE_PROG, JSON.stringify({ score })); } catch (_) {} }
   let score = 0;
-  try { const pg = JSON.parse(localStorage.getItem('hryz_progresso_v1') || 'null'); if (pg && Number.isFinite(pg.score)) { score = Math.max(0, pg.score | 0); cpIdx = Math.max(0, pg.cpIdx | 0) % CHECKPOINTS.length; } } catch (_) {}
+  try { const pg = JSON.parse(localStorage.getItem('hryz_progresso_v1') || 'null'); if (pg && Number.isFinite(pg.score)) { score = Math.max(0, pg.score | 0); } } catch (_) {}
   elScore.textContent = `${score} pts`;
   let maxVelKmh = 0;
-  const cpGrupo = new THREE.Group();
-  const cpAnel = new THREE.Mesh(
-    new THREE.TorusGeometry(3.4, 0.22, 16, 48),
-    new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.9 })
-  );
-  cpAnel.rotation.x = Math.PI / 2;
-  cpAnel.position.y = 0.35;
-  const cpFeixe = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.2, 3.2, 22, 24, 1, true),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
-  );
-  cpFeixe.position.y = 11;
-  cpGrupo.add(cpAnel, cpFeixe);
-  scene.add(cpGrupo);
-
-  function posicionarCheckpoint() {
-    const cp = CHECKPOINTS[cpIdx];
-    cpGrupo.position.set(cp.x, 0, cp.z);
-    elAlvoNome.textContent = cp.nome;
-  }
-  posicionarCheckpoint();
 
   // ---- Trânsito da rodovia e pedestres x jogador: os carros freiam para quem está na faixa, batem de verdade e atropelam
   const _obs = [];
@@ -2749,7 +2727,6 @@ export async function iniciarJogo() {
     loja?.definirFachadaVisivel(!ativo);
     missao?.definirVisivelExterno(!ativo);
     fases?.definirVisivel(!ativo);
-    if (ativo) cpGrupo.visible = false;
     if (ativo && trexState.carregado && trexState.inst?.grupo) trexState.inst.grupo.visible = false;
     if (ativo) {
       for (const v of veiculos) v.obj.visible = false;
@@ -2851,7 +2828,7 @@ export async function iniciarJogo() {
   }
   function ciclarQualidade() {
     const i = ORDEM_QUAL.indexOf(qualAtual.id);
-    limiteQps = 60; janelasRuins = 0; semAutoAte = performance.now() + 15000;
+    limiteQps = economia ? 30 : 60; janelasRuins = 0; semAutoAte = performance.now() + 15000;
     aplicarQualidade(ORDEM_QUAL[(i + 1) % ORDEM_QUAL.length], true);
   }
 
@@ -3023,7 +3000,7 @@ export async function iniciarJogo() {
       else if (code === 'KeyT' && poderes?.ativo) poderes.forca();
       else if (code === 'KeyG') trocarArma(null);
       else if (code === 'KeyX') armas.recarregar();
-      else if (code === 'KeyN') { ehNoite = !ehNoite; aplicarClima(); mostrarToast(ehNoite ? 'Modo Noite ativado' : 'Modo Dia ativado'); }
+      else if (code === 'KeyN') ciclarHora();
       else if (code === 'KeyR') { ehChuva = !ehChuva; rainLines.visible = ehChuva; aplicarClima(); mostrarToast(ehChuva ? 'Chuva e pista molhada' : 'Tempo limpo'); }
       else if (code === 'KeyV') ciclarCamera();
       else if (code === 'KeyL' && jogador.veiculo?.temSirene) {
@@ -3055,7 +3032,7 @@ export async function iniciarJogo() {
         else if (npcsIA?._painelCasosAberto) { npcsIA._painelCasosAberto = false; npcsIA._renderPainelCasos(); }
         else if (npcsIA?.escolaFisica?._painelAberto) npcsIA.escolaFisica.fecharPainel();
         else if (npcsIA?.hospitalPlantao?._painelAberto) npcsIA.hospitalPlantao.fecharPainel();
-        else if ($('hud-dir')?.classList.contains('expandido')) $('hud-dir').classList.remove('expandido');
+        else menu.abrir();
       }
     }
     teclas.add(code);
@@ -3123,7 +3100,7 @@ export async function iniciarJogo() {
 
   // Botões da HUD
   $('btn-qualidade').onclick = ciclarQualidade;
-  $('btn-noite').onclick = () => { ehNoite = !ehNoite; aplicarClima(); };
+  $('btn-noite').onclick = () => ciclarHora();
   $('btn-chuva').onclick = () => { ehChuva = !ehChuva; rainLines.visible = ehChuva; aplicarClima(); };
   $('btn-cam').onclick = () => {
     if (marte.ativa) { marte.ciclarCamera(); return; }
@@ -3466,10 +3443,7 @@ export async function iniciarJogo() {
     missao.desenharMinimapa(ctx, toMM, W, H);
     interiores.desenharMinimapa(ctx, toMM, W, H);
     fases.desenharMinimapa(ctx, toMM, W, H);
-    if (!missaoEmCurso()) {                                                          // checkpoint ativo, preso na borda quando longe
-      const cp = CHECKPOINTS[cpIdx], [cx, cz] = toMM(cp.x, cp.z);
-      iconeMapa(ctx, cx, cz, '#facc15', '★', 7, W, H, true);
-    }
+    const ev = vida2.ev?.alvo; if (ev) { const [cx, cz] = toMM(ev.x, ev.z); iconeMapa(ctx, cx, cz, '#facc15', '★', 7, W, H, true); }
   }
   // ---- GPS: rota pelas ruas até o alvo (busca em largura nas células de rua) e nome do lugar
   const RUAS = cidade.mapaInfo.RUA, elZona = $('mm-zona');
@@ -3495,14 +3469,16 @@ export async function iniciarJogo() {
   }
   /** para onde o jogador deve ir agora: item da fase, cena da missão do refém ou o checkpoint (null na Lua/Marte, no cachorro e na missão em intro/fim) */
   function alvoGPS() {
-    if (lua.ativa || supMarte.ativa || ehCao()) return null;
+    if (lua.ativa || supMarte.ativa) return null;
+    if (vida2.ev) return { x: vida2.ev.alvo.x, z: vida2.ev.alvo.z, cor: '#facc15' };
+    if (ehCao()) return null;
     if (fases.ativa && fases.ativa !== 'exploracao') {
       let melhor = null, md = 1e9; for (const it of fases.itens) { if (it.feito) continue; const d = Math.hypot(it.x - jogador.x, it.z - jogador.z); if (d < md) { md = d; melhor = it; } }
       return melhor ? { x: melhor.x, z: melhor.z, cor: '#38bdf8' } : null;
     }
     if (missao.estado === 'ativa' || missao.estado === 'percebeu') return { x: CENA.x, z: CENA.z, cor: '#ef4444' };
     if (missaoEmCurso()) return null;
-    const cp = CHECKPOINTS[cpIdx]; return { x: cp.x, z: cp.z, cor: '#facc15' };
+    return null;
   }
   function zonaNome(x, z) {
     const info = cidade.mapaInfo, sv = info.selva;
@@ -3741,6 +3717,15 @@ export async function iniciarJogo() {
     kael: '✋', policial: '👮', jovem_a: '🧑', bombeiro: '🧑‍🚒', astronauta: '👩‍🚀', operador: '👷', corredor: '🏃', silhueta: '👤',
   };
   const sala = new Sala({
+    mapa: [
+      { id: 'cidade', nome: 'Hryz City', desc: 'A cidade inteira: eventos, veículos, curiosidades e missões.', icone: '🏙️', img: `${MINI}/local-praca.webp`, pers: 'jovem_a', local: 'praca', fase: 'jovem_a' },
+      { id: 'pista', nome: 'Pista de corrida', desc: 'Protótipo HRYZ em três pistas com rampas, looping e parafuso. Quatro carros, três voltas.', icone: '🏁', img: `${MINI}/local-pista.webp`, especial: true, fase: 'pista' },
+      { id: 'lua', nome: 'Lua', desc: 'Base lunar, pouca gravidade e a nave que leva até Marte.', icone: '🌙', img: `${MINI}/local-lua.webp`, pers: 'astronauta', local: 'lua', fase: 'astronauta' },
+      { id: 'marte', nome: 'Marte', desc: 'Desça pela atmosfera, pouse entre as montanhas e terraforme o planeta.', icone: '🪐', img: `${MINI}/local-marte.webp`, pers: 'astronauta', local: 'marte', fase: 'astronauta' },
+      { id: 'selva', nome: 'Selva do T. rex', desc: 'Enfrente o Rei da Selva numa luta em 3 etapas.', icone: '🦖', img: `${MINI}/local-selva.webp`, pers: 'kael', local: 'selva', fase: 'kael' },
+      { id: 'rodovia', nome: 'Rodovia', desc: 'Corrida a pé, mais rápida que os carros, com três rivais.', icone: '⚡', img: `${MINI}/local-rodovia.webp`, pers: 'ciber_heroi', local: 'rodovia', fase: 'ciber_heroi' },
+      { id: 'canteiro', nome: 'Obra', desc: 'Escavadeira, rolo e guindaste para erguer a torre.', icone: '🏗️', img: `${MINI}/local-canteiro.webp`, pers: 'operador', local: 'canteiro', fase: 'operador' },
+    ],
     pers: PERSONAGENS_DEF.filter(d => !d.ocultoNaSala).map(d => {
       const f = obterFaseDef(d.id);
       return {
@@ -3760,6 +3745,7 @@ export async function iniciarJogo() {
   }, { pers: 'policial', veic: 'p71', local: 'delegacia' }, {
     aoMudar: esc => aplicarEscolha(esc),
     aoJogar: async esc => {
+      if (esc.mapa === 'pista') return abrirPista();
       await aplicarEscolha(esc);
       sala.fechar();
       modo = 'jogo';
@@ -3817,14 +3803,17 @@ export async function iniciarJogo() {
         fases.iniciar(persId);
         atualizarHudArma();
         if (persId === 'kael') garantirTrex(false);
-        mostrarToast(`${faseDef.badge} · ${faseDef.titulo}!`);
+        mostrarToast(faseDef.badge);
       }
     },
     aoRever: () => { sala.fechar(); iniciarAbertura(); },
+    estrelas: id => { const f = faseCampanha(id === 'pista' ? id : obterFaseDef(id).id); return f && !f.livre ? campanha.fase(f.id).estrelas : null; },
+    criterios: id => { const f = id && faseCampanha(id === 'pista' ? id : obterFaseDef(id).id); if (!f || f.livre) return []; const d = campanha.fase(f.id); return (f.criterios || []).map((texto, i) => ({ texto, ok: !!d.crit?.[i] })); },
   });
   telaCampanha = new TelaCampanha(campanha, {
-    img: pers => `${MINI}/pers-${pers}.webp`,
-    aoJogar: async pers => {                               // "Jogar" num cartão da campanha: escolhe o personagem e começa a fase dele
+    img: pers => pers === 'pista' ? `${MINI}/local-pista.webp` : `${MINI}/pers-${pers}.webp`,
+    aoJogar: async pers => {
+      if (pers === 'pista') return abrirPista();                               // "Jogar" num cartão da campanha: escolhe o personagem e começa a fase dele
       if (modo === 'jogo') entrarSala();
       sala.escolher('pers', pers);
       // o botão da sala fica bloqueado ("Carregando…") enquanto o personagem escolhido carrega: espera liberar
@@ -3877,6 +3866,59 @@ export async function iniciarJogo() {
     abertura.iniciar();
   }
   $('btn-sala').onclick = () => { if (modo === 'jogo') entrarSala(); };
+
+  // ---- Cidade viva, música, garagem e menu
+  const guarda = (() => { try { return localStorage; } catch (_) { return null; } })();
+  const vida2 = new VidaUrbana({ scene, som, toast: mostrarToast, tile: TILE, ruas: cidade.mapaInfo.RUA, pontos: n => { score += n; elScore.textContent = `${score} pts`; salvarProgresso(); garagem.conferir(); } });
+  const musica = new Musica(guarda);
+  const garagem = new Garagem({ scene, armazem: guarda, pontos: () => score, estrelas: () => campanha.total(), toast: mostrarToast }); garagem.conferir();
+  economia = guarda?.getItem('hryz_economia') === '1'; if (economia) limiteQps = 30;
+  let tHora = 0, tGar = 0;
+  /** hora do dia: a cada 2 s mistura a luz dourada por cima do clima de dia; ao cruzar o anoitecer troca o clima inteiro */
+  function aplicarHora() {
+    if (lua.ativa || supMarte.ativa || emInteriorAgora()) return;
+    const n = noiteEm(vida2.hora); if (vida2.auto && n !== ehNoite && !missaoEmCurso()) { ehNoite = n; aplicarClima(); }
+    if (ehNoite || ehChuva) { if (douradoAgora) { douradoAgora = 0; aplicarClima(); } return; }
+    const k = vida2.auto ? dourado(vida2.hora) : 0; if (Math.abs(k - douradoAgora) < 0.02) return; douradoAgora = k;
+    const M = (c, a, b) => c.setHex(a).lerp(corTmp.setHex(b), k);
+    M(sun.color, 0xffe8c6, 0xffbe84); M(hemi.color, 0xdcecff, 0xe9dbe0); M(scene.fog.color, 0xc5dff4, 0xf3cdb0); if (scene.background?.isColor) scene.background.copy(scene.fog.color);
+    ceu.dourar(k);
+  }
+  const emInteriorAgora = () => !!(loja.dentro || interiores.localAtual !== 'cidade');
+  const passeioLivre = () => modo === 'jogo' && !lua.ativa && !supMarte.ativa && !marte.emVoo && !emInteriorAgora() && !missaoEmCurso() && !historia.cineAtiva && !lua.cineAtiva && (!fases.ativa || fases.concluida || fases.ativa === 'explorador');
+  function climaMusical() {
+    if (modo !== 'jogo' || lua.ativa || supMarte.ativa || marte.emVoo || historia.cineAtiva || lua.cineAtiva || emInteriorAgora()) return null;
+    if (fases.corrida?.ativa) return 'corrida'; if (fases.chefe?.lutando) return 'chefe'; if (missaoEmCurso() || fases.bombeiro?.ativa) return 'tensao'; return 'cidade';
+  }
+  const menu = new MenuJogo({
+    garagem, musica, mapa: () => alternarMapa(), campanha: () => telaCampanha.abrir(),
+    aoAbrir: () => { teclas.clear(); pausado = true; som.ctx?.suspend?.(); }, aoFechar: () => { pausado = false; ultimoQuadro = 0; som.ctx?.resume?.(); },
+    aplicar: () => { if (modo === 'jogo') passo(1 / 60); },
+    economia: { get: () => economia, set: v => { economia = v; limiteQps = v ? 30 : 60; semAutoAte = performance.now() + 15000; try { guarda?.setItem('hryz_economia', v ? '1' : '0'); } catch (_) { /* só nesta partida */ } } },
+    hora: { texto: () => (vida2.auto ? 'Automático' : ehNoite ? 'Noite' : 'Dia') },
+  });
+  /** Autódromo: baixa e abre só quando a pessoa escolhe o mapa da pista */
+  let autodromo = null, abrindoPista = false;
+  async function abrirPista() {
+    if (abrindoPista || autodromo?.ativa) return; abrindoPista = true; sala.ocupado(true); som.desbloquear();
+    try {
+      if (!autodromo) {
+        const { Autodromo } = await import('./autodromo.js');
+        autodromo = new Autodromo({
+          renderer, armazem: guarda, ctxAudio: () => som.ctx, mudo: () => som.mudo, leve: () => qualAtual.id === 'leve',
+          toque: () => document.body.classList.contains('modo-touch') || matchMedia('(pointer: coarse)').matches,
+          aoSair: () => { ceu.mesh.visible = true; entrarSala(); }, aoEstrela: i => { if (campanha.marcar('pista', i)) garagem.conferir(); },
+        });
+      }
+      if (sala.aberta) sala.fechar(); else entrarSalaSemAbrir(); modo = 'pista'; await autodromo.entrar();
+    } catch (e) { console.warn('pista', e); mostrarToast('Não deu para abrir a pista. Confira a internet e tente de novo.'); autodromo?.sair?.(); if (modo !== 'sala') entrarSala(); } finally { abrindoPista = false; sala.ocupado(false); }
+  }
+  function entrarSalaSemAbrir() { entrarSala(); sala.fechar(); }
+  /** automático → dia → noite → automático */
+  function ciclarHora() {
+    if (vida2.auto) { vida2.auto = false; ehNoite = false; } else if (!ehNoite) ehNoite = true; else { vida2.auto = true; ehNoite = noiteEm(vida2.hora); }
+    douradoAgora = 0; aplicarClima(); aplicarHora(); mostrarToast(vida2.auto ? 'Dia e noite automáticos' : ehNoite ? 'Noite' : 'Dia');
+  }
 
   // ---- Aplicar qualidade + clima inicial & esconder tela de carga
   aplicarQualidade(qualAtual.id, false);
@@ -3951,9 +3993,13 @@ export async function iniciarJogo() {
     camera.updateProjectionMatrix();
   });
 
-  let pausado = Q.has('pausa');
+
   function passo(dtFixo = null, semRender = false) {
     const dtReal = dtFixo ?? Math.min(relogio.getDelta(), 0.05);
+    if (autodromo?.ativa) {                                                      // mapa da pista: cena e câmera próprias; a cidade fica parada
+      autodromo.atualizar(dtReal); musica.atualizar(dtReal, autodromo.estado === 'menu' ? null : 'corrida', som.mudo, autodromo.pausada);
+      if (!semRender) renderer.render(autodromo.scene, autodromo.camera); return;
+    }
     const emInterior = (interiores?.localAtual && interiores.localAtual !== 'cidade') || !!loja?.dentro;
     sincronizarModoInterior(emInterior);
     // câmera da bala: o mundo anda em câmera lenta (escala) enquanto a câmera segue a bala no tempo real
@@ -4543,36 +4589,10 @@ export async function iniciarJogo() {
       sireneAtiva: !emInterior && (!!jogador.veiculo?.sirene || veiculos.some(v => v.sirene && Math.hypot(v.x - focoX, v.z - focoZ) < 45)),
     });
 
-    // ---- Checkpoint (exclusivo da fase Explorador / Tour Hryz)
-    const cp = CHECKPOINTS[cpIdx];
-    const mostrarCp = jogando && !emInterior && !lua.ativa && !supMarte.ativa && !missaoEmCurso() && !ehCao() && (!fases.ativa || fases.ativa === 'explorador');
-    if (cpGrupo.visible !== mostrarCp) cpGrupo.visible = mostrarCp;
-    if (mostrarCp) {
-      cpAnel.rotation.z = tTotal * 1.4;
-      cpFeixe.material.opacity = 0.13 + 0.06 * Math.sin(tTotal * 3.2);
-    }
     const elAlvoBox = $('hud-alvo-box');
     if (elAlvoBox && !lua.ativa && !supMarte.ativa) {
-      const mostrarAlvo = !emInterior && (missaoEmCurso() || mostrarCp);
-      if (_ultAlvoVis !== mostrarAlvo) {
-        _ultAlvoVis = mostrarAlvo;
-        elAlvoBox.style.display = mostrarAlvo ? '' : 'none';
-      }
-      if (mostrarCp && hudRot.textContent !== 'Próximo Checkpoint') {
-        hudRot.textContent = 'Próximo Checkpoint';
-        elAlvoNome.textContent = cp.nome;
-      }
-    }
-    if (mostrarCp && Math.hypot(focoX - cp.x, focoZ - cp.z) < 5.8) {
-      score += 100;
-      elScore.textContent = `${score} pts`;
-      som.tocarBeep(660, 0.16, 0.09);
-      setTimeout(() => som.tocarBeep(880, 0.18, 0.09), 90);
-      mostrarToast(`⭐ Checkpoint: ${cp.nome} (+100 pts)`);
-      
-      cpIdx = (cpIdx + 1) % CHECKPOINTS.length;
-      posicionarCheckpoint();
-      salvarProgresso();
+      const mostrarAlvo = !emInterior && missaoEmCurso();
+      if (_ultAlvoVis !== mostrarAlvo) { _ultAlvoVis = mostrarAlvo; elAlvoBox.style.display = mostrarAlvo ? '' : 'none'; }
     }
 
     // ---- Chuva 3D acompanha o jogador
@@ -4820,14 +4840,19 @@ export async function iniciarJogo() {
       renderer.render(scene, camera);
     }
     tremor *= Math.max(0, 1 - dt * 6);
+    // cidade viva, garagem e música
+    vida2.passarHora(dt); if ((tHora -= dt) <= 0) { tHora = 2; if (modo === 'jogo') aplicarHora(); }
+    const vj = jogador.veiculo, fj = vj || jogador; vida2.atualizar(dt, { x: fj.x, z: fj.z, livre: passeioLivre(), noVeiculo: !!vj });
+    garagem.atualizar(dt, tTotal, { x: fj.x, y: vj ? (vj.y || 0) : jogador.y, z: fj.z, vel: Math.abs(vj ? vj.vel : (velAbs || 0)), veiculo: vj, ativo: modo === 'jogo' && !emInteriorAgora() && !supMarte.ativa && camModo !== 1 });
+    if ((tGar += dt) > 0.12) { musica.atualizar(tGar, climaMusical(), som.mudo, document.body.classList.contains('ia-em-conversa')); tGar = 0; document.body.classList.toggle('tem-arma', armas.possui.size > 0); document.body.classList.toggle('fase-propria', !!(fases.corrida?.ativa || fases.chefe?.ativa || fases.obra?.ativa || fases.descobertas?.ativa)); }
   }
 
   // ---- Laço com limite de 60 quadros/s (celulares de 120 Hz desenhavam o dobro) e resolução dinâmica:
   //      se o aparelho não segura ~50 qps, a resolução interna baixa um pouco (até um piso por qualidade) e volta quando sobra folga.
-  let quadroSombra = 0, ultimoQuadro = 0, janelaT = 0, janelaN = 0, boasSeguidas = 0;
+  let quadroSombra = 0, janelaT = 0, janelaN = 0, boasSeguidas = 0;
   // Aparelho que não segura: depois de ~6 s abaixo de 38 qps JÁ no piso de resolução, o jogo desce uma qualidade sozinho (e no Leve passa a 30 qps fixos:
   // 30 estáveis são mais suaves e esquentam menos que 35 oscilando). Mexer na qualidade à mão dá 15 s de folga e volta aos 60 qps.
-  let limiteQps = 60, janelasRuins = 0, semAutoAte = 0;
+  let janelasRuins = 0, semAutoAte = 0;
   const PISO_PR = { leve: 0.6, medio: 0.75, alto: 0.85 };
   function loop(agora = performance.now()) {
     requestAnimationFrame(loop);
@@ -4856,6 +4881,7 @@ export async function iniciarJogo() {
   }
   window.__jogo = {
     pausar: v => { pausado = v; },
+    vidaUrbana: () => vida2, pista: () => autodromo, abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
     pers: async id => { const i = PERSONAGENS_DEF.findIndex(d => d.id === id); if (i >= 0) await carregarPersonagem(i); return persAtual.def.id; },
     poderes: () => ({ ativo: poderes.ativo, segurando: !!poderes.segurando, voando: poderes.voando.length, rombos: poderes.rombos.length, detritos: poderes.detritos.length, y: +jogador.y.toFixed(2), noChao: jogador.noChao, vida: vida.hp,
       npcs: (cidade.npcs || []).map(n => ({ x: +n.p.obj.position.x.toFixed(1), z: +n.p.obj.position.z.toFixed(1), vis: n.p.obj.visible, acertos: n.acertos || 0, morto: !!n.morto })),
