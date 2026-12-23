@@ -12,7 +12,7 @@ const F = planta(X, ZF, 0), P = (a, b) => { const [x, z] = F.pt(a, b); return { 
 
 /** peças fixas do condomínio (prédios, muro, jardim, piscina, quadra) para a cidade mesclar */
 export function construirCondominio() {
-  const lotes = [], cols = [], V = new Lote(), R = sorteio(4242), b = (x0, x1, y0, y1, z0, z1, c) => V.caixa(x0, x1, BASE + y0, BASE + y1, z0, z1, typeof c === 'number' ? cor(c) : c, false), s = (x0, x1, z0, z1, h = 1) => cols.push({ minX: x0, maxX: x1, minZ: z0, maxZ: z1, maxY: BASE + h });
+  const lotes = [], cols = [], V = new Lote(true), R = sorteio(4242), b = (x0, x1, y0, y1, z0, z1, c) => V.caixa(x0, x1, BASE + y0, BASE + y1, z0, z1, typeof c === 'number' ? cor(c) : c, false), s = (x0, x1, z0, z1, h = 1) => cols.push({ minX: x0, maxX: x1, minZ: z0, maxZ: z1, maxY: BASE + h });
   const torre = edificio({ x: X - W / 2, z: ZF - 4 * VAO, nx: 7, nz: 4, andares: 9, est: 3, rua: 'SNEW', porta: { lado: 'S', vao: 3 }, lojas: false, semente: 77, aberta: true });
   const oeste = edificio({ x: 43.6, z: 184, nx: 4, nz: 6, andares: 7, est: 7, rua: 'EW', porta: { lado: 'E', vao: 3 }, lojas: false, semente: 78 }), leste = edificio({ x: 100.4 - 4 * VAO, z: 184, nx: 4, nz: 6, andares: 7, est: 5, rua: 'WE', porta: { lado: 'W', vao: 2 }, lojas: false, semente: 79 });
   for (const p of [torre, oeste, leste]) { lotes.push(p); cols.push(...p.colisores); }

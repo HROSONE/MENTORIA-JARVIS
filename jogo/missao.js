@@ -102,11 +102,11 @@ export class Missao {
     try {
       const pc = (await gl.loadAsync(`${B}/veiculos/police.glb`)).scene, cone = (await gl.loadAsync(`${B}/veiculos/cone.glb`)).scene;
       // cerco: 8 viaturas fechando a rua dos dois lados (sul, perto da rotatória, e norte, atrás do bandido)
-      const POS_VIAT = [[246.2, 227, -2.5], [258.2, 226, 2.45], [240.6, 233.6, -1.9], [263.6, 234.2, 2.0], [252.2, 231.5, 3.05], [245.4, 195.6, 0.7], [258.6, 195.2, -0.75], [252, 190.4, 0.05]];
+      const POS_VIAT = [[246.2, 227, -2.5], [258.2, 226, 2.45], [240.6, 233.6, -1.9], [263.6, 234.2, 2.0], [252.2, 231.5, 3.05], [247.0, 195.6, 0.7], [257.0, 195.2, -0.75], [252, 190.4, 0.05]];
       this.viaturas = POS_VIAT.map(([x, z, ry]) => { const o = pc.clone(true); o.scale.setScalar(1.7); o.position.set(x, 0, z); o.rotation.y = ry; this.scene.add(o); return o; });
       const amb = (await gl.loadAsync(`${B}/veiculos/ambulance.glb`)).scene; amb.scale.setScalar(1.7); amb.position.set(268.5, 0, 236.5); amb.rotation.y = 2.5; this.scene.add(amb); this.viaturas.push(amb);
       this.cones = [];
-      for (const [x, z] of [[244, 204], [247, 203.5], [250, 203.2], [253, 203.2], [256, 203.5], [259.5, 204], [243.5, 219.8], [260.5, 219.6]]) { const o = cone.clone(true); o.scale.setScalar(1.7); o.position.set(x, 0, z); this.scene.add(o); this.cones.push(o); }
+      for (const [x, z] of [[245.4, 204], [247, 203.5], [250, 203.2], [253, 203.2], [256, 203.5], [258.6, 204], [245.4, 219.8], [258.6, 219.6]]) { const o = cone.clone(true); o.scale.setScalar(1.7); o.position.set(x, 0, z); this.scene.add(o); this.cones.push(o); }
     } catch (e) { console.warn('viaturas da missão', e); }
     // faixa de isolamento (listras e "POLÍCIA · NÃO ULTRAPASSE")
     const cf = document.createElement('canvas'); cf.width = 512; cf.height = 32; const gf = cf.getContext('2d');

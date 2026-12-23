@@ -1230,13 +1230,13 @@ export async function iniciarJogo() {
     scene.fog = new THREE.Fog(fundo, fNear, fFar);
     scene.environment = qualAtual.pbr ? obterAmbiente(ehNoite) : null; definirCeu(qualAtual.pbr ? (ehNoite ? CEU_NOITE : CEU_DIA) : null);
     renderer.toneMapping = qualAtual.id !== 'leve' ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
-    renderer.toneMappingExposure = ehNoite ? 1.18 : (ehChuva ? 0.98 : (qualAtual.pbr ? 1.06 : 1.16));
+    renderer.toneMappingExposure = ehNoite ? 1.42 : (ehChuva ? 0.98 : (qualAtual.pbr ? 1.06 : 1.16));
 
-    hemi.color.setHex(ehNoite ? 0x5c77b8 : (ehChuva ? 0x9fb2c4 : 0xdcecff));
-    hemi.groundColor.setHex(ehNoite ? 0x182136 : (ehChuva ? 0x6b7680 : 0x7c705a));
-    hemi.intensity = ehNoite ? 1.0 : (ehChuva ? 1.12 : (qualAtual.pbr ? 0.98 : 1.5));
+    hemi.color.setHex(ehNoite ? 0x7d8fc4 : (ehChuva ? 0x9fb2c4 : 0xdcecff));
+    hemi.groundColor.setHex(ehNoite ? 0x3a3a48 : (ehChuva ? 0x6b7680 : 0x7c705a));
+    hemi.intensity = ehNoite ? 2.1 : (ehChuva ? 1.12 : (qualAtual.pbr ? 0.98 : 1.95));
     sun.color.setHex(ehNoite ? 0x9db4ea : 0xffe8c6);
-    sun.intensity = ehNoite ? 0.85 : (ehChuva ? 1.25 : (qualAtual.pbr ? 3.25 : 2.5));
+    sun.intensity = ehNoite ? 1.15 : (ehChuva ? 1.25 : (qualAtual.pbr ? 3.25 : 2.5));
     fillSun.color.setHex(ehNoite ? 0x3b5998 : (ehChuva ? 0x8ea3b8 : 0x93c5fd));
     fillSun.intensity = qualAtual.fillLight ? (ehNoite ? 0.32 : (ehChuva ? 0.35 : 0.58)) : 0;
 

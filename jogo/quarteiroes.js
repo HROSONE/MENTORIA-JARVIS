@@ -19,23 +19,28 @@ export const sorteio = s => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 
 
 /** junta quadrados e caixas numa geometria só: posição, normal, uv e cor */
 export class Lote {
-  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; }
+  /** separa = true: miudezas (grades, vasos, flores) vão para this.fino, que o jogo só mostra de perto */
+  constructor(separa = false) { this.p = []; this.n = []; this.u = []; this.c = []; this.fino = separa ? new Lote() : null; }
+  tri(a, b, c, nx, ny, nz, cor) { for (const k of [a, b, c]) { this.p.push(k[0], k[1], k[2]); this.n.push(nx, ny, nz); this.c.push(cor.r, cor.g, cor.b); this.u.push(0, 0); } }
   quad(a, b, c, d, nx, ny, nz, uv, cor) {
     for (const k of [a, b, c, a, c, d]) { this.p.push(k[0], k[1], k[2]); this.n.push(nx, ny, nz); this.c.push(cor.r, cor.g, cor.b); }
     const [u0, v0, u1, v1] = uv; this.u.push(u0, v1, u1, v1, u1, v0, u0, v1, u1, v0, u0, v0);
   }
   caixa(x0, x1, y0, y1, z0, z1, cor, semBase = true) {
+    if (this.fino) { const d = [x1 - x0, y1 - y0, z1 - z0].map(Math.abs).sort((a, b) => a - b); if (d[1] < 0.13 || (d[2] < 0.8 && d[1] < 0.5)) return this.fino.caixa(x0, x1, y0, y1, z0, z1, cor, semBase); }
     const o = [0, 0, 0, 0], A = [x0, y0, z1], B = [x1, y0, z1], C = [x1, y1, z1], D = [x0, y1, z1], E = [x1, y0, z0], F = [x0, y0, z0], G = [x0, y1, z0], H = [x1, y1, z0];
     this.quad(A, B, C, D, 0, 0, 1, o, cor); this.quad(E, F, G, H, 0, 0, -1, o, cor); this.quad(B, E, H, C, 1, 0, 0, o, cor); this.quad(F, A, D, G, -1, 0, 0, o, cor); this.quad(D, C, H, G, 0, 1, 0, o, cor); if (!semBase) this.quad(F, E, B, A, 0, -1, 0, o, cor);
   }
   /** cilindro em pé (vasos, caixas-d'água, troncos) */
   tubo(x, z, y0, y1, r0, r1, cor, n = 10) {
+    if (this.fino && Math.max(r0, r1) < 0.25 && y1 - y0 < 1.5 && y1 - y0 > 0.03) return this.fino.tubo(x, z, y0, y1, r0, r1, cor, n);
     const o = [0, 0, 0, 0]; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), m = (a + b) / 2;
-      this.quad([x + cb * r0, y0, z + sb * r0], [x + ca * r0, y0, z + sa * r0], [x + ca * r1, y1, z + sa * r1], [x + cb * r1, y1, z + sb * r1], Math.cos(m), 0, Math.sin(m), o, cor); this.quad([x, y1, z], [x + cb * r1, y1, z + sb * r1], [x + ca * r1, y1, z + sa * r1], [x, y1, z], 0, 1, 0, o, cor); }
+      this.quad([x + cb * r0, y0, z + sb * r0], [x + ca * r0, y0, z + sa * r0], [x + ca * r1, y1, z + sa * r1], [x + cb * r1, y1, z + sb * r1], Math.cos(m), 0, Math.sin(m), o, cor); if (r1 > 0.04) this.tri([x, y1, z], [x + cb * r1, y1, z + sb * r1], [x + ca * r1, y1, z + sa * r1], 0, 1, 0, cor); }
   }
   /** moita/copa irregular */
   moita(x, y, z, r, cor, rnd, ach = 0.8) {
-    const g = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(), p = g.attributes.position, h = new Map(), o = [0, 0, 0, 0], v = [];
+    if (this.fino && r < 0.46) return this.fino.moita(x, y, z, r, cor, rnd, ach);
+    const g = new THREE.IcosahedronGeometry(1, r < 0.44 ? 0 : 1).toNonIndexed(), p = g.attributes.position, h = new Map(), o = [0, 0, 0, 0], v = [];
     for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(2)},${p.getY(i).toFixed(2)},${p.getZ(i).toFixed(2)}`; let f = h.get(k); if (!f) h.set(k, f = 0.86 + rnd() * 0.3); v.push([p.getX(i) * f, p.getY(i) * f, p.getZ(i) * f]); }
     const c = new THREE.Color(); for (let i = 0; i < v.length; i += 3) for (let j = 0; j < 3; j++) { const q = v[i + j], l = Math.hypot(...q) || 1; this.p.push(x + q[0] * r, y + q[1] * r * ach, z + q[2] * r); this.n.push(q[0] / l, q[1] / l, q[2] / l); c.copy(cor).multiplyScalar(0.72 + 0.34 * (q[1] * 0.5 + 0.5)); this.c.push(c.r, c.g, c.b); this.u.push(0, 0); }
     g.dispose();
@@ -52,7 +57,7 @@ export const uvCel = (est, col, v0 = 0, v1 = 1, u0 = 0, u1 = 1) => [(col + u0) *
  * Devolve { fachada: Lote, volumes: Lote, colisor, topo, porta: { x, z, ang } }
  */
 export function edificio({ x, z, nx, nz, andares, est, rua = 'S', porta = null, lojas = true, base = 0.15, semente = 1, tom = null, aberta = false, maquina = null, limpo = false, vaoX = VAO, vaoZ = VAO, telhado = true, sacadas = true }) {
-  const E = ESTILOS[est], R = sorteio(semente * 7919 + est * 131 + 17), F = new Lote(), V = new Lote(), W = nx * vaoX, D = nz * vaoZ, tinta = cor(tom ?? E.tons[Math.floor(R() * E.tons.length)]), det = cor(E.det), ferro = cor(E.ferro), H = andares * VAO, y0 = base, yT = base + H, PL = telhado && andares <= 5 && ESTILOS[est].topo === 'telha' ? 0.4 : 0.95;
+  const E = ESTILOS[est], R = sorteio(semente * 7919 + est * 131 + 17), F = new Lote(), V = new Lote(true), W = nx * vaoX, D = nz * vaoZ, tinta = cor(tom ?? E.tons[Math.floor(R() * E.tons.length)]), det = cor(E.det), ferro = cor(E.ferro), H = andares * VAO, y0 = base, yT = base + H, PL = telhado && andares <= 5 && ESTILOS[est].topo === 'telha' ? 0.4 : 0.95;
   const lados = { S: { n: nx, o: [x, z + D], t: [1, 0], m: [0, 1], v: vaoX }, N: { n: nx, o: [x + W, z], t: [-1, 0], m: [0, -1], v: vaoX }, E: { n: nz, o: [x + W, z + D], t: [0, -1], m: [1, 0], v: vaoZ }, W: { n: nz, o: [x, z], t: [0, 1], m: [-1, 0], v: vaoZ } };
   porta ??= { lado: rua[0], vao: Math.floor(lados[rua[0]].n / 2) }; let portaPos = null;
   for (const [l, L] of Object.entries(lados)) {

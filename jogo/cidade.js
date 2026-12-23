@@ -777,11 +777,25 @@ export async function construirCidade({
     for (let gz = q.z0 + 1; gz < q.z1; gz++) { if (livre(q.x0, gz)) casaNova(q.x0, gz, 3); if (livre(q.x1, gz)) casaNova(q.x1, gz, 1); }
     for (let gx = q.x0 + 1; gx < q.x1; gx++) for (let gz = q.z0 + 1; gz < q.z1; gz++) if (livre(gx, gz)) frondosa(gx * TILE + (R() - 0.5) * 6, gz * TILE + (R() - 0.5) * 6, 2.8 + R(), 1.5 + R() * 0.5);
   }
+  /** faixa de mosaico, floreiras, bancos e mesinhas de café na calçada em volta da quadra; pula(x,z) = onde não pôr nada */
+  function mobiliaCalcada(x0, z0, lado = 60, pula = null) {
+    const V = new Lote(true), cols = [], y = CALCADA, c = h => corLin(h), x1 = x0 + lado, z1 = z0 + lado, flores = [0xe0394b, 0xf5c945, 0xf2a5bd, 0xffffff, 0xb06fd0, 0xf08a3c];
+    for (const [k, w, h] of [[0.42, 0.1, 0xf0e6d2], [0.32, 0.42, 0xa8553a], [-0.1, 0.1, 0xf0e6d2]]) { const a = k, b = k - w; V.caixa(x0 + 3, x1 - 3, y, y + 0.012, z0 - a, z0 - b, c(h)); V.caixa(x0 + 3, x1 - 3, y, y + 0.012, z1 + b, z1 + a, c(h)); V.caixa(x0 - a, x0 - b, y, y + 0.012, z0 + 3, z1 - 3, c(h)); V.caixa(x1 + b, x1 + a, y, y + 0.012, z0 + 3, z1 - 3, c(h)); }
+    for (let l = 0; l < 4; l++) for (let t = 7; t < lado - 6; t += 4.6 + R() * 2.2) {
+      const deitada = l < 2, px = deitada ? x0 + t : l === 2 ? x0 - 0.1 : x1 + 0.1, pz = deitada ? (l === 0 ? z0 - 0.1 : z1 + 0.1) : z0 + t, tipo = R(); if (pula?.(px, pz)) continue;
+      const cx = (u0, u1, h0, h1, v0, v1, h) => deitada ? V.caixa(px + u0, px + u1, y + h0, y + h1, pz + v0, pz + v1, c(h)) : V.caixa(px + v0, px + v1, y + h0, y + h1, pz + u0, pz + u1, c(h)), em = (u, v) => deitada ? [px + u, pz + v] : [px + v, pz + u], solido = (u, v, h) => cols.push(deitada ? { minX: px - u, maxX: px + u, minZ: pz - v, maxZ: pz + v, maxY: y + h } : { minX: px - v, maxX: px + v, minZ: pz - u, maxZ: pz + u, maxY: y + h });
+      if (tipo < 0.5) { const j = [0x7a4a30, 0x4c5a60, 0xc9b08e][Math.floor(R() * 3)]; cx(-0.95, 0.95, 0, 0.5, -0.28, 0.28, j); cx(-1, 1, 0.5, 0.56, -0.32, 0.32, 0xe9dfca); for (let i = 0; i < 5; i++) { const [a, b] = em(-0.75 + i * 0.375, 0); V.moita(a, y + 0.7, b, 0.27, c(i % 2 ? 0x4f8f3a : 0x5f9f45), R); if (R() < 0.75) { const [d, e] = em(-0.7 + i * 0.36, (R() - 0.5) * 0.3); V.moita(d, y + 0.92, e, 0.12, c(flores[Math.floor(R() * 6)]), R); } } solido(0.98, 0.3, 0.6); }
+      else if (tipo < 0.72) { for (let i = 0; i < 3; i++) cx(-0.85, 0.85, 0.42, 0.47, -0.24 + i * 0.17, -0.1 + i * 0.17, 0xa9683c); for (const u of [-0.7, 0.62]) cx(u, u + 0.08, 0, 0.42, -0.22, 0.24, 0x2f3538); solido(0.85, 0.25, 0.5); }
+      else { const [a, b] = em(0, 0), g = [0xd9503f, 0x2f7fa8, 0xf2c14e, 0x3f8f6f][Math.floor(R() * 4)]; V.tubo(a, b, y, y + 0.72, 0.05, 0.05, c(0x2f3538), 5); V.tubo(a, b, y + 0.72, y + 0.76, 0.42, 0.42, c(0xf4efe4), 12); for (const s of [-1, 1]) { cx(s * 0.85 - 0.2, s * 0.85 + 0.2, 0.43, 0.48, -0.2, 0.2, g); cx(s * 1.05 - 0.03, s * 1.05 + 0.03, 0.48, 0.9, -0.2, 0.2, g); for (const u of [-0.16, 0.12]) cx(s * 0.85 + u, s * 0.85 + u + 0.04, 0, 0.43, -0.16, -0.12, 0x2f3538), cx(s * 0.85 + u, s * 0.85 + u + 0.04, 0, 0.43, 0.12, 0.16, 0x2f3538); } if (R() < 0.6) { V.tubo(a, b, y + 0.76, y + 2.3, 0.03, 0.03, c(0xe9e4d8), 5); V.tubo(a, b, y + 2.15, y + 2.6, 1.15, 0.05, c(g), 10); } solido(1.05, 0.3, 0.8); }
+    }
+    novos.push({ volumes: V, colisores: cols });
+  }
   /** quadra cheia de prédios colados na rua, com um jardim no miolo */
   function centro(c, r, opc = {}) {
     const q = quadra(c, r), x0 = (q.x0 - 0.5) * TILE, z0 = (q.z0 - 0.5) * TILE; piso(q.x0, q.x1, q.z0, q.z1, 'calcada-lisa');
     const res = [...(opc.reservar || [])]; if (Math.abs(q.x0 - 21) < 7) for (let gx = q.x0; gx <= q.x1; gx++) for (let gz = q.z0; gz <= q.z1; gz++) if (naRot(gx, gz)) res.push({ minX: (gx - 0.5) * TILE - 0.5, maxX: (gx + 0.5) * TILE + 0.5, minZ: (gz - 0.5) * TILE - 0.5, maxZ: (gz + 0.5) * TILE + 0.5 });
     const Q = quarteirao({ x0, z0, semente: 40 + c * 7 + r * 31, ...opc, reservar: res }); novos.push(...Q.predios);
+    mobiliaCalcada(x0, z0, 60, (x, z) => res.some(b => x > b.minX - 3 && x < b.maxX + 3 && z > b.minZ - 3 && z < b.maxZ + 3));
     const { x0: a, x1: b, z0: d, z1: e } = Q.patio, V = new Lote(); V.caixa(a + 1.5, b - 1.5, CALCADA, CALCADA + 0.05, d + 1.5, e - 1.5, corLin(0x639f42)); V.caixa((a + b) / 2 - 1.2, (a + b) / 2 + 1.2, CALCADA, CALCADA + 0.06, d, e, corLin(0xcfc4b0)); novos.push({ volumes: V, colisores: [] });
     for (const [u, v] of [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8], [0.18, 0.5], [0.82, 0.5]]) frondosa(a + (b - a) * u, d + (e - d) * v, 3 + R(), 1.7 + R() * 0.5);
   }
@@ -814,7 +828,7 @@ export async function construirCidade({
     colocar('delegacia', 12 * 11.5, 12 * 13, 0);
     novos.push(edificio({ x: 115.2, z: 148, nx: 3, nz: 4, andares: 3, est: 0, rua: 'SW', porta: { lado: 'S', vao: 1 }, semente: 902, base: CALCADA }), edificio({ x: 159.6, z: 148, nx: 4, nz: 4, andares: 4, est: 3, rua: 'SE', semente: 903, base: CALCADA }));
     for (const gx of [10, 14]) ladrilho('estacionamento', gx, 11, 0);
-    { const V = new Lote(); V.caixa(128, 160, CALCADA, CALCADA + 0.06, 129, 146, corLin(0x63a043)); V.caixa(142.6, 145.4, CALCADA, CALCADA + 0.07, 129, 146, corLin(0xd8cdb8)); for (let x = 128.5; x < 160; x += 1.3) if (Math.abs(x - 144) > 2) V.moita(x, CALCADA + 0.32, 129.4, 0.45, corLin(0x4f8f3a), R); novos.push({ volumes: V, colisores: [] }); for (const [x, z] of [[132, 134], [138, 141], [150, 134], [156, 141], [133, 143], [155, 131.5]]) frondosa(x, z, 3 + R(), 1.8); }
+    { const V = new Lote(true); V.caixa(128, 160, CALCADA, CALCADA + 0.06, 129, 146, corLin(0x63a043)); V.caixa(142.6, 145.4, CALCADA, CALCADA + 0.07, 129, 146, corLin(0xd8cdb8)); for (let x = 128.5; x < 160; x += 1.3) if (Math.abs(x - 144) > 2) V.moita(x, CALCADA + 0.32, 129.4, 0.45, corLin(0x4f8f3a), R); novos.push({ volumes: V, colisores: [] }); for (const [x, z] of [[132, 134], [138, 141], [150, 134], [156, 141], [133, 143], [155, 131.5]]) frondosa(x, z, 3 + R(), 1.8); }
   }
   // Praça central (quadra 2,1)
   {
@@ -822,11 +836,11 @@ export async function construirCidade({
     piso(q.x0, q.x1, q.z0, q.z1, 'calcada-lisa');
     const cx = 18 * TILE, cz = 11 * TILE;
     { // gramados com canteiros, largo redondo com anéis de pedra e fonte no centro
-      const V = new Lote(), y = CALCADA, b = (x0, x1, y0, y1, z0, z1, c) => V.caixa(cx + x0, cx + x1, y + y0, y + y1, cz + z0, cz + z1, corLin(c)), cols = [], disco = (r, y1, c, n = 44) => V.tubo(cx, cz, y, y + y1, r, r, corLin(c), n);
+      const V = new Lote(true), y = CALCADA, b = (x0, x1, y0, y1, z0, z1, c) => V.caixa(cx + x0, cx + x1, y + y0, y + y1, cz + z0, cz + z1, corLin(c)), cols = [], anel = (r0, r1, c, n = 40) => { const q = corLin(c), h = y + 0.1; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, P = (r, t) => [cx + Math.cos(t) * r, h, cz + Math.sin(t) * r]; V.tri(P(r0, a), P(r1, b), P(r1, a), 0, 1, 0, q); V.tri(P(r0, a), P(r0, b), P(r1, b), 0, 1, 0, q); if (r1 > 21) V.quad([...P(r1, b).slice(0, 1), y, P(r1, b)[2]], [P(r1, a)[0], y, P(r1, a)[2]], P(r1, a), P(r1, b), Math.cos(a), 0, Math.sin(a), [0, 0, 0, 0], q); } };
       for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const f = (a, c) => a < 0 ? [c * a, a * 0] : 0, X0 = sx > 0 ? 3 : -28.5, X1 = sx > 0 ? 28.5 : -3, Z0 = sz > 0 ? 3 : -28.5, Z1 = sz > 0 ? 28.5 : -3; b(X0, X1, 0, 0.05, Z0, Z1, 0xd8cdb8); b(X0 + 0.25, X1 - 0.25, 0, 0.09, Z0 + 0.25, Z1 - 0.25, 0x63a043);
         for (let i = 0; i < 13; i++) for (const lado of [0, 1]) { const t = 8 + i * 1.6, px = lado ? sx * 3.9 : sx * t, pz = lado ? sz * t : sz * 3.9; if (Math.hypot(px, pz) < 22.2) continue; V.moita(cx + px, y + 0.3, cz + pz, 0.42, corLin([0x4f8f3a, 0x3f7f3c][i % 2]), R); }
         for (let i = 0; i < 16; i++) { const a = Math.atan2(sz, sx) + (i - 7.5) * 0.085, r = 22.6 + (i % 2) * 0.55; V.moita(cx + Math.cos(a) * r, y + 0.24, cz + Math.sin(a) * r, 0.3, corLin([0xe0394b, 0xf5c945, 0xf2a5bd, 0xffffff, 0xb06fd0][(i + (sx > 0 ? 2 : 0)) % 5]), R); } }
-      disco(21.6, 0.1, 0xb39f82); disco(21.1, 0.105, 0xe3d9c6); disco(14.6, 0.11, 0xb8674a); disco(14.0, 0.115, 0xe3d9c6); disco(7.6, 0.12, 0xb8674a); disco(7.2, 0.125, 0xcfc4b0);
+      for (const [r0, r1, c] of [[5.2, 7.2, 0xcfc4b0], [7.2, 7.6, 0xb8674a], [7.6, 14, 0xe3d9c6], [14, 14.6, 0xb8674a], [14.6, 21.1, 0xe3d9c6], [21.1, 21.6, 0xb39f82]]) anel(r0, r1, c);
       V.tubo(cx, cz, y, y + 0.62, 5.4, 5.3, corLin(0xece4d2), 36); V.tubo(cx, cz, y + 0.62, y + 0.63, 4.95, 4.95, corLin(0x3fb0d8), 36); V.tubo(cx, cz, y + 0.6, y + 1.9, 0.75, 0.5, corLin(0xece4d2), 14); V.tubo(cx, cz, y + 1.9, y + 2.2, 0.6, 2.3, corLin(0xe0d6c2), 26); V.tubo(cx, cz, y + 2.2, y + 2.21, 2.05, 2.05, corLin(0x5cc3e4), 26); V.tubo(cx, cz, y + 2.2, y + 3.1, 0.34, 0.26, corLin(0xece4d2), 12); V.tubo(cx, cz, y + 3.1, y + 3.3, 0.3, 1.05, corLin(0xe0d6c2), 20); V.tubo(cx, cz, y + 3.3, y + 3.31, 0.9, 0.9, corLin(0x8fdcf2), 20);
       for (let i = 0; i < 18; i++) { const a = i / 18 * 6.2832, c = Math.cos(a), s = Math.sin(a); V.tubo(cx + c * 2.33, cz + s * 2.33, y + 0.63, y + 2.2, 0.05, 0.03, corLin(0xc9f0fb), 4); if (i % 3 === 0) V.tubo(cx + c * 1.08, cz + s * 1.08, y + 2.21, y + 3.3, 0.04, 0.025, corLin(0xc9f0fb), 4); }
       cols.push({ minX: cx - 5.3, maxX: cx + 5.3, minZ: cz - 2.6, maxZ: cz + 2.6, maxY: 1 }, { minX: cx - 2.6, maxX: cx + 2.6, minZ: cz - 5.3, maxZ: cz + 5.3, maxY: 1 }, { minX: cx - 4.2, maxX: cx + 4.2, minZ: cz - 4.2, maxZ: cz + 4.2, maxY: 1 }); novos.push({ volumes: V, colisores: cols });
@@ -850,6 +864,7 @@ export async function construirCidade({
     piso(q.x0, q.x1, q.z0, q.z1, 'calcada-lisa');
     novos.push(edificio({ x: 259.2, z: 148, nx: 4, nz: 4, andares: 12, est: 7, rua: 'SE', porta: { lado: 'S', vao: 1 }, semente: 901, maquina: [265.2, 154.6, 4, 4.4], limpo: true, base: CALCADA }));
     const T = quarteirao({ x0: 258, z0: 102, semente: 71, alt: [8, 13], estilos: [1, 5, 1, 7, 3, 2], reservar: [{ minX: 259.3, maxX: 271.9, minZ: 148.1, maxZ: 160.7 }] }); novos.push(...T.predios);
+    mobiliaCalcada(258, 102, 60, (x, z) => z > 158 && Math.abs(x - 264) < 4);
     for (let gz = 10.3; gz <= 12; gz += 1.4) for (let gx = 23; gx <= 25; gx += 1) frondosa(gx * TILE, gz * TILE, 3, 1.6);
   }
   // Supermercado (quadra 2,0)
@@ -871,6 +886,7 @@ export async function construirCidade({
     colocar('cinema', 12 * 12, 12 * 15.5, Math.PI);
     const Q = quarteirao({ x0: 114, z0: 174, semente: 88, alt: [3, 6], reservar: [{ minX: 114, maxX: 174, minZ: 170, maxZ: 199 }] }); novos.push(...Q.predios);
     novos.push(edificio({ x: 115.2, z: 175.2, nx: 3, nz: 5, andares: 5, est: 2, rua: 'NW', semente: 911, base: CALCADA }), edificio({ x: 163.2, z: 175.2, nx: 3, nz: 5, andares: 4, est: 4, rua: 'NE', semente: 912, base: CALCADA }));
+    mobiliaCalcada(114, 174, 60, (x, z) => z < 178 && x > 128 && x < 160);
     for (const gx of [11.4, 12.6]) frondosa(gx * TILE, 12 * 17.4, 3, 1.5);
   }
   // Comércio e moradia
@@ -1042,9 +1058,10 @@ export async function construirCidade({
       decorGroup.matrixAutoUpdate = false;
       decorGroup.updateMatrix();
       group.add(decorGroup);
+      const finoGroup = new THREE.Group(); finoGroup.name = 'Fino_' + ck; finoGroup.matrixAutoUpdate = false; finoGroup.updateMatrix(); group.add(finoGroup);   // grades, vasos, bancos: só de perto, em todas as qualidades
       mundo.add(group);
       ch = {
-        ck, group, decorGroup,
+        ck, group, decorGroup, finoGroup,
         minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity,
         mesclas: new Map(),
         instancias: new Map(),
@@ -1066,12 +1083,14 @@ export async function construirCidade({
   const tmpWorldMat = new THREE.Matrix4();
   const tmpBox = new THREE.Box3();
   const tmpVec = new THREE.Vector3();
+  // calçada de pedra quente em vez do cinza-claro do kit, e asfalto neutro
+  const PEDRAS = { Calcada: new THREE.Color(0.5, 0.415, 0.315), CalcadaB: new THREE.Color(0.42, 0.33, 0.24), CalcadaLado: new THREE.Color(0.3, 0.24, 0.18), MeioFio: new THREE.Color(0.62, 0.57, 0.48), Asfalto: new THREE.Color(0.056, 0.053, 0.052) };
   const haloCoords = [];
   const semGiro = new THREE.Matrix4();
   for (const n of novos) {
     const c = n.caixa, g0 = (n.fachada || n.volumes).p, ch = c ? obterChunk((c.minX + c.maxX) / 2, (c.minZ + c.maxZ) / 2) : null; colisores.push(...n.colisores);
     if (c && c.maxY > 6) oclusores.push({ minX: c.minX + 0.4, maxX: c.maxX - 0.4, minZ: c.minZ + 0.4, maxZ: c.maxZ - 0.4, maxY: c.maxY - 1.1 });
-    for (const [lote, balde] of [[n.fachada, 'fachada'], [n.volumes, 'fosco']]) { if (!lote || lote.vazio) continue; const h = ch || obterChunk(g0[0], g0[2]), mKey = `0#${balde}#principal`; let bk = h.mesclas.get(mKey); if (!bk) h.mesclas.set(mKey, bk = { decor: false, balde, sombra: 'principal', geos: [] }); const g = lote.geometria(); bk.geos.push(balde === 'fachada' ? g : prepararGeoMesclavel(g, semGiro, null)); }
+    for (const [lote, balde, fino] of [[n.fachada, 'fachada'], [n.volumes, 'fosco'], [n.volumes?.fino, 'fosco', true]]) { if (!lote || lote.vazio) continue; const h = ch || obterChunk(g0[0], g0[2]), sTag = fino ? 'nunca' : 'principal', mKey = `${fino ? 'f' : 0}#${balde}#${sTag}`; let bk = h.mesclas.get(mKey); if (!bk) h.mesclas.set(mKey, bk = { decor: !!fino, fino, balde, sombra: sTag, geos: [] }); const g = lote.geometria(); bk.geos.push(balde === 'fachada' ? g : prepararGeoMesclavel(g, semGiro, null)); }
   }
   novos.length = 0;
 
@@ -1123,7 +1142,7 @@ export async function construirCidade({
       tmpWorldMat.multiplyMatrices(tmpInstMat, sub.localMatrix);
 
       let balde = sub.balde;
-      let corOverride = sub.material?.color || null;
+      let corOverride = PEDRAS[sub.material?.name] || sub.material?.color || null;
 
       // Semáforo mesclado diretamente com cor ligada/apagada da lente!
       if (item.semaforo && sub.name.startsWith('Luz_')) {
@@ -1508,7 +1527,7 @@ export async function construirCidade({
       mesh.castShadow = false;
       mesh.matrixAutoUpdate = false;
       mesh.updateMatrix();
-      (bucket.decor ? ch.decorGroup : ch.group).add(mesh);
+      (bucket.fino ? ch.finoGroup : bucket.decor ? ch.decorGroup : ch.group).add(mesh);
       malhasMescladas.push({ mesh, balde: bucket.balde });
 
       if (bucket.sombra === 'principal') { malhasSombraPrincipal.push(mesh); chSombraP.push(mesh); }
@@ -1594,7 +1613,7 @@ export async function construirCidade({
 
     chunks.push({
       group: ch.group,
-      decorGroup: ch.decorGroup,
+      decorGroup: ch.decorGroup, finoGroup: ch.finoGroup,
       minX: box.min.x, maxX: box.max.x,
       minZ: box.min.z, maxZ: box.max.z,
       cx: (box.min.x + box.max.x) * 0.5,
@@ -1745,6 +1764,7 @@ export async function construirCidade({
       const d2 = dx * dx + dz * dz;
       const mostrar = dC2 <= vdCent2 && (vis ? vis.boxVisivel(ch.box) : fr.intersectsBox(ch.box));
       ch.group.visible = mostrar;
+      ch.finoGroup.visible = mostrar && d2 <= vdDec2;
       ch.decorGroup.visible = mostrar && showDec && d2 <= vdDec2 && (!vis || !ch.decorBox || vis.boxVisivel(ch.decorBox, 4));
 
       if (cfgQual.sombras) {
@@ -1856,6 +1876,7 @@ export async function construirCidade({
       const d2 = dx * dx + dz * dz;
       const mostrar = dC2 <= vdCent2;
       ch.group.visible = mostrar;
+      ch.finoGroup.visible = mostrar && d2 <= vdDec2;
       ch.decorGroup.visible = mostrar && showDec && d2 <= vdDec2;
       if (mostrar) vis++;
     }
