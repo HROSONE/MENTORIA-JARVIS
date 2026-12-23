@@ -23,7 +23,7 @@ function corDoCeu({ sol, zenite, horizonte, chao }) {
 }
 const ceus = new Map();
 /** cor do céu usada pelos materiais simples nas qualidades Média e Alta; null apaga (na Leve a luz geral já é mais forte) */
-export function definirCeu(cfg) { U.lpMin.value = cfg ? 0 : 0.42; if (!cfg) { for (const k of ['lpCima', 'lpLado', 'lpBaixo']) U[k].value.setRGB(0, 0, 0); return; } const id = JSON.stringify(cfg); if (!ceus.has(id)) ceus.set(id, corDoCeu(cfg)); const [a, b, c] = ceus.get(id); U.lpCima.value.setRGB(...a); U.lpLado.value.setRGB(...b); U.lpBaixo.value.setRGB(...c); }
+export function definirCeu(cfg) { U.lpMin.value = cfg ? 0 : 0.6; if (!cfg) { for (const k of ['lpCima', 'lpLado', 'lpBaixo']) U[k].value.setRGB(0, 0, 0); return; } const id = JSON.stringify(cfg); if (!ceus.has(id)) ceus.set(id, corDoCeu(cfg)); const [a, b, c] = ceus.get(id); U.lpCima.value.setRGB(...a); U.lpLado.value.setRGB(...b); U.lpBaixo.value.setRGB(...c); }
 const VERT_DEF = 'varying vec3 vLpP; varying vec3 vLpN;';
 const VERT = `
 { vec4 lpW = vec4(transformed, 1.0); vec3 lpN = objectNormal;
@@ -70,7 +70,7 @@ const AQUI = new URL('./', import.meta.url).href;
 export class LuzPintada {
   constructor(renderer, ktx2) { this.r = renderer; this.ktx2 = ktx2; this.cache = {}; this.quer = null; this.tem = false; }
   async _carregar(q) {
-    const chao = this.ktx2.loadAsync(AQUI + `chao_${q}.ktx2`), im = new Image(); im.src = AQUI + `altura_${q}.png`; await im.decode();
+    const chao = this.ktx2.loadAsync(AQUI + `chao_${q}.ktx2?v=2`), im = new Image(); im.src = AQUI + `altura_${q}.png?v=2`; await im.decode();
     const c = document.createElement('canvas'); c.width = c.height = 2048; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, 2048, 2048).data, h = new Uint8Array(2048 * 2048); for (let i = 0; i < h.length; i++) h[i] = d[i * 4];
     const alt = new THREE.DataTexture(h, 2048, 2048, THREE.RedFormat); alt.minFilter = alt.magFilter = THREE.NearestFilter; alt.needsUpdate = true; const t = await chao; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 2; return { t, alt };
   }

@@ -418,7 +418,7 @@ export class VidaCachorro {
       { nome: 'Pipoca',  raca: 'caramelo', x: 156.2, z: 163.4, ry: -1.35, raio: 6.5 },
       { nome: 'Luna',    raca: 'caramelo', x: 164.0, z: 163.5, ry: -1.60, raio: 5.5, ehParceira: true },
       { nome: 'Rex',     raca: 'pastor',   x: 204.0, z: 152.0, ry: 0.7,   raio: 9.0 },
-      { nome: 'Toby',    raca: 'dalmata',  x: 219.5, z: 136.0, ry: -2.1,  raio: 10.0 },
+      { nome: 'Toby',    raca: 'dalmata',  x: 226.0, z: 139.0, ry: -2.1,  raio: 10.0 },
       { nome: 'Bolinha', raca: 'pug',      x: 199.0, z: 137.0, ry: 1.4,   raio: 8.0 },
       { nome: 'Mel',     raca: 'caramelo', x: 153.0, z: 173.4, ry: 2.8,   raio: 7.5 },
     ];

@@ -17,8 +17,8 @@ const RAIO_VOZ = 10;                                          // alcance da conv
 export const CENA = { x: 252, z: 212 };                         // onde o bandido está (rua que chega à rotatória pelo norte)
 // torre residencial de 12 andares (264, 156): porta ao sul; terraço da cobertura a 37,8 m com mureta de 0,9 m (medido por raio)
 export const TORRE = {
-  porta: { x: 264, z: 163.2 },
-  terraco: { y: 37.8, minX: 260.7, maxX: 267.3, minZ: 152.7, maxZ: 158.4, obst: [{ minX: 264.6, maxX: 266.7, minZ: 155.6, maxZ: 158.9 }] },
+  porta: { x: 264, z: 161.9 },
+  terraco: { y: 38.55, minX: 259.4, maxX: 271.8, minZ: 148.2, maxZ: 160.6, obst: [{ minX: 265.2, maxX: 269.2, minZ: 154.6, maxZ: 159.0 }] },
   chegada: { x: 262.4, z: 158.0, ry: 0.0 },
   alcapao: { x: 261.6, z: 153.6 },
 };
@@ -27,7 +27,7 @@ export const PONTOS_ARMA = [
   { id: 'metralhadora', nome: 'Metralhadora', letra: 'M', cor: '#c084fc', x: 352, z: 150 },
   { id: 'sniper', nome: 'Sniper', letra: 'S', cor: '#4ade80', x: 414, z: 252 },
 ];
-export const LOJA_PORTA = { x: 120, z: 162.6 };
+export const LOJA_PORTA = { x: 120, z: 162.0 };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // falas da cena (balões sobre a cabeça de quem fala)
@@ -102,11 +102,11 @@ export class Missao {
     try {
       const pc = (await gl.loadAsync(`${B}/veiculos/police.glb`)).scene, cone = (await gl.loadAsync(`${B}/veiculos/cone.glb`)).scene;
       // cerco: 8 viaturas fechando a rua dos dois lados (sul, perto da rotatória, e norte, atrás do bandido)
-      const POS_VIAT = [[246.2, 227, -2.5], [258.2, 226, 2.45], [240.6, 233.6, -1.9], [263.6, 234.2, 2.0], [252.2, 231.5, 3.05], [245.4, 195.6, 0.7], [258.6, 195.2, -0.75], [252, 190.4, 0.05]];
+      const POS_VIAT = [[246.2, 227, -2.5], [258.2, 226, 2.45], [240.6, 233.6, -1.9], [263.6, 234.2, 2.0], [252.2, 231.5, 3.05], [247.0, 195.6, 0.7], [257.0, 195.2, -0.75], [252, 190.4, 0.05]];
       this.viaturas = POS_VIAT.map(([x, z, ry]) => { const o = pc.clone(true); o.scale.setScalar(1.7); o.position.set(x, 0, z); o.rotation.y = ry; this.scene.add(o); return o; });
       const amb = (await gl.loadAsync(`${B}/veiculos/ambulance.glb`)).scene; amb.scale.setScalar(1.7); amb.position.set(268.5, 0, 236.5); amb.rotation.y = 2.5; this.scene.add(amb); this.viaturas.push(amb);
       this.cones = [];
-      for (const [x, z] of [[244, 204], [247, 203.5], [250, 203.2], [253, 203.2], [256, 203.5], [259.5, 204], [243.5, 219.8], [260.5, 219.6]]) { const o = cone.clone(true); o.scale.setScalar(1.7); o.position.set(x, 0, z); this.scene.add(o); this.cones.push(o); }
+      for (const [x, z] of [[245.4, 204], [247, 203.5], [250, 203.2], [253, 203.2], [256, 203.5], [258.6, 204], [245.4, 219.8], [258.6, 219.6]]) { const o = cone.clone(true); o.scale.setScalar(1.7); o.position.set(x, 0, z); this.scene.add(o); this.cones.push(o); }
     } catch (e) { console.warn('viaturas da missão', e); }
     // faixa de isolamento (listras e "POLÍCIA · NÃO ULTRAPASSE")
     const cf = document.createElement('canvas'); cf.width = 512; cf.height = 32; const gf = cf.getContext('2d');
