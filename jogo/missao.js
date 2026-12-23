@@ -17,8 +17,8 @@ const RAIO_VOZ = 10;                                          // alcance da conv
 export const CENA = { x: 252, z: 212 };                         // onde o bandido está (rua que chega à rotatória pelo norte)
 // torre residencial de 12 andares (264, 156): porta ao sul; terraço da cobertura a 37,8 m com mureta de 0,9 m (medido por raio)
 export const TORRE = {
-  porta: { x: 264, z: 163.2 },
-  terraco: { y: 37.8, minX: 260.7, maxX: 267.3, minZ: 152.7, maxZ: 158.4, obst: [{ minX: 264.6, maxX: 266.7, minZ: 155.6, maxZ: 158.9 }] },
+  porta: { x: 264, z: 161.9 },
+  terraco: { y: 38.55, minX: 259.4, maxX: 271.8, minZ: 148.2, maxZ: 160.6, obst: [{ minX: 265.2, maxX: 269.2, minZ: 154.6, maxZ: 159.0 }] },
   chegada: { x: 262.4, z: 158.0, ry: 0.0 },
   alcapao: { x: 261.6, z: 153.6 },
 };
@@ -27,7 +27,7 @@ export const PONTOS_ARMA = [
   { id: 'metralhadora', nome: 'Metralhadora', letra: 'M', cor: '#c084fc', x: 352, z: 150 },
   { id: 'sniper', nome: 'Sniper', letra: 'S', cor: '#4ade80', x: 414, z: 252 },
 ];
-export const LOJA_PORTA = { x: 120, z: 162.6 };
+export const LOJA_PORTA = { x: 120, z: 162.0 };
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // falas da cena (balões sobre a cabeça de quem fala)

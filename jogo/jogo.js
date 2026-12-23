@@ -42,6 +42,7 @@ import { Sala } from './sala.js';
 import { Missao, TORRE, CENA } from './missao.js';
 import { BalaCam } from './balacam.js';
 import { Loja } from './loja.js';
+import { Condominio } from './condominio.js';
 import { PoderesKael } from './poderes.js';
 import { PilotoMoto } from './pilotar.js';
 import * as CarrosGLB from '../videos/biblioteca3d/veiculos/carros_hryz/carrosGLB.js';
@@ -1650,6 +1651,7 @@ export async function iniciarJogo() {
     persAtual.inst.obj.position.set(jogador.x, jogador.y, jogador.z); persAtual.inst.obj.rotation.y = jogador.ry;
     snapCam = true; minimapTimer = 99;
   }
+  let camFolga = 1;                                                                  // 1 = câmera na distância normal; menor = parede atrás
   const elPreto = $('tela-preta');
   function comFade(f) { elPreto.classList.add('visivel'); setTimeout(() => { f(); setTimeout(() => elPreto.classList.remove('visivel'), 120); }, 320); }
 
@@ -1959,6 +1961,22 @@ export async function iniciarJogo() {
     },
   });
 
+  // ---- Condomínio Vista HRYZ: portaria, elevador, apartamento 52 e o síndico que acompanha a polícia (condominio.js)
+  const condominio = new Condominio({ scene, camera, jogador, som, toast: mostrarToast, irPara, comFade, noVeiculo: () => !!jogador.veiculo, ehPolicia: () => persAtual?.def?.id === 'policial' });
+  /** cômodo de verdade em que o jogador está: casa, portaria ou andar do condomínio (ou null) */
+  const comodoEm = (x, z, y) => { if (jogador.veiculo || lua.ativa || supMarte.ativa || y > 4) return null; const c = condominio.zona; if (x > c.minX && x < c.maxX && z > c.minZ - 0.2 && z < c.maxZ + 0.2) return c; return cidade.moradias.zona(x, z); };
+  const _colCam = [];
+  /** câmera sem atravessar parede: devolve quanto (0..1) dá para se afastar do foco até a posição desejada */
+  function folgaCamera(fx, fy, fz, x, y, z) {
+    const pl = jogador.plataforma, cs = pl ? (pl.obst || []) : cidade.consultarColisores((fx + x) / 2, (fz + z) / 2, 12, _colCam); const dx = x - fx, dy = y - fy, dz = z - fz; let k = 1;
+    const tetos = pl ? [] : cidade.moradias.varandas(fx, fz);                      // telhadinhos: só a câmera bate neles
+    for (const b of tetos.length ? [...cs, ...tetos] : cs) {
+      if ((b.maxY ?? 99) < fy - 0.2) continue; const m = 0.18; let a = 0, e = 1;                                     // segmento contra a caixa (com folga)
+      for (const [o, d, lo, hi] of [[fx, dx, b.minX - m, b.maxX + m], [fz, dz, b.minZ - m, b.maxZ + m], [fy, dy, b.minY ?? -9, (b.maxY ?? 99) + 0.1]]) { if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) { a = 2; break; } continue; } let t0 = (lo - o) / d, t1 = (hi - o) / d; if (t0 > t1) { const t = t0; t0 = t1; t1 = t; } a = Math.max(a, t0); e = Math.min(e, t1); }
+      if (a < e && a > 0.001 && a < k) k = a; }
+    return Math.max(0.12, k);
+  }
+
   // ---- História do portal: arma de portais em Marte → buraco de minhoca → lado escuro da Lua → monstro → volta (historia_portal.js)
   const historia = new HistoriaPortal({
     scene, camera, base: BASE_BIB, toast: mostrarToast, som, jogador, vida, supMarte, lua,
@@ -2036,7 +2054,7 @@ export async function iniciarJogo() {
     }
     const iFase = fases.obterInteracao(jx, jz, !!jogador.veiculo);
     if (iFase) return iFase;
-    return interiores.interacao() || loja.interacao() || missao.interacao() || interacaoFoguete();
+    return interiores.interacao() || condominio.interacao() || loja.interacao() || missao.interacao() || interacaoFoguete();
   }
   function interacaoFoguete() {
     if (jogador.veiculo || lua.cineAtiva || !lua.perto(jogador.x, jogador.z, lua.ativa)) return null;
@@ -3931,7 +3949,7 @@ export async function iniciarJogo() {
     M(sun.color, 0xffe8c6, 0xffbe84); M(hemi.color, 0xdcecff, 0xe9dbe0); M(scene.fog.color, 0xc5dff4, 0xf3cdb0); if (scene.background?.isColor) scene.background.copy(scene.fog.color);
     ceu.dourar(k);
   }
-  const emInteriorAgora = () => !!(loja.dentro || interiores.localAtual !== 'cidade');
+  const emInteriorAgora = () => !!(loja.dentro || condominio.noAndar || interiores.localAtual !== 'cidade');
   const passeioLivre = () => modo === 'jogo' && !lua.ativa && !supMarte.ativa && !marte.emVoo && !emInteriorAgora() && !missaoEmCurso() && !historia.cineAtiva && !lua.cineAtiva && (!fases.ativa || fases.concluida || fases.ativa === 'explorador');
   function climaMusical() {
     if (modo !== 'jogo' || lua.ativa || supMarte.ativa || marte.emVoo || historia.cineAtiva || lua.cineAtiva || emInteriorAgora()) return null;
@@ -4148,6 +4166,7 @@ export async function iniciarJogo() {
     if (rBala) cine = { foco: rBala.foco, trexAlvo: [jogador.x, jogador.y, jogador.z] };
     const rLoja = loja.atualizar(dtReal, tTotal);
     interiores.atualizar(dtReal, tTotal);
+    { const naTerra = !lua.ativa && !supMarte.ativa && modo === 'jogo'; condominio.atualizar(dt, naTerra); cidade.moradias.atualizar(dt, jogador.veiculo ? 1e5 : jogador.x, jogador.z, !lua.ativa && !supMarte.ativa); }
     if (rLoja) cine = { foco: rLoja.foco, trexAlvo: [1e5, 0, 1e5] };
     const rMis = modo === 'jogo' ? missao.camCena() : null;
     if (rMis) { if (mira.ativa) sairMira(); camera.position.copy(rMis.p); camera.lookAt(rMis.a); const fv = rMis.fov || 46; if (camera.fov !== fv) { camera.fov = fv; camera.updateProjectionMatrix(); } cine = { foco: { x: rMis.a.x, z: rMis.a.z }, trexAlvo: [jogador.x, jogador.y, jogador.z] }; }
@@ -4696,7 +4715,7 @@ export async function iniciarJogo() {
       snapCam = true;
     } else if (camModo === 0) {
       const veic = jogador.veiculo;
-      const pl = jogador.plataforma;
+      const pl = jogador.plataforma || comodoEm(jogador.x, jogador.z, jogador.y);
       let d = veic ? Math.max(camDist, veic.camDist) : (ehCao() ? Math.min(camDist, 3.8) : camDist);
       if (veic) d += kvCam * (veic.moto ? 0.9 : 1.7);                                    // afasta um pouco com a velocidade
       if (pl?.interior) d = Math.min(d, pl.camDistMax ?? 3.4);                   // dentro da sala a câmera fica perto (paredes)
@@ -4712,6 +4731,10 @@ export async function iniciarJogo() {
       }
       const ombro = armas.ativa && !veic ? 0.62 : 0;                       // armado: câmera sobre o ombro direito
       if (ombro) posCamDesejada.add(_vCamTmp.set(-Math.cos(camYaw) * ombro, 0, Math.sin(camYaw) * ombro));
+      if (!lua.ativa && !supMarte.ativa && !emProva) {                              // parede entre a câmera e o personagem: aproxima
+        const fyC = focoY + (veic ? 1.2 : 0.1), k = folgaCamera(focoX, fyC, focoZ, posCamDesejada.x, posCamDesejada.y, posCamDesejada.z); camFolga = k < camFolga ? k : camFolga + (k - camFolga) * Math.min(1, dt * 3.5);
+        if (camFolga < 0.995) { const kk = Math.min(k, camFolga); posCamDesejada.set(focoX + (posCamDesejada.x - focoX) * kk, fyC + (posCamDesejada.y - fyC) * kk + (1 - kk) * 0.25, focoZ + (posCamDesejada.z - focoZ) * kk); if (k < 0.98 && !veic) camera.position.lerp(posCamDesejada, Math.min(1, dt * 14)); }
+      } else camFolga = 1;
       if (snapCam) { camera.position.copy(posCamDesejada); snapCam = false; camOffOk = false; }
       else if (veic && ciberKmhCam === 0) {
         // dirigindo: a câmera anda COLADA ao veículo (antes ela ficava 4–6 m para trás em alta velocidade, porque seguia a posição com atraso);
@@ -4960,6 +4983,7 @@ export async function iniciarJogo() {
     persAtualId: () => persAtual?.def?.id || null,
     fases: () => fases.estado(),
     qualidadeAtual: () => qualAtual.id,
+    condominio: () => condominio, sairVeiculo: () => { if (jogador.veiculo) sairSemAnimar(); if (persAtual?.inst?.obj) persAtual.inst.obj.visible = true; },
     irParaPos: (x, z, ry = 0, terraco = false) => irPara({ x, z, ry }, terraco === 'manter' ? jogador.plataforma : terraco ? TORRE.terraco : null),
     mirar: (yaw, pitch, fov) => { if (!mira.ativa) entrarMira(true); mira.yaw = yaw; mira.pitch = pitch; if (fov) mira.fov = fov; },
     armaMira: (p) => { armas.miraFixa = p ? new THREE.Vector3(...p) : null; },

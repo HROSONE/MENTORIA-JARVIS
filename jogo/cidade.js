@@ -13,6 +13,11 @@ import { Kit, TILE, CALCADA, ESCALA_VEICULO } from '../videos/biblioteca3d/cidad
 import { Personagem } from '../videos/biblioteca3d/personagens/elenco/elenco.js';
 import { instalarAnimacoesUniversal } from '../videos/biblioteca3d/animacoes/universal.js';
 
+import { quarteirao, edificio, Lote, VAO, cor as corLin } from './quarteiroes.js';
+import { casa, Moradias } from './moradias.js';
+import { construirCondominio } from './condominio.js';
+import { iniciarTexturas } from './texturas.js';
+
 const BASE_BIB = './videos/biblioteca3d';
 const CHUNK_TAM = 64;
 
@@ -246,6 +251,7 @@ export const PONTOS_TELEPORTE = [
   { id: 'aeroporto',  nome: 'Aeroporto',        x: 120,   z: 567,   ang: Math.PI / 2 },
   { id: 'estadio',    nome: 'Estádio',          x: 396,   z: 84,    ang: 0 },
   { id: 'condominio', nome: 'Jardim Hryz',      x: 246,   z: 312,   ang: Math.PI / 2 },
+  { id: 'vista',      nome: '🏢 Vista HRYZ (síndico)', x: 72, z: 236.5, ang: Math.PI },
   { id: 'parque',     nome: 'Parque',           x: 336,   z: 166.2, ang: Math.PI },
   { id: 'canteiro',   nome: 'Canteiro de Obras', x: 180,   z: 22.2,  ang: Math.PI / 2 },
   { id: 'foguete',    nome: '🚀 Base de Lançamento', x: 563.5, z: 520, ang: Math.PI / 2 },
@@ -346,6 +352,11 @@ export async function construirCidade({
   const { map: texSuperficie, bump: bumpSuperficie } = criarTexturaPadrao('superficie');
   const { map: texGrama, bump: bumpGrama } = criarTexturaPadrao('grama');
   const { map: texSelva } = criarTexturaPadrao('grama');
+  // fotos das fachadas (videos/biblioteca3d/cidade_nova/fachadas.py): comprimidas para o celular; se falhar, usa a cópia comum
+  const abrirFachada = async n => {
+    let t = null; try { const k = iniciarTexturas(null); if (k && !new URLSearchParams(location.search).has('semktx')) t = await k.loadAsync(`./jogo/cidade_nova/${n}.ktx2?v=1`); } catch (e) { console.warn('fachada', n, e?.message || e); }
+    if (!t) { t = await new THREE.TextureLoader().loadAsync(`./jogo/cidade_nova/${n}.webp?v=1`); t.flipY = false; } t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const [texFachada, texFachadaLuz] = await Promise.all(['fachadas_dia', 'fachadas_luz'].map(abrirFachada));
   // ruído suave de baixa frequência para quebrar a repetição das texturas no chão (grama, calçada e asfalto)
   const texMacro = (() => {
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); const rng = aleatorio(909);
@@ -395,6 +406,7 @@ export async function construirCidade({
     selvaChao: new THREE.MeshLambertMaterial({ vertexColors: true, map: texSelva, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     selvaVeg:  new THREE.MeshLambertMaterial({ vertexColors: true, map: texSelva }),
     agua:      new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 120, specular: 0x8ae6e0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    fachada:   new THREE.MeshLambertMaterial({ vertexColors: true, map: texFachada, emissive: 0x000000, emissiveMap: texFachadaLuz }),
   };
   const MAT_MEDIO = {}; let chaoMatMedio = null;                                     // Média e Alta (preenchido no fim da construção)
   const copiaSimples = (m, macro, ao) => { const c = new THREE.MeshLambertMaterial(); for (const k of ['map', 'vertexColors', 'transparent', 'opacity', 'alphaTest', 'side', 'emissiveMap', 'polygonOffset', 'polygonOffsetFactor', 'polygonOffsetUnits']) c[k] = m[k]; c.color.copy(m.color); c.emissive.copy(m.emissive); if (macro) variacaoNoChao(c, macro, ao); return c; };
@@ -408,9 +420,10 @@ export async function construirCidade({
     selvaChao: new THREE.MeshStandardMaterial({ vertexColors: true, map: texSelva, bumpMap: bumpGrama, bumpScale: 0.05, roughness: 0.90, metalness: 0.0, envMapIntensity: 0.8, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     selvaVeg:  new THREE.MeshStandardMaterial({ vertexColors: true, map: texSelva, roughness: 0.82, metalness: 0.0, envMapIntensity: 0.85 }),
     agua:      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.32, envMapIntensity: 1.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    fachada:   new THREE.MeshStandardMaterial({ vertexColors: true, map: texFachada, emissive: 0x000000, emissiveMap: texFachadaLuz, roughness: 0.8, metalness: 0, envMapIntensity: 0.8 }),
   };
 
-  for (const m of [MAT_LAMBERT.fosco, MAT_LAMBERT.asfalto, MAT_PBR.fosco, MAT_PBR.asfalto]) variacaoNoChao(m, 1, true);
+  for (const m of [MAT_LAMBERT.fosco, MAT_LAMBERT.asfalto, MAT_LAMBERT.fachada, MAT_PBR.fosco, MAT_PBR.asfalto, MAT_PBR.fachada]) variacaoNoChao(m, 1, true);
   for (const m of [MAT_LAMBERT.selvaChao, MAT_PBR.selvaChao]) variacaoNoChao(m, 0.8, false);
   const matsLetreiro = new Set();
   let estadoNoite = noiteInicial;
@@ -424,6 +437,7 @@ export async function construirCidade({
       M.vidro.emissive.setHex(ligada ? 0xffc866 : 0x000000);
       M.vidro.emissiveIntensity = ligada ? 1.15 : 0;
     }
+    for (const m of [MAT_LAMBERT.fachada, MAT_PBR.fachada, MAT_MEDIO.fachada]) if (m) { m.emissive.setHex(ligada ? 0xffffff : 0x000000); m.emissiveIntensity = ligada ? 1.1 : 0; }
     for (const mat of matsLetreiro) {
       mat.emissive.setHex(ligada ? 0xffffff : 0x000000);
       mat.emissiveIntensity = ligada ? 0.9 : 0;
@@ -682,8 +696,8 @@ export async function construirCidade({
     const [gx, gz] = c.split(',').map(Number);
     if (t.nome === 'rua-reta' && (gx + gz) % 2 === 0) {
       const lado = (gx + gz) % 4 === 0 ? 1 : -1;
-      if (t.l.includes('N')) colocar('poste-luz', gx * TILE + 4.85 * lado, gz * TILE, lado > 0 ? -Math.PI / 2 : Math.PI / 2, CALCADA, { halo: true });
-      else colocar('poste-luz', gx * TILE, gz * TILE + 4.85 * lado, lado > 0 ? Math.PI : 0, CALCADA, { halo: true });
+      if (t.l.includes('N')) colocar('poste-luz', gx * TILE + 4.85 * lado, gz * TILE + 4, lado > 0 ? -Math.PI / 2 : Math.PI / 2, CALCADA, { halo: true });
+      else colocar('poste-luz', gx * TILE + 4, gz * TILE + 4.85 * lado, lado > 0 ? Math.PI : 0, CALCADA, { halo: true });
     }
     if (t.nome === 'rua-cruzamento' && gx >= 9 && gx <= 27 && gz >= 8 && gz <= 20) {
       const ns = (gx + gz) % 2 ? 'vermelho' : 'verde', lo = ns === 'verde' ? 'vermelho' : 'verde';
@@ -751,27 +765,25 @@ export async function construirCidade({
   const CASAS_DRUMMY = ['casa2-a', 'casa3-b', 'casa5-c'];
   const casaDrummy = () => `${BASE_BIB}/casas/${escolha(CASAS_DRUMMY)}.glb`;
 
-  function bairro(c, r, estilo) {
+  // peças da cidade nova: { fachada, volumes, colisores, caixa, ficha }
+  const novos = [], fichasCasas = []; let nCasa = 0;
+  const casaNova = (gx, gz, v) => { const c = casa({ cx: gx * TILE, cz: gz * TILE, v, semente: 300 + nCasa++, base: CALCADA }); novos.push(c); fichasCasas.push(c.ficha); };
+  /** árvore cheia (copa em volumes), mais bonita que a do kit; vai junto na malha do setor */
+  const frondosa = (x, z, h = 2.6, copa = 1.2) => { const V = new Lote(), c = corLin(escolha([0x4c8b37, 0x3d7a3a, 0x5d9c40, 0x4c8b37, 0xe3b92f, 0xd77fa6, 0xb06fd0])); V.tubo(x, z, CALCADA, CALCADA + h, 0.17, 0.11, corLin(0x6d4c33), 6); for (let i = 0; i < 5; i++) V.moita(x + (R() - 0.5) * copa * 1.5, CALCADA + h + copa * (0.25 + R() * 0.9), z + (R() - 0.5) * copa * 1.5, copa * (0.75 + R() * 0.4), c.clone().multiplyScalar(0.9 + R() * 0.2), R, 0.85); novos.push({ volumes: V, colisores: [{ minX: x - 0.16, maxX: x + 0.16, minZ: z - 0.16, maxZ: z + 0.16, maxY: h }] }); };
+  function bairro(c, r) {
     const q = quadra(c, r);
     piso(q.x0, q.x1, q.z0, q.z1, 'chao-grama');
-    const lotes = [];
-    for (let gx = q.x0; gx <= q.x1; gx++) { lotes.push([gx, q.z0, Math.PI]); lotes.push([gx, q.z1, 0]); }
-    for (let gz = q.z0 + 1; gz < q.z1; gz++) { lotes.push([q.x0, gz, -Math.PI / 2]); lotes.push([q.x1, gz, Math.PI / 2]); }
-    for (const [gx, gz, ang] of lotes) {
-      if (!livre(gx, gz)) continue;
-      const x = gx * TILE, z = gz * TILE, fx = Math.sin(ang), fz = Math.cos(ang);
-      const drummy = estilo === 'drummy' || (estilo === 'misto' && R() < 0.5);
-      if (drummy) modelo(casaDrummy(), x, z, ang, CALCADA, 1, { colisor: true, sombra: 'principal', decor: false });
-      else {
-        colocar(escolha(CASAS_KIT), x, z, ang);
-        colocar(escolha(CERCAS), x + fx * 5.85, z + fz * 5.85, ang, CALCADA, { colisor: false, decor: true });
-      }
-      if (R() < 0.45) arvore(x - fz * 4.6 + fx * 4.2, z + fx * 4.6 + fz * 4.2, 0.7 + R() * 0.2);
-    }
-    for (let gx = q.x0 + 1; gx < q.x1; gx++) for (let gz = q.z0 + 1; gz < q.z1; gz++) {
-      if (!livre(gx, gz)) continue;
-      if (R() < 0.65) arvore(gx * TILE + (R() - 0.5) * 8, gz * TILE + (R() - 0.5) * 8);
-    }
+    for (let gx = q.x0; gx <= q.x1; gx++) { if (livre(gx, q.z0)) casaNova(gx, q.z0, 2); if (livre(gx, q.z1)) casaNova(gx, q.z1, 0); }
+    for (let gz = q.z0 + 1; gz < q.z1; gz++) { if (livre(q.x0, gz)) casaNova(q.x0, gz, 3); if (livre(q.x1, gz)) casaNova(q.x1, gz, 1); }
+    for (let gx = q.x0 + 1; gx < q.x1; gx++) for (let gz = q.z0 + 1; gz < q.z1; gz++) if (livre(gx, gz)) frondosa(gx * TILE + (R() - 0.5) * 6, gz * TILE + (R() - 0.5) * 6, 2.8 + R(), 1.5 + R() * 0.5);
+  }
+  /** quadra cheia de prédios colados na rua, com um jardim no miolo */
+  function centro(c, r, opc = {}) {
+    const q = quadra(c, r), x0 = (q.x0 - 0.5) * TILE, z0 = (q.z0 - 0.5) * TILE; piso(q.x0, q.x1, q.z0, q.z1, 'calcada-lisa');
+    const res = [...(opc.reservar || [])]; if (Math.abs(q.x0 - 21) < 7) for (let gx = q.x0; gx <= q.x1; gx++) for (let gz = q.z0; gz <= q.z1; gz++) if (naRot(gx, gz)) res.push({ minX: (gx - 0.5) * TILE - 0.5, maxX: (gx + 0.5) * TILE + 0.5, minZ: (gz - 0.5) * TILE - 0.5, maxZ: (gz + 0.5) * TILE + 0.5 });
+    const Q = quarteirao({ x0, z0, semente: 40 + c * 7 + r * 31, ...opc, reservar: res }); novos.push(...Q.predios);
+    const { x0: a, x1: b, z0: d, z1: e } = Q.patio, V = new Lote(); V.caixa(a + 1.5, b - 1.5, CALCADA, CALCADA + 0.05, d + 1.5, e - 1.5, corLin(0x639f42)); V.caixa((a + b) / 2 - 1.2, (a + b) / 2 + 1.2, CALCADA, CALCADA + 0.06, d, e, corLin(0xcfc4b0)); novos.push({ volumes: V, colisores: [] });
+    for (const [u, v] of [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8], [0.18, 0.5], [0.82, 0.5]]) frondosa(a + (b - a) * u, d + (e - d) * v, 3 + R(), 1.7 + R() * 0.5);
   }
 
   function muro(gx0, gx1, gz0, gz1, portao = null, pular = []) {
@@ -792,8 +804,7 @@ export async function construirCidade({
     }
   }
 
-  bairro(0, 0, 'kit'); bairro(1, 0, 'drummy'); bairro(0, 1, 'misto'); bairro(0, 3, 'kit'); bairro(1, 3, 'drummy');
-  bairro(0, 4, 'drummy'); bairro(1, 4, 'kit'); bairro(4, 2, 'misto'); bairro(4, 3, 'kit'); bairro(4, 4, 'drummy');
+  for (const [c, r] of [[0, 0], [1, 0], [0, 1], [0, 3], [1, 3], [0, 4], [1, 4], [4, 2], [4, 3], [4, 4]]) bairro(c, r);
 
   // Centro: hospital e delegacia (quadra 1,1)
   {
@@ -801,17 +812,26 @@ export async function construirCidade({
     piso(q.x0, q.x1, q.z0, q.z1, 'calcada-lisa');
     colocar('hospital', 12 * 12, 12 * 9.5, Math.PI);
     colocar('delegacia', 12 * 11.5, 12 * 13, 0);
-    colocar('predio-loja-3', 12 * 10, 12 * 13, 0);
-    colocar('predio-loja-3', 12 * 13.5 + 6, 12 * 13, 0);
+    novos.push(edificio({ x: 115.2, z: 148, nx: 3, nz: 4, andares: 3, est: 0, rua: 'SW', porta: { lado: 'S', vao: 1 }, semente: 902, base: CALCADA }), edificio({ x: 159.6, z: 148, nx: 4, nz: 4, andares: 4, est: 3, rua: 'SE', semente: 903, base: CALCADA }));
     for (const gx of [10, 14]) ladrilho('estacionamento', gx, 11, 0);
+    { const V = new Lote(); V.caixa(128, 160, CALCADA, CALCADA + 0.06, 129, 146, corLin(0x63a043)); V.caixa(142.6, 145.4, CALCADA, CALCADA + 0.07, 129, 146, corLin(0xd8cdb8)); for (let x = 128.5; x < 160; x += 1.3) if (Math.abs(x - 144) > 2) V.moita(x, CALCADA + 0.32, 129.4, 0.45, corLin(0x4f8f3a), R); novos.push({ volumes: V, colisores: [] }); for (const [x, z] of [[132, 134], [138, 141], [150, 134], [156, 141], [133, 143], [155, 131.5]]) frondosa(x, z, 3 + R(), 1.8); }
   }
   // Praça central (quadra 2,1)
   {
     const q = quadra(2, 1);
-    for (let gx = q.x0; gx <= q.x1; gx++) for (let gz = q.z0; gz <= q.z1; gz++) {
-      ladrilho((gx + gz) % 2 ? 'calcada-lisa' : (gx === 18 && gz === 11 ? 'calcada-cruzamento' : 'gramado-flores'), gx, gz);
-    }
+    piso(q.x0, q.x1, q.z0, q.z1, 'calcada-lisa');
     const cx = 18 * TILE, cz = 11 * TILE;
+    { // gramados com canteiros, largo redondo com anéis de pedra e fonte no centro
+      const V = new Lote(), y = CALCADA, b = (x0, x1, y0, y1, z0, z1, c) => V.caixa(cx + x0, cx + x1, y + y0, y + y1, cz + z0, cz + z1, corLin(c)), cols = [], disco = (r, y1, c, n = 44) => V.tubo(cx, cz, y, y + y1, r, r, corLin(c), n);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const f = (a, c) => a < 0 ? [c * a, a * 0] : 0, X0 = sx > 0 ? 3 : -28.5, X1 = sx > 0 ? 28.5 : -3, Z0 = sz > 0 ? 3 : -28.5, Z1 = sz > 0 ? 28.5 : -3; b(X0, X1, 0, 0.05, Z0, Z1, 0xd8cdb8); b(X0 + 0.25, X1 - 0.25, 0, 0.09, Z0 + 0.25, Z1 - 0.25, 0x63a043);
+        for (let i = 0; i < 13; i++) for (const lado of [0, 1]) { const t = 8 + i * 1.6, px = lado ? sx * 3.9 : sx * t, pz = lado ? sz * t : sz * 3.9; if (Math.hypot(px, pz) < 22.2) continue; V.moita(cx + px, y + 0.3, cz + pz, 0.42, corLin([0x4f8f3a, 0x3f7f3c][i % 2]), R); }
+        for (let i = 0; i < 16; i++) { const a = Math.atan2(sz, sx) + (i - 7.5) * 0.085, r = 22.6 + (i % 2) * 0.55; V.moita(cx + Math.cos(a) * r, y + 0.24, cz + Math.sin(a) * r, 0.3, corLin([0xe0394b, 0xf5c945, 0xf2a5bd, 0xffffff, 0xb06fd0][(i + (sx > 0 ? 2 : 0)) % 5]), R); } }
+      disco(21.6, 0.1, 0xb39f82); disco(21.1, 0.105, 0xe3d9c6); disco(14.6, 0.11, 0xb8674a); disco(14.0, 0.115, 0xe3d9c6); disco(7.6, 0.12, 0xb8674a); disco(7.2, 0.125, 0xcfc4b0);
+      V.tubo(cx, cz, y, y + 0.62, 5.4, 5.3, corLin(0xece4d2), 36); V.tubo(cx, cz, y + 0.62, y + 0.63, 4.95, 4.95, corLin(0x3fb0d8), 36); V.tubo(cx, cz, y + 0.6, y + 1.9, 0.75, 0.5, corLin(0xece4d2), 14); V.tubo(cx, cz, y + 1.9, y + 2.2, 0.6, 2.3, corLin(0xe0d6c2), 26); V.tubo(cx, cz, y + 2.2, y + 2.21, 2.05, 2.05, corLin(0x5cc3e4), 26); V.tubo(cx, cz, y + 2.2, y + 3.1, 0.34, 0.26, corLin(0xece4d2), 12); V.tubo(cx, cz, y + 3.1, y + 3.3, 0.3, 1.05, corLin(0xe0d6c2), 20); V.tubo(cx, cz, y + 3.3, y + 3.31, 0.9, 0.9, corLin(0x8fdcf2), 20);
+      for (let i = 0; i < 18; i++) { const a = i / 18 * 6.2832, c = Math.cos(a), s = Math.sin(a); V.tubo(cx + c * 2.33, cz + s * 2.33, y + 0.63, y + 2.2, 0.05, 0.03, corLin(0xc9f0fb), 4); if (i % 3 === 0) V.tubo(cx + c * 1.08, cz + s * 1.08, y + 2.21, y + 3.3, 0.04, 0.025, corLin(0xc9f0fb), 4); }
+      cols.push({ minX: cx - 5.3, maxX: cx + 5.3, minZ: cz - 2.6, maxZ: cz + 2.6, maxY: 1 }, { minX: cx - 2.6, maxX: cx + 2.6, minZ: cz - 5.3, maxZ: cz + 5.3, maxY: 1 }, { minX: cx - 4.2, maxX: cx + 4.2, minZ: cz - 4.2, maxZ: cz + 4.2, maxY: 1 }); novos.push({ volumes: V, colisores: cols });
+      for (const [px, pz] of [[-25, -25], [25, -25], [-25, 25], [25, 25], [-25, -13], [25, -13], [-25, 13], [25, 13], [-13, -25.5], [13, -25.5], [-13, 25.5], [13, 25.5]]) frondosa(cx + px, cz + pz, 3 + R(), 1.8 + R() * 0.5);
+    }
     for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; colocar('arvore-palmeira', cx + Math.cos(a) * 16, cz + Math.sin(a) * 16, a); }
     for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.3; colocar('banco-praca', cx + Math.cos(a) * 9, cz + Math.sin(a) * 9, -a + Math.PI / 2); }
     for (const [dx, dz] of [[-22, -22], [22, -22], [-22, 22], [22, 22]]) {
@@ -828,12 +848,9 @@ export async function construirCidade({
   {
     const q = quadra(3, 1);
     piso(q.x0, q.x1, q.z0, q.z1, 'calcada-lisa');
-    colocar('predio-comercial-10', 12 * 22.5 + 6, 12 * 9, Math.PI);
-    colocar('predio-comercial-10', 12 * 25 + 6, 12 * 9, Math.PI);
-    colocar('predio-residencial-12', 12 * 22, 12 * 13, 0);
-    colocar('predio-comercial-10', 12 * 23.5 + 6, 12 * 13, 0);
-    colocar('predio-residencial-12', 12 * 26, 12 * 13, 0);
-    for (let gz = 10; gz <= 12; gz++) for (let gx = 22; gx <= 26; gx += 2) arvore(gx * TILE, gz * TILE, 0.7);
+    novos.push(edificio({ x: 259.2, z: 148, nx: 4, nz: 4, andares: 12, est: 7, rua: 'SE', porta: { lado: 'S', vao: 1 }, semente: 901, maquina: [265.2, 154.6, 4, 4.4], limpo: true, base: CALCADA }));
+    const T = quarteirao({ x0: 258, z0: 102, semente: 71, alt: [8, 13], estilos: [1, 5, 1, 7, 3, 2], reservar: [{ minX: 259.3, maxX: 271.9, minZ: 148.1, maxZ: 160.7 }] }); novos.push(...T.predios);
+    for (let gz = 10.3; gz <= 12; gz += 1.4) for (let gx = 23; gx <= 25; gx += 1) frondosa(gx * TILE, gz * TILE, 3, 1.6);
   }
   // Supermercado (quadra 2,0)
   {
@@ -846,50 +863,20 @@ export async function construirCidade({
     }
   }
   // Prédios residenciais (quadra 3,0)
-  {
-    const q = quadra(3, 0);
-    piso(q.x0, q.x1, q.z0, q.z1, 'chao-grama');
-    for (const [gx, gz, a, n] of [[22, 3, Math.PI, 6], [24, 3, Math.PI, 12], [26, 3, Math.PI, 6], [22, 7, 0, 12], [24, 7, 0, 6], [26, 7, 0, 12]]) {
-      colocar(`predio-residencial-${n}`, gx * TILE, gz * TILE, a);
-    }
-    for (let gx = 22; gx <= 26; gx++) arvore(gx * TILE, 5 * TILE);
-  }
+  centro(3, 0, { alt: [5, 9] });
   // Cinema e lojas (quadra 1,2)
   {
     const q = quadra(1, 2);
     piso(q.x0, q.x1, q.z0, q.z1, 'calcada-lisa');
     colocar('cinema', 12 * 12, 12 * 15.5, Math.PI);
-    for (const gx of [10, 14]) colocar('predio-loja-3', gx * TILE, 12 * 15, Math.PI);
-    for (const gx of [10, 12, 14]) colocar(gx === 12 ? 'predio-residencial-6' : 'predio-loja-3', gx * TILE, 12 * 19, 0);
-    for (const gx of [11, 13]) arvore(gx * TILE, 12 * 17.5, 0.75);
+    const Q = quarteirao({ x0: 114, z0: 174, semente: 88, alt: [3, 6], reservar: [{ minX: 114, maxX: 174, minZ: 170, maxZ: 199 }] }); novos.push(...Q.predios);
+    novos.push(edificio({ x: 115.2, z: 175.2, nx: 3, nz: 5, andares: 5, est: 2, rua: 'NW', semente: 911, base: CALCADA }), edificio({ x: 163.2, z: 175.2, nx: 3, nz: 5, andares: 4, est: 4, rua: 'NE', semente: 912, base: CALCADA }));
+    for (const gx of [11.4, 12.6]) frondosa(gx * TILE, 12 * 17.4, 3, 1.5);
   }
   // Comércio e moradia
-  for (const [c, r] of [[2, 2], [2, 3], [2, 4], [3, 2]]) {
-    const q = quadra(c, r);
-    piso(q.x0, q.x1, q.z0, q.z1, 'calcada-lisa');
-    for (let gx = q.x0; gx <= q.x1; gx += 2) {
-      if (livre(gx, q.z0)) colocar(escolha(['predio-loja-3', 'predio-residencial-6', 'predio-residencial-6']), gx * TILE, q.z0 * TILE, Math.PI);
-      if (livre(gx, q.z1)) colocar(escolha(['predio-loja-3', 'predio-residencial-6', 'predio-residencial-12']), gx * TILE, q.z1 * TILE, 0);
-    }
-    for (let gz = q.z0 + 1; gz < q.z1; gz++) for (let gx = q.x0; gx <= q.x1; gx++) {
-      if (!livre(gx, gz)) continue;
-      if (gz === q.z0 + 2) {
-        ladrilho('estacionamento', gx, gz, 0);
-        if (R() < 0.4) carro(escolha(CARROS_ESTAC), gx * TILE + escolha([-4.5, -1.5, 1.5, 4.5]), gz * TILE - 3.5, Math.PI, CALCADA);
-      } else if (R() < 0.35) arvore(gx * TILE, gz * TILE, 0.7);
-    }
-  }
-  // Condomínio de prédios (quadra 0,2)
-  {
-    const q = quadra(0, 2);
-    piso(q.x0, q.x1, q.z0, q.z1, 'gramado-detalhado');
-    for (const [gx, gz, a] of [[4, 15, Math.PI], [8, 15, Math.PI], [4, 19, 0], [8, 19, 0]]) colocar('predio-residencial-12', gx * TILE, gz * TILE, a);
-    colocar('predio-residencial-6', 6 * TILE, 15 * TILE, Math.PI);
-    colocar('piscina', 6 * TILE, 17 * TILE, 0);
-    for (const [x, z] of [[5, 16], [7, 16], [5, 18.2], [7, 18.2]]) colocar('arvore-palmeira', x * TILE, z * TILE, R() * 6);
-    colocar('banco-praca', 6 * TILE - 5, 18.2 * TILE, 0); colocar('banco-praca', 6 * TILE + 5, 18.2 * TILE, 0);
-    muro(q.x0, q.x1, q.z0, q.z1, k(6, 19) + 'S');
-  }
+  centro(2, 2, { alt: [3, 6] }); centro(2, 3, { alt: [4, 8] }); centro(2, 4, { alt: [3, 5] }); centro(3, 2, { alt: [4, 7] });
+  // Condomínio Vista HRYZ (quadra 0,2): torre em que se entra, com síndico (condominio.js)
+  { const q = quadra(0, 2); piso(q.x0, q.x1, q.z0, q.z1, 'chao-grama'); const C = construirCondominio(); novos.push(...C.lotes.map((l, i) => ({ ...l, colisores: i ? [] : C.colisores, caixa: C.caixas[i] }))); }
   // Condomínio Jardim Hryz (quadras 3,3 e 3,4)
   {
     const gx0 = 22, gx1 = 26, gz0 = 22, gz1 = 31;
@@ -900,12 +887,11 @@ export async function construirCidade({
     for (let gx = 22; gx <= 26; gx++) {
       for (const [gz, ang] of [[25, 0], [27, Math.PI]]) {
         if (gx === 22) continue;
-        modelo(casaDrummy(), gx * TILE, gz * TILE, ang, CALCADA, 1, { colisor: true, sombra: 'principal', decor: false });
-        arvore(gx * TILE + 4.5, gz * TILE + (ang ? 4.2 : -4.2), 0.7);
+        casaNova(gx, gz, ang ? 2 : 0);
       }
     }
     for (let gx = 23; gx <= 26; gx++) for (const gz of [29, 31]) {
-      modelo(casaDrummy(), gx * TILE, gz * TILE, gz === 29 ? Math.PI : 0, CALCADA, 1, { colisor: true, sombra: 'principal', decor: false });
+      casaNova(gx, gz, 2);                                        // as duas fileiras olham para o jardim de dentro
     }
     colocar('piscina', 24.5 * TILE, 23 * TILE, 0);
     for (const gx of [22, 26]) for (const gz of [23, 24]) arvore(gx * TILE, gz * TILE);
@@ -1013,6 +999,13 @@ export async function construirCidade({
     }
   }
 
+  {
+    const bosque = (x0, x1, z0, z1, n) => { for (let i = 0; i < n; i++) frondosa(x0 + R() * (x1 - x0), z0 + R() * (z1 - z0), 3 + R() * 1.6, 1.9 + R() * 0.9); };
+    bosque(-70, -12, -30, 420, 46); bosque(38, 122, -60, 12, 16); bosque(228, 420, -60, 6, 24); bosque(412, 470, 140, 178, 8); bosque(410, 470, 385, 420, 9);
+    const V = [], morro = (x, z, r, h, c) => { const L = new Lote(); L.moita(x, -h * 0.2, z, r, corLin(c), R, h / r); novos.push({ volumes: L, colisores: [] }); };
+    for (let i = 0; i < 9; i++) { morro(-190 - R() * 50, -160 + i * 90 + R() * 30, 62 + R() * 22, 26 + R() * 26, [0x4f8a45, 0x5c9650, 0x457d4a][i % 3]); morro(-20 + i * 88 + R() * 30, -320 - R() * 40, 66 + R() * 24, 28 + R() * 28, [0x5c9650, 0x457d4a, 0x4f8a45][i % 3]); }
+  }
+
   for (const [nome, gx, gz] of PISOS) if (!OCUPADO.has(k(gx, gz))) ladrilho(nome, gx, gz);
 
   // ====================================================================================================
@@ -1074,6 +1067,13 @@ export async function construirCidade({
   const tmpBox = new THREE.Box3();
   const tmpVec = new THREE.Vector3();
   const haloCoords = [];
+  const semGiro = new THREE.Matrix4();
+  for (const n of novos) {
+    const c = n.caixa, g0 = (n.fachada || n.volumes).p, ch = c ? obterChunk((c.minX + c.maxX) / 2, (c.minZ + c.maxZ) / 2) : null; colisores.push(...n.colisores);
+    if (c && c.maxY > 6) oclusores.push({ minX: c.minX + 0.4, maxX: c.maxX - 0.4, minZ: c.minZ + 0.4, maxZ: c.maxZ - 0.4, maxY: c.maxY - 1.1 });
+    for (const [lote, balde] of [[n.fachada, 'fachada'], [n.volumes, 'fosco']]) { if (!lote || lote.vazio) continue; const h = ch || obterChunk(g0[0], g0[2]), mKey = `0#${balde}#principal`; let bk = h.mesclas.get(mKey); if (!bk) h.mesclas.set(mKey, bk = { decor: false, balde, sombra: 'principal', geos: [] }); const g = lote.geometria(); bk.geos.push(balde === 'fachada' ? g : prepararGeoMesclavel(g, semGiro, null)); }
+  }
+  novos.length = 0;
 
   for (const item of itensEstaticos) {
     const tpl = templates.get(item.key);
@@ -1898,12 +1898,12 @@ export async function construirCidade({
   for (const M of [MAT_LAMBERT, MAT_PBR]) Object.values(M).forEach(m => pintar(m));
   pintar(chaoMatLeve); pintar(chaoMatPbr); for (const it of malhasInstanciadas) { pintar(it.matPbr); pintar(it.matLeve); }
   // Média e Alta: chão, calçada, parede e vegetação são foscos; o material realista neles custava metade do quadro e quase não aparecia. Vidro, metal, água e asfalto molhado continuam realistas.
-  for (const k of ['fosco', 'asfalto', 'selvaChao', 'selvaVeg']) MAT_MEDIO[k] = pintar(copiaSimples(MAT_LAMBERT[k], k === 'fosco' || k === 'asfalto' ? 1 : k === 'selvaChao' ? 0.8 : 0, k !== 'selvaChao'), true);
+  for (const k of ['fosco', 'asfalto', 'selvaChao', 'selvaVeg', 'fachada']) MAT_MEDIO[k] = pintar(copiaSimples(MAT_LAMBERT[k], k === 'fosco' || k === 'asfalto' || k === 'fachada' ? 1 : k === 'selvaChao' ? 0.8 : 0, k !== 'selvaChao'), true);
   chaoMatMedio = copiaSimples(chaoMatLeve, 0); aplicarRecorteCanteiro(chaoMatMedio); pintar(chaoMatMedio, true);
   const simples = new Map(); for (const it of malhasInstanciadas) { const p = it.matPbr, l = it.matLeve; it.matMedio = p; if (!p?.isMeshStandardMaterial || !l?.isMeshLambertMaterial || (p.metalness > 0.35) || p.roughness < 0.5) continue; if (!simples.has(l)) { const c = pintar(copiaSimples(l, 0), true); if (matsLetreiro.has(l)) matsLetreiro.add(c); simples.set(l, c); } it.matMedio = simples.get(l); }
   for (const ch of chunks) pintarObjeto(ch.group); for (const t of trafego) pintarObjeto(t.o);
 
-  reindexarColisores();
+  reindexarColisores(); const moradias = new Moradias(mundo, fichasCasas);
   aplicarEstadoLuzes(noiteInicial);
   aplicarQualidade(cfgQual);
   onProgresso(1, 'Cidade pronta!');
@@ -2028,6 +2028,7 @@ export async function construirCidade({
     oclusores,
     consultarColisores,
     reindexarColisores,
+    moradias,
     alternarNoite,
     alternarChuva,
     aplicarQualidade, sombraFixaViva,
