@@ -1,6 +1,7 @@
 // VERSÃO DE LONGE DOS VEÍCULOS: cada carro vira 1 desenho (2 à noite, com os faróis) de poucos milhares de triângulos quando está distante.
 // A malha simples nasce do próprio modelo: os vértices que caem no mesmo cubinho viram um só. É feita depois que o jogo abre, um veículo por vez.
 import * as THREE from 'three';
+import { pintar } from './luz_pintada/luz_pintada.js';
 
 const _c = new THREE.Color(), _b = new THREE.Color(), _v = new THREE.Vector3(), _n = new THREE.Vector3(), _m = new THREE.Matrix4(), _inv = new THREE.Matrix4(), _nm = new THREE.Matrix3();
 
@@ -29,6 +30,7 @@ export function simplificar(obj, celula, filtro) {
 }
 
 const MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), MAT_LUZ = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+pintar(MAT);
 const DIST = { leve: 19, medio: 27, alto: 38 };
 
 export class LodVeiculos {

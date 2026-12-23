@@ -6,6 +6,7 @@
 // - Culling exato por AABB de setor + matrixAutoUpdate = false + halos noturnos em 1 draw call (THREE.Points)
 // - NPCs carregados em segundo plano sob demanda e animados apenas quando próximos do jogador
 import * as THREE from 'three';
+import { pintar, pintarObjeto } from './luz_pintada/luz_pintada.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Kit, TILE, CALCADA, ESCALA_VEICULO } from '../videos/biblioteca3d/cidade/kit.js';
@@ -395,6 +396,8 @@ export async function construirCidade({
     selvaVeg:  new THREE.MeshLambertMaterial({ vertexColors: true, map: texSelva }),
     agua:      new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 120, specular: 0x8ae6e0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   };
+  const MAT_MEDIO = {}; let chaoMatMedio = null;                                     // Média e Alta (preenchido no fim da construção)
+  const copiaSimples = (m, macro, ao) => { const c = new THREE.MeshLambertMaterial(); for (const k of ['map', 'vertexColors', 'transparent', 'opacity', 'alphaTest', 'side', 'emissiveMap', 'polygonOffset', 'polygonOffsetFactor', 'polygonOffsetUnits']) c[k] = m[k]; c.color.copy(m.color); c.emissive.copy(m.emissive); if (macro) variacaoNoChao(c, macro, ao); return c; };
   const MAT_PBR = {
     fosco:     new THREE.MeshStandardMaterial({ vertexColors: true, map: texSuperficie, bumpMap: bumpSuperficie, bumpScale: 0.045, roughness: 0.82, metalness: 0.04, envMapIntensity: 0.95 }),
     metal:     new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.26, metalness: 0.78, envMapIntensity: 1.45 }),
@@ -428,7 +431,7 @@ export async function construirCidade({
   }
 
   function alternarChuva(molhado) {
-    estadoChuva = molhado;
+    const mudou = estadoChuva !== molhado; estadoChuva = molhado; if (mudou && cfgQual?.pbr) for (const m of malhasMescladas) if (m.balde === 'asfalto') m.mesh.material = molhado ? MAT_PBR.asfalto : MAT_MEDIO.asfalto;   // rua molhada volta a refletir
     MAT_LAMBERT.asfalto.color.setHex(molhado ? 0x9aa4b0 : 0xffffff);
     MAT_PBR.asfalto.color.setHex(molhado ? 0x9ca6b2 : 0xffffff);
     MAT_PBR.asfalto.roughness = molhado ? 0.16 : 0.82;
@@ -1679,7 +1682,7 @@ export async function construirCidade({
           }
           const base = await prom;
           const p = base.clonar();
-          p.obj.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } });
+          p.obj.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } }); pintarObjeto(p.obj);
           try { await instalarAnimacoesUniversal(p, { preCarregar: [d.acao] }); } catch (_) {}
           p.tocar(d.acao);
           p.piscarAuto(true);
@@ -1748,15 +1751,15 @@ export async function construirCidade({
         const dfx = fx < ch.minX ? ch.minX - fx : (fx > ch.maxX ? fx - ch.maxX : 0);
         const dfz = fz < ch.minZ ? ch.minZ - fz : (fz > ch.maxZ ? fz - ch.maxZ : 0);
         const ds2 = dfx * dfx + dfz * dfz;
-        const shP = !!cfgQual.sombraPrincipal && mostrar && ds2 <= sr2;
+        const shP = fixaViva && !!cfgQual.sombraPrincipal && mostrar && ds2 <= sr2;
         if (ch._shP !== shP) {
           ch._shP = shP;
           for (let j = 0; j < ch.sombraPrincipal.length; j++) ch.sombraPrincipal[j].castShadow = shP;
         }
-        const shD = !!cfgQual.sombraDetalhe && mostrar && ds2 <= sr2;
+        const shD = !!cfgQual.sombraDetalhe && mostrar && ds2 <= (fixaViva ? sr2 : 900);
         if (ch._shD !== shD) {
           ch._shD = shD;
-          for (let j = 0; j < ch.sombraDetalhe.length; j++) ch.sombraDetalhe[j].castShadow = shD;
+          for (let j = 0; j < ch.sombraDetalhe.length; j++) ch.sombraDetalhe[j].castShadow = shD && (fixaViva || ch.sombraDetalhe[j].parent === ch.decorGroup);
         }
       }
       if (mostrar) visC++;
@@ -1859,18 +1862,20 @@ export async function construirCidade({
     chunksVisiveis = vis;
   }
 
+  let fixaViva = true;                                                               // false: a sombra dos prédios vem pintada, só os enfeites pequenos projetam na hora
+  function sombraFixaViva(v) { fixaViva = v; for (const ch of chunks) { ch._shP = ch._shD = null; if (!v) for (const m of [...ch.sombraPrincipal, ...ch.sombraDetalhe]) m.castShadow = false; } }
   function aplicarQualidade(q) {
     cfgQual = { ...cfgQual, ...q };
-    const mats = cfgQual.pbr ? MAT_PBR : MAT_LAMBERT;
+    const mats = !cfgQual.pbr ? MAT_LAMBERT : { ...MAT_PBR, ...MAT_MEDIO, ...(estadoChuva ? { asfalto: MAT_PBR.asfalto } : {}) };
     for (let i = 0; i < malhasMescladas.length; i++) {
       const m = malhasMescladas[i];
       m.mesh.material = mats[m.balde];
     }
     for (let i = 0; i < malhasInstanciadas.length; i++) {
       const it = malhasInstanciadas[i];
-      it.inst.material = cfgQual.pbr ? it.matPbr : it.matLeve;
+      it.inst.material = cfgQual.pbr ? it.matMedio : it.matLeve;
     }
-    const matChao = cfgQual.pbr ? chaoMatPbr : chaoMatLeve;
+    const matChao = cfgQual.pbr ? chaoMatMedio : chaoMatLeve;
     for (let i = 0; i < chaoTiles.length; i++) chaoTiles[i].mesh.material = matChao;
 
     const aniso = cfgQual.anisotropy || (cfgQual.pbr ? 8 : 2);
@@ -1889,6 +1894,15 @@ export async function construirCidade({
     garantirNpcs(cfgQual.npcsMax);
   }
 
+  // todos os materiais da cidade leem a luz pintada
+  for (const M of [MAT_LAMBERT, MAT_PBR]) Object.values(M).forEach(m => pintar(m));
+  pintar(chaoMatLeve); pintar(chaoMatPbr); for (const it of malhasInstanciadas) { pintar(it.matPbr); pintar(it.matLeve); }
+  // Média e Alta: chão, calçada, parede e vegetação são foscos; o material realista neles custava metade do quadro e quase não aparecia. Vidro, metal, água e asfalto molhado continuam realistas.
+  for (const k of ['fosco', 'asfalto', 'selvaChao', 'selvaVeg']) MAT_MEDIO[k] = pintar(copiaSimples(MAT_LAMBERT[k], k === 'fosco' || k === 'asfalto' ? 1 : k === 'selvaChao' ? 0.8 : 0, k !== 'selvaChao'), true);
+  chaoMatMedio = copiaSimples(chaoMatLeve, 0); aplicarRecorteCanteiro(chaoMatMedio); pintar(chaoMatMedio, true);
+  const simples = new Map(); for (const it of malhasInstanciadas) { const p = it.matPbr, l = it.matLeve; it.matMedio = p; if (!p?.isMeshStandardMaterial || !l?.isMeshLambertMaterial || (p.metalness > 0.35) || p.roughness < 0.5) continue; if (!simples.has(l)) { const c = pintar(copiaSimples(l, 0), true); if (matsLetreiro.has(l)) matsLetreiro.add(c); simples.set(l, c); } it.matMedio = simples.get(l); }
+  for (const ch of chunks) pintarObjeto(ch.group); for (const t of trafego) pintarObjeto(t.o);
+
   reindexarColisores();
   aplicarEstadoLuzes(noiteInicial);
   aplicarQualidade(cfgQual);
@@ -1897,7 +1911,7 @@ export async function construirCidade({
   function alternarNoite(ligada) {
     const cor = ligada ? 0x2c4a2a : 0x6ba649;
     chaoMatLeve.color.setHex(cor);
-    chaoMatPbr.color.setHex(cor);
+    chaoMatPbr.color.setHex(cor); chaoMatMedio.color.setHex(cor);
     aplicarEstadoLuzes(ligada);
     if (halosPoints) halosPoints.visible = ligada;
   }
@@ -2016,12 +2030,13 @@ export async function construirCidade({
     reindexarColisores,
     alternarNoite,
     alternarChuva,
-    aplicarQualidade,
+    aplicarQualidade, sombraFixaViva,
     atualizar,
     cullarCamera,
     npcs,
     trafego,
     atingirNpc,
+    chunks, chaoTiles,                                                            // usados por luz_pintada/assar.js
     getStats: () => ({
       chunksVisiveis,
       chunksTotal: chunks.length,

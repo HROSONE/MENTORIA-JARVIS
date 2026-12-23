@@ -2,7 +2,7 @@
 // Os botões antigos são os mesmos elementos, mudados de lugar: os atalhos do teclado e o código que mexe neles continuam valendo.
 const ROT = {
   'btn-sala': 'Trocar de fase', 'btn-campanha-menu': 'Campanha', 'btn-mapa-menu': 'Mapa', 'btn-ajuda': 'Controles',
-  'btn-tela': 'Tela cheia', 'btn-qualidade': 'Gráficos', 'btn-economia': 'Economia', 'btn-noite': 'Dia e noite', 'btn-chuva': 'Chuva', 'btn-som': 'Som', 'btn-config-ia': 'Conversa por IA',
+  'btn-tela': 'Tela cheia', 'btn-qualidade': 'Gráficos', 'btn-economia': 'Ritmo', 'btn-noite': 'Dia e noite', 'btn-chuva': 'Chuva', 'btn-som': 'Som', 'btn-config-ia': 'Conversa por IA',
 };
 export class MenuJogo {
   /** g: { aoAbrir(), aoFechar(), mapa(), campanha(), garagem, musica, economia: { get, set }, hora: { texto(), mudar() }, aplicar() } */
@@ -33,7 +33,7 @@ export class MenuJogo {
     addEventListener('keydown', e => { if (!this.aberto) return; if (e.code === 'Escape') { e.preventDefault(); this.fechar(); } if (e.target.tagName !== 'INPUT') e.stopImmediatePropagation(); }, true);
   }
   aba(id) { this.el.querySelectorAll('[data-aba]').forEach(b => b.classList.toggle('ativa', b.dataset.aba === id)); this.el.querySelectorAll('[data-sec]').forEach(s => s.classList.toggle('oculto', s.dataset.sec !== id)); if (id === 'garagem') this.el.querySelector('[data-sec="garagem"]').innerHTML = this.g.garagem.html(); }
-  atualizar() { document.getElementById('btn-economia').textContent = this.g.economia.get() ? '30 quadros' : 'Desligada'; document.getElementById('btn-noite').textContent = this.g.hora.texto(); const c = document.getElementById('btn-chuva'); c.textContent = c.classList.contains('ativo') ? 'Chovendo' : 'Sem chuva'; const s = document.getElementById('btn-som'); s.dataset.t = s.textContent.includes('🔇') ? 'Mudo' : 'Ligado'; const i = document.getElementById('btn-config-ia'); i.dataset.t = i.classList.contains('chave-ok') ? 'Pronta' : 'Configurar'; }
+  atualizar() { document.getElementById('btn-economia').textContent = this.g.economia.get() ? '30 quadros (frio)' : '60 quadros'; document.getElementById('btn-noite').textContent = this.g.hora.texto(); const c = document.getElementById('btn-chuva'); c.textContent = c.classList.contains('ativo') ? 'Chovendo' : 'Sem chuva'; const s = document.getElementById('btn-som'); s.dataset.t = s.textContent.includes('🔇') ? 'Mudo' : 'Ligado'; const i = document.getElementById('btn-config-ia'); i.dataset.t = i.classList.contains('chave-ok') ? 'Pronta' : 'Configurar'; }
   alternar() { if (this.aberto) this.fechar(); else this.abrir(); }
   abrir() { if (this.aberto) return; this.aberto = true; this.atualizar(); this.aba('jogo'); this.el.classList.remove('oculto'); document.body.classList.add('menu-aberto'); this.g.aoAbrir(); }
   fechar() { if (!this.aberto) return; this.aberto = false; this.el.classList.add('oculto'); document.body.classList.remove('menu-aberto'); this.g.aoFechar(); }

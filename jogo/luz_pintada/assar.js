@@ -1,0 +1,31 @@
+// ASSAR A LUZ DA CIDADE: tira do próprio jogo a sombra do sol, a da lua e a claridade do céu, uma vez só, para o celular não calcular nada disso.
+// uso: jogo no ar (node jogo/dev.mjs) e: NODE_PATH=$(npm root -g) THREE_DIR=<three 0.160> node assar.js <pasta> altura_dia|altura_noite|ceu
+// Truque: olhando de cima com a cena "inclinada" na direção do sol, cada ponto da imagem é um raio de sol inteiro. Guardando a altura mais alta que o raio toca,
+// um ponto está na sombra se estiver abaixo dela. Serve para chão, parede, telhado e carro, com uma textura só.
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const [, , SAIDA, QUE] = process.argv, PORTA = process.env.PORTA || 3123, THREE_DIR = process.env.THREE_DIR;
+(async () => {
+  fs.mkdirSync(SAIDA, { recursive: true }); const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=gl-egl', '--ignore-gpu-blocklist'] }), p = await br.newPage({ viewport: { width: 200, height: 120 } }); p.on('pageerror', e => console.log('ERRO', e.message));
+  if (THREE_DIR) await p.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**', r => { const f = path.join(THREE_DIR, r.request().url().split('three@0.160.0/')[1]); fs.existsSync(f) ? r.fulfill({ path: f, contentType: 'application/javascript' }) : r.abort(); });
+  await p.exposeFunction('gravar', (nome, b64, i) => { const f = path.join(SAIDA, nome); if (!i) fs.writeFileSync(f, ''); fs.appendFileSync(f, Buffer.from(b64, 'base64')); });
+  await p.goto(`http://localhost:${PORTA}/index.html?direto&semmissao&qualidade=leve`, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__jogo?.sala, null, { timeout: 180000 });
+  console.log(await p.evaluate(async QUE => {
+    const T = await import('three'), J = window.__jogo, { REGIAO, SOL, TAM } = await import('/jogo/luz_pintada/luz_pintada.js'); J.pausar(true); const cid = J.cidade(), t0 = performance.now();
+    const cena = new T.Scene(), mat = new T.ShaderMaterial({ side: T.DoubleSide, vertexShader: 'varying float vY; void main(){ vec4 w = vec4(position, 1.0);\n#ifdef USE_INSTANCING\n w = instanceMatrix * w;\n#endif\n w = modelMatrix * w; vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: 'varying float vY; void main(){ gl_FragColor = vec4(vY, 0., 0., 1.); }' });
+    let n = 0; const lista = []; const cx = new T.Box3();
+    for (const ch of cid.chunks) { const vai = o => { if (o === ch.decorGroup) return; if (o.isMesh && !o.material.transparent) { o.updateWorldMatrix(true, false); cx.setFromObject(o); if (cx.max.y > .6) lista.push(o); } o.children.forEach(vai); }; vai(ch.group); }   // tudo que é fixo e aparece em todas as qualidades (sem os enfeites)
+    const cant = J.cena().getObjectByName('canteiro'); cant?.updateMatrixWorld(true); cant?.traverse(m => { if (m.isMesh && m.castShadow && !m.isSkinnedMesh) lista.push(m); });
+    for (const m of lista) { m.updateWorldMatrix(true, false); const c = m.isInstancedMesh ? new T.InstancedMesh(m.geometry, mat, m.count) : new T.Mesh(m.geometry, mat); if (m.isInstancedMesh) c.instanceMatrix = m.instanceMatrix; c.matrixAutoUpdate = false; c.matrix.copy(m.matrixWorld); c.frustumCulled = false; const b = new T.Box3().setFromObject(m); c.userData.b = b; cena.add(c); n++; }
+    cena.updateMatrixWorld(true); const R = new T.WebGLRenderer({ antialias: false }); R.setClearColor(0x000000, 1); const LADO = QUE === 'ceu' ? 1024 : 1024, px = QUE === 'ceu' ? TAM / 4 : TAM, nT = px / LADO, alvo = new T.WebGLRenderTarget(LADO, LADO, { type: T.FloatType, format: T.RGBAFormat, minFilter: T.NearestFilter, magFilter: T.NearestFilter });
+    const lado = REGIAO.lado, passo = lado / nT, cam = new T.OrthographicCamera(); cam.matrixAutoUpdate = false; cam.matrixWorldAutoUpdate = false; cam.matrixWorld.identity(); cam.matrixWorldInverse.identity();
+    /** clip.x = q.x, clip.y = q.z, profundidade = quanto mais alto, mais perto. q = p - dir*(y/dir.y) */
+    const projeta = (d, i, j) => { const x0 = REGIAO.x + i * passo, z0 = REGIAO.z + j * passo, s = 2 / passo, kx = d[0] / d[1], kz = d[2] / d[1]; cam.projectionMatrix.set(s, -s * kx, 0, -1 - s * x0, 0, -s * kz, s, -1 - s * z0, 0, -1 / 60, 0, 0, 0, 0, 0, 1); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); };
+    const buf = new Float32Array(LADO * LADO * 4); const tira = (d, i, j) => { projeta(d, i, j); R.setRenderTarget(alvo); R.render(cena, cam); R.readRenderTargetPixels(alvo, 0, 0, LADO, LADO, buf); };
+    const manda = async (nome, u8) => { const P = 3 * 1048576; for (let k = 0, q = 0; k < u8.length; k += P, q++) { const f = u8.subarray(k, k + P); let s = ''; for (let a = 0; a < f.length; a += 32768) s += String.fromCharCode.apply(null, f.subarray(a, a + 32768)); await window.gravar(nome, btoa(s), q); } };
+    const b = new T.Box3(); cena.children.forEach(c => b.union(c.userData.b)); let info = `${n} malhas, caixa ${[b.min.x, b.min.z, b.max.x, b.max.z, b.max.y].map(Math.round)}`;
+    if (QUE.startsWith('altura')) { const out = new Uint8Array(px * px), d = SOL[QUE.slice(7)]; for (let j = 0; j < nT; j++) for (let i = 0; i < nT; i++) { tira(d, i, j); for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) out[(j * LADO + y) * px + i * LADO + x] = Math.max(0, Math.min(255, Math.round(buf[(y * LADO + x) * 4] * 5))); } await manda(QUE + '.bin', out); }
+    else { // claridade do céu no chão: média de N direções espalhadas pelo céu, com peso do cosseno
+      const N = 64, soma = new Float32Array(px * px); for (let k = 0; k < N; k++) { const u = (k + .5) / N, r = Math.sqrt(u) * .985, f = k * 2.399963, d = [r * Math.cos(f), Math.sqrt(1 - r * r), r * Math.sin(f)]; for (let j = 0; j < nT; j++) for (let i = 0; i < nT; i++) { tira(d, i, j); for (let y = 0; y < LADO; y++) for (let x = 0; x < LADO; x++) soma[(j * LADO + y) * px + i * LADO + x] += buf[(y * LADO + x) * 4] > .45 ? 0 : 1; } } const out = new Uint8Array(px * px); for (let k = 0; k < out.length; k++) out[k] = Math.round(soma[k] / N * 255); await manda('ceu.bin', out); }
+    return info + ` · ${px}px · ${Math.round(performance.now() - t0)} ms`;
+  }, QUE)); await br.close();
+})().catch(e => { console.log('FALHOU', e.message.slice(0, 500)); process.exit(1); });
