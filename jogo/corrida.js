@@ -57,22 +57,36 @@ export class FaseCorrida {
   _construir() {
     const add = o => { this.grupo.add(o); return o; };
     const bas = (cor, op = 1, extra = {}) => new THREE.MeshBasicMaterial({ color: cor, transparent: op < 1, opacity: op, fog: false, ...extra });
-    // a pista: faixa azul-noite com linhas de energia (1 plano com textura repetida) e bordas claras
-    const cp = document.createElement('canvas'); cp.width = 256; cp.height = 256; const q = cp.getContext('2d');
-    q.fillStyle = '#0b2947'; q.fillRect(0, 0, 256, 256); q.fillStyle = '#0f3a61'; for (let i = 0; i < 4; i++) q.fillRect(i * 64 + 4, 0, 56, 122);
-    q.fillStyle = '#7dd3fc'; for (const lx of [0, 64, 128, 192, 253]) q.fillRect(lx, 0, 3, lx === 0 || lx === 253 ? 256 : 110);
-    q.fillStyle = 'rgba(56,189,248,.55)'; q.fillRect(0, 124, 256, 5);
-    const tp = new THREE.CanvasTexture(cp); tp.colorSpace = THREE.SRGBColorSpace; tp.wrapS = tp.wrapT = THREE.RepeatWrapping; tp.anisotropy = 8;
-    const L = COMPRIMENTO + 500; tp.repeat.set(1, L / 20);
+    // desenha uma textura em canvas que se repete
+    const tela = (w, h, pinta, rep = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; pinta(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+    const hex = (q, x, y, r) => { q.beginPath(); for (let k = 0; k < 6; k++) q.lineTo(x + r * Math.cos(k * Math.PI / 3), y + r * Math.sin(k * Math.PI / 3)); q.closePath(); };
+    // a pista: placas hexagonais de vidro escuro com linhas de energia acesas entre as raias (1 plano com textura repetida)
+    const tp = tela(1024, 1024, (q, w, h) => {
+      const g = q.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#0a3a66'); g.addColorStop(.5, '#071d38'); g.addColorStop(1, '#0a3a66'); q.fillStyle = g; q.fillRect(0, 0, w, h);
+      const r = w / 24, dx = r * 1.5, dy = h / Math.round(h / (r * Math.sqrt(3))); let n = 7;
+      for (let c = -1; c * dx < w + r; c++) for (let l = -1; l * dy < h + dy; l++) { n = (n * 73 + 41) % 997; const y = l * dy + (c & 1 ? dy / 2 : 0); hex(q, c * dx, y, r * .93); q.fillStyle = `rgba(${40 + n % 40},${130 + n % 70},220,${.05 + (n % 9) / 60})`; q.fill(); q.strokeStyle = 'rgba(125,211,252,.16)'; q.lineWidth = 2; q.stroke(); }
+      for (const [x, forte] of [[0, 1], [w / 4, 0], [w / 2, 0], [w * .75, 0], [w, 1]]) { const lg = q.createLinearGradient(x - 34, 0, x + 34, 0); lg.addColorStop(0, 'rgba(56,189,248,0)'); lg.addColorStop(.5, 'rgba(56,189,248,.75)'); lg.addColorStop(1, 'rgba(56,189,248,0)'); q.fillStyle = lg; const hh = forte ? h : h * .55; q.fillRect(x - 34, 0, 68, hh); q.fillStyle = '#e6f8ff'; q.fillRect(x - 4, 0, 8, hh); }
+    });
+    const L = COMPRIMENTO + 500; tp.repeat.set(1, L / 30);
     const chao = add(new THREE.Mesh(new THREE.PlaneGeometry(30, L).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tp, fog: true }))); chao.position.set(12, -0.02, (PISTA.z0 + PISTA.z1) / 2);
     const saia = new THREE.MeshBasicMaterial({ color: 0x0ea5e9 });
     for (const px of [-3.2, 27.2]) { const b = add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, L), saia)); b.position.set(px, 0.1, chao.position.z); }
-    // portais de dobra (largada/chegada e fim da reta)
+    // setas de energia que correm no chão e paredes de luz dos lados: a textura desliza com a velocidade de quem corre
+    const ts = this.texSetas = tela(256, 256, (q, w, h) => { for (let k = 0; k < 2; k++) { const y = k * 128; const g = q.createLinearGradient(0, y, 0, y + 110); g.addColorStop(0, 'rgba(56,189,248,0)'); g.addColorStop(1, `rgba(${k ? '125,240,255' : '56,150,255'},.75)`); q.fillStyle = g; q.beginPath(); q.moveTo(w / 2, y); q.lineTo(w, y + 60); q.lineTo(w, y + 96); q.lineTo(w / 2, y + 36); q.lineTo(0, y + 96); q.lineTo(0, y + 60); q.fill(); } }); ts.repeat.set(4, L / 12);
+    const luzOpc = { depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide };
+    const setas = add(new THREE.Mesh(new THREE.PlaneGeometry(26, L).rotateX(-Math.PI / 2), bas(0xffffff, .2, { map: ts, ...luzOpc }))); setas.position.set(12, 0.03, chao.position.z);
+    const tl = this.texParede = tela(512, 256, (q, w, h) => { const r = 32, dx = w / Math.round(w / (r * 1.5)); for (let c = 0; c <= w / dx; c++) for (let l = -1; l < 6; l++) { const y = l * r * 1.732 + (c & 1 ? r * .866 : 0); hex(q, c * dx, y, r * .94); q.strokeStyle = `rgba(125,225,255,${Math.max(0, y / h) * .9})`; q.lineWidth = 3; q.stroke(); q.fillStyle = `rgba(56,170,255,${Math.max(0, y / h) * .28})`; q.fill(); } q.fillStyle = 'rgba(190,240,255,.95)'; q.fillRect(0, h - 8, w, 8); }); tl.repeat.set(L / 11, 1);
+    for (const px of [-3.2, 27.2]) { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(L, 5.5).rotateY(Math.PI / 2), bas(0xffffff, .55, { map: tl, ...luzOpc }))); m.position.set(px, 3.2, chao.position.z); }
+    // arcos de luz por cima da pista, a cada 94 m (1 desenho instanciado)
+    const NA = Math.floor(COMPRIMENTO / 94) - 1, arcos = add(new THREE.InstancedMesh(new THREE.TorusGeometry(15.2, .26, 6, 40, Math.PI), bas(0xffffff), NA)), ma = new THREE.Matrix4(), ca = new THREE.Color(); arcos.frustumCulled = false;
+    for (let i = 0; i < NA; i++) { ma.makeTranslation(12, 0, PISTA.z0 + 94 * (i + 1)); arcos.setMatrixAt(i, ma); arcos.setColorAt(i, ca.setHSL(.55 + .3 * (i / NA), 1, .66)); }
+    // portais de dobra (largada/chegada e fim da reta): redemoinho que gira
+    const redemoinho = tela(512, 512, (q, w) => { q.translate(w / 2, w / 2); for (let b = 0; b < 7; b++) { q.rotate(Math.PI * 2 / 7); for (let k = 0; k < 60; k++) { const a = k / 60 * 3.4, r = k / 60 * w * .5; q.fillStyle = `rgba(${90 + k * 2},${190 + k},255,${.5 * (1 - k / 70)})`; q.beginPath(); q.arc(Math.cos(a) * r, Math.sin(a) * r, 5 + k * .55, 0, 7); q.fill(); } } const g = q.createRadialGradient(0, 0, 0, 0, 0, w * .2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(160,225,255,0)'); q.fillStyle = g; q.fillRect(-w / 2, -w / 2, w, w); }, false);
     this.portais = [];
     for (const [z, cor] of [[PISTA.z0, 0x38bdf8], [PISTA.z1, 0x38bdf8]]) {
       const g = new THREE.Group(); g.position.set(12, 0, z);
       const aro = new THREE.Mesh(new THREE.TorusGeometry(15.5, 0.5, 10, 48, Math.PI), bas(cor)); g.add(aro);
-      const disco = new THREE.Mesh(new THREE.CircleGeometry(15.2, 40, 0, Math.PI), bas(cor, 0.22, { side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })); g.add(disco);
+      const disco = new THREE.Mesh(new THREE.CircleGeometry(15.2, 40, 0, Math.PI), bas(0xffffff, 0.6, { map: redemoinho, ...luzOpc })); disco.geometry = new THREE.CircleGeometry(15.2, 56); g.add(disco);
       add(g); this.portais.push({ g, disco });
     }
     // pórtico de largada com a marca
@@ -87,9 +101,10 @@ export class FaseCorrida {
     this.guias = add(new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 1.1, 2.6), bas(0x7dd3fc), N * 2));
     for (let i = 0; i < N; i++) for (const l of [0, 1]) { m4.makeTranslation(l ? 27.2 : -3.2, 1.0, PISTA.z0 + i * 12); this.guias.setMatrixAt(i * 2 + l, m4); }
     this.guias.frustumCulled = false;
+    const holo = (cor, claro) => tela(256, 128, (q, w, h) => { q.fillStyle = cor + '70'; q.fillRect(0, 0, w, h); q.fillStyle = cor + 'cc'; for (let k = -1; k < 5; k++) { q.beginPath(); q.moveTo(k * 64, h); q.lineTo(k * 64 + 32, h); q.lineTo(k * 64 + 82, 0); q.lineTo(k * 64 + 50, 0); q.fill(); } q.strokeStyle = claro; q.lineWidth = 10; q.strokeRect(5, 5, w - 10, h - 10); });
     // barreiras e faixas turbo: um conjunto de cada, remontado a cada volta
-    this.muros = add(new THREE.InstancedMesh(new THREE.BoxGeometry(1, 3.4, 0.6), bas(0xf43f5e, 0.72, { depthWrite: false }), 40));
-    this.baixas = add(new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.95, 0.6), bas(0xfacc15, 0.85), 12));
+    this.muros = add(new THREE.InstancedMesh(new THREE.BoxGeometry(1, 3.4, 0.6), bas(0xffffff, 0.9, { depthWrite: false, map: holo('#ff2f5b', '#ffd0da') }), 40));
+    this.baixas = add(new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.95, 0.6), bas(0xffffff, 0.95, { map: holo('#facc15', '#fff7cc') }), 12));
     this.turbos = add(new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), bas(0x22d3ee, 0.5, { depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }), 8));
     for (const m of [this.muros, this.baixas, this.turbos]) { m.frustumCulled = false; m.count = 0; }
     // rastros dos rivais e do fantasma
@@ -173,7 +188,8 @@ export class FaseCorrida {
   atualizar(dt, jog, entrada) {
     if (!this.ativa) return null;
     this.t += dt; this.te += dt; this.jog = jog; const p = this.prova; let r = null;
-    for (const q of this.portais) q.disco.material.opacity = 0.18 + 0.08 * Math.sin(this.t * 5);
+    for (const q of this.portais) { q.disco.material.opacity = 0.5 + 0.14 * Math.sin(this.t * 5); q.disco.rotation.z -= dt * 1.1; }
+    this.texSetas.offset.y -= dt * 1.4;
     if (this.precisaPosicionar) {
       this.precisaPosicionar = false; jog.x = 16; jog.z = PISTA.z0 + 6; jog.y = PISTA.y; jog.vy = 0; jog.noChao = true; jog.ry = 0; jog.velCiber = 0; jog.machQuebrado = false; jog.rolando = 0;
       this.s = 6; for (const q of this.rivais) { q.s = 6; q.v = 0; } if (this.fantasma) this.fantasma.s = 6;

@@ -1521,8 +1521,9 @@ export async function iniciarJogo() {
   let poderes = null, ativarPoderes = () => {};
   let vidaCao = null, ativarVidaCao = () => {};
   const ehCao = () => persAtual?.def?.tipo === 'cao';
+  let pedidoPers = 0;
   async function carregarPersonagem(idx) {
-    usandoPersLeve = false;
+    usandoPersLeve = false; const pedido = ++pedidoPers;
     const def = PERSONAGENS_DEF[idx % PERSONAGENS_DEF.length];
     if (!cachePers.has(def.id)) {
       let inst;
@@ -1578,6 +1579,7 @@ export async function iniciarJogo() {
       scene.add(inst.obj);
       cachePers.set(def.id, { inst, def });
     }
+    if (pedido !== pedidoPers) return;                                               // tocou em outro personagem enquanto este baixava
     if (persAtual) persAtual.inst.obj.visible = false;
     persIdx = idx % PERSONAGENS_DEF.length;
     persAtual = cachePers.get(def.id);
@@ -3687,6 +3689,7 @@ export async function iniciarJogo() {
       const idx = Math.max(0, PERSONAGENS_DEF.findIndex(d => d.id === esc.pers));
       if (esc.pers === 'policial' && !qualAtual.personagemCompleto) { if (!usandoPersLeve) ativarPersonagemLeve(); }
       else if (usandoPersLeve || persIdx !== idx || !persAtual) await carregarPersonagem(idx);
+      else pedidoPers++;                                                               // já é ele: cancela outro que ainda esteja baixando
     } catch (e) { console.warn('personagem não carregou', e); }
     if (token !== tokenSala) return;
     persAtual.inst.obj.visible = true;
@@ -3705,26 +3708,26 @@ export async function iniciarJogo() {
     _alvoS.set(salaCentro.x, salaAlvoY, salaCentro.z);
     _dirS.subVectors(_alvoS, camera.position).normalize();
     _dirR.crossVectors(_dirS, CIMA).normalize();
-    if (innerWidth > 760 && innerHeight > 520) _alvoS.addScaledVector(_dirR, -salaRaio * 0.3);   // painel à esquerda: assunto à direita
-    else _alvoS.y -= salaRaio * 0.16;                                                          // painel embaixo: assunto mais para cima
+    if (innerWidth > innerHeight) _alvoS.addScaledVector(_dirR, -salaRaio * 0.22);             // texto à esquerda: assunto à direita
+    _alvoS.y -= salaRaio * (innerWidth > innerHeight ? 0.1 : 0.2);                             // cartões embaixo: assunto mais para cima
     camera.lookAt(_alvoS);
     return { foco: { x: salaCentro.x, z: salaCentro.z }, trexAlvo: LONGE };
   }
 
-  const MINI = './jogo/sala/miniaturas';
+  const MINI = './jogo/sala/cartas', FUNDO = './jogo/sala/fundos';   // artes feitas no Blender (jogo/sala/arte/)
   const ICONE_PERS = {
     ciber_heroi: '⚡', guerreiro_marte: '🪖', caramelo: '🐕', pastor: '🐕‍🦺', dalmata: '🐾', pug: '🐶',
     kael: '✋', policial: '👮', jovem_a: '🧑', bombeiro: '🧑‍🚒', astronauta: '👩‍🚀', operador: '👷', corredor: '🏃', silhueta: '👤',
   };
   const sala = new Sala({
     mapa: [
-      { id: 'cidade', nome: 'Hryz City', desc: 'A cidade inteira: eventos, veículos, curiosidades e missões.', icone: '🏙️', img: `${MINI}/local-praca.webp`, pers: 'jovem_a', local: 'praca', fase: 'jovem_a' },
-      { id: 'pista', nome: 'Pista de corrida', desc: 'Protótipo HRYZ em três pistas com rampas, looping e parafuso. Quatro carros, três voltas.', icone: '🏁', img: `${MINI}/local-pista.webp`, especial: true, fase: 'pista' },
-      { id: 'lua', nome: 'Lua', desc: 'Base lunar, pouca gravidade e a nave que leva até Marte.', icone: '🌙', img: `${MINI}/local-lua.webp`, pers: 'astronauta', local: 'lua', fase: 'astronauta' },
-      { id: 'marte', nome: 'Marte', desc: 'Desça pela atmosfera, pouse entre as montanhas e terraforme o planeta.', icone: '🪐', img: `${MINI}/local-marte.webp`, pers: 'astronauta', local: 'marte', fase: 'astronauta' },
-      { id: 'selva', nome: 'Selva do T. rex', desc: 'Enfrente o Rei da Selva numa luta em 3 etapas.', icone: '🦖', img: `${MINI}/local-selva.webp`, pers: 'kael', local: 'selva', fase: 'kael' },
-      { id: 'rodovia', nome: 'Rodovia', desc: 'Corrida a pé, mais rápida que os carros, com três rivais.', icone: '⚡', img: `${MINI}/local-rodovia.webp`, pers: 'ciber_heroi', local: 'rodovia', fase: 'ciber_heroi' },
-      { id: 'canteiro', nome: 'Obra', desc: 'Escavadeira, rolo e guindaste para erguer a torre.', icone: '🏗️', img: `${MINI}/local-canteiro.webp`, pers: 'operador', local: 'canteiro', fase: 'operador' },
+      { id: 'cidade', nome: 'Hryz City', desc: 'A cidade inteira: eventos, veículos, curiosidades e missões.', icone: '🏙️', img: `${MINI}/mapa-cidade.webp`, fundo: `${FUNDO}/cidade.webp`, cor: '#38bdf8', tags: ['Mundo aberto', 'Eventos ao vivo', 'Carros para dirigir'], pers: 'jovem_a', local: 'praca', fase: 'jovem_a' },
+      { id: 'pista', nome: 'Pista de corrida', desc: 'Protótipo HRYZ em três pistas com rampas, looping e parafuso. Quatro carros, três voltas.', icone: '🏁', img: `${MINI}/mapa-pista.webp`, fundo: `${FUNDO}/pista.webp`, cor: '#ff8a2a', tags: ['Looping', 'Rampas', '3 pistas'], especial: true, fase: 'pista' },
+      { id: 'lua', nome: 'Lua', desc: 'Base lunar, pouca gravidade e a nave que leva até Marte.', icone: '🌙', img: `${MINI}/mapa-lua.webp`, fundo: `${FUNDO}/lua.webp`, cor: '#a9c4ff', tags: ['Baixa gravidade', 'Base lunar'], pers: 'astronauta', local: 'lua', fase: 'astronauta' },
+      { id: 'marte', nome: 'Marte', desc: 'Desça pela atmosfera, pouse entre as montanhas e terraforme o planeta.', icone: '🪐', img: `${MINI}/mapa-marte.webp`, fundo: `${FUNDO}/marte.webp`, cor: '#ff8a5c', tags: ['Voo e pouso', 'Terraformação'], pers: 'astronauta', local: 'marte', fase: 'astronauta' },
+      { id: 'selva', nome: 'Selva do T. rex', desc: 'Enfrente o Rei da Selva numa luta em 3 etapas.', icone: '🦖', img: `${MINI}/mapa-selva.webp`, fundo: `${FUNDO}/selva.webp`, cor: '#8ee05a', tags: ['Chefe em 3 etapas', 'Ponto fraco'], pers: 'kael', local: 'selva', fase: 'kael' },
+      { id: 'rodovia', nome: 'Rodovia', desc: 'Corrida a pé, mais rápida que os carros, com três rivais.', icone: '⚡', img: `${MINI}/mapa-rodovia.webp`, fundo: `${FUNDO}/rodovia.webp`, cor: '#4fc3ff', tags: ['Supervelocidade', '3 rivais'], pers: 'ciber_heroi', local: 'rodovia', fase: 'ciber_heroi' },
+      { id: 'canteiro', nome: 'Obra', desc: 'Escavadeira, rolo e guindaste para erguer a torre.', icone: '🏗️', img: `${MINI}/mapa-canteiro.webp`, fundo: `${FUNDO}/canteiro.webp`, cor: '#facc15', tags: ['Escavadeira', 'Guindaste'], pers: 'operador', local: 'canteiro', fase: 'operador' },
     ],
     pers: PERSONAGENS_DEF.filter(d => !d.ocultoNaSala).map(d => {
       const f = obterFaseDef(d.id);
@@ -3732,15 +3735,15 @@ export async function iniciarJogo() {
         id: d.id, nome: d.nome, desc: f.desc, fase: f.badge,
         localPadrao: f.localPadrao, veicPadrao: f.veicPadrao,
         permiteVeic: f.permiteVeic, apenasLua: f.apenasLua,
-        icone: ICONE_PERS[d.id] || '🧍', img: `${MINI}/pers-${d.id}.webp`,
+        icone: ICONE_PERS[d.id] || '🧍', img: `${MINI}/pers-${d.id}.webp`, fundo: `${FUNDO}/pers-${d.id}.webp`,
       };
     }),
     veic: [{ id: 'nenhum', nome: 'A pé', desc: 'Começar andando', icone: '🚶' },
-      ...veiculos.map(v => ({ id: v.id, nome: v.nome, desc: v.temSirene ? 'Com sirene (L)' : '', icone: '🚗', img: `${MINI}/veic-${v.id}.webp`, apenasMarte: !!v.apenasMarte }))],
+      ...veiculos.map(v => ({ id: v.id, nome: v.nome, desc: v.temSirene ? 'Com sirene (L)' : '', icone: '🚗', img: `${MINI}/veic-${v.id}.webp`, fundo: `${FUNDO}/veic-${v.id}.webp`, apenasMarte: !!v.apenasMarte }))],
     local: [
-      { id: 'marte', nome: '🔴 Marte · Exosfera & Terraformação', desc: 'Chegue voando pelas nuvens e montanhas, pouse e terraforme Marte!', icone: '🪐', img: `${MINI}/local-marte.webp` },
-      ...PONTOS_TELEPORTE.map(p => ({ id: p.id, nome: p.nome.replace(/^\S+\s(?=Selva)/, ''), icone: '📍', img: `${MINI}/local-${p.id}.webp` })),
-      { id: 'lua', nome: '🌙 Lua · Expedição Lunar', desc: 'Base Lunar e Nave rumo a Marte', icone: '🌙', img: `${MINI}/local-lua.webp` },
+      { id: 'marte', nome: '🔴 Marte · Exosfera & Terraformação', desc: 'Chegue voando pelas nuvens e montanhas, pouse e terraforme Marte!', icone: '🪐', img: `${MINI}/local-marte.webp`, fundo: `${FUNDO}/marte.webp` },
+      ...PONTOS_TELEPORTE.map(p => ({ id: p.id, nome: p.nome.replace(/^\S+\s(?=Selva)/, ''), icone: '📍', img: `${MINI}/local-${p.id}.webp`, fundo: `${FUNDO}/${p.id === 'selva' ? 'selva' : 'local-' + p.id}.webp` })),
+      { id: 'lua', nome: '🌙 Lua · Expedição Lunar', desc: 'Base Lunar e Nave rumo a Marte', icone: '🌙', img: `${MINI}/local-lua.webp`, fundo: `${FUNDO}/lua.webp` },
     ],
   }, { pers: 'policial', veic: 'p71', local: 'delegacia' }, {
     aoMudar: esc => aplicarEscolha(esc),
@@ -3811,7 +3814,7 @@ export async function iniciarJogo() {
     criterios: id => { const f = id && faseCampanha(id === 'pista' ? id : obterFaseDef(id).id); if (!f || f.livre) return []; const d = campanha.fase(f.id); return (f.criterios || []).map((texto, i) => ({ texto, ok: !!d.crit?.[i] })); },
   });
   telaCampanha = new TelaCampanha(campanha, {
-    img: pers => pers === 'pista' ? `${MINI}/local-pista.webp` : `${MINI}/pers-${pers}.webp`,
+    img: pers => pers === 'pista' ? `${MINI}/mapa-pista.webp` : `${MINI}/pers-${pers}.webp`,
     aoJogar: async pers => {
       if (pers === 'pista') return abrirPista();                               // "Jogar" num cartão da campanha: escolhe o personagem e começa a fase dele
       if (modo === 'jogo') entrarSala();
@@ -4827,7 +4830,7 @@ export async function iniciarJogo() {
     // Parado, a cada 4 quadros basta.
     const rapido = (jogador.veiculo && Math.abs(jogador.veiculo.vel) > 3) || !jogador.noChao || lua.cineAtiva;
     const algoSeMexe = rapido || velAbs > 0.15 || jogador.rolando > 0 || jogador.golpeando > 0 || !!jogador.veiculo;
-    if (!semRender) {
+    if (!semRender && !(modo === 'sala' && sala.cobre)) {                              // a arte do mapa cobre a tela: não desenha a cidade (poupa bateria)
       if (qualAtual.sombras) {
         renderer.shadowMap.autoUpdate = false;
         if (emInterior) {
@@ -4881,6 +4884,7 @@ export async function iniciarJogo() {
   }
   window.__jogo = {
     pausar: v => { pausado = v; },
+    persInst: () => persAtual?.inst, animar: (n, o) => tocarAcao(n, 0, { forcar: true, ...o }), listaVeiculos: () => veiculos,
     vidaUrbana: () => vida2, pista: () => autodromo, abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
     pers: async id => { const i = PERSONAGENS_DEF.findIndex(d => d.id === id); if (i >= 0) await carregarPersonagem(i); return persAtual.def.id; },
     poderes: () => ({ ativo: poderes.ativo, segurando: !!poderes.segurando, voando: poderes.voando.length, rombos: poderes.rombos.length, detritos: poderes.detritos.length, y: +jogador.y.toFixed(2), noChao: jogador.noChao, vida: vida.hp,
