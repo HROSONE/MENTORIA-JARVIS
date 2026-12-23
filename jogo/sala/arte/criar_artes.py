@@ -197,8 +197,8 @@ def explora():
         camera(P(*p), P(*a), l, (960, 540)); fim('ex_' + nome)
 EX = os.environ.get('EX', '').split(',') if os.environ.get('EX') else None
 LOCAIS = {   # câmera, alvo, lente
-    'praca': ((228, 2.2, 171), (206, 5.5, 140), 26), 'delegacia': ((158, 2.4, 170), (141, 6, 150), 24), 'escola': ((178, 3, 174), (166, 6, 150), 22), 'hospital': ((160, 3.2, 104), (142, 9, 84), 22), 'rotatoria': ((270, 11, 246), (249, 2, 219), 26),
-    'rodovia': ((20, 1.6, 262), (15, 4, 190), 26), 'aeroporto': ((92, 3, 590), (130, 6, 545), 24), 'estadio': ((392, 62, 140), (424, -6, 50), 22), 'condominio': ((236, 5.5, 326), (268, 3, 306), 24), 'parque': ((330, 3.2, 170), (344, 3, 140), 24), 'canteiro': ((192, 3, 13), (186, 11, -14), 22), 'foguete': ((566, 2.5, 548), (590, 17, 520), 22),
+    'praca': ((228, 2.2, 171), (206, 5.5, 140), 26), 'delegacia': ((158, 2.4, 170), (141, 6, 150), 24), 'escola': ((172.6, 2.3, 163), (165.2, 4.7, 184), 22), 'hospital': ((154, 2.4, 93.5), (140, 8.6, 122), 22), 'rotatoria': ((270, 11, 246), (249, 2, 219), 26),
+    'rodovia': ((20, 1.6, 262), (15, 4, 190), 26), 'aeroporto': ((92, 3, 590), (130, 6, 545), 24), 'estadio': ((392, 62, 140), (424, -6, 50), 22), 'condominio': ((245, 2.4, 312.6), (280, 4.6, 302), 24), 'parque': ((330, 3.2, 170), (344, 3, 140), 24), 'canteiro': ((192, 3, 13), (186, 11, -14), 22), 'foguete': ((566, 2.5, 548), (590, 17, 520), 22),
     'canteiro_b': ((140, 6, 16), (190, 14, -20), 24), 'canteiro_c': ((214, 5, 24), (180, 16, -22), 24), 'canteiro_d': ((186, 40, 60), (184, 5, -10), 24), 'foguete_b': ((500, 30, 590), (572, 10, 510), 24), 'foguete_c': ((620, 8, 560), (572, 20, 512), 24),
     'cidade_a': ((206, 44, 214), (240, 16, 130), 26), 'cidade_b': ((236, 1.9, 196), (258, 16, 150), 22), 'cidade_d': ((196, 2.0, 170), (262, 17, 150), 24), 'estadio_b': ((396, 7, 84), (420, 4, 52), 22),
 }
@@ -251,9 +251,14 @@ def mapa_canteiro():
     area(P(187, 5, 12), P(191, 1.2, 6), 300, 3, '#fff0dc'); camera(P(190.2, y + .95, 11.0), P(190.6, y + 6.4, -8), 22, foco=P(191.2, y + 1.2, 6.2), f=5.6); fim('mapa_canteiro')
 
 # ---------------------------------------------------------------- locais, personagens e veículos (640x480)
+def placa_escola():
+    """o letreiro que o jogo põe na fachada (interiores.js)"""
+    def caixa(l, a, y, z, m): bpy.ops.mesh.primitive_cube_add(size=1, location=P(168, y, z)); o = bpy.context.object; o.scale = (l, .06, a); o.data.materials.append(m)
+    caixa(6.4, 1.1, 4.7, 174.36, material('pl_borda', '#facc15', emis=1.2)); caixa(6.26, .96, 4.7, 174.32, material('pl_fundo', '#0f172a', .5))
+    c = bpy.data.curves.new('esc', 'FONT'); c.body = 'ESCOLA HRYZ'; c.size = .82; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.offset = .018; c.materials.append(material('pl_txt', '#facc15', emis=2.4)); o = bpy.data.objects.new('esc', c); bpy.context.collection.objects.link(o); o.location = P(168, 4.7, 174.27); o.rotation_euler = (math.pi / 2, 0, math.pi)
 def locais():
-    cidade(); sol(26, 40, 4.8, '#ffd9a2'); obra(); y = 0; bib = BIB + '/veiculos/foguete'; traz('plataforma_foguete.glb', P(590, 0, 520), 0, pasta=bib) if False else None; traz('foguete_hryz.glb', P(590, altura(P(590, 0, 520)) + 1.7, 520), .4, 1.6, pasta=bib)
-    for a, x, z, g in (('p71', 150, 166.3, 1.57), ('ambulancia', 150, 99, 1.57), ('taxi', 214, 166.3, 1.57), ('onibus', 172, 169.8, -1.57), ('hatch', 257, 232, .4), ('race', 16, 246, 0), ('suv', 12.5, 230, 0), ('escavadeira', 196, 4, .7), ('basculante', 184, 6, .9)): verniz_em(traz(f'veic_{a}.glb', P(x, altura(P(x, 0, z)), z), g))
+    cidade(); sol(26, 40, 4.8, '#ffd9a2'); obra(); placa_escola(); area(P(160, 9, 88), P(144, 5, 108), 5200, 7, '#ffe6c4'); area(P(178, 8, 160), P(168, 4, 175), 2600, 5, '#ffe6c4'); y = 0; bib = BIB + '/veiculos/foguete'; traz('plataforma_foguete.glb', P(590, 0, 520), 0, pasta=bib) if False else None; traz('foguete_hryz.glb', P(590, altura(P(590, 0, 520)) + 1.7, 520), .4, 1.6, pasta=bib)
+    for a, x, z, g in (('p71', 150, 166.3, 1.57), ('ambulancia', 150.5, 103, 2.6), ('taxi', 214, 166.3, 1.57), ('onibus', 190, 169.8, -1.57), ('hatch', 257, 232, .4), ('race', 16, 246, 0), ('suv', 12.5, 230, 0), ('escavadeira', 196, 4, .7), ('basculante', 184, 6, .9)): verniz_em(traz(f'veic_{a}.glb', P(x, altura(P(x, 0, z)), z), g))
     for nome in ('praca', 'delegacia', 'escola', 'hospital', 'rotatoria', 'rodovia', 'aeroporto', 'estadio', 'condominio', 'parque', 'canteiro', 'foguete'):
         if EX and nome not in EX: continue
         a, b, l = LOCAIS[nome]; camera(P(*a), P(*b), l * .95, (1280, 720), desloca=(0, -.045)); fim('local-' + nome)

@@ -153,3 +153,7 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 
 ## Corrida entre carregamentos
 - Trocar de personagem baixa o GLB em segundo plano. Se o jogador toca no que **já estava ativo**, nada é baixado, e o pedido anterior terminava depois e trocava o herói pelo errado. Todo toque precisa invalidar o pedido anterior (`pedidoPers`), mesmo quando não há nada para baixar.
+- **`modo-touch` precisa valer em celular de verdade:** a classe só era ligada com `?touch`; no aparelho real os ajustes `body.modo-touch …` não valiam (lista do cachorro embaixo do direcional, botões "mais"). Agora liga também com `matchMedia('(pointer: coarse)')`. Ao testar tela de celular, use `hasTouch/isMobile` do Playwright **sem** `?touch`, para ver o que a pessoa vê.
+- **Perfil leve escurece:** sem `scene.environment` nem luz de preenchimento, compensar na força do hemisfério e do sol (custo zero), em vez de ligar efeitos.
+- **Letreiros criados em código não vão no GLB da cidade:** ao renderizar no Blender, recriar (ver `placa_escola` em `jogo/sala/arte/criar_artes.py`).
+- **Teste por script:** abrir o jogo leva ~40 s sem GPU; reaproveitar um navegador para vários personagens e rodar em segundo plano, nunca abrir um por personagem.

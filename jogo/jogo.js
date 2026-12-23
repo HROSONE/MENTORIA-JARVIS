@@ -1124,7 +1124,7 @@ export async function iniciarJogo() {
   pausado = Q.has('pausa');
   let ehNoite = Q.has('noite');
   let ehChuva = Q.has('chuva');
-  if (Q.has('touch')) document.body.classList.add('modo-touch');
+  if (Q.has('touch') || matchMedia('(pointer: coarse)').matches) document.body.classList.add('modo-touch');
 
   const ehDispositivoLeve = Q.has('touch')
     || (matchMedia?.('(pointer: coarse)').matches ?? false)
@@ -1223,13 +1223,13 @@ export async function iniciarJogo() {
     scene.fog = new THREE.Fog(fundo, fNear, fFar);
     scene.environment = qualAtual.pbr ? obterAmbiente(ehNoite) : null;
     renderer.toneMapping = qualAtual.id !== 'leve' ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
-    renderer.toneMappingExposure = ehNoite ? 1.18 : (ehChuva ? 0.98 : (qualAtual.pbr ? 1.06 : 1.10));
+    renderer.toneMappingExposure = ehNoite ? 1.18 : (ehChuva ? 0.98 : (qualAtual.pbr ? 1.06 : 1.16));
 
     hemi.color.setHex(ehNoite ? 0x5c77b8 : (ehChuva ? 0x9fb2c4 : 0xdcecff));
     hemi.groundColor.setHex(ehNoite ? 0x182136 : (ehChuva ? 0x6b7680 : 0x7c705a));
-    hemi.intensity = ehNoite ? 1.0 : (ehChuva ? 1.12 : (qualAtual.pbr ? 0.98 : 1.0));
+    hemi.intensity = ehNoite ? 1.0 : (ehChuva ? 1.12 : (qualAtual.pbr ? 0.98 : 1.5));
     sun.color.setHex(ehNoite ? 0x9db4ea : 0xffe8c6);
-    sun.intensity = ehNoite ? 0.85 : (ehChuva ? 1.25 : (qualAtual.pbr ? 3.25 : 2.3));
+    sun.intensity = ehNoite ? 0.85 : (ehChuva ? 1.25 : (qualAtual.pbr ? 3.25 : 2.5));
     fillSun.color.setHex(ehNoite ? 0x3b5998 : (ehChuva ? 0x8ea3b8 : 0x93c5fd));
     fillSun.intensity = qualAtual.fillLight ? (ehNoite ? 0.32 : (ehChuva ? 0.35 : 0.58)) : 0;
 
