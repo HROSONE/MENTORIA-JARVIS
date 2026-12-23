@@ -195,6 +195,19 @@ def so_perto(x, z, raio):
     """esconde o que está longe do quadro (o render fica bem mais leve)"""
     for o in bpy.data.objects:
         if o.type == 'MESH' and max(o.dimensions) < 120 and math.hypot(o.matrix_world.translation.x - x, -o.matrix_world.translation.y - z) > raio: o.hide_render = True
+def descola_pisos(x, z, raio):
+    """dois asfaltos no mesmo nível (rotatória sobre a rua) saem pretos no Cycles: cada face sobe uma fração de milímetro diferente"""
+    import bmesh
+    for o in bpy.data.objects:
+        if o.type != 'MESH' or not o.name.startswith('Chunk'): continue
+        M = o.matrix_world; bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table()
+        F = [f for f in bm.faces if abs(f.normal.z) > .9 and abs((M @ f.calc_center_median()).z) < .02 and math.hypot((M @ f.calc_center_median()).x - x, (M @ f.calc_center_median()).y + z) < raio]
+        if F:
+            bmesh.ops.split_edges(bm, edges=list({e for f in F for e in f.edges}))
+            for k, f in enumerate(F):
+                for v in f.verts: v.co.z += .0003 * (k % 12)
+            bm.to_mesh(o.data)
+        bm.free()
 def prepara_cidade(): cidade(); print('ARTE cidade.blend', len(bpy.data.objects))
 
 def explora():
@@ -269,6 +282,7 @@ def locais():
     for a, x, z, g in (('p71', 150, 166.3, 1.57), ('ambulancia', 150.5, 103, 2.6), ('taxi', 214, 166.3, 1.57), ('onibus', 190, 169.8, -1.57), ('hatch', 257, 232, .4), ('race', 16, 246, 0), ('suv', 12.5, 230, 0), ('escavadeira', 196, 4, .7), ('basculante', 184, 6, .9)): verniz_em(traz(f'veic_{a}.glb', P(x, altura(P(x, 0, z)), z), g))
     for nome in ('praca', 'vista', 'delegacia', 'escola', 'hospital', 'rotatoria', 'rodovia', 'aeroporto', 'estadio', 'condominio', 'parque', 'canteiro', 'foguete'):
         if EX and nome not in EX: continue
+        if nome == 'rotatoria': descola_pisos(252, 222, 30)
         a, b, l = LOCAIS[nome]; camera(P(*a), P(*b), l * .95, (1280, 720), desloca=(0, -.045)); fim('local-' + nome)
 def retrato(nome, arq, x, z, chao, olha=0, giro=.3, dist=2.75, alvo=1.24, cam=1.35, lente=50, luz=('#fff0dc', '#9fd0ff'), f=1.8, extra=None):
     """olha: direção (rad) da pessoa para a câmera, medida como a rotação do jogo"""
