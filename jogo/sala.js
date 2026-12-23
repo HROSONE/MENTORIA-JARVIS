@@ -75,7 +75,7 @@ export class Sala {
     this.el.dataset.aba = id;
     this.elGrade.innerHTML = lista.map((o, i) => `
       <button class="sala-cartao${o.id === atual ? ' ativo' : ''}" data-id="${o.id}" style="--i:${Math.min(i, 9)}${o.cor ? `;--cor:${o.cor}` : ''}">
-        <div class="sala-img">${o.img ? `<img src="${o.img}" alt="" ${i > 7 ? 'loading="lazy"' : ''} onerror="this.remove()">` : ''}<span class="sala-icone">${o.icone || ''}</span></div>
+        <div class="sala-img">${o.img || o.id === 'nenhum' ? `<img src="${o.img || this._persAtual().img}" alt="" ${i > 7 ? 'loading="lazy"' : ''} onerror="this.remove()">` : ''}<span class="sala-icone">${o.icone || ''}</span></div>
         <div class="sala-rotulo"><div class="sala-nome">${limpo(o.nome)}</div>${id === 'pers' ? this._estrelas(o, 'sala-est') : (id === 'mapa' && o.fase ? this._estrelas({ id: o.fase }, 'sala-est') : '')}</div>
       </button>`).join('');
     this.elGrade.scrollLeft = 0; this._centralizar('auto');
@@ -84,11 +84,12 @@ export class Sala {
 
   _centralizar(behavior = 'smooth') { const c = this.elGrade.querySelector('.ativo'); if (c) this.elGrade.scrollTo({ left: c.offsetLeft - (this.elGrade.clientWidth - c.offsetWidth) / 2, behavior }); }
 
-  /** arte em tela cheia do que está escolhido na aba; sem arte (a pé), aparece o mundo 3D */
+  /** arte em tela cheia do que está escolhido na aba; a pé, a do personagem; sem arte, aparece o mundo 3D */
   _ambiente() {
-    const mapa = l => this.op.mapa.find(o => o.local === l), atual = this.op[this.aba].find(o => o.id === this.escolha[this.aba]);
+    const mapa = l => this.op.mapa.find(o => o.local === l), aPe = this.aba === 'veic' && this.escolha.veic === 'nenhum', atual = aPe ? this._persAtual() : this.op[this.aba].find(o => o.id === this.escolha[this.aba]);
     const o = atual || (this.aba === 'mapa' ? (mapa(this.escolha.local) || this.op.mapa[0]) : null), clima = this.aba === 'mapa' ? o?.id : mapa(this.escolha.local)?.id;
     this.el.style.setProperty('--cor', (this.aba === 'mapa' ? o : mapa(this.escolha.local))?.cor || '#38bdf8');
+    this.el.dataset.arte = aPe ? 'pers' : this.aba; this.el.style.setProperty('--pos', o?.pos || '');
     if (o?.fundo && this.aberta) this.fundo.mostrar(o.fundo, o.fundo, o.img, clima || 'cidade'); else this.fundo.esconder();
   }
 

@@ -34,7 +34,7 @@ export class SalaFundo {
     const entra = url => { if (vez !== this.vez) return; c.style.backgroundImage = `url("${url}")`; if (c.classList.contains('on')) return; c.classList.add('on'); this.camadas[this.atual ^ 1].classList.remove('on'); setTimeout(() => { if (vez === this.vez) this.pronto = true; }, 750); };
     const carrega = url => { const i = new Image(); i.src = url; return i.decode().then(() => url); };
     c.classList.remove('on'); let cheia = false;
-    carrega(grande).then(u => { cheia = true; entra(u); }).catch(() => {});
+    carrega(grande).then(u => { cheia = true; entra(u); }).catch(() => { if (vez === this.vez && !c.classList.contains('on')) this.esconder(); });
     if (pequena) carrega(pequena).then(u => { if (!cheia) entra(u); }).catch(() => {});     // a cartinha já serve de fundo enquanto a grande baixa
     if (this.nomeClima !== clima) { this.nomeClima = clima; this._semear(clima); }
   }

@@ -139,12 +139,13 @@ body.menu-aberto #controles-touch { display: none !important; }
 #sala > :not(#sala-fundo) { position: relative; z-index: 1; }
 #sala-fundo { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none !important; background: #04111c; transition: opacity .45s; }
 #sala-fundo.fora { opacity: 0; }
-.sf-mov { position: absolute; inset: -24px; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
-.sf-arte { position: absolute; inset: 0; background-size: cover; background-position: 50% 50%; opacity: 0; transition: opacity .7s; }
+.sf-mov { position: absolute; inset: -24px -24px 13vh; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.sf-arte { position: absolute; inset: 0; background-size: cover; background-position: 50% var(--pos, 88%); opacity: 0; transition: opacity .7s; }
+#sala[data-arte="pers"] .sf-mov { bottom: -24px; } #sala[data-arte="pers"] .sf-arte { background-position: 50% 14%; }
 .sf-arte.on { opacity: 1; animation: sf-zoom 26s ease-in-out infinite alternate; }
 @keyframes sf-zoom { from { transform: scale(1); } to { transform: scale(1.09) translate(-.8%, -.6%); } }
 #sala-fundo canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sf-sombra { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(2, 14, 26, .8), rgba(2, 14, 26, .34) 34%, rgba(2, 14, 26, 0) 58%), linear-gradient(0deg, rgba(2, 14, 26, .9), rgba(2, 14, 26, 0) 40%), linear-gradient(180deg, rgba(2, 14, 26, .45), rgba(2, 14, 26, 0) 18%); }
+.sf-sombra { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(2, 14, 26, .8), rgba(2, 14, 26, .34) 34%, rgba(2, 14, 26, 0) 58%), linear-gradient(0deg, #03111d 11vh, rgba(3, 17, 29, .86) 17vh, rgba(2, 14, 26, 0) 44vh), linear-gradient(180deg, rgba(2, 14, 26, .45), rgba(2, 14, 26, 0) 18%); }
 .sala-topo { grid-row: 1; }
 .sala-topo .sala-titulo { display: none; }
 .sala-painel { display: contents; }
@@ -192,9 +193,10 @@ body.menu-aberto #controles-touch { display: none !important; }
 .sala-cartao::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); pointer-events: none; }
 .sala-cartao.ativo { background: #0a2236; transform: translateY(-9px); box-shadow: 0 16px 34px rgba(0, 0, 0, .5), 0 0 34px color-mix(in srgb, var(--cor) 55%, transparent); }
 .sala-cartao.ativo::after { box-shadow: inset 0 0 0 3px var(--cor); }
-.sala-rotulo { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: 34px 12px 10px; background: linear-gradient(0deg, rgba(2, 14, 26, .92), rgba(2, 14, 26, 0)); }
+.sala-rotulo { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: 10px 12px; background: linear-gradient(0deg, rgba(2, 14, 26, .92), rgba(2, 14, 26, 0) 52%); }
 .sala-cartao .sala-nome { font-size: 15px; line-height: 1.12; color: #fff; }
-.sala-est { white-space: nowrap; line-height: 1; }
+.sala-est { position: absolute; right: 9px; top: 9px; white-space: nowrap; line-height: 1; padding: 0; }
+.sala-est i { text-shadow: 0 1px 5px rgba(0, 0, 0, .8); }
 @media (prefers-reduced-motion: reduce) { .sf-arte.on, #sala-resumo.entra > *, .sala-cartao, #sala-jogar::after { animation: none; } }
 
 /* ================================================================ celular */
@@ -219,7 +221,7 @@ body.menu-aberto #controles-touch { display: none !important; }
   .sala-cartao { flex-basis: 116px; border-radius: 12px; }
   #sala[data-aba="mapa"] .sala-cartao { flex-basis: 146px; }
   .sala-cartao.ativo { transform: translateY(-5px); }
-  .sala-rotulo { padding: 22px 8px 6px; }
+  .sala-rotulo { padding: 6px 9px; }
   .sala-cartao .sala-nome { font-size: 12px; } .sala-est i { font-size: 11px; }
   .sr-fase { font-size: 32px; } .sr-sub { font-size: 14px; margin-top: 2px; }
   .sr-est { margin-top: 2px; } .sr-est i { font-size: 19px; }
@@ -240,6 +242,7 @@ body.menu-aberto #controles-touch { display: none !important; }
   #sala-grade { grid-row: 5; margin: 0 -16px; padding: 14px 16px 4px; gap: 10px; }
   .sala-cartao { flex-basis: 132px; } #sala[data-aba="mapa"] .sala-cartao { flex-basis: 190px; }
   .sr-fase { font-size: 38px; }
+  .sf-arte, #sala[data-arte="pers"] .sf-arte { background-position: 74% 50%; } .sf-mov { bottom: 18vh; }
   #sala-resumo ul, .sr-onde { display: none; }
   #sala-jogar { width: 100%; }
 }

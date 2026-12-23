@@ -158,7 +158,7 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 - Testes no Node: `node jogo/testes/bombeiro_campanha.test.mjs`.
 
 ## Atualização grande (dezembro): sala, mapas, corrida, cidade viva
-- **Sala** (`jogo/sala.js` + `jogo/sala_fundo.js` + `jogo/interface.css`): abas Mapas, Personagem, Veículo e Local. O que está escolhido aparece em arte de tela cheia, com zoom lento, paralaxe e partículas do lugar. Enquanto a arte cobre a tela (`sala.cobre`), `passo()` não chama `renderer.render`: a sala não esquenta o celular. "A pé" não tem arte e mostra o mundo 3D.
+- **Sala** (`jogo/sala.js` + `jogo/sala_fundo.js` + `jogo/interface.css`): abas Mapas, Personagem, Veículo e Local. O que está escolhido aparece em arte de tela cheia, com zoom lento, paralaxe e partículas do lugar. Enquanto a arte cobre a tela (`sala.cobre`), `passo()` não chama `renderer.render`: a sala não esquenta o celular. "A pé" usa a arte do personagem. Sem arte, aparece o mundo 3D.
 - **Artes** (`jogo/sala/arte/`), três passos:
   1. `node extrair.js <pasta> pers|veic|cidade|pista|obra` (com `THREE_DIR` e o jogo no ar em `PORTA`): congela os modelos do próprio jogo na pose e exporta GLB.
   2. `blender -b -t 2 -P criar_artes.py -- <pasta_glb> <saida> <arte>… [--rapido]`: monta a cena e renderiza no Cycles. Artes: `pista selva mapa_cidade mapa_rodovia mapa_canteiro lua marte locais pessoas pers_lua pers_marte pers_selva veiculos`. `EX=id1,id2` faz só alguns.
