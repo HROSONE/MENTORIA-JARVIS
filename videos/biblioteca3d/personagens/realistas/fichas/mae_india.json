@@ -1,0 +1,57 @@
+{
+ "nome": "mae_india",
+ "descricao": "Mulher de uns 52 anos do sul da Índia, cabelo grisalho preso, blusa verde-água e calça escura (5 casos)",
+ "corpo": {
+  "genero": 0,
+  "idade": 52,
+  "musculo": 0.4,
+  "peso": 0.64,
+  "altura": 0.36,
+  "etnia": {
+   "caucasian": 0.62,
+   "african": 0.2,
+   "asian": 0.18
+  }
+ },
+ "pele": {
+  "textura": "middleage_lightskinned_female_diffuse",
+  "tom": [
+   0.62,
+   0.56,
+   0.51
+  ],
+  "rugosidade": 0.5,
+  "palidez": 0.22
+ },
+ "olhos": [
+  0.16,
+  0.09,
+  0.05
+ ],
+ "roupa": {
+  "suit": "female_casualsuit01",
+  "manga": "curta",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.13,
+    0.28,
+    0.29
+   ],
+   "baixo": [
+    0.16,
+    0.12,
+    0.14
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "ponytail01",
+  "cor": [
+   0.15,
+   0.135,
+   0.13
+  ]
+ },
+ "sobrancelha": "eyebrow010"
+}

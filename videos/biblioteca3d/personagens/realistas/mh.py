@@ -56,7 +56,7 @@ def corpo(dados, ficha):
     for ge, pg in PG.items():
         if pg < 1e-6: continue
         for ida, pi in PI.items():
-            aplicar(V, f'{MD}/caucasian-{ge}-{ida}.target.gz', pg * pi)
+            for et, pe_ in ficha.get('etnia', {'caucasian': 1}).items(): aplicar(V, f'{MD}/{et}-{ge}-{ida}.target.gz', pg * pi * pe_)      # traços: mistura de caucasian/african/asian (soma 1)
             for mu, pm in PM.items():
                 for pe, pp in PP.items():
                     aplicar(V, f'{MD}/universal-{ge}-{ida}-{mu}-{pe}.target.gz', pg * pi * pm * pp)
