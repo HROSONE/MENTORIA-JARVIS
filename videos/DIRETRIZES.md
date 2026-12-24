@@ -171,3 +171,8 @@ Complementa o `ESTILO.md`. Ler antes de começar qualquer vídeo novo.
 ## Narração do dono: corte sem pausas
 - **O dono não gosta de pausas entre as falas: tirar todas** (24/12/2026), entre as frases e dentro delas. Usar `cinco_casos/sem_pausas.py` (sobra 0,09 s, só para uma palavra não atropelar a outra). Isso vale também para pausas dramáticas do roteiro.
 - **Repetição escondida:** o whisper "arruma" o texto e some com palavra dobrada. Antes de entregar, conferir com o reconhecedor literal (`cinco_casos/confere_literal.py`) e comparar o texto de antes e depois de tirar as pausas.
+
+## Títulos e legendas na tela
+- **Escolha do dono (24/12/2026, vídeo de investigação):** misturar **manchete de jornal** (abertura de cada caso e desfecho), **máquina de escrever** (pessoas e provas) e **documentário** (bichos e explicações). Prontos em `cinco_casos/js/titulos.js`, fontes em `biblioteca3d/fontes/`.
+- **Não usar** a fonte padrão com contorno preto e brilho neon: ele achou com "cara de IA". Para outro tema, mandar 5 ou 6 ideias em cima das cenas reais e deixar escolher.
+- Título não repete o nome que a ficha já mostra, não cobre gráfico com texto e sai junto com a cena dele.

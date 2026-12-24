@@ -2,7 +2,7 @@
 import { W, H, clamp, sai, rnd } from './base.js';
 const P = '../biblioteca3d/fontes/';
 const FONTES = { Maquina: 'SpecialElite.ttf', Etiqueta: 'BarlowCondensed-Bold.ttf', EtiquetaM: 'BarlowCondensed-Medium.ttf', Manchete: 'AbrilFatface.ttf', Serifa: 'PlayfairDisplay.ttf', Grossa: 'Anton.ttf', Estreita: 'Oswald.ttf', Pincel: 'PermanentMarker.ttf', Tipo: 'CourierPrime-Bold.ttf' };
-export async function carregarFontes() { await Promise.all(Object.entries(FONTES).map(async ([n, f]) => { const x = new FontFace(n, `url(${P}${f})`, n === 'Serifa' || n === 'Estreita' ? { weight: '400 900' } : {}); await x.load(); document.fonts.add(x); })); }
+export async function carregarFontes() { await Promise.all(Object.entries(FONTES).map(async ([n, f]) => { const x = new FontFace(n, `url(${P}${f})`, { weight: '100 900' }); await x.load(); document.fonts.add(x); })); }
 const VERM = '#c2241c', X0 = 110;
 const saida = (u, dur) => 1 - clamp((u - dur + 0.22) / 0.22);
 const semente = s => [...s].reduce((a, q) => (a * 31 + q.charCodeAt(0)) >>> 0, 7);
@@ -57,3 +57,11 @@ export function recorte(c, tt, u, dur) {
   if (tt.sub) { c.globalAlpha = al * clamp((u - 0.55) / 0.2); c.font = '44px Maquina'; const ws = c.measureText(tt.sub).width + 60; c.translate(W / 2, H - 92); c.rotate(0.008); papel(c, -ws / 2, -34, ws, 68, rnd(9), '#ece3cd', 4); c.fillStyle = '#1a1612'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(tt.sub, 0, 4); } c.restore();
 }
 export const ESTILOS = [['Máquina de escrever', maquina], ['Etiqueta de prova', etiqueta], ['Manchete de jornal', manchete], ['Documentário', documentario], ['Fita de rotuladora', rotuladora], ['Letras recortadas', recorte]];
+
+// escolha do dono (24/12/2026): manchete, máquina de escrever e documentário misturados
+//   manchete: abertura de cada caso e o desfecho · máquina: pessoas e provas · documentário: bichos e explicações
+const BICHOS = /V[ÍI]BORA|NAJA|^BUD$|^DINGO$/;
+export function desenhaTitulo(c, tt, u, dur) {
+  const e = tt.estilo || (/^caso \d/.test(tt.sub || '') || tt.txt === 'NINGUÉM FOI CONDENADO' || tt.txt === 'NO DIA DO DEPOIMENTO' ? 'manchete' : (tt.tipo === 'nome' && !BICHOS.test(tt.txt)) || /CARTAS|ATIRA|PESO/.test(tt.txt) ? 'maquina' : 'documentario');
+  ({ manchete, maquina, documentario })[e](c, tt, u, dur);
+}

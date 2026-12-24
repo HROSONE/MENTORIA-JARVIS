@@ -64,6 +64,9 @@ for a, b in zip(P, P[1:] + [dict(t0=FIM)]): a['t1'] = b['t0']
 P[0]['t0'] = 0; sec = 0
 for p in P: sec = p.get('sec', sec); p['sec'] = sec
 for i, x in enumerate(TT): x['t1'] = round(min(x['t0'] + x['dur'], TT[i + 1]['t0'] - 0.1 if i + 1 < len(TT) else FIM), 2)
+for x in TT:                                   # o título sai junto com a cena dele, se já deu tempo de ler (1,6 s)
+    c = [q['t0'] for q in P if x['t0'] + 1.6 <= q['t0'] < x['t1']]
+    if c: x['t1'] = round(c[-1], 2)
 if os.environ.get('TODAS'): sys.exit()
 json.dump(dict(fim=FIM, planos=P, titulos=TT, marcas=MK, musica=MU, real=REAL), open(J('linha.json'), 'w'), ensure_ascii=False, indent=0)
 if __name__ == '__main__':

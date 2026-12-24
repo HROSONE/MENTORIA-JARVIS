@@ -24,7 +24,7 @@ S('Pra Justiça Sooraj', 'india_noite', 150, leg='REC-J'); G('e queria ficar', '
 G('Em dois mil e vinte e um', 'veredito', txt='CONDENADO', sub='duas prisões perpétuas', ano='2021'); G('E recorreu', 'veredito', txt='RECORREU', cab='RECURSO', sub='o recurso foi aceito para análise em 2022', ano='2022', cor='amar')
 S('Nesse caso foi a marca', 'india_presas', 200); S('No próximo foi', 'pap_bud', 30)
 M('quando é picada', 'bote'); M('Uthra tinha morrido', 'grave'); M('O vão embaixo', 'trena'); M('Aí um especialista', 'silvo'); M('a naja tinha sido usada', 'impacto'); M('foi condenado', 'martelo')
-T('Uthra tem', 'UTHRA, 25 ANOS', '', 'nome'); T('víbora', 'VÍBORA-DE-RUSSELL', 'Daboia russelii', 'perigo'); T('de uma naja', 'NAJA INDIANA', 'Naja naja', 'perigo'); T('usada como se fosse', 'A COBRA FOI A ARMA', 'segundo os especialistas', 'perigo', d=0.3)
+T('Uthra tem', 'UTHRA, 25 ANOS', '', 'nome'); T('quando é picada', 'VÍBORA-DE-RUSSELL', 'Daboia russelii', 'perigo', 1.65); T('Outra picada', 'NAJA INDIANA', 'Naja naja', 'perigo', 2.5); T('usada como se fosse', 'A COBRA FOI A ARMA', 'segundo os especialistas', 'perigo', d=0.3)
 # ================================================================ 4 · o papagaio
 S('O quarto animal', 'mesa_caso4', sec=4, tr=C); T('um papagaio que repetia', 'O PAPAGAIO QUE REPETIA UMA FRASE', 'caso 4', 'nome')
 G('Estados Unidos maio', 'mapa', lon=-96, lat=39, esc=[90, 46], pais=['840'], ponto=[-85.6, 43.3], rot='MICHIGAN'); S('No interior de Michigan', 'pap_aereo'); S('uma vizinha entra', 'pap_casa', 40, leg='REC'); S('e encontra os dois', 'pap_quarto', 0, leg='REC')
@@ -88,7 +88,7 @@ S('Sem eles o caso', 'tribunal_1935', 0); S('A defesa do Brad', 'papel_tatuagem'
 G('Brad negou tudo', 'anos', a=1935, b=1965); G('Outros dois homens', 'fichas', itens=[['RÉU 1', 'não condenado', 'amar'], ['RÉU 2', 'não condenado', 'amar']]); S('E o resto do corpo', 'porto_aereo', 60)
 S('De quem era o braço', 'aquario_vazio', 0, fim=110); G('Como ele foi parar', 'respostas', n=2); S('E quem matou', 'aquario_vazio', 90); S('O tubarão faz', 'aquario_rosto', 30); S('Ele devolveu a prova', 'aquario_rosto', 110, vel=0.6)
 M('Um pescador vai', 'barco'); M('bate nas paredes', 'agua'); M('Aquilo era realmente', 'impacto'); M('Um jornal publicou', 'prensa'); M('Poucos dias depois', 'lancha'); M('no dia doze de junho', 'silencio', d=1.0, fim='Sem eles o caso'); M('mandou o júri', 'martelo'); M('Ele devolveu', 'grave')
-T('James Smith', 'JAMES SMITH', 'ex-boxeador', 'nome'); T('Patrick Brady', 'PATRICK BRADY', 'visto com Smith pela última vez', 'nome'); T('Reginald Holmes', 'REGINALD HOLMES', 'construtor de barcos', 'nome'); T('A teoria mais aceita', 'A TEORIA MAIS ACEITA', 'ninguém viu acontecer', 'termo'); T('Morto a tiros', 'NO DIA DO DEPOIMENTO', '12 de junho de 1935', 'perigo'); T('ninguém foi condenado', 'NINGUÉM FOI CONDENADO', '', 'perigo')
+T('A teoria mais aceita', 'A TEORIA MAIS ACEITA', 'ninguém viu acontecer', 'termo'); T('Morto a tiros', 'NO DIA DO DEPOIMENTO', '12 de junho de 1935', 'perigo'); T('ninguém foi condenado', 'NINGUÉM FOI CONDENADO', '', 'perigo')
 # ================================================================ encerramento
 G('Agora me conta', 'cinco', sec=0, tr=C); G('Lobo leão', 'teorias'); G('E qual desses cinco', 'cinco', pergunta=1); G('Se inscreve no canal', 'final')
 # ================================================================ trilha (só as quatro aprovadas)

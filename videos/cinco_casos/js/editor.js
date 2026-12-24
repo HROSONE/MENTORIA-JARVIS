@@ -1,5 +1,6 @@
 // Editor de "5 casos reais" (16:9): lê linha.json e monta cada quadro em canvas 2D: fotos com movimento lento, cenas 3D e vídeos reais em quadros,
 // gráficos 2D (g_casos.js), transição em chicote, número do caso no canto e títulos grandes. Protocolo: window.__total / window.__frame(t).
+import { carregarFontes, desenhaTitulo } from './titulos.js';
 import { W, H, COR, clamp, lerp, suave, sai, rnd, FONTE, brilho, circulo } from './base.js';
 import * as G from './g_casos.js';
 import { iniciarMapa } from './mapa.js';
@@ -8,7 +9,7 @@ const ctx = tela.getContext('2d');
 const bufA = new OffscreenCanvas(W, H), bufB = new OffscreenCanvas(W, H);
 const L = await (await fetch('linha.json?' + Date.now())).json();
 const PL = L.planos;
-await iniciarMapa();
+await iniciarMapa(); await carregarFontes();
 
 // ------------------------------------------------------------------ imagens (carregadas sob demanda, cache limitado)
 const cache = new Map();
@@ -100,30 +101,12 @@ function selo(c, t, pl) {
 const LEG = { REC: 'RECONSTITUIÇÃO', 'REC-J': 'RECONSTITUIÇÃO · SEGUNDO A JUSTIÇA', ILUS: 'ILUSTRAÇÃO' };
 function legenda(c, t, pl, i) {
   if (!pl.leg) return; let j = i; while (j > 0 && PL[j - 1].leg === pl.leg) j--; const k = clamp((t - PL[j].t0 - 0.1) / 0.25); if (!k) return;
-  c.save(); c.globalAlpha = 0.92 * k; c.font = `700 25px ${FONTE}`; const w = c.measureText(LEG[pl.leg]).width; c.fillStyle = 'rgba(8,10,16,0.62)'; c.beginPath(); c.roundRect(44, 44, w + 58, 50, 10); c.fill();
+  c.save(); c.globalAlpha = 0.92 * k; c.font = `700 31px ${FONTE}`; const w = c.measureText(LEG[pl.leg]).width; c.fillStyle = 'rgba(8,10,16,0.62)'; c.beginPath(); c.roundRect(44, 44, w + 58, 50, 10); c.fill();
   c.fillStyle = pl.leg === 'ILUS' ? '#7fd0ff' : '#ffce5a'; c.fillRect(44, 54, 6, 30); c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.fillText(LEG[pl.leg], 70, 70); c.restore();
 }
 
 // ------------------------------------------------------------------ títulos grandes nos momentos importantes
-const COR_TIT = { nome: '#5fc8ff', perigo: '#ff4d5e', termo: '#ffd25e' };
-function titulo(c, t) {
-  for (const tt of (L.titulos || [])) {
-    if (t < tt.t0 || t > tt.t1) continue;
-    const u = t - tt.t0, ent = sai(clamp(u / 0.28)), sa = 1 - clamp((t - (tt.t1 - 0.3)) / 0.3), al = Math.min(ent, sa);
-    const cor = COR_TIT[tt.tipo] || '#fff', y = H - 190;
-    c.save(); c.globalAlpha = al;
-    const g = c.createLinearGradient(0, H - 380, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.72)'); c.fillStyle = g; c.fillRect(0, H - 380, W, 380);
-    let tam = 112; c.font = `900 ${tam}px ${FONTE}`; while (c.measureText(tt.txt).width > W - 240 && tam > 60) { tam -= 4; c.font = `900 ${tam}px ${FONTE}`; }
-    const larg = c.measureText(tt.txt).width, esc = 1.18 - 0.18 * ent;
-    c.translate(W / 2, y); c.scale(esc, esc);
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.lineWidth = 10; c.strokeStyle = 'rgba(0,0,0,0.75)'; c.lineJoin = 'round'; c.strokeText(tt.txt, 0, 0);
-    c.shadowColor = cor; c.shadowBlur = 26; c.fillStyle = '#fff'; c.fillText(tt.txt, 0, 0); c.shadowBlur = 0;
-    const lb = (larg + 40) * sai(clamp((u - 0.12) / 0.35)); c.fillStyle = cor; c.fillRect(-lb / 2, tam * 0.58, lb, 8);
-    if (tt.sub) { c.font = `italic 600 44px ${FONTE}`; c.globalAlpha = al * clamp((u - 0.25) / 0.3); c.lineWidth = 6; c.strokeText(tt.sub, 0, tam * 0.58 + 52); c.fillStyle = cor; c.fillText(tt.sub, 0, tam * 0.58 + 52); }
-    c.restore();
-  }
-}
+function titulo(c, t) { for (const tt of (L.titulos || [])) if (t >= tt.t0 && t <= tt.t1) desenhaTitulo(c, tt, t - tt.t0, tt.t1 - tt.t0); }
 
 // ------------------------------------------------------------------ quadro
 const TR = 0.34;

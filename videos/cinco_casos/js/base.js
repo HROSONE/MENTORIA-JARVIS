@@ -7,7 +7,7 @@ export const suave = x => { x = clamp(x); return x * x * (3 - 2 * x); };
 export const sai = x => 1 - Math.pow(1 - clamp(x), 3);
 export const faixa = (x, a, b) => clamp((x - a) / (b - a));          // 0 antes de a, 1 depois de b
 export function rnd(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-export const FONTE = '"DejaVu Sans", "Liberation Sans", Arial, sans-serif';
+export const FONTE = 'Etiqueta, "DejaVu Sans", "Liberation Sans", Arial, sans-serif';
 
 /** fundo escuro com grade fina, poeira de luz e vinheta (perigo: puxa para o vermelho) */
 export function fundo(c, t, { verm = 0, grade = 1 } = {}) {

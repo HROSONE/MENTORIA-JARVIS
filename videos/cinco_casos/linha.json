@@ -2083,23 +2083,23 @@
 "txt": "UTHRA, 25 ANOS",
 "sub": "",
 "tipo": "nome",
-"t1": 54.85
+"t1": 54.66
 },
 {
-"t0": 55.85,
-"dur": 2.8,
+"t0": 54.76,
+"dur": 1.65,
 "txt": "VÍBORA-DE-RUSSELL",
 "sub": "Daboia russelii",
 "tipo": "perigo",
-"t1": 58.65
+"t1": 56.41
 },
 {
-"t0": 73.24,
-"dur": 2.8,
+"t0": 71.42,
+"dur": 2.5,
 "txt": "NAJA INDIANA",
 "sub": "Naja naja",
 "tipo": "perigo",
-"t1": 76.04
+"t1": 73.92
 },
 {
 "t0": 120.45,
@@ -2115,7 +2115,7 @@
 "txt": "O PAPAGAIO QUE REPETIA UMA FRASE",
 "sub": "caso 4",
 "tipo": "nome",
-"t1": 148.41
+"t1": 147.53
 },
 {
 "t0": 162.76,
@@ -2123,7 +2123,7 @@
 "txt": "BUD",
 "sub": "papagaio-cinzento, Psittacus erithacus",
 "tipo": "nome",
-"t1": 165.56
+"t1": 164.47
 },
 {
 "t0": 170.18,
@@ -2131,7 +2131,7 @@
 "txt": "“NÃO ATIRA”",
 "sub": "segundo o relato da ex-mulher",
 "tipo": "perigo",
-"t1": 172.98
+"t1": 172.26
 },
 {
 "t0": 195.91,
@@ -2139,7 +2139,7 @@
 "txt": "3 CARTAS",
 "sub": "com a letra dela",
 "tipo": "termo",
-"t1": 198.71
+"t1": 198.44
 },
 {
 "t0": 219.04,
@@ -2155,7 +2155,7 @@
 "txt": "FAMÍLIA CHAMBERLAIN",
 "sub": "Uluru, 17 de agosto de 1980",
 "tipo": "nome",
-"t1": 225.67
+"t1": 225.61
 },
 {
 "t0": 241.19,
@@ -2163,7 +2163,7 @@
 "txt": "DINGO",
 "sub": "o cão selvagem da Austrália",
 "tipo": "nome",
-"t1": 243.99
+"t1": 243.54
 },
 {
 "t0": 251.89,
@@ -2171,7 +2171,7 @@
 "txt": "O DINGO CARREGAVA UM PESO",
 "sub": "leitura das pegadas",
 "tipo": "termo",
-"t1": 254.69
+"t1": 254.65
 },
 {
 "t0": 310.88,
@@ -2195,7 +2195,7 @@
 "txt": "JEANNE BOULET, 14 ANOS",
 "sub": "30 de junho de 1764",
 "tipo": "nome",
-"t1": 331.28
+"t1": 330.43
 },
 {
 "t0": 354.4,
@@ -2211,7 +2211,7 @@
 "txt": "JEAN CHASTEL",
 "sub": "19 de junho de 1767",
 "tipo": "nome",
-"t1": 388.69
+"t1": 387.77
 },
 {
 "t0": 406.45,
@@ -2219,7 +2219,7 @@
 "txt": "SÓ TEORIA",
 "sub": "nenhum resto para testar",
 "tipo": "termo",
-"t1": 409.25
+"t1": 408.29
 },
 {
 "t0": 412.21,
@@ -2227,31 +2227,7 @@
 "txt": "O TUBARÃO E O BRAÇO TATUADO",
 "sub": "caso 1",
 "tipo": "nome",
-"t1": 415.01
-},
-{
-"t0": 447.92,
-"dur": 2.8,
-"txt": "JAMES SMITH",
-"sub": "ex-boxeador",
-"tipo": "nome",
-"t1": 450.72
-},
-{
-"t0": 455.02,
-"dur": 2.8,
-"txt": "PATRICK BRADY",
-"sub": "visto com Smith pela última vez",
-"tipo": "nome",
-"t1": 457.82
-},
-{
-"t0": 461.63,
-"dur": 2.8,
-"txt": "REGINALD HOLMES",
-"sub": "construtor de barcos",
-"tipo": "nome",
-"t1": 464.43
+"t1": 414.35
 },
 {
 "t0": 490.13,
@@ -2267,7 +2243,7 @@
 "txt": "NO DIA DO DEPOIMENTO",
 "sub": "12 de junho de 1935",
 "tipo": "perigo",
-"t1": 512.74
+"t1": 512.38
 },
 {
 "t0": 537.4,
@@ -2275,7 +2251,7 @@
 "txt": "NINGUÉM FOI CONDENADO",
 "sub": "",
 "tipo": "perigo",
-"t1": 540.2
+"t1": 540.04
 }
 ],
 "marcas": [

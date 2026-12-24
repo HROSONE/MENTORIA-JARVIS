@@ -2,7 +2,7 @@
 // Cada função recebe (c, { p, lt, dur, t, a, img }); a = dados do plano (planos.py). REFS diz quais imagens cada gráfico usa.
 import { W, H, clamp, lerp, suave, sai, faixa, rnd, circulo, rret, ondas } from './base.js';
 import { mapaLivre } from './mapa.js';
-const TAU = Math.PI * 2, SANS = '"DejaVu Sans", Arial, sans-serif', SERIF = '"DejaVu Serif", "Liberation Serif", serif', MAQ = '"Liberation Mono", "DejaVu Sans Mono", monospace';
+const TAU = Math.PI * 2, SANS = 'Etiqueta, "DejaVu Sans", Arial, sans-serif', SERIF = 'Manchete, "DejaVu Serif", "Liberation Serif", serif', MAQ = 'Maquina, "Liberation Mono", "DejaVu Sans Mono", monospace';
 const COR = { verm: '#c8281e', amar: '#e0a020', verde: '#2f8f4e', tinta: '#2a2018', papel: '#f1e6cc' };
 export const CENA = { 5: 'seq:india_silhuetas:90', 4: 'seq:pap_bud:60', 3: 'seq:uluru_camp:90', 2: 'seq:franca_besta:120', 1: 'seq:aquario_volta:120' };
 const NOME = { 5: 'A COBRA', 4: 'O PAPAGAIO', 3: 'O DINGO', 2: 'A BESTA', 1: 'O TUBARÃO' };
