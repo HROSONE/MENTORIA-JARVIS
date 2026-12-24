@@ -23,7 +23,12 @@ def montar():
     for o in [o for o in cena.objects if o.type == 'MESH' and o.name.split('.')[0] in ('cabelo', 'Icosphere')]: bpy.data.objects.remove(o)
     O = {o.name.split('.')[0]: o for o in cena.objects if o.type == 'MESH'}
     V, VT, F, G, gr = corpo(D, FICHA['corpo']); base = lambda p: np.stack([p[..., 0] * .1, -p[..., 2] * .1, p[..., 1] * .1], -1); B = base(V); zmin = B[sorted(gr['body'])][:, 2].min(); B[:, 2] -= zmin; mundo = lambda p: base(p) - np.array([0, 0, zmin])
-    EXP = json.loads(arg('expressao', '{"mouth-corner-puller":0.70,"eye-left-slit":0.10,"eye-right-slit":0.08,"eyebrows-left-inner-up":0.05}'))
+    # expressões naturais: sorriso SEM apertar boca, sobrancelha relaxada (levemente erguida) e cabeça nivelada. Nada de cantos puxados com olhar por baixo (fica cara de vilão)
+    ROSTOS = {'calmo': {"mouth-corner-puller": 0.12, "eyebrows-left-inner-up": 0.16, "eyebrows-right-inner-up": 0.16},
+              'simpatico': {"mouth-corner-puller": 0.30, "eye-left-slit": 0.12, "eye-right-slit": 0.12, "eyebrows-left-inner-up": 0.18, "eyebrows-right-inner-up": 0.18},
+              'surpreso': {"mouth-open": 0.30, "eyebrows-left-inner-up": 0.75, "eyebrows-right-inner-up": 0.75},
+              'sono': {"eye-left-closure": 0.42, "eye-right-closure": 0.42, "eyebrows-left-inner-up": 0.30, "eyebrows-right-inner-up": 0.30, "mouth-open": 0.06, "mouth-depression": 0.10}}
+    EXP = ROSTOS[arg('expressao', 'calmo')] if arg('expressao', 'calmo') in ROSTOS else json.loads(arg('expressao'))
     for o in O.values():
         k = o.data.shape_keys.key_blocks if o.data.shape_keys else {}
         for n, v in EXP.items():
@@ -36,13 +41,13 @@ def montar():
     def girar(o, eixo, g):
         up(); M = arm.matrix_world @ pb[o].matrix; c = M.translation.copy(); pb[o].matrix = arm.matrix_world.inverted() @ (Matrix.Translation(c) @ Matrix.Rotation(math.radians(g), 4, Vector(eixo)) @ Matrix.Translation(-c) @ M); up()
     for l in 'lr':
-        sx = 1 if P('hand_' + l).x > 0 else -1; a, b = P('upperarm_' + l), P('lowerarm_' + l); girar('upperarm_' + l, (0, 1, 0), sx * (math.degrees(math.atan2(abs(b.x - a.x), a.z - b.z)) - 10)); a, b = P('lowerarm_' + l), P('hand_' + l)
-        girar('lowerarm_' + l, (0, 1, 0), sx * (math.degrees(math.atan2((b.x - a.x) * sx, a.z - b.z)) - 5)); girar('lowerarm_' + l, (1, 0, 0), -12); girar('clavicle_' + l, (0, 1, 0), sx * 4); girar('lowerarm_' + l, (P('hand_' + l) - P('lowerarm_' + l)).normalized(), sx * 6)
+        sx = 1 if P('hand_' + l).x > 0 else -1; a, b = P('upperarm_' + l), P('lowerarm_' + l); girar('upperarm_' + l, (0, 1, 0), sx * (math.degrees(math.atan2(abs(b.x - a.x), a.z - b.z)) - 17)); a, b = P('lowerarm_' + l), P('hand_' + l)
+        girar('lowerarm_' + l, (0, 1, 0), sx * (math.degrees(math.atan2((b.x - a.x) * sx, a.z - b.z)) - 8)); girar('lowerarm_' + l, (1, 0, 0), -16); girar('clavicle_' + l, (0, 1, 0), sx * 4); girar('lowerarm_' + l, (P('hand_' + l) - P('lowerarm_' + l)).normalized(), sx * 6)
         ix, pk, md = P('index_01_' + l), P('pinky_01_' + l), P('middle_03_' + l) - P('middle_01_' + l); ex = (pk - ix).normalized(); s_ = 1 if ex.cross(md).dot(Vector((-sx, 0, 0))) > 0 else -1
         for k_, g_ in (('index', 14), ('middle', 19), ('ring', 23), ('pinky', 27)):
             for q in '123': girar(f'{k_}_0{q}_{l}', ex, s_ * g_)
         sx = 1 if P('thigh_' + l).x > 0 else -1; girar('thigh_' + l, (0, 1, 0), sx * 6.5); girar('foot_' + l, (0, 1, 0), -sx * 6.5)
-    girar('spine_03', (0, 0, 1), -5); girar('head', (0, 1, 0), 5); girar('head', (0, 0, 1), -3); girar('head', (1, 0, 0), float(arg('cabeca', 3)))
+    girar('spine_03', (0, 0, 1), -5); girar('head', (0, 1, 0), 3); girar('head', (0, 0, 1), -3); girar('foot_l', (0, 0, 1), 9); girar('head', (1, 0, 0), float(arg('cabeca', -2)))
     for b in pb: b.keyframe_insert('rotation_quaternion', frame=26); b.keyframe_insert('location', frame=26)
     # ---- camiseta: separa da calça, solda, subdivide e simula sobre o corpo inteiro
     rp = O['roupa']; me = rp.data; uv = me.uv_layers[0].data; cam_f = np.array([np.mean([uv[i].uv[1] for i in p.loop_indices]) > 0.596 for p in me.polygons])
@@ -63,15 +68,36 @@ def montar():
     cena.frame_set(1); mw = avaliada(camisa); cs = link(bpy.data.objects.new('camiseta', mw)); bpy.data.objects.remove(camisa)
     vg = cs.vertex_groups.new(name='gola'); c0 = co_de(mw); topo = c0[:, 2].max(); pesc = c0[:, 2] > topo - 0.028; [vg.add([int(i)], 1.0, 'REPLACE') for i in np.where(pesc)[0]]
     s = cs.modifiers.new('sub', 'SUBSURF'); s.levels = s.render_levels = 1; bpy.context.view_layer.objects.active = cs; bpy.ops.object.modifier_apply(modifier='sub')
-    c = cs.modifiers.new('pano', 'CLOTH'); st = c.settings; st.quality = 5; st.mass = 0.18; st.tension_stiffness = st.compression_stiffness = 14; st.shear_stiffness = 6; st.bending_stiffness = 0.12; st.tension_damping = 6; st.air_damping = 1.5; st.use_sewing_springs = False; st.shrink_min = -0.02
-    c.collision_settings.collision_quality = 2; c.collision_settings.distance_min = 0.002; c.collision_settings.use_self_collision = False; c.point_cache.frame_start = 1; c.point_cache.frame_end = 46
-    diz('simulando', len(mw.vertices), len(cs.data.vertices))
-    for q in range(1, 47): cena.frame_set(q)
-    mf = avaliada(cs); bpy.data.objects.remove(cs); bpy.data.objects.remove(col); camiseta = link(bpy.data.objects.new('camiseta', mf)); [setattr(p, 'use_smooth', True) for p in mf.polygons]; diz('CAMISETA', len(mf.vertices))
+    CX = arg('camiseta'); pronta = CX and os.path.exists(CX) and len(np.load(CX)) == len(cs.data.vertices)
+    if not pronta:
+        c = cs.modifiers.new('pano', 'CLOTH'); st = c.settings; st.quality = 5; st.mass = 0.18; st.tension_stiffness = st.compression_stiffness = 14; st.shear_stiffness = 6; st.bending_stiffness = 0.12; st.tension_damping = 6; st.air_damping = 1.5; st.use_sewing_springs = False; st.shrink_min = -0.02
+        c.collision_settings.collision_quality = 2; c.collision_settings.distance_min = 0.002; c.collision_settings.use_self_collision = False; c.point_cache.frame_start = 1; c.point_cache.frame_end = 46
+        diz('simulando', len(mw.vertices), len(cs.data.vertices))
+        for q in range(1, 47): cena.frame_set(q)
+    cena.frame_set(46); mf = avaliada(cs)
+    if pronta: mf.vertices.foreach_set('co', np.load(CX).ravel()); mf.update()
+    elif CX: np.save(CX, co_de(mf))
+    bpy.data.objects.remove(cs); bpy.data.objects.remove(col); camiseta = link(bpy.data.objects.new('camiseta', mf)); [setattr(p, 'use_smooth', True) for p in mf.polygons]; diz('CAMISETA', len(mf.vertices))
     so = camiseta.modifiers.new('esp', 'SOLIDIFY'); so.thickness = 0.0016; so.offset = 1; s = camiseta.modifiers.new('sub', 'SUBSURF'); s.levels = 0; s.render_levels = 2
     cena.frame_set(46)
     for o in list(calca.modifiers): 
         if o.type == 'COLLISION': calca.modifiers.remove(o)
+    cl = O['cilios']; zc = co_de(cl.data); bm = bmesh.new(); bm.from_mesh(cl.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6); ilhas = []; vistos = set()
+    for v in bm.verts:
+        if v in vistos: continue
+        pilha, il = [v], []; vistos.add(v)
+        while pilha: a = pilha.pop(); il.append(a); [(vistos.add(o), pilha.append(o)) for e in a.link_edges for o in [e.other_vert(a)] if o not in vistos]
+        ilhas.append(il)
+    alt_ = [np.mean([v.co.z for v in il]) for il in ilhas]; meio = (max(alt_) + min(alt_)) / 2; print('CILIOS ilhas', len(ilhas), [round(x, 4) for x in alt_]); bmesh.ops.delete(bm, geom=[v for il, h in zip(ilhas, alt_) if h < meio for v in il], context='VERTS') if max(alt_) - min(alt_) > 0.002 else None; bm.to_mesh(cl.data); bm.free()
+    # ---- braços: não podem encostar nem atravessar a roupa (regra do dono)
+    from mathutils.bvhtree import BVHTree
+    cv_ = avaliada(O['corpo']); nomes = {g.index: g.name for g in O['corpo'].vertex_groups}
+    for l in 'lr':
+        idx = [v.index for v in O['corpo'].data.vertices if (lambda n: n.endswith('_' + l) and any(k in n for k in ('lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky')))(nomes[max(v.groups, key=lambda g: g.weight).group])]; pior = 9
+        for alvo_ in (mf, avaliada(calca)):
+            bv = BVHTree.FromPolygons([v.co.copy() for v in alvo_.vertices], [list(p.vertices) for p in alvo_.polygons])
+            for i in idx: c_, n_, _, dd = bv.find_nearest(cv_.vertices[i].co); pior = min(pior, dd if (cv_.vertices[i].co - c_).dot(n_) >= 0 else -dd)
+        diz(f'FOLGA braço {l}: {pior*100:.1f} cm', 'OK' if pior > 0.012 else 'ENCOSTA/ATRAVESSA')
     # ---- medidas do rosto
     OM, kk, Ch, orelhas = medidas_cabeca(V, gr, F, G); OM = np.asarray(OM); oe = np.array(orelhas); cabo = arm.matrix_world @ pb['head'].matrix; X = np.array(cabo @ (arm.matrix_world @ arm.data.bones['head'].matrix_local).inverted())
     segue = lambda p: p @ X[:3, :3].T + X[:3, 3]
@@ -136,9 +162,9 @@ def montar():
     fios('cabelo', segue(mundo(Pt)), 0.000058, 0.78, 0.30)
     # sobrancelhas: fios sobre a malha original, só onde a textura tem pelo
     sb = O['sobrancelhas']; me = avaliada(sb); co = co_de(me); me.calc_loop_triangles(); T_ = np.array([t.vertices[:] for t in me.loop_triangles]); L_ = np.array([t.loops[:] for t in me.loop_triangles]); uvs = np.array([l.uv[:] for l in me.uv_layers[0].data]); img = next(n.image for n in sb.data.materials[0].node_tree.nodes if n.type == 'TEX_IMAGE'); wi, hi = img.size; px = np.empty(wi * hi * 4, np.float32); img.pixels.foreach_get(px); alfa = px.reshape(hi, wi, 4)[..., 3]
-    s, _ = sorteio(co, [list(t) for t in T_]); p_, n_, t_, bw = s(60000); uvp = (uvs[L_[t_]] * bw[..., None]).sum(1); a = alfa[np.clip((uvp[:, 1] % 1 * hi).astype(int), 0, hi - 1), np.clip((uvp[:, 0] % 1 * wi).astype(int), 0, wi - 1)]; ok = np.where(rng.random(len(a)) < a * 0.9)[0][:1500]; p_, n_ = p_[ok], n_[ok]; n_ *= np.sign((n_ * np.array([0, -1, 0])).sum(1))[:, None]; lado = np.sign(p_[:, 0] - olho_w[0]); xr = np.abs(p_[:, 0] - olho_w[0]); xr = (xr - xr.min()) / (np.ptp(xr) + 1e-9)
-    zc = np.array([np.median(p_[np.abs(xr - x) < 0.08][:, 2]) for x in xr]); di = np.stack([lado * (0.25 + 0.75 * xr), 0 * xr, (1 - xr) * 0.95 - 0.10 - (p_[:, 2] - zc) * 120 * (0.35 + 0.4 * xr)], 1) + rng.normal(0, 0.16, (len(p_), 3)); di -= n_ * (di * n_).sum(1)[:, None]; di /= np.linalg.norm(di, axis=1)[:, None]; cb = rng.uniform(0.0050, 0.0085, len(p_)) * (1 - 0.25 * xr); u_ = np.linspace(0, 1, 6)
-    fios('sobrancelha', p_[:, None] - n_[:, None] * 0.0004 + di[:, None] * (u_[None, :, None] * cb[:, None, None]) + n_[:, None] * (np.sin(u_ * 2.6)[None, :, None] * 0.0011), 0.000034, 0.80, 0.25, ponta=0.10); bpy.data.objects.remove(sb)
+    s, _ = sorteio(co, [list(t) for t in T_]); p_, n_, t_, bw = s(60000); uvp = (uvs[L_[t_]] * bw[..., None]).sum(1); a = alfa[np.clip((uvp[:, 1] % 1 * hi).astype(int), 0, hi - 1), np.clip((uvp[:, 0] % 1 * wi).astype(int), 0, wi - 1)]; ok = np.where(rng.random(len(a)) < a * 0.9)[0][:1050]; p_, n_ = p_[ok], n_[ok]; n_ *= np.sign((n_ * np.array([0, -1, 0])).sum(1))[:, None]; lado = np.sign(p_[:, 0] - olho_w[0]); xr = np.abs(p_[:, 0] - olho_w[0]); xr = (xr - xr.min()) / (np.ptp(xr) + 1e-9)
+    zc = np.array([np.median(p_[np.abs(xr - x) < 0.08][:, 2]) for x in xr]); di = np.stack([lado * (0.25 + 0.75 * xr), 0 * xr, (1 - xr) * 0.95 - 0.10 - (p_[:, 2] - zc) * 120 * (0.30 + 0.2 * xr)], 1) + rng.normal(0, 0.16, (len(p_), 3)); di -= n_ * (di * n_).sum(1)[:, None]; di /= np.linalg.norm(di, axis=1)[:, None]; cb = rng.uniform(0.0050, 0.0085, len(p_)) * (1 - 0.25 * xr); u_ = np.linspace(0, 1, 6)
+    fios('sobrancelha', p_[:, None] - n_[:, None] * 0.0004 + di[:, None] * (u_[None, :, None] * cb[:, None, None]) + n_[:, None] * (np.sin(u_ * 2.6)[None, :, None] * 0.0011), 0.000030, 0.62, 0.30, ponta=0.10); bpy.data.objects.remove(sb)
     # penugem: só aparece na contraluz, mas é o que tira a cara de plástico
     me = avaliada(cp); co = co_de(me); rosto = (q[:, 1] < 0.5) & (q[:, 1] > -1.6) & (q[:, 2] > -1.0); boca = (np.abs(q[:, 0]) < 0.30) & (np.abs(q[:, 1] + 0.72) < 0.13); olh = (np.abs(sx - 0.31) < 0.24) & (np.abs(q[:, 1]) < 0.17); bom = rosto & ~boca & ~olh; nv = len(bom); fcs = [list(p.vertices) for p in me.polygons if max(p.vertices) < nv and bom[list(p.vertices)].all()] if len(co) == nv else []
     diz('PENUGEM faces', len(fcs), len(co), nv)

@@ -86,6 +86,8 @@ Complementa o `ESTILO.md`. Ler antes de começar qualquer vídeo novo.
 - **Contato com o mundo:** pés plantados no chão (sem escorregar), mãos que realmente seguram (IK + dedos fechando), peso visível quando levanta algo, corpo que afunda no banco quando senta.
 - **Atuação no rosto em plano fechado:** piscar, olhar que procura, boca que respira; a emoção sobe aos poucos (tristeza → raiva em 2–3 etapas visíveis), não liga de uma vez.
 - **Regra do dono (24/12): movimento fluido e coordenado; era a maior falha dos vídeos.** Toda cena com gente passa por `biblioteca3d/animacoes/fluido.js` (pés sem patinar, corpo em cadeia, peso e respiração) e usa captura real como base. Estátua com respiração, passo de ciclo de jogo e braço esticado no ar são proibidos. Gesto de conversa: mãos até 90 cm uma da outra, senão parece pantomima.
+- **Regra do dono (24/12): braços.** Nunca colados no corpo nem atravessando a roupa, as pernas ou objetos. Medir a folga do antebraço e da mão até a roupa em toda pose (mínimo de 1,2 cm; `humano_cine.py` imprime `FOLGA braço`).
+- **Regra do dono (24/12): expressão natural.** Sorriso de canto puxado, sobrancelha baixa, cabeça inclinada para a frente e olhar por baixo dão cara de vilão. Padrão: boca relaxada, sobrancelha levemente erguida, cabeça nivelada; sorriso só quando a cena pede. Conferir o rosto de perto antes de mostrar.
 - **Bicho parado também age:** gado pasta e olha em volta, cachorro fareja. Nunca uma estátua no fundo.
 - **Conferir em movimento, não em foto:** antes do render final, renderizar a bancada `lucas_poder/teste_mocap.html` (ou um trecho do plano) em vídeo curto e olhar a sequência; folha de quadros parados esconde movimento duro.
 
