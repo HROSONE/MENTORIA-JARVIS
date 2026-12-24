@@ -168,6 +168,20 @@ def medidas_cabeca(V, grupos, F, G):
         lado = perto[perto[:, 0] * s > 0]; xm = (lado[:, 0] * s).max(); orelhas.append(lado[lado[:, 0] * s > xm - 0.14 * k].mean(axis=0))
     return olhos, k, Ch, orelhas
 
+def vertices_orelhas(dados, V):
+    """vértices das duas orelhas (os que o alvo "subir a orelha" move por inteiro): [esquerda, direita]"""
+    r = []
+    for l in 'lr': i, d = ler_alvo(os.path.join(dados, f'targets/ears/{l}-ear-trans-up.target.gz')); m = np.linalg.norm(d, axis=1); r.append(V[i[m > m.max() * 0.98]])
+    return r
+
+def linha_cabelo(E, OM, kk, Ch, testa=0.54):
+    """contorno do cabelo curto que acompanha a orelha DE VERDADE: devolve contorno(p) = altura mínima da raiz (em kk acima dos olhos) no azimute de cada ponto.
+    testa -> entrada da têmpora -> costeleta curta até o meio da orelha -> rente por cima -> desce por trás -> nuca"""
+    az = lambda p: np.arctan2(np.abs(p[:, 0] - Ch[0]), p[:, 2] - Ch[2]); e = np.vstack(E); a = az(e); y = (e[:, 1] - OM[1]) / kk; aF, aB, yT, yB = a.min(), a.max(), y.max(), y.min(); m = yB + (yT - yB) * 0.50; da = aB - aF
+    xs = [0, 0.35, 0.62, 0.84, aF - 0.36, aF - 0.25, aF - 0.17, aF - 0.03, aF + 0.02, aF + 0.22 * da, aF + 0.60 * da, aF + 0.86 * da, aB + 0.02, aB + 0.10, aB + 0.26, aB + 0.55, np.pi]
+    ys = [testa, testa, testa - 0.01, testa - 0.17, 0.20, 0.04, m + 0.02, m, yT - 0.04, yT + 0.045, yT + 0.050, yT - 0.02, m + 0.08, yB + 0.02, yB - 0.14, yB - 0.24, yB - 0.27]
+    return lambda p: np.interp(az(p), xs, ys)
+
 def medidas_quepe(V, grupos, F, G):
     """faixa do quepe: altura da borda de baixo (yb) e elipse que abraça a cabeça (cx, cz, rx, rz). Usado pelo quepe e pelo cabelo (que fica por baixo)."""
     olhos, k, _, _ = medidas_cabeca(V, grupos, F, G); yb = olhos[1] + 0.24 * k            # faixa logo acima das sobrancelhas
