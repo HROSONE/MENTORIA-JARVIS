@@ -199,6 +199,8 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Memória:** cada render do Davi usa uns 3,5 GB. Junto com uma cena de 8 crianças do Three.js estourou os 16 GB e derrubou duas cenas da fila.
 - **Rosto:** cantos da boca acima de 0,5, sobrancelha baixa e cabeça inclinada para a frente = cara de vilão. Usar os `ROSTOS` prontos (calmo, simpatico, sono, surpreso) e cabeça nivelada. Cílios de baixo saem (ar de palhaço).
 - **Olhar:** mirar 3 vezes além da câmera. Mirar exatamente nela, de perto, deixa a pessoa vesga.
+- **Mãos soltas:** `mao_solta` gira antebraço e punho até a palma ficar para a coxa e o polegar para a frente. Sem isso o polegar aponta para o corpo e, na foto, parece furar a camiseta mesmo com folga medida: conferir também com zoom.
+- **Olhos:** abrir 6 graus para fora em cada olho; o centro da íris precisa ficar no meio da abertura.
 - **Braços:** dois lados em poses diferentes e folga medida contra a roupa já simulada (mudar a pose refaz a camiseta, então medir de novo).
 - **Conferir que a etapa anterior gravou o arquivo** antes de renderizar: a prévia pode sair do modelo velho sem dar erro.
 
