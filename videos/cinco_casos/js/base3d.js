@@ -11,6 +11,8 @@ scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnviron
 let pend = 0; { const m = THREE.DefaultLoadingManager, a = m.itemStart.bind(m), z = m.itemEnd.bind(m); m.itemStart = u => { pend++; a(u); }; m.itemEnd = u => { pend--; z(u); }; }
 const ocioso = async () => { let k = 0; while (pend > 0 && k++ < 2000) await new Promise(r => setTimeout(r, 10)); };
 const quadro = await D.criar(); await ocioso();
+// three 0.160 não tem scene.environmentIntensity: aplica o valor em cada material
+if (scene.environmentIntensity != null) { const J = new Set(); scene.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) if (!J.has(m) && 'envMapIntensity' in m) { J.add(m); m.envMapIntensity *= scene.environmentIntensity; } }); }
 const acc = document.createElement('canvas'), W = acc.width = tela.larg, H = acc.height = tela.alt, g = acc.getContext('2d'); renderer.domElement.style.display = 'none'; document.body.appendChild(acc); acc.style.cssText = 'display:block;width:100vw';
 async function pintar(t, subs = D.subs || 1) { for (let k = 0; k < subs; k++) { await quadro(Math.max(0, t + (subs > 1 ? (k / subs - 0.5) / 60 : 0))); desenharTela(); g.globalAlpha = 1 / (k + 1); g.drawImage(renderer.domElement, 0, 0, W, H); } g.globalAlpha = 1; }
 window.__total = D.dur; window.__setTime = t => pintar(+t, 1); window.__frame = async (t, o = {}) => { await pintar(t); if (renderer.getContext().isContextLost()) throw new Error('contexto perdido'); return acc.toDataURL('image/jpeg', o.jpeg ?? 0.93); };
