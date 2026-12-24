@@ -167,3 +167,7 @@ Complementa o `ESTILO.md`. Ler antes de começar qualquer vídeo novo.
 4. Fazer a **decupagem como diretor de cinema** (tamanho do plano, ângulo, lente, movimento com motivo, luz e transição de cada plano; regras em `ESTILO.md`, seção "Direção de cena") e mostrar ao dono do canal junto com essa lista, antes de renderizar.
 5. Ao terminar, **registrar no inventário** tudo o que foi criado de novo (e salvar modelos `.glb` na biblioteca), para o próximo vídeo.
 6. Personagem pedido pelo dono ("camisa vermelha, calça azul") se acha no inventário; se o modelo existente não tem esqueleto, avisar e usar o mais próximo animado, repintado.
+
+## Narração do dono: corte sem pausas
+- **O dono não gosta de pausas entre as falas: tirar todas** (24/12/2026), entre as frases e dentro delas. Usar `cinco_casos/sem_pausas.py` (sobra 0,09 s, só para uma palavra não atropelar a outra). Isso vale também para pausas dramáticas do roteiro.
+- **Repetição escondida:** o whisper "arruma" o texto e some com palavra dobrada. Antes de entregar, conferir com o reconhecedor literal (`cinco_casos/confere_literal.py`) e comparar o texto de antes e depois de tirar as pausas.
