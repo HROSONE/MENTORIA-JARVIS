@@ -12,28 +12,28 @@
    "african": 0.15
   },
   "ajustes": {
-   "head/head-oval": 0.35,
+   "head/head-oval": 0.55,
    "head/head-age-decr": 0.25,
-   "chin/chin-triangle": 0.15,
+   "chin/chin-triangle": 0.3,
    "chin/chin-jaw-drop-decr": 0.2,
-   "chin/chin-width-decr": 0.15,
-   "nose/nose-scale-horiz-decr": 0.3,
-   "nose/nose-point-up": 0.3,
+   "chin/chin-width-decr": 0.35,
+   "nose/nose-scale-horiz-decr": 0.5,
+   "nose/nose-point-up": 0.2,
    "nose/nose-hump-decr": 0.4,
-   "nose/nose-width2-decr": 0.2,
+   "nose/nose-width2-decr": 0.35,
    "nose/nose-scale-vert-decr": 0.15,
    "mouth/mouth-angles-up": 0.35,
    "mouth/mouth-lowerlip-volume-incr": 0.2,
    "mouth/mouth-upperlip-volume-incr": 0.15,
    "mouth/mouth-cupidsbow-incr": 0.2,
-   "eyes/l-eye-scale-incr": 0.55,
-   "eyes/r-eye-scale-incr": 0.55,
+   "eyes/l-eye-scale-incr": 0.7,
+   "eyes/r-eye-scale-incr": 0.7,
    "eyes/l-eye-bag-decr": 0.6,
    "eyes/r-eye-bag-decr": 0.6,
-   "cheek/l-cheek-volume-incr": 0.22,
-   "cheek/r-cheek-volume-incr": 0.22,
-   "cheek/l-cheek-bones-incr": 0.12,
-   "cheek/r-cheek-bones-incr": 0.12,
+   "cheek/l-cheek-volume-incr": 0.08,
+   "cheek/r-cheek-volume-incr": 0.08,
+   "cheek/l-cheek-bones-incr": 0.2,
+   "cheek/r-cheek-bones-incr": 0.2,
    "ears/l-ear-wing-decr": 0.55,
    "ears/r-ear-wing-decr": 0.55,
    "ears/l-ear-scale-decr": 0.35,
@@ -43,7 +43,20 @@
    "eyes/l-eye-height2-incr": 0.25,
    "eyes/r-eye-height2-incr": 0.25,
    "eyebrows/eyebrows-trans-up": 0.3,
-   "head/head-round": 0.15
+   "head/head-round": 0.15,
+   "nose/nose-width3-decr": 0.3,
+   "nose/nose-nostrils-width-decr": 0.4,
+   "nose/nose-volume-decr": 0.1,
+   "nose/nose-scale-depth-decr": 0.05,
+   "head/head-scale-horiz-incr": 0.12,
+   "head/head-scale-vert-incr": 0.14,
+   "head/head-scale-depth-incr": 0.14,
+   "torso/torso-scale-horiz-decr": 0.35,
+   "torso/torso-vshape-decr": 0.3,
+   "mouth/mouth-scale-horiz-decr": 0.0,
+   "arms/l-upperarm-shoulder-muscle-decr": 0.6,
+   "arms/r-upperarm-shoulder-muscle-decr": 0.6,
+   "torso/measure-shoulder-dist-decr": 0.25
   }
  },
  "pele": {
@@ -54,12 +67,13 @@
    0.84
   ],
   "palidez": 0.05,
-  "rugosidade": 0.5
+  "rugosidade": 0.5,
+  "sardas": 0
  },
  "olhos": [
-  0.36,
-  0.22,
-  0.11
+  0.23,
+  0.125,
+  0.055
  ],
  "roupa": {
   "suit": "male_casualsuit04",
@@ -82,6 +96,15 @@
     0.27,
     0.38
    ]
+  },
+  "bracos_inteiros": true,
+  "estampa": {
+   "texto": "HRYZ",
+   "pos": [
+    1144,
+    300
+   ],
+   "tam": 64
   }
  },
  "cabelo": {

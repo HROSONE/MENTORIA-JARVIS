@@ -114,7 +114,11 @@ if R_.get('original'):   # mantém a textura do MakeHuman (camisa, gravata, bot�
         mk = np.asarray(mk.filter(ImageFilter.MaxFilter(9)), np.float32)[..., None] / 255; l = orig.mean(2); azul = (orig[..., 2] > orig[..., 0] * 1.6) & (l > 0.18); med = np.median(l[(mk[..., 0] > 0.5) & azul])
         l = np.where(azul, l, med); suave_ = np.asarray(Image.fromarray((l * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)), np.float32) / 255
         out = out * (1 - mk) + mk * (np.array(R_['tingir'])[None, None] * np.clip(0.35 + 0.65 * suave_ / med, 0.4, 1.35)[..., None] * (0.70 + 0.30 * ao[..., None]) * (1 + fio[..., None]))
-Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, 'roupa.jpg'), quality=92)
+rp_ = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
+if R_.get('estampa'):    # texto pequeno no peito (camiseta casualsuit04: painel da frente)
+    from PIL import ImageFont
+    e_ = R_['estampa']; ft = ImageFont.truetype(e_.get('fonte', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'), e_.get('tam', 92)); ca = Image.new('RGBA', rp_.size, (0, 0, 0, 0)); de = ImageDraw.Draw(ca); de.text(tuple(e_.get('pos', [1144, 330])), e_['texto'], font=ft, fill=(250, 246, 240, 235), anchor='mm'); rp_.paste(ca, (0, 0), ca)
+rp_.save(os.path.join(OUT, 'roupa.jpg'), quality=94)
 
 # ---- cabelo (proxy do MakeHuman), sobrancelhas, cílios, sapatos: recoloridos mantendo o alfa
 def recolorir(src, cor, nome, ganho=1.1):

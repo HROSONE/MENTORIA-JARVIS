@@ -191,3 +191,10 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - O satélite tem 10 m por ponto: a câmera baixa mostra borrão. Em `cinco_casos/js/cen.js`: `detalhar(T, 'rocha' | 'campo')` põe estrias, grão e relevo fino por shader; `mata(T, { area, corte, pinho })` planta 100 mil copas onde a foto é verde-escura.
 - **Memória:** cada página 3D pesada usa de 1 a 2 GB. Com a fila de 3 trabalhadores rodando, abrir no máximo UMA foto de teste por vez; duas mataram um render (15 GB no total).
 - **Fila calada:** conferir sempre `grep -l ERRO r_*.log` e contar os quadros usados; uma cena com erro de código passa em 10 s sem avisar.
+
+## Humano realista em Cycles (`personagens/realistas/humano_cine.py`)
+- **O que tira a cara de boneco, em ordem de efeito:** luz de um ambiente real (HDRI de quarto) no lugar de estúdio liso; olho com íris em alta resolução, córnea que reflete e olhar apontado para a câmera; camiseta simulada como tecido (dobras); cabelo em curvas com mechas que se juntam na ponta; pele com mapa de sangue, poros em relevo e penugem de 1 a 2 mm; cabeça um pouco inclinada.
+- **Tecido:** simular a malha com 1 subdivisão (4,7 mil vértices, uns 50 s) e alisar depois. Com 2 subdivisões passa de 75 s sem terminar. O corpo precisa continuar inteiro sob a manga (`bracos_inteiros` na ficha), senão aparece um vão preto.
+- **Reflexo do olho:** baixar o brilho da córnea para salvar a cor da íris deixa o olhar morto. Corrigir a cor na textura, não o reflexo.
+- **Memória:** cada render do Davi usa uns 3,5 GB. Junto com uma cena de 8 crianças do Three.js estourou os 16 GB e derrubou duas cenas da fila.
+- **Conferir que a etapa anterior gravou o arquivo** antes de renderizar: a prévia pode sair do modelo velho sem dar erro.

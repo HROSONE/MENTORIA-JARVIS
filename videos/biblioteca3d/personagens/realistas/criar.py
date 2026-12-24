@@ -149,6 +149,7 @@ proxy(os.path.join(ASSETS, 'teeth/teeth_base/teeth_base.mhclo'), 'dentes', m_den
 proxy(os.path.join(ASSETS, 'tongue/tongue01/tongue01.mhclo'), 'lingua', m_lingua)
 
 # corpo: só as faces "body" (sem auxiliares), sem as faces cobertas pela roupa
+if R_.get('bracos_inteiros'): ox_ = abs(centro('joint-l-shoulder')[0]); apagar = {i for i in apagar if not (abs(V[i][0]) > ox_ * 1.02 and V[i][1] > centro('joint-l-elbow')[1] - 0.5)}   # manga solta (tecido simulado): o braço continua por baixo
 faces, uvs, usados = [], [], set()
 for (vs, ts), g in zip(base_F, base_G):
     if g != 'body' or any(i in apagar for i in vs): continue
