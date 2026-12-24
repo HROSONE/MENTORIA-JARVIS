@@ -25,9 +25,9 @@ def montar():
     V, VT, F, G, gr = corpo(D, FICHA['corpo']); base = lambda p: np.stack([p[..., 0] * .1, -p[..., 2] * .1, p[..., 1] * .1], -1); B = base(V); zmin = B[sorted(gr['body'])][:, 2].min(); B[:, 2] -= zmin; mundo = lambda p: base(p) - np.array([0, 0, zmin])
     # expressões naturais: sorriso SEM apertar boca, sobrancelha relaxada (levemente erguida) e cabeça nivelada. Nada de cantos puxados com olhar por baixo (fica cara de vilão)
     ROSTOS = {'calmo': {"mouth-corner-puller": 0.12, "eyebrows-left-inner-up": 0.16, "eyebrows-right-inner-up": 0.16},
-              'simpatico': {"mouth-corner-puller": 0.30, "eye-left-slit": 0.12, "eye-right-slit": 0.12, "eyebrows-left-inner-up": 0.18, "eyebrows-right-inner-up": 0.18},
-              'surpreso': {"mouth-open": 0.30, "eyebrows-left-inner-up": 0.75, "eyebrows-right-inner-up": 0.75},
-              'sono': {"eye-left-closure": 0.42, "eye-right-closure": 0.42, "eyebrows-left-inner-up": 0.30, "eyebrows-right-inner-up": 0.30, "mouth-open": 0.06, "mouth-depression": 0.10}}
+              'simpatico': {"mouth-corner-puller": 0.36, "mouth-retraction": 0.08, "eye-left-slit": 0.14, "eye-right-slit": 0.14, "eyebrows-left-inner-up": 0.18, "eyebrows-right-inner-up": 0.18},
+              'surpreso': {"mouth-open": 0.22, "eyebrows-left-up": 0.70, "eyebrows-right-up": 0.62, "eye-left-opened-up": 0.35, "eye-right-opened-up": 0.35},
+              'sono': {"eye-left-closure": 0.50, "eye-right-closure": 0.50, "eyebrows-left-up": 0.22, "eyebrows-right-up": 0.22, "eyebrows-left-inner-up": 0.15, "eyebrows-right-inner-up": 0.15}}
     EXP = ROSTOS[arg('expressao', 'calmo')] if arg('expressao', 'calmo') in ROSTOS else json.loads(arg('expressao'))
     for o in O.values():
         k = o.data.shape_keys.key_blocks if o.data.shape_keys else {}
@@ -42,9 +42,9 @@ def montar():
         up(); M = arm.matrix_world @ pb[o].matrix; c = M.translation.copy(); pb[o].matrix = arm.matrix_world.inverted() @ (Matrix.Translation(c) @ Matrix.Rotation(math.radians(g), 4, Vector(eixo)) @ Matrix.Translation(-c) @ M); up()
     for l in 'lr':
         sx = 1 if P('hand_' + l).x > 0 else -1; a, b = P('upperarm_' + l), P('lowerarm_' + l); girar('upperarm_' + l, (0, 1, 0), sx * (math.degrees(math.atan2(abs(b.x - a.x), a.z - b.z)) - 17)); a, b = P('lowerarm_' + l), P('hand_' + l)
-        girar('lowerarm_' + l, (0, 1, 0), sx * (math.degrees(math.atan2((b.x - a.x) * sx, a.z - b.z)) - 8)); girar('lowerarm_' + l, (1, 0, 0), -16); girar('clavicle_' + l, (0, 1, 0), sx * 4); girar('lowerarm_' + l, (P('hand_' + l) - P('lowerarm_' + l)).normalized(), sx * 6)
+        girar('lowerarm_' + l, (0, 1, 0), sx * (math.degrees(math.atan2((b.x - a.x) * sx, a.z - b.z)) - 8)); girar('upperarm_' + l, (1, 0, 0), -7 if l == 'l' else 2); girar('upperarm_' + l, (0, 1, 0), -sx * 2.5 if l == 'r' else -sx * 2.0); girar('lowerarm_' + l, (1, 0, 0), -20 if l == 'l' else -11); girar('clavicle_' + l, (0, 1, 0), sx * 4); girar('lowerarm_' + l, (P('hand_' + l) - P('lowerarm_' + l)).normalized(), sx * 6)
         ix, pk, md = P('index_01_' + l), P('pinky_01_' + l), P('middle_03_' + l) - P('middle_01_' + l); ex = (pk - ix).normalized(); s_ = 1 if ex.cross(md).dot(Vector((-sx, 0, 0))) > 0 else -1
-        for k_, g_ in (('index', 14), ('middle', 19), ('ring', 23), ('pinky', 27)):
+        for k_, g_ in (('index', 8), ('middle', 12), ('ring', 15), ('pinky', 18)):
             for q in '123': girar(f'{k_}_0{q}_{l}', ex, s_ * g_)
         sx = 1 if P('thigh_' + l).x > 0 else -1; girar('thigh_' + l, (0, 1, 0), sx * 6.5); girar('foot_' + l, (0, 1, 0), -sx * 6.5)
     girar('spine_03', (0, 0, 1), -5); girar('head', (0, 1, 0), 3); girar('head', (0, 0, 1), -3); girar('foot_l', (0, 0, 1), 9); girar('head', (1, 0, 0), float(arg('cabeca', -2)))
@@ -113,11 +113,11 @@ def montar():
     # ---- câmera (antes dos olhos: ele olha para ela)
     olho_w = segue(mundo(OM[None]))[0]; z = olho_w[2]; alt = 1.0
     VIS = {'rosto': ((-0.22, -1.22, z + 0.02), (0.0, olho_w[1], z - 0.035), 90, 2.8), 'tresq': ((-0.75, -1.15, z + 0.03), (0.0, olho_w[1], z - 0.13), 62, 2.8), 'corpo': ((-0.55, -3.7, 1.0), (0, 0, z * 0.53), 68, 4.0)}
-    cena['vistas'] = json.dumps(VIS); cena['olho'] = [float(x) for x in olho_w]; alvo = Vector(VIS['rosto'][0])
+    olho_v = Vector([float(x) for x in olho_w]); cena['vistas'] = json.dumps(VIS); cena['olho'] = [float(x) for x in olho_w]; alvo = olho_v + (Vector(VIS['rosto'][0]) - olho_v) * 3.2; alvo.x += 0.0   # mira além da câmera: olhos quase paralelos (convergir de perto deixa vesgo)
     diz('olhos')
     # ---- olhos: globo com íris funda, córnea e filete de lágrima; os dois miram a câmera
     W_, H_ = 2048, 2048; rr = np.random.default_rng(9); y = np.linspace(0, 1, H_)[:, None]; t = np.linspace(0, 2 * np.pi, W_, endpoint=False)[None]
-    i0, i1 = 0.052, 0.128; k = np.clip((y - i0) / (i1 - i0), 0, 1); fib = sum(np.sin(t * n + rr.uniform(0, 6.28) + rr.uniform(-2, 2) * k * 3) * rr.uniform(0.4, 1) for n in rr.integers(28, 170, 26)) / 9
+    i0, i1 = 0.056, 0.142; k = np.clip((y - i0) / (i1 - i0), 0, 1); fib = sum(np.sin(t * n + rr.uniform(0, 6.28) + rr.uniform(-2, 2) * k * 3) * rr.uniform(0.4, 1) for n in rr.integers(28, 170, 26)) / 9
     ir = np.array(FICHA['olhos']); dentro = np.array([0.36, 0.19, 0.07]); fora = ir * 0.72; base_i = (dentro * np.exp(-((k - 0.18) / 0.22) ** 2)[..., None] * 0.9 + ir * np.exp(-((k - 0.55) / 0.35) ** 2)[..., None] * 0.95 + fora * (k[..., None] * 0.6)); im = base_i * (0.80 + 0.42 * fib[..., None]) * (1 - 0.72 * np.clip((k - 0.78) / 0.22, 0, 1) ** 1.6)[..., None]
     veia = np.zeros((H_, W_)); 
     for _ in range(46):

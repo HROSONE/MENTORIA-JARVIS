@@ -197,6 +197,9 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Tecido:** simular a malha com 1 subdivisão (4,7 mil vértices, uns 50 s) e alisar depois. Com 2 subdivisões passa de 75 s sem terminar. O corpo precisa continuar inteiro sob a manga (`bracos_inteiros` na ficha), senão aparece um vão preto.
 - **Reflexo do olho:** baixar o brilho da córnea para salvar a cor da íris deixa o olhar morto. Corrigir a cor na textura, não o reflexo.
 - **Memória:** cada render do Davi usa uns 3,5 GB. Junto com uma cena de 8 crianças do Three.js estourou os 16 GB e derrubou duas cenas da fila.
+- **Rosto:** cantos da boca acima de 0,5, sobrancelha baixa e cabeça inclinada para a frente = cara de vilão. Usar os `ROSTOS` prontos (calmo, simpatico, sono, surpreso) e cabeça nivelada. Cílios de baixo saem (ar de palhaço).
+- **Olhar:** mirar 3 vezes além da câmera. Mirar exatamente nela, de perto, deixa a pessoa vesga.
+- **Braços:** dois lados em poses diferentes e folga medida contra a roupa já simulada (mudar a pose refaz a camiseta, então medir de novo).
 - **Conferir que a etapa anterior gravou o arquivo** antes de renderizar: a prévia pode sair do modelo velho sem dar erro.
 
 ## Vídeo longo: emendar as etapas (5 casos, 24/12/2026)

@@ -48,7 +48,7 @@ for osso, lst in pesos.items():
 # alvos de expressão (morph targets) caucasianos
 EXPR = ['eye-left-closure', 'eye-right-closure', 'eyebrows-left-inner-up', 'eyebrows-right-inner-up', 'eyebrows-left-down', 'eyebrows-right-down',
         'mouth-open', 'mouth-depression', 'mouth-compression', 'mouth-corner-puller', 'mouth-pursing', 'mouth-elevation', 'eye-left-slit', 'eye-right-slit',
-        'nose-left-dilatation', 'nose-right-dilatation', 'mouth-retraction', 'mouth-parling']
+        'nose-left-dilatation', 'nose-right-dilatation', 'mouth-retraction', 'mouth-parling', 'eyebrows-left-up', 'eyebrows-right-up', 'eye-left-opened-up', 'eye-right-opened-up']
 DELTAS = {}
 for e in EXPR:
     c = f'{T}/expression/units/caucasian/{e}.target.gz'
