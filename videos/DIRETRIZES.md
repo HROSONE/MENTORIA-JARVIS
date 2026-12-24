@@ -85,6 +85,8 @@ Complementa o `ESTILO.md`. Ler antes de começar qualquer vídeo novo.
 - **Camada de vida por cima de tudo:** respiração no peito e nos ombros, troca de peso, cabeça que nunca fica cravada (`vida(L, t, {ofegante})`), fases diferentes por personagem. Personagem parado esperando a fala é proibido.
 - **Contato com o mundo:** pés plantados no chão (sem escorregar), mãos que realmente seguram (IK + dedos fechando), peso visível quando levanta algo, corpo que afunda no banco quando senta.
 - **Atuação no rosto em plano fechado:** piscar, olhar que procura, boca que respira; a emoção sobe aos poucos (tristeza → raiva em 2–3 etapas visíveis), não liga de uma vez.
+- **Regra do dono (24/12): movimento fluido e coordenado; era a maior falha dos vídeos.** Toda cena com gente passa por `biblioteca3d/animacoes/fluido.js` (pés sem patinar, corpo em cadeia, peso e respiração) e usa captura real como base. Estátua com respiração, passo de ciclo de jogo e braço esticado no ar são proibidos. Gesto de conversa: mãos até 90 cm uma da outra, senão parece pantomima.
+- **Bicho parado também age:** gado pasta e olha em volta, cachorro fareja. Nunca uma estátua no fundo.
 - **Conferir em movimento, não em foto:** antes do render final, renderizar a bancada `lucas_poder/teste_mocap.html` (ou um trecho do plano) em vídeo curto e olhar a sequência; folha de quadros parados esconde movimento duro.
 
 ## 5. Texto e narração

@@ -10,7 +10,8 @@ scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnviron
 { const f = new ShaderPass(FXAAShader); f.material.uniforms.resolution.value.set(1 / tela.larg, 1 / tela.alt); composer.addPass(f); }
 let pend = 0; { const m = THREE.DefaultLoadingManager, a = m.itemStart.bind(m), z = m.itemEnd.bind(m); m.itemStart = u => { pend++; a(u); }; m.itemEnd = u => { pend--; z(u); }; }
 const ocioso = async () => { let k = 0; while (pend > 0 && k++ < 2000) await new Promise(r => setTimeout(r, 10)); };
-const quadro = await D.criar(); await ocioso();
+const quadro0 = await D.criar(); await ocioso(); const { ATORES } = await import('./gente.js'), { fluir } = await import('../../biblioteca3d/animacoes/fluido.js'); window.__atores = ATORES;
+const quadro = ATORES.length && Q.get('mov') !== '0' ? fluir(ATORES, quadro0, D.dur) : quadro0;
 // three 0.160 não tem scene.environmentIntensity: aplica o valor em cada material
 if (scene.environmentIntensity != null) { const J = new Set(); scene.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) if (!J.has(m) && 'envMapIntensity' in m) { J.add(m); m.envMapIntensity *= scene.environmentIntensity; } }); }
 const acc = document.createElement('canvas'), W = acc.width = tela.larg, H = acc.height = tela.alt, g = acc.getContext('2d'); renderer.domElement.style.display = 'none'; document.body.appendChild(acc); acc.style.cssText = 'display:block;width:100vw';

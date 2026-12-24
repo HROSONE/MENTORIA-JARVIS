@@ -174,6 +174,13 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Roupa sob medida:** touca, chapéu e saia feitos com medidas fixas flutuam em alguns atores. Ler os vértices da cabeça (`getVertexPosition`) e construir o tecido por cima (`touca()` em `cinco_casos/js/epoca.js`).
 - **`ParadoPro` tem pernas abertas de luta:** para gente em pé normal, `P.emPe(t, ±1)`.
 
+## Movimento fluido (cinco_casos, 24/12)
+- **Assar e tratar:** como os quadros saem fora de ordem, molas e trava dos pés não podem depender do quadro anterior. `fluido.js` toca a cena toda antes (60 poses/s), trata a trilha inteira e só depois renderiza.
+- **Giro acima de 90° vira o boneco:** ao copiar um quaternion, o Euler XYZ vira (π, y, π); mudar só `rotation.y` depois inverte o corpo quadro sim, quadro não. Usar `grupo.rotation.reorder('YXZ')`.
+- **Ombro encolhido na captura:** a clavícula da CMU sobe demais neste esqueleto; deixá-la no repouso (`SEM_OMBRO`).
+- **Captura com olhar no chão:** as esperas masculinas olham para baixo; levantar pescoço e cabeça uns 0,4 rad.
+- **Bicho de malha única sem esqueleto:** dobrar o pescoço no shader (`onBeforeCompile`, também no material de sombra); ver `boi()` em `cinco_casos/js/epoca.js`.
+
 ## Edição presa às palavras do roteiro (cinco_casos)
 - Planos, títulos, efeitos e trilha usam **âncoras** (pedaço da frase), procuradas em ordem no roteiro. Dá para montar o vídeo inteiro antes da narração, com tempo estimado, e depois encaixar na transcrição com `difflib`. Modelo: `videos/cinco_casos/linha.py` + `planos.py`.
 - `gravura.py` transforma um quadro 3D ou foto livre em gravura antiga: três famílias de linhas que engrossam no escuro. Fica muito convincente e resolve quando não há imagem de época com licença.

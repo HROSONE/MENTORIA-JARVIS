@@ -31,5 +31,6 @@ CC BY 4.0, do Sketchfab, com crédito obrigatório na descrição do vídeo:
 - `mesa`: "Antique Desk" by Matthew Collings. `luminaria`: "vintage desk lamp" by Noah. `lupa`: "Magnifying glass, Victorian, wooden handle" by Rylae Shylna. `lanterna`: "Vintage flashlight" by Tuuttipingu. `cama`: "Victorian Bed" by Abdullah Mohammed.
 - `carro_a`: "Chrysler Airflow inspired 1930s Sedan" by Libau Media. `lancha`: "Riva aquarama lamborghini" by Anton Kovalev.
 
+- `vaca`: "Brown Cow 3d model" by iRahulRajput (https://sketchfab.com/3d-models/14a5bf64cd93490682e841292b318d1b). Movimento de pastar feito pelo canal.
 CC0: `vibora`, escaneamento de exemplar real por ffish.asia / floraZia.com; pessoas do MakeHuman; animações da Quaternius.
 Sobrevoos: Sentinel-2 cloudless 2016 da EOX (contém dados Copernicus Sentinel modificados), crédito obrigatório.
