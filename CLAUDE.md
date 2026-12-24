@@ -13,3 +13,10 @@ A skill `.claude/skills/hryz-estudio/` explica como tudo é feito (vídeos 2D/3D
 
 ## Vídeo gerado por IA
 Quando o dono pedir decupagem e prompts para uma IA de imagem/vídeo (Seedance, Kling, Veo…), usar a skill `.claude/skills/decupagem-ia/` (padrão de qualidade: `videos/acaros_travesseiro/prompts_ia_v2.md`: história contínua com um protagonista, nunca uma compilação de planos soltos).
+
+## Dúvida sem resposta: seguir sozinho (regra do dono)
+O dono pode estar ocupado ou sem internet. Sempre que a mensagem final terminar com uma dúvida sobre um trabalho que ele já deu:
+1. Antes de encerrar, programar um aviso para esta mesma sessão com `send_later` (30 minutos, `initiation: human_schedule`), dizendo qual foi a dúvida, a opção recomendada e o que fazer a seguir. Na mensagem, contar qual opção será seguida se ele não responder.
+2. Se ele responder antes, apagar o aviso (`delete_trigger`) e seguir a resposta.
+3. Se o aviso chegar sem resposta, decidir pela opção recomendada, continuar o trabalho até o fim e contar depois o que foi decidido e como desfazer.
+4. Vale só para decisões dentro do trabalho já pedido. Continuam esperando o dono: mesclar na `main` ou publicar, apagar coisas dele, gastar dinheiro, enviar algo a outras pessoas e dar acesso a contas ou chaves.
