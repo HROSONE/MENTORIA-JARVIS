@@ -86,3 +86,18 @@ Cinco cenas lado a lado, numeradas; pergunta da Besta; inscreva-se.
 
 ## Falta (depende do áudio ou da edição)
 Sobrevoos de Kerala e Michigan, especialista segurando a cabeça da naja, tanque vazio com a luz apagando, tela dos cinco casos, títulos, efeitos e trilha.
+
+## Trilha (aprovada pelo dono em 24/12/2026)
+Só estas quatro, uns 20 dB abaixo da voz, sem repetir a mesma faixa em dois casos seguidos. O dono recusou "Fallen (Asper)" e "Beyond These Walls" ("não combinam").
+
+| Trecho | Faixa | Fonte |
+|---|---|---|
+| Abertura | A Voice from The Past, Eugenio Mininni | https://assets.mixkit.co/music/548/548.mp3 |
+| 5 · Cobra | Nield Grohm Hanging 1, Eugenio Mininni | https://assets.mixkit.co/music/538/538.mp3 |
+| 4 · Papagaio | A Voice from The Past; The Farewell no julgamento | https://assets.mixkit.co/music/546/546.mp3 |
+| 3 · Deserto | Signal to Noise, Scott Buckley (CC BY 4.0) | https://www.scottbuckley.com.au/library/wp-content/uploads/2020/04/sb_signaltonoise.mp3 |
+| 2 · Besta | Nield Grohm Hanging 1, em outro ponto da música | |
+| 1 · Tubarão | A Voice from The Past na perseguição; The Farewell no tribunal e no fim | |
+
+**Silêncio total:** "Não atira", "Era o da Azaria", o clarão do Chastel e os 2 s do carro no cais.
+**Crédito obrigatório na descrição:** 'Signal to Noise' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
