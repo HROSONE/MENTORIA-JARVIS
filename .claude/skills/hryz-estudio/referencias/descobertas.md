@@ -168,3 +168,8 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Conferir cada cena 3D em folha de contato antes do render final:** foi assim que apareceram o tubarão de barriga para cima, o rabo atravessando a parede do útero e a mordida que não encostava no dedo. Para uma ação de contato (mordida, toque, corte), fotografar o instante exato, não só 4 quadros espalhados.
 - **Tempos do vídeo de 9min49 (17.676 quadros, 1080p):** render da edição 33 min com 4 processos, encode 19 min, arquivo de 341 MiB a 4600k.
 - **world-atlas:** a Austrália (id 036) vem em dois pedaços; juntar com `addPath`.
+- **`THREE.Sprite` escurece um retângulo no passe de oclusão (GTAO):** aparece como uma linha reta na neblina. Usar `placa(material)` de `cinco_casos/js/util3d.js` (malha virada para a câmera com `isLine = true`, que pula o passe).
+- **Marca no chão (pegada, mancha) quase da cor do chão some:** usar `MeshBasicMaterial` escuro, translúcido, `depthWrite: false`, 1 cm acima do chão e `isLine = true`.
+- **Three 0.160 não tem `scene.environmentIntensity`:** multiplicar `envMapIntensity` dos materiais depois de criar a cena (`cinco_casos/js/base3d.js`).
+- **Roupa sob medida:** touca, chapéu e saia feitos com medidas fixas flutuam em alguns atores. Ler os vértices da cabeça (`getVertexPosition`) e construir o tecido por cima (`touca()` em `cinco_casos/js/epoca.js`).
+- **`ParadoPro` tem pernas abertas de luta:** para gente em pé normal, `P.emPe(t, ±1)`.

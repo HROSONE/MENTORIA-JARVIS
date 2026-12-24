@@ -22,3 +22,14 @@ Para baixar de novo: API do Sketchfab com a chave da conta (`/v3/models/<id>/dow
 - `rato.glb`: "House Mouse" by Jean-Christophe Sekinger, CC BY 4.0 (https://sketchfab.com/3d-models/none-b2737ba987794081bfb9cebc6aa6b55e). Esqueleto, cauda curta, cores e pelo de rato-gafanhoto feitos pelo canal.
 - `lacraia.glb`: escaneamento de um exemplar real, "Chinese Red-headed Centipede" by ffish.asia / floraZia.com, CC0 (https://sketchfab.com/3d-models/none-8f8d1c0305d04637b7abaf4cb54d25a8). Esqueleto feito pelo canal.
 - Aranha-camelo: modelada pelo canal em `bichos.js`.
+
+## Vídeo "5 casos" (`cinco_casos/modelos/`, fora do git)
+CC BY 4.0, do Sketchfab, com crédito obrigatório na descrição do vídeo:
+- `naja`: "Cobra animation" by Lucluc lucia.
+- `lobo`, `dingo` e a Besta: "Black Wolf – Pale-Eyed Fierce Dark Predator" by Pigcraft. Cores e pelo mudados pelo canal.
+- `tigre`: "Tiger Shark" by cebraVFX.
+- `mesa`: "Antique Desk" by Matthew Collings. `luminaria`: "vintage desk lamp" by Noah. `lupa`: "Magnifying glass, Victorian, wooden handle" by Rylae Shylna. `lanterna`: "Vintage flashlight" by Tuuttipingu. `cama`: "Victorian Bed" by Abdullah Mohammed.
+- `carro_a`: "Chrysler Airflow inspired 1930s Sedan" by Libau Media. `lancha`: "Riva aquarama lamborghini" by Anton Kovalev.
+
+CC0: `vibora`, escaneamento de exemplar real por ffish.asia / floraZia.com; pessoas do MakeHuman; animações da Quaternius.
+Sobrevoos: Sentinel-2 cloudless 2016 da EOX (contém dados Copernicus Sentinel modificados), crédito obrigatório.

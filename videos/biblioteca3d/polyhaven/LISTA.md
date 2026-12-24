@@ -106,3 +106,38 @@ A fonte exata de cada `_lod` (leve ou 1k) não ficou registrada: ao refazer, use
 
 ## 10 nascimentos (dez_nascimentos)
 `hdri safari_sunset_2k` · `hdri kloppenheim_05_2k` · `hdri rainforest_trail_2k e 4k` · `hdri dikhololo_sunset_4k` · `hdri noga_4k` · `textura withered_grass` · `textura sparse_grass` · `textura forest_leaves_03` · `textura brown_mud_03` · `textura brown_leather` · `textura red_dirt_mud_01` · `textura forrest_ground_01`
+
+## Vídeo longo "5 casos" (cinco_casos)
+`modelo Camera_01 1k`
+`modelo Chandelier_01 1k`
+`modelo ClassicNightstand_01 1k`
+`modelo Lantern_01 1k`
+`modelo Sofa_01 1k`
+`modelo cardboard_box_01 1k`
+`modelo cigarette_pack 1k`
+`modelo covered_car 1k`
+`modelo desk_lamp_arm_01 1k`
+`modelo dining_chair_02 1k`
+`modelo exterior_aircon_unit 1k`
+`modelo folding_wooden_stool 1k`
+`modelo metal_tool_chest 1k`
+`modelo painted_wooden_chair_01 1k`
+`modelo potted_plant_01 1k`
+`modelo shrub_02 1k`
+`modelo stone_fire_pit 1k`
+`modelo throw_pillows_01 1k`
+`modelo vintage_cabinet_01 1k`
+`modelo namaqualand_boulder_02 1k`
+`modelo namaqualand_boulder_05 1k`
+`modelo namaqualand_cliff_01 1k`
+`textura beige_wall_001 2k`
+`textura brown_leather 2k`
+`textura brown_mud_03 2k`
+`textura oak_veneer_01 2k`
+`textura painted_plaster_wall 2k`
+`textura red_sand 2k`
+`textura sparse_grass 2k`
+`textura withered_grass 2k`
+`textura wood_floor_worn 2k`
+
+**Não usar `pine_tree_01` (17 milhões de triângulos, 950 MB) nem `fir_tree_01` (480 MB):** travam o render. Para árvore, usar `plantas()` de `cinco_casos/js/epoca.js`, que lê `cenarios/floresta/floresta_plantas.glb`.
