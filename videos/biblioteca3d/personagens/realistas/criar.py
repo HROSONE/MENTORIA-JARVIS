@@ -53,6 +53,9 @@ DELTAS = {}
 for e in EXPR:
     c = f'{T}/expression/units/caucasian/{e}.target.gz'
     if os.path.exists(c): i, d = ler_alvo(c); D = np.zeros_like(V); D[i] = d; DELTAS[e] = D
+if FICHA.get('dias'):                                                            # expressões moldadas na imagem de referência (expr_ref.py)
+    z_ = np.load(os.path.join(os.path.dirname(os.path.abspath(arg('ficha'))), FICHA['dias']))
+    for k_ in sorted({n[:-2] for n in z_.files}): D = np.zeros_like(V); D[z_[k_ + '_i']] = z_[k_ + '_d']; DELTAS[k_] = D
 
 def criar_malha(nome, Vb_obj, faces, uvs_por_face, refs=None, mat=None, apagar_faces=None, so_osso=None):
     """Vb_obj: vértices no espaço OBJ; faces: listas de índices; uvs_por_face: listas de (u,v); refs: (idx Nx3, w Nx3) para herdar pesos/expressões da base."""

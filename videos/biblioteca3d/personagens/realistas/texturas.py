@@ -16,9 +16,10 @@ V, VT, F, G, grupos = corpo(DADOS, FICHA['corpo'])
 P_ = FICHA.get('pele', {}); CAB = FICHA.get('cabelo', {'tipo': 'mechas', 'cor': [0.3, 0.2, 0.12]})
 
 # ---- pele
-im = Image.open(os.path.join(ASSETS, f"skins/textures/{P_.get('textura', 'young_lightskinned_male_diffuse')}.png")).convert('RGB'); WI, HI = im.size
+REF_ = os.path.join(OUT, f"pele_ref_{P_.get('ref')}.png"); tem_ref = P_.get('ref') and os.path.exists(REF_)      # pele tirada da imagem de referência (pele_ref.py)
+im = Image.open(REF_ if tem_ref else os.path.join(ASSETS, f"skins/textures/{P_.get('textura', 'young_lightskinned_male_diffuse')}.png")).convert('RGB'); WI, HI = im.size
 arr = np.asarray(im, np.float32) / 255; lum = arr.mean(axis=2, keepdims=True)
-arr = (lum + (arr - lum) * (1 - P_.get('palidez', 0))) * np.array(P_.get('tom', [1, 1, 1])) + P_.get('clarear', 0)
+arr = arr if tem_ref else (lum + (arr - lum) * (1 - P_.get('palidez', 0))) * np.array(P_.get('tom', [1, 1, 1])) + P_.get('clarear', 0)
 im = Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8))
 uv_vert = {}
 for (vs, ts), g in zip(F, G):

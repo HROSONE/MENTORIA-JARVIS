@@ -52,16 +52,16 @@
    "ears/l-ear-scale-incr": 0.42,
    "ears/l-ear-trans-up": 0.42,
    "ears/l-ear-rot-backward": 0.55,
-   "ears/l-ear-wing-decr": 0.3,
-   "ears/l-ear-lobe-decr": 0.25,
-   "ears/l-ear-shape-round": 0.1,
+   "ears/l-ear-wing-decr": 0.15,
+   "ears/l-ear-lobe-decr": 0.0,
+   "ears/l-ear-shape-round": 0.55,
    "ears/l-ear-trans-backward": 0.15,
    "ears/r-ear-scale-incr": 0.42,
    "ears/r-ear-trans-up": 0.42,
    "ears/r-ear-rot-backward": 0.55,
-   "ears/r-ear-wing-decr": 0.3,
-   "ears/r-ear-lobe-decr": 0.25,
-   "ears/r-ear-shape-round": 0.1,
+   "ears/r-ear-wing-decr": 0.15,
+   "ears/r-ear-lobe-decr": 0.0,
+   "ears/r-ear-shape-round": 0.55,
    "ears/r-ear-trans-backward": 0.15,
    "arms/measure-upperarm-length-incr": 0.5,
    "arms/measure-lowerarm-length-incr": 0.06,
@@ -81,7 +81,8 @@
    "head/head-fat-incr": 0.16,
    "cheek/l-cheek-volume-incr": 0.18,
    "cheek/r-cheek-volume-incr": 0.18
-  }
+  },
+  "morfo": "davi_rosto.npz"
  },
  "pele": {
   "textura": "young_lightskinned_male_diffuse",
@@ -92,7 +93,9 @@
   ],
   "palidez": 0.05,
   "rugosidade": 0.5,
-  "sardas": 0
+  "sardas": 0,
+  "ref": "2",
+  "olheiras": 0
  },
  "olhos": [
   0.165,
@@ -147,5 +150,6 @@
    0.92,
    0.92
   ]
- }
+ },
+ "dias": "davi_dias.npz"
 }

@@ -40,7 +40,7 @@ def pesos_3(v, nomes):
     if v < 0.5: return {nomes[0]: 1 - v / 0.5, nomes[1]: v / 0.5}
     return {nomes[1]: 1 - (v - 0.5) / 0.5, nomes[2]: (v - 0.5) / 0.5}
 
-def corpo(dados, ficha):
+def corpo(dados, ficha, pasta=None):
     """corpo a partir da ficha: genero (1 = masculino, 0 = feminino), idade (anos), musculo, peso, altura (0..1, 0,5 = médio),
     magreza (atrofia: braços e pernas finos, rosto magro com olheiras), ajustes {alvo: peso} extras. Devolve V (espaço OBJ: dm, y para cima), VT, F, G, grupos"""
     V, VT, F, G = ler_obj(os.path.join(dados, '3dobjs/base.obj'))
@@ -72,6 +72,8 @@ def corpo(dados, ficha):
         aplicar(V, f'{T}/neck/neck-scale-horiz-decr.target.gz', 0.3 * magreza)
         aplicar(V, f'{T}/neck/neck-scale-depth-decr.target.gz', 0.3 * magreza)
     for alvo, w in ficha.get('ajustes', {}).items(): aplicar(V, f'{T}/{alvo}.target.gz', w)
+    if ficha.get('morfo'):                                                       # molde feito a partir de uma imagem de referência (rosto_ref.py)
+        z = np.load(os.path.join(pasta or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fichas'), ficha['morfo'])); V[z['i']] += z['d']
     grupos = {}
     for (vs, _), g in zip(F, G): grupos.setdefault(g, set()).update(vs)
     return V, VT, F, G, grupos
