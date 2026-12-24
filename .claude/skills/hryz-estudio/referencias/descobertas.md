@@ -198,3 +198,8 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Reflexo do olho:** baixar o brilho da córnea para salvar a cor da íris deixa o olhar morto. Corrigir a cor na textura, não o reflexo.
 - **Memória:** cada render do Davi usa uns 3,5 GB. Junto com uma cena de 8 crianças do Three.js estourou os 16 GB e derrubou duas cenas da fila.
 - **Conferir que a etapa anterior gravou o arquivo** antes de renderizar: a prévia pode sair do modelo velho sem dar erro.
+
+## Vídeo longo: emendar as etapas (5 casos, 24/12/2026)
+- Um só script espera as cenas 3D, refaz as que faltarem (com 2 trabalhadores), renderiza a edição e junta com o som. Assim não há tempo parado entre etapas.
+- **Tempos medidos sem nada pesado ao lado:** 16.654 quadros da edição em 37 min (4 trabalhadores) e montagem em 24 min.
+- Teste de outro projeto em paralelo atrasa a entrega e pode derrubar cenas por falta de memória: esperar o vídeo sair.
