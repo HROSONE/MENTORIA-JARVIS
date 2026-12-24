@@ -1,6 +1,6 @@
 {
  "nome": "vizinha_mi",
- "descricao": "Vizinha de uns 55 anos, casaco vinho e cabelo grisalho (5 casos: ator 3D genérico, não copia ninguém)",
+ "descricao": "Vizinha de uns 55 anos, cabelo chanel grisalho, blusa vinho (5 casos: atriz 3D genérica, não copia ninguém)",
  "corpo": {
   "genero": 0,
   "idade": 55,
@@ -33,7 +33,7 @@
   0.3
  ],
  "roupa": {
-  "suit": "male_casualsuit01",
+  "suit": "female_casualsuit01",
   "manga": "longa",
   "perna": "longa",
   "cores": {
@@ -50,10 +50,10 @@
   }
  },
  "cabelo": {
-  "tipo": "short02",
+  "tipo": "bob01",
   "cor": [
+   0.52,
    0.46,
-   0.42,
    0.38
   ]
  },
