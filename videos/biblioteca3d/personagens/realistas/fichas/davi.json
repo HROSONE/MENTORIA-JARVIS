@@ -80,9 +80,11 @@
    "arms/r-upperarm-scale-depth-incr": 0.12,
    "head/head-fat-incr": 0.16,
    "cheek/l-cheek-volume-incr": 0.18,
-   "cheek/r-cheek-volume-incr": 0.18
+   "cheek/r-cheek-volume-incr": 0.18,
+   "torso/measure-shoulder-dist-decr": 0.22
   },
-  "morfo": "davi_rosto.npz"
+  "morfo": "davi_rosto.npz",
+  "cabeca": 1.17
  },
  "pele": {
   "textura": "young_lightskinned_male_diffuse",
@@ -132,7 +134,13 @@
     300
    ],
    "tam": 64
-  }
+  },
+  "manga_cinema": 0.58,
+  "cor_tecido": [
+   0.42,
+   0.013,
+   0.016
+  ]
  },
  "cabelo": {
   "tipo": "short02",
@@ -151,5 +159,10 @@
    0.92
   ]
  },
- "dias": "davi_dias.npz"
+ "dias": "davi_dias.npz",
+ "pelos": "davi_pelos.npz",
+ "fio": {
+  "melanina": 0.66,
+  "ruivo": 0.34
+ }
 }

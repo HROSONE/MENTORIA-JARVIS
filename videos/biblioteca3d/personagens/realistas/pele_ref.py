@@ -3,6 +3,7 @@
 # não vê com a pele do MakeHuman na mesma cor e grava uma textura por dia (pele_ref_<dia>.png). O dia de base vira a pele do corpo todo.
 # uso: python3 pele_ref.py fichas/davi.json --dados D --assets A --foto m3.png(.json) --imagem dias.jpg --ref dias.json --painel 6 --dias 2,6,7 --base 2 --mm 0.43 --saida <tex> [--lado 4096]
 import json, sys, os, numpy as np
+os.environ['SEM_ESCALA'] = '1'                                                                    # a foto do modelo é tirada sem a escala da cabeça
 from PIL import Image
 from scipy.interpolate import RBFInterpolator
 from scipy.ndimage import gaussian_filter, map_coordinates, binary_erosion, binary_dilation, distance_transform_edt
@@ -24,14 +25,17 @@ corr = P6[:468, :2] - (PM[:468, :2] @ R_.T * k_ + t_); print('sobra do molde: m�
 N = np.zeros_like(B)
 fb = [(vs, ts) for (vs, ts), g in zip(F, G) if g == 'body']
 for vs, _ in fb: n = np.cross(B[vs[1]] - B[vs[0]], B[vs[2]] - B[vs[0]]); N[vs] += n
-N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12; ez = K['olhos'][0][2]; PX, NX, tem = np.zeros((T, T, 3), np.float32), np.zeros((T, T, 3), np.float32), np.zeros((T, T), bool)
+N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12; ez = K['olhos'][0][2]; PX, NX, tem = np.zeros((T, T, 3), np.float32), np.zeros((T, T, 3), np.float32), np.zeros((T, T), bool); VI, VW, tudo = np.zeros((T, T, 3), np.int32), np.zeros((T, T, 3), np.float32), np.zeros((T, T), bool)
 for vs, ts in fb:
-    if B[vs][:, 2].min() < ez - .19: continue
+    cab_ = B[vs][:, 2].min() >= ez - .19
+    if B[vs][:, 2].min() < ez - .42: continue
     for a in range(1, len(vs) - 1):
         q = [0, a, a + 1]; uv = VT[[ts[i] for i in q]] * T; uv[:, 1] = T - uv[:, 1]; x0, y0 = np.floor(uv.min(0)).astype(int) - 1; x1, y1 = np.ceil(uv.max(0)).astype(int) + 2; x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, T), min(y1, T)
         gx, gy = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5); d = (uv[1, 1] - uv[2, 1]) * (uv[0, 0] - uv[2, 0]) + (uv[2, 0] - uv[1, 0]) * (uv[0, 1] - uv[2, 1])
         if abs(d) < 1e-9: continue
         w0 = ((uv[1, 1] - uv[2, 1]) * (gx - uv[2, 0]) + (uv[2, 0] - uv[1, 0]) * (gy - uv[2, 1])) / d; w1 = ((uv[2, 1] - uv[0, 1]) * (gx - uv[2, 0]) + (uv[0, 0] - uv[2, 0]) * (gy - uv[2, 1])) / d; w = np.stack([w0, w1, 1 - w0 - w1], -1); m = (w > -.02).all(-1); vi = [vs[i] for i in q]
+        VI[y0:y1, x0:x1][m] = vi; VW[y0:y1, x0:x1][m] = w[m]; tudo[y0:y1, x0:x1][m] = True
+        if not cab_: continue
         PX[y0:y1, x0:x1][m] = (w[m] @ B[vi]); NX[y0:y1, x0:x1][m] = (w[m] @ N[vi]); tem[y0:y1, x0:x1][m] = True
 NX /= np.linalg.norm(NX, axis=-1, keepdims=True) + 1e-9; vista = cam - PX; vista /= np.linalg.norm(vista, axis=-1, keepdims=True); cosv = (NX * vista).sum(-1); uv6 = np.zeros((T, T, 2), np.float32); uv6[tem] = proj(PX[tem]); print('texels da cabeça', int(tem.sum()))
 # ---- o que está atrás de outra pele (dentro da boca, bolsa do olho, atrás da orelha) não recebe foto
@@ -86,6 +90,15 @@ for k in sorted(arg('dias', '2,6,7').split(','), key=lambda x: x != base):
     sg = T / 160; Wb = gaussian_filter(W, sg); mhb = np.stack([gaussian_filter(mh[..., i] * W, sg) for i in range(3)], -1); fb_ = np.stack([gaussian_filter(C[..., i] * W, sg) for i in range(3)], -1); alvo_med = np.array([np.average(C[..., i][W > .8]) / np.average(mh[..., i][W > .8]) for i in range(3)]) if k == base else None
     if k == base: med = alvo_med; raz0 = None
     else: med = np.array([np.average(C[..., i][W > .8]) / np.average(mh[..., i][W > .8]) for i in range(3)])
-    raz = np.where(Wb[..., None] > .02, fb_ / np.maximum(mhb, 1e-5), med); dist = distance_transform_edt(W < .5) / T; vv = np.clip(1 - dist / .09, 0, 1)[..., None]; vv = vv * vv * (3 - 2 * vv); near = distance_transform_edt(W < .5, return_distances=False, return_indices=True); raz_e = raz[near[0], near[1]]; raz_e = np.stack([gaussian_filter(raz_e[..., i], sg * .7) for i in range(3)], -1); raz = raz_e * vv + med * (1 - vv)
+    if k == base:                                                               # vizinhança na malha
+        viz = {}
+        for vs, _ in fb:
+            for a_, b_ in zip(vs, vs[1:] + vs[:1] if isinstance(vs, list) else list(vs[1:]) + [vs[0]]): viz.setdefault(a_, set()).add(b_); viz.setdefault(b_, set()).add(a_)
+        ar = np.array([(a_, b_) for a_, l_ in viz.items() for b_ in l_]); grau = np.bincount(ar[:, 0], minlength=len(B)).astype(float)
+    num, den, pw = np.zeros((len(B), 3)), np.zeros((len(B), 3)), np.zeros(len(B)); m_ = tudo & (W > .3); fo_, mh_ = np.stack([gaussian_filter(C[..., i] * W, T / 400) for i in range(3)], -1), np.stack([gaussian_filter(mh[..., i] * W, T / 400) for i in range(3)], -1)
+    for i in range(3): q_ = VI[m_][:, i]; ww = VW[m_][:, i] * W[m_]; pw += np.bincount(q_, ww, len(B)); [num.__setitem__((slice(None), j), num[:, j] + np.bincount(q_, ww * fo_[m_][:, j], len(B))) for j in range(3)]; [den.__setitem__((slice(None), j), den[:, j] + np.bincount(q_, ww * mh_[m_][:, j], len(B))) for j in range(3)]
+    fixo = pw > 20 * (T / 2048) ** 2; rv = np.where(fixo[:, None], num / np.maximum(den, 1e-6), med); baixo_ = B[:, 2] < ez - .30; prende_ = np.where(baixo_, 1.0, np.where(fixo, .30, 0.0))[:, None]; r0 = np.where(baixo_[:, None], med, rv); rv = r0.copy()
+    for _ in range(500): md = np.stack([np.bincount(ar[:, 0], rv[ar[:, 1], j], len(B)) for j in range(3)], 1) / np.maximum(grau, 1)[:, None]; rv = md * (1 - prende_) + r0 * prende_
+    raz = np.broadcast_to(med, (T, T, 3)).copy(); raz[tudo] = (rv[VI[tudo]] * VW[tudo][..., None]).sum(1); nr = distance_transform_edt(~tudo, return_distances=False, return_indices=True); perto_ = distance_transform_edt(~tudo) < T / 100; raz[perto_] = raz[nr[0], nr[1]][perto_]
     cheio = mh * raz; det = mh / np.maximum(np.stack([gaussian_filter(mh[..., i], T / 700) for i in range(3)], -1), 1e-4); foto = C * np.clip(det, .7, 1.35) ** float(arg('detalhe', .7)); out = cheio * (1 - W[..., None]) + foto * W[..., None]
     Image.fromarray((np.clip(srgb(np.clip(out, 0, 1)), 0, 1) * 255 + .5).astype(np.uint8)).save(os.path.join(arg('saida'), f'pele_ref_{k}.png')); print('dia', k, 'razão média', np.round(med, 2), 'cobertura', int((W > .5).sum()))

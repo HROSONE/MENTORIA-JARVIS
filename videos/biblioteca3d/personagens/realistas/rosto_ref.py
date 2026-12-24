@@ -4,6 +4,7 @@
 # uso (dentro do venv com mediapipe): python3 rosto_ref.py fichas/davi.json --dados <mpfb/data> --foto m0.png --ref dias.json --painel 6 --mm 0.43 --saida fichas/davi_rosto.npz [--somar]
 #   --foto espera m0.png.json (câmera) e m0.pts.json (pontos). --somar: acumula em cima do npz que já existe (2ª volta)
 import json, sys, os, numpy as np
+os.environ['SEM_ESCALA'] = '1'                                                                    # a foto do modelo é tirada sem a escala da cabeça
 from scipy.interpolate import RBFInterpolator
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mh import corpo, centro

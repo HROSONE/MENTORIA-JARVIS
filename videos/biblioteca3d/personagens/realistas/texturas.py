@@ -120,6 +120,8 @@ if R_.get('estampa'):    # texto pequeno no peito (camiseta casualsuit04: painel
     from PIL import ImageFont
     e_ = R_['estampa']; ft = ImageFont.truetype(e_.get('fonte', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'), e_.get('tam', 92)); ca = Image.new('RGBA', rp_.size, (0, 0, 0, 0)); de = ImageDraw.Draw(ca); de.text(tuple(e_.get('pos', [1144, 330])), e_['texto'], font=ft, fill=(250, 246, 240, 235), anchor='mm'); rp_.paste(ca, (0, 0), ca)
 rp_.save(os.path.join(OUT, 'roupa.jpg'), quality=94)
+if R_.get('estampa'):    # a mesma estampa em alta resolução, para o ator de cinema (ator.py): região de 240x96 px do mapa de 2048, 8x maior
+    e_ = R_['estampa']; q_ = 8; es = Image.new('L', (240 * q_, 96 * q_), 0); ImageDraw.Draw(es).text((120 * q_, 48 * q_), e_['texto'], font=ImageFont.truetype(e_.get('fonte', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'), e_.get('tam', 92) * q_), fill=255, anchor='mm'); es.save(os.path.join(OUT, 'estampa.png'))
 
 # ---- cabelo (proxy do MakeHuman), sobrancelhas, cílios, sapatos: recoloridos mantendo o alfa
 def recolorir(src, cor, nome, ganho=1.1):

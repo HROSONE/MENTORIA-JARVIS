@@ -76,7 +76,15 @@ def corpo(dados, ficha, pasta=None):
         z = np.load(os.path.join(pasta or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fichas'), ficha['morfo'])); V[z['i']] += z['d']
     grupos = {}
     for (vs, _), g in zip(F, G): grupos.setdefault(g, set()).update(vs)
+    if ficha.get('cabeca', 1) != 1 and not os.environ.get('SEM_ESCALA'): V = escalar_cabeca(V, grupos, ficha['cabeca'])[0]
     return V, VT, F, G, grupos
+
+def escalar_cabeca(V, grupos, k):
+    """aumenta a cabeça inteira (olhos, dentes e ossos juntos) em volta da base do pescoço; o pescoço faz a transição. Devolve V nova e o fator de cada vértice (para as expressões).
+    As ferramentas que comparam com a foto (rosto_ref, pele_ref, expr_ref) trabalham SEM esta escala (variável SEM_ESCALA)."""
+    y0, y1 = V[sorted(grupos['joint-neck'])][:, 1].mean(), V[sorted(grupos['joint-head'])][:, 1].mean(); piv = V[sorted(grupos['joint-neck'])].mean(0); piv[0] = 0
+    w = np.clip((V[:, 1] - y0) / (y1 - y0), 0, 1); w = w * w * (3 - 2 * w) * np.clip((1.5 - np.abs(V[:, 0])) / 0.4, 0, 1); f = 1 + (k - 1) * w
+    return piv + (V - piv) * f[:, None], f
 
 def corpo_lucas(dados, idade=12, magreza=1.0):
     return corpo(dados, {'genero': 1, 'idade': idade, 'magreza': magreza})

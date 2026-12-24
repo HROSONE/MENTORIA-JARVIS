@@ -3,6 +3,7 @@
 # vira um campo suave (RBF) com lábio de cima e de baixo SEPARADOS (a boca abre sem rasgar) e pálpebras deslizando sobre o globo do olho.
 # uso: python3 expr_ref.py fichas/davi.json --dados D --foto m4.png --ref dias.json --painel 6 --mm 0.43 --pontos fichas/davi_pontos.npz --saida fichas/davi_dias.npz
 import json, sys, os, numpy as np
+os.environ['SEM_ESCALA'] = '1'                                                                    # a foto do modelo é tirada sem a escala da cabeça
 from scipy.interpolate import RBFInterpolator
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mh import corpo

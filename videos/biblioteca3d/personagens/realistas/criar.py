@@ -56,6 +56,9 @@ for e in EXPR:
 if FICHA.get('dias'):                                                            # expressões moldadas na imagem de referência (expr_ref.py)
     z_ = np.load(os.path.join(os.path.dirname(os.path.abspath(arg('ficha'))), FICHA['dias']))
     for k_ in sorted({n[:-2] for n in z_.files}): D = np.zeros_like(V); D[z_[k_ + '_i']] = z_[k_ + '_d']; DELTAS[k_] = D
+if FICHA['corpo'].get('cabeca', 1) != 1 and not os.environ.get('SEM_ESCALA'):                 # expressões acompanham o tamanho da cabeça
+    from mh import escalar_cabeca
+    V0_ = corpo(DADOS, {k_: v_ for k_, v_ in FICHA['corpo'].items() if k_ != 'cabeca'})[0]; f_ = escalar_cabeca(V0_, grupos, FICHA['corpo']['cabeca'])[1]; DELTAS = {k_: D * f_[:, None] for k_, D in DELTAS.items()}
 
 def criar_malha(nome, Vb_obj, faces, uvs_por_face, refs=None, mat=None, apagar_faces=None, so_osso=None):
     """Vb_obj: vértices no espaço OBJ; faces: listas de índices; uvs_por_face: listas de (u,v); refs: (idx Nx3, w Nx3) para herdar pesos/expressões da base."""
