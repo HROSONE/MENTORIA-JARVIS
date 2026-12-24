@@ -116,7 +116,7 @@ def recortar_roupa(V, grupos, Pv, faces, delete, roupa, uvs=None, manga=None, pe
     if manga is None: manga = 'curta'
     if perna is None: perna = 'bermuda' if roupa == 'casa' else 'longa'
     quadril = (centro(V, grupos, 'joint-l-upper-leg')[1] + centro(V, grupos, 'joint-pelvis')[1]) / 2
-    pai = list(range(len(Pv)))
+    ombro_x = abs(centro(V, grupos, 'joint-l-shoulder')[0]); pai = list(range(len(Pv)))
     def raiz_(a):
         while pai[a] != a: pai[a] = pai[pai[a]]; a = pai[a]
         return a
@@ -145,7 +145,7 @@ def recortar_roupa(V, grupos, Pv, faces, delete, roupa, uvs=None, manga=None, pe
     mant, cls = [], []
     for k, vs in enumerate(faces):
         if all(fora[v] for v in vs): continue
-        mant.append(k); cls.append('camisa' if raiz_(vs[0]) in peca_camisa else 'calca')
+        mant.append(k); m_ = np.mean([Pv[v] for v in vs], axis=0); cls.append('camisa' if raiz_(vs[0]) in peca_camisa or (not peca_camisa and (m_[1] > quadril + 0.45 or (abs(m_[0]) > ombro_x + 0.3 and m_[1] > quadril - 1.2))) else 'calca')      # peça única (camisa por dentro da calça): separa na altura do cinto
     def esconder_v(i):
         p = V[i]
         for c, n, sx, cl, rmax in planos:

@@ -1,0 +1,58 @@
+{
+ "nome": "pastora_fr",
+ "descricao": "Pastora adolescente, blusa de linho e trança, França 1764 (saia e touca são feitas na cena) (5 casos: ator 3D genérico, não copia ninguém)",
+ "corpo": {
+  "genero": 0,
+  "idade": 16,
+  "musculo": 0.5,
+  "peso": 0.42,
+  "altura": 0.4,
+  "etnia": {
+   "caucasian": 1
+  },
+  "ajustes": {}
+ },
+ "pele": {
+  "textura": "young_lightskinned_female_diffuse",
+  "tom": [
+   1.0,
+   0.94,
+   0.9
+  ],
+  "palidez": 0.12,
+  "rugosidade": 0.5,
+  "barba": 0,
+  "sardas": 90
+ },
+ "olhos": [
+  0.24,
+  0.3,
+  0.3
+ ],
+ "roupa": {
+  "suit": "female_casualsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.7,
+    0.63,
+    0.5
+   ],
+   "baixo": [
+    0.3,
+    0.24,
+    0.2
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "braid01",
+  "cor": [
+   0.26,
+   0.17,
+   0.1
+  ]
+ },
+ "sobrancelha": "eyebrow006"
+}

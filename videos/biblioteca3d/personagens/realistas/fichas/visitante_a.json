@@ -1,0 +1,81 @@
+{
+ "nome": "visitante_a",
+ "descricao": "Homem de uns 30 anos de terno claro e chapéu, 1935 (5 casos: ator 3D genérico, não copia ninguém)",
+ "corpo": {
+  "genero": 1,
+  "idade": 30,
+  "musculo": 0.5,
+  "peso": 0.46,
+  "altura": 0.6,
+  "etnia": {
+   "caucasian": 1
+  },
+  "ajustes": {
+   "head/head-oval": 0.5
+  }
+ },
+ "pele": {
+  "textura": "young_lightskinned_male_diffuse",
+  "tom": [
+   1.0,
+   0.96,
+   0.94
+  ],
+  "palidez": 0.12,
+  "rugosidade": 0.5,
+  "barba": 0,
+  "sardas": 0
+ },
+ "olhos": [
+  0.24,
+  0.3,
+  0.3
+ ],
+ "roupa": {
+  "suit": "male_elegantsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.2,
+    0.2,
+    0.2
+   ],
+   "baixo": [
+    0.2,
+    0.2,
+    0.2
+   ]
+  },
+  "original": true,
+  "escurecer": 1.9
+ },
+ "cabelo": {
+  "tipo": "short04",
+  "cor": [
+   0.32,
+   0.2,
+   0.12
+  ]
+ },
+ "sobrancelha": "eyebrow001",
+ "sapatos": {
+  "tipo": "shoes04",
+  "cor": [
+   0.2,
+   0.12,
+   0.08
+  ]
+ },
+ "acessorios": [
+  {
+   "tipo": "fedora01",
+   "arquivo": "fedora",
+   "cor": [
+    0.55,
+    0.48,
+    0.38
+   ]
+  }
+ ]
+}

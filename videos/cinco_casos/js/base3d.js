@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { composer, desenharTela, tela, passAO, Q } from '../../acaros_travesseiro/js/motor.js';
-const ONDE = { teste: 'c_teste', uluru: 'c_uluru', india: 'c_india', casa: 'c_papagaio', papagaio: 'c_papagaio', franca: 'c_franca', aquario: 'c_mar', mar: 'c_mar', porto: 'c_mar', mesa: 'c_mesa', tribunal: 'c_mesa', papel: 'c_mesa' };
+const ONDE = { teste: 'c_teste', uluru: 'c_uluru', india: 'c_india', casa: 'c_papagaio', papagaio: 'c_papagaio', pap: 'c_papagaio', franca: 'c_franca', aquario: 'c_mar', mar: 'c_mar', porto: 'c_mar', mesa: 'c_mesa', tribunal: 'c_mesa', papel: 'c_mesa' };
 const nome = Q.get('c'), M = (await import('./' + ONDE[nome.split('_')[0]] + '.js')).default, D = M[nome];
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 { const f = new ShaderPass(FXAAShader); f.material.uniforms.resolution.value.set(1 / tela.larg, 1 / tela.alt); composer.addPass(f); }

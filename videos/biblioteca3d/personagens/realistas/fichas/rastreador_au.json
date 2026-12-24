@@ -1,0 +1,70 @@
+{
+ "nome": "rastreador_au",
+ "descricao": "Rastreador aborígene de uns 50 anos, camisa cáqui e calça escura, 1980 (5 casos: ator 3D genérico, não copia ninguém)",
+ "corpo": {
+  "genero": 1,
+  "idade": 50,
+  "musculo": 0.5,
+  "peso": 0.44,
+  "altura": 0.52,
+  "etnia": {
+   "african": 0.7,
+   "caucasian": 0.3
+  },
+  "ajustes": {
+   "nose/nose-scale-horiz-incr": 0.7,
+   "nose/nose-base-down": 0.2
+  }
+ },
+ "pele": {
+  "textura": "middleage_darkskinned_male_diffuse",
+  "tom": [
+   1.0,
+   0.96,
+   0.94
+  ],
+  "palidez": 0.05,
+  "rugosidade": 0.5,
+  "barba": 0.6,
+  "sardas": 0
+ },
+ "olhos": [
+  0.14,
+  0.08,
+  0.05
+ ],
+ "roupa": {
+  "suit": "male_casualsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.62,
+    0.5,
+    0.32
+   ],
+   "baixo": [
+    0.22,
+    0.19,
+    0.17
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "short02",
+  "cor": [
+   0.16,
+   0.14,
+   0.13
+  ]
+ },
+ "sobrancelha": "eyebrow001",
+ "sapatos": {
+  "tipo": "shoes04",
+  "cor": [
+   0.2,
+   0.12,
+   0.08
+  ]
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "nome": "marido_mi",
+ "descricao": "Homem de uns 45 anos, camisa xadrez e jeans (5 casos: ator 3D genérico, não copia ninguém)",
+ "corpo": {
+  "genero": 1,
+  "idade": 45,
+  "musculo": 0.5,
+  "peso": 0.62,
+  "altura": 0.55,
+  "etnia": {
+   "caucasian": 1
+  },
+  "ajustes": {
+   "nose/nose-scale-horiz-incr": 0.3,
+   "head/head-square": 0.5,
+   "chin/chin-width-incr": 0.4
+  }
+ },
+ "pele": {
+  "textura": "middleage_lightskinned_male_diffuse",
+  "tom": [
+   1.0,
+   0.96,
+   0.94
+  ],
+  "palidez": 0.12,
+  "rugosidade": 0.5,
+  "barba": 0.8,
+  "sardas": 0
+ },
+ "olhos": [
+  0.24,
+  0.3,
+  0.3
+ ],
+ "roupa": {
+  "suit": "male_casualsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.46,
+    0.16,
+    0.13
+   ],
+   "baixo": [
+    0.16,
+    0.2,
+    0.28
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "short02",
+  "cor": [
+   0.22,
+   0.16,
+   0.11
+  ]
+ },
+ "sobrancelha": "eyebrow001",
+ "sapatos": {
+  "tipo": "shoes04",
+  "cor": [
+   0.2,
+   0.12,
+   0.08
+  ]
+ }
+}

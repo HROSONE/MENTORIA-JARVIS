@@ -1,0 +1,69 @@
+{
+ "nome": "pescador_syd",
+ "descricao": "Pescador de uns 50 anos, suéter azul-marinho, Sydney 1935 (5 casos: ator 3D genérico, não copia ninguém)",
+ "corpo": {
+  "genero": 1,
+  "idade": 50,
+  "musculo": 0.5,
+  "peso": 0.62,
+  "altura": 0.54,
+  "etnia": {
+   "caucasian": 1
+  },
+  "ajustes": {
+   "head/head-square": 0.6,
+   "nose/nose-scale-horiz-incr": 0.4
+  }
+ },
+ "pele": {
+  "textura": "middleage_lightskinned_male_diffuse",
+  "tom": [
+   1.0,
+   0.88,
+   0.82
+  ],
+  "palidez": 0.12,
+  "rugosidade": 0.5,
+  "barba": 1.0,
+  "sardas": 0
+ },
+ "olhos": [
+  0.24,
+  0.3,
+  0.3
+ ],
+ "roupa": {
+  "suit": "male_casualsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.12,
+    0.17,
+    0.27
+   ],
+   "baixo": [
+    0.28,
+    0.25,
+    0.22
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "short01",
+  "cor": [
+   0.34,
+   0.3,
+   0.27
+  ]
+ },
+ "sobrancelha": "eyebrow001",
+ "sapatos": {
+  "tipo": "shoes03",
+  "cor": [
+   0.05,
+   0.04,
+   0.04
+  ]
+ }
+}

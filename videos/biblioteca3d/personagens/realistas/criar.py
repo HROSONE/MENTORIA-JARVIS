@@ -142,6 +142,8 @@ else:
 SB = FICHA.get('sobrancelha', 'eyebrow001'); proxy(os.path.join(ASSETS, f'eyebrows/{SB}/{SB}.mhclo'), 'sobrancelhas', m_sobr)
 if FICHA.get('sapatos'):
     SP_ = FICHA['sapatos']['tipo']; proxy(os.path.join(ASSETS, f'clothes/{SP_}/{SP_}.mhclo'), 'sapatos', mat_pbr('sapatos', tex=os.path.join(TEX, 'sapatos.png'), normal=os.path.join(ASSETS, f'clothes/{SP_}/{SP_}_normal.png'), rug=0.45, brilho_esp=0.5))
+for AC in FICHA.get('acessorios', []):                                       # peças soltas do acervo (ex.: chapéu fedora01), recoloridas em texturas.py
+    c_ = f"{ASSETS}/clothes/{AC['tipo']}/{AC.get('arquivo', AC['tipo'])}.mhclo"; proxy(c_, AC['tipo'], mat_pbr(AC['tipo'], cor=tuple(c ** 2.2 for c in AC.get('cor', [0.4, 0.4, 0.4])), rug=0.9, brilho_esp=0.2, dupla=True))
 proxy(os.path.join(ASSETS, 'eyelashes/eyelashes01/eyelashes01.mhclo'), 'cilios', m_cilio)
 proxy(os.path.join(ASSETS, 'teeth/teeth_base/teeth_base.mhclo'), 'dentes', m_dente)
 proxy(os.path.join(ASSETS, 'tongue/tongue01/tongue01.mhclo'), 'lingua', m_lingua)

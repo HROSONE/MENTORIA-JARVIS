@@ -1,0 +1,61 @@
+{
+ "nome": "esposa_mi",
+ "descricao": "Mulher de uns 47 anos, cabelo loiro escuro curto, blusa cinza-azulada (5 casos: ator 3D genérico, não copia ninguém)",
+ "corpo": {
+  "genero": 0,
+  "idade": 47,
+  "musculo": 0.5,
+  "peso": 0.66,
+  "altura": 0.46,
+  "etnia": {
+   "caucasian": 1
+  },
+  "ajustes": {
+   "head/head-round": 0.5,
+   "nose/nose-point-up": 0.3
+  }
+ },
+ "pele": {
+  "textura": "middleage_lightskinned_female_diffuse",
+  "tom": [
+   1.0,
+   0.96,
+   0.94
+  ],
+  "palidez": 0.12,
+  "rugosidade": 0.5,
+  "barba": 0,
+  "sardas": 0
+ },
+ "olhos": [
+  0.24,
+  0.3,
+  0.3
+ ],
+ "roupa": {
+  "suit": "female_casualsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.36,
+    0.42,
+    0.5
+   ],
+   "baixo": [
+    0.18,
+    0.2,
+    0.26
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "ponytail01",
+  "cor": [
+   0.36,
+   0.26,
+   0.16
+  ]
+ },
+ "sobrancelha": "eyebrow006"
+}
