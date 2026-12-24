@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Tira as pausas da narração já cortada: python3 sem_pausas.py <voz.wav> <palavras.json> <saida.wav> <palavras_saida.json> [--resta 0.09]
+"""Tira as pausas da narração já cortada: python3 sem_pausas.py <voz.wav> <palavras.json> <saida.wav> <palavras_saida.json> [--resta 0.09] [--guarda ini:fim,...]
 Pausa = trecho sem voz (silêncio ou respiração) maior que 0,15 s; sobra só `resta`, com emenda cruzada. As palavras são levadas para os tempos novos."""
 import sys, json, subprocess, numpy as np
-SR = 48000; a = sys.argv; RESTA = float(a[a.index('--resta') + 1]) if '--resta' in a else .09
+SR = 48000; a = sys.argv; RESTA = float(a[a.index('--resta') + 1]) if '--resta' in a else .09; GUARDA = [tuple(map(float, q.split(':'))) for q in a[a.index('--guarda') + 1].split(',')] if '--guarda' in a else []
 x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', a[1], '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32)
 H = SR // 200; n = len(x) // H                                              # quadros de 5 ms
 e = 20 * np.log10(np.sqrt(np.convolve((x[:n * H].reshape(n, H) ** 2).mean(1), np.ones(3) / 3, 'same')) + 1e-6)
@@ -30,6 +30,7 @@ fala = json.load(open(a[2])); fim_fala = max(w[2] for w in fala['P']); M = []; o
 for i, j in P:
     t0, t1 = i * H, j * H; d = (t1 - t0) / SR
     if d <= .15 or i == 0 or j >= n - 2 or t0 / SR > fim_fala: continue
+    if any(t0 / SR < q1 and t1 / SR > q0 for q0, q1 in GUARDA): continue        # silêncio de propósito
     c0, c1 = t0 + int(RESTA * .5 * SR), t1 - int(RESTA * .5 * SR); M.append((c0, c1)); tira += (c1 - c0) / SR
 y = None
 for c0, c1 in M + [(len(x), len(x))]:

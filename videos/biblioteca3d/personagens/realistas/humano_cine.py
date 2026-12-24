@@ -67,7 +67,7 @@ def montar():
         a_ = math.acos(max(-1, min(1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)))); pl = Vector(polo); pl = (pl - D_ * pl.dot(D_)).normalized(); rumo('thigh_' + l, 'calf_' + l, D_ * math.cos(a_) + pl * math.sin(a_)); rumo('calf_' + l, 'foot_' + l, T_ - P('calf_' + l))
         up(); M = Matrix.Rotation(math.radians(giro_p), 4, 'Z') @ pe0[l]; M.translation = (arm.matrix_world @ pb['foot_' + l].matrix).translation; pb['foot_' + l].matrix = arm.matrix_world.inverted() @ M; up()
     # braços: ombro solto, braço quase na vertical, cotovelo levemente dobrado, palma para a coxa, dedos meio fechados. Os dois lados são diferentes
-    BR = json.loads(arg('bracos', '{"l": [11, 5, 19, 7], "r": [13, -4, 13, 8]}'))          # [abre, frente, dobra do cotovelo, afasta o antebraço] em graus
+    BR = json.loads(arg('bracos', '{"l": [9, 4, 13, 3], "r": [9, -3, 10, 3]}'))          # [abre, frente, dobra do cotovelo, afasta o antebraço] em graus
     for l in 'lr':
         sx = 1 if P('hand_' + l).x > 0 else -1; ab, fr_b, cot, afa = BR[l]; ab, fr_b = math.radians(ab), math.radians(fr_b); girar('clavicle_' + l, (0, 1, 0), sx * 3)
         rumo('upperarm_' + l, 'lowerarm_' + l, (sx * math.sin(ab), -math.sin(fr_b), -math.cos(ab) * math.cos(fr_b))); u = dir_('upperarm_' + l, 'lowerarm_' + l)
@@ -140,7 +140,7 @@ def montar():
     cena.frame_set(46)
     for o in list(calca.modifiers): 
         if o.type == 'COLLISION': calca.modifiers.remove(o)
-    cl = O['cilios']; zc = co_de(cl.data); bm = bmesh.new(); bm.from_mesh(cl.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6); ilhas = []; vistos = set()
+    CIL0 = avaliada(O['cilios']); cl = O['cilios']; zc = co_de(cl.data); bm = bmesh.new(); bm.from_mesh(cl.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6); ilhas = []; vistos = set()
     for v in bm.verts:
         if v in vistos: continue
         pilha, il = [v], []; vistos.add(v)
@@ -156,6 +156,26 @@ def montar():
             bv = BVHTree.FromPolygons([v.co.copy() for v in alvo_.vertices], [list(p.vertices) for p in alvo_.polygons])
             for i in idx: q_ = cv_.vertices[i].co; dd = bv.find_nearest(q_)[3]; dd = -dd if bv.ray_cast(q_, Vector((1 if l == 'l' else -1, 0, 0)), 0.3)[0] else dd; pior, onde = (dd, dono[i] + ' x ' + alvo_.name) if dd < pior else (pior, onde)
         diz(f'FOLGA braço {l}: {pior*100:.1f} cm', onde, 'OK' if pior > 0.012 else 'ENCOSTA/ATRAVESSA')
+    # ---- costura da camiseta: pesponto duplo nas emendas do molde (borda das ilhas do UV) e na barra
+    bmc = bmesh.new(); bmc.from_mesh(mf); luv = bmc.loops.layers.uv.active; bmc.normal_update(); em = []
+    for e in bmc.edges:
+        if e.is_boundary: em.append((e, 'barra')); continue
+        if len(e.link_loops) != 2: continue
+        a_, b_ = e.link_loops; ua = {a_.vert: a_[luv].uv, a_.link_loop_next.vert: a_.link_loop_next[luv].uv}; ub = {b_.vert: b_[luv].uv, b_.link_loop_next.vert: b_.link_loop_next[luv].uv}
+        if any((ua[v] - ub[v]).length > 1e-4 for v in e.verts): em.append((e, 'emenda'))
+    LINHA = []
+    for e, tipo in em:
+        p0, p1 = e.verts[0].co, e.verts[1].co; dv = p1 - p0; tam = dv.length
+        if tam < 1e-5: continue
+        for f_ in e.link_faces:
+            lat = f_.calc_center_median() - (p0 + p1) / 2; lat -= dv * lat.dot(dv) / dv.length_squared
+            if lat.length < 1e-6: continue
+            lat.normalize(); d0 = 0.0022 if tipo == 'emenda' else 0.0135; nq = max(1, round(tam / 0.0031))
+            for k_ in range(nq): u0, u1 = (k_ + 0.12) / nq, (k_ + 0.80) / nq; LINHA.append([p0 + dv * (u0 + (u1 - u0) * w) + lat * d0 + f_.normal * 0.0035 for w in (0, 0.33, 0.67, 1)])
+    s.levels = 2; mr = avaliada(camiseta); s.levels = 0; bvc = BVHTree.FromPolygons([v.co.copy() for v in mr.vertices], [list(p.vertices) for p in mr.polygons])   # assenta a linha na superfície final
+    for pt in LINHA:
+        for k_, w in enumerate((0.0, 0.00022, 0.00022, 0.0)): lo, no_, _, _ = bvc.find_nearest(pt[k_] + (pt[k_] - pt[k_]) ); pt[k_] = lo + no_ * w
+    bmc.free(); diz('COSTURA arestas', len(em), 'pontos', len(LINHA))
     # ---- medidas do rosto
     OM, kk, Ch, orelhas = medidas_cabeca(V, gr, F, G); OM = np.asarray(OM); oe = np.array(orelhas); cabo = arm.matrix_world @ pb['head'].matrix; X = np.array(cabo @ (arm.matrix_world @ arm.data.bones['head'].matrix_local).inverted())
     segue = lambda p: p @ X[:3, :3].T + X[:3, 3]
@@ -176,8 +196,8 @@ def montar():
     diz('olhos')
     # ---- olhos: globo com íris funda, córnea e filete de lágrima; os dois miram a câmera
     W_, H_ = 2048, 2048; rr = np.random.default_rng(9); y = np.linspace(0, 1, H_)[:, None]; t = np.linspace(0, 2 * np.pi, W_, endpoint=False)[None]
-    i0, i1 = 0.056, 0.142; k = np.clip((y - i0) / (i1 - i0), 0, 1); fib = sum(np.sin(t * n + rr.uniform(0, 6.28) + rr.uniform(-2, 2) * k * 3) * rr.uniform(0.4, 1) for n in rr.integers(28, 170, 26)) / 9
-    ir = np.array(FICHA['olhos']); dentro = np.array([0.36, 0.19, 0.07]); fora = ir * 0.72; base_i = (dentro * np.exp(-((k - 0.18) / 0.22) ** 2)[..., None] * 0.9 + ir * np.exp(-((k - 0.55) / 0.35) ** 2)[..., None] * 0.95 + fora * (k[..., None] * 0.6)); im = base_i * (0.80 + 0.42 * fib[..., None]) * (1 - 0.72 * np.clip((k - 0.78) / 0.22, 0, 1) ** 1.6)[..., None]
+    i0, i1 = 0.062, 0.160; k = np.clip((y - i0) / (i1 - i0), 0, 1); fib = sum(np.sin(t * n + rr.uniform(0, 6.28) + rr.uniform(-2, 2) * k * 3) * rr.uniform(0.4, 1) for n in rr.integers(28, 170, 26)) / 9
+    ir = np.array(FICHA['olhos']); dentro = np.array([0.24, 0.115, 0.045]); fora = ir * 0.72; base_i = (dentro * np.exp(-((k - 0.18) / 0.22) ** 2)[..., None] * 0.9 + ir * np.exp(-((k - 0.55) / 0.35) ** 2)[..., None] * 0.95 + fora * (k[..., None] * 0.6)); im = base_i * (0.80 + 0.42 * fib[..., None]) * (1 - 0.72 * np.clip((k - 0.78) / 0.22, 0, 1) ** 1.6)[..., None]
     veia = np.zeros((H_, W_)); 
     for _ in range(46):
         x0, yy, dx = rr.uniform(0, W_), rr.uniform(0.40, 0.5) * H_, 0.0
@@ -188,8 +208,8 @@ def montar():
     mk = bpy.data.materials.new('cornea'); mk.use_nodes = True; nt = mk.node_tree; nt.nodes.clear(); ou, mi, tr, gl, fr = [nt.nodes.new(x) for x in ('ShaderNodeOutputMaterial', 'ShaderNodeMixShader', 'ShaderNodeBsdfTransparent', 'ShaderNodeBsdfGlossy', 'ShaderNodeFresnel')]; gl.inputs['Roughness'].default_value = 0.01; fr.inputs['IOR'].default_value = 1.40; nt.links.new(fr.outputs[0], mi.inputs[0]); nt.links.new(tr.outputs[0], mi.inputs[1]); nt.links.new(gl.outputs[0], mi.inputs[2]); nt.links.new(mi.outputs[0], ou.inputs[0])
     for nome in ('olhoE', 'olhoD'):
         ob = O[nome]; me = avaliada(ob); co = co_de(me); c = (co.max(0) + co.min(0)) / 2; r = np.linalg.norm(co - c, axis=1).max(); q0 = np.linalg.norm(co - c, axis=1); fr_ = Vector(X[:3, :3] @ np.array([0, -1, 0])); mira = (alvo - Vector(c)).normalized(); mira = Matrix.Rotation(math.radians(6 if c[0] > olho_w[0] else -6), 3, 'Z') @ mira; qd = fr_.rotation_difference(mira); qd = Quaternion().slerp(qd, min(1, math.radians(18) / max(qd.angle, 1e-6))); co = (co - c) @ np.array(qd.to_matrix()).T; e = np.array(qd @ fr_); d = co / r; cosv = d @ e
-        ang = np.degrees(np.arccos(np.clip(cosv, -1, 1))); f = np.clip((24 - ang) / 10, 0, 1); f = f * f * (3 - 2 * f); globo = me.copy(); globo.vertices.foreach_set('co', (co - e[None] * (f * r * 0.045)[:, None] + c).ravel()); globo.materials.clear(); globo.materials.append(mo); link(bpy.data.objects.new(nome + '_g', globo))
-        f = np.clip((30 - ang) / 30, 0, 1); f = f * f * (3 - 2 * f); me.vertices.foreach_set('co', (co * (1.006 + 0.075 * f)[:, None] + c).ravel()); me.materials.clear(); me.materials.append(mk); k_ = link(bpy.data.objects.new(nome + '_c', me)); s = k_.modifiers.new('sub', 'SUBSURF'); s.levels = s.render_levels = 1; bpy.data.objects.remove(ob)
+        ang = np.degrees(np.arccos(np.clip(cosv, -1, 1))); f = np.clip((27 - ang) / 10, 0, 1); f = f * f * (3 - 2 * f); globo = me.copy(); globo.vertices.foreach_set('co', (co - e[None] * (f * r * 0.045)[:, None] + c).ravel()); globo.materials.clear(); globo.materials.append(mo); link(bpy.data.objects.new(nome + '_g', globo))
+        f = np.clip((33 - ang) / 33, 0, 1); f = f * f * (3 - 2 * f); me.vertices.foreach_set('co', (co * (1.006 + 0.075 * f)[:, None] + c).ravel()); me.materials.clear(); me.materials.append(mk); k_ = link(bpy.data.objects.new(nome + '_c', me)); s = k_.modifiers.new('sub', 'SUBSURF'); s.levels = s.render_levels = 1; bpy.data.objects.remove(ob)
     diz('fios')
     # ---- fios
     def fios(nome, Pts, raio, mel, verm, rug=0.28, ponta=0.25, afina=0.7):
@@ -220,11 +240,23 @@ def montar():
         gi = rng.choice(NF, ng, replace=False); kd = KDTree(ng); [kd.insert(R0[j], n) for n, j in enumerate(gi)]; kd.balance(); viz = gi[np.array([kd.find(x)[1] for x in R0])]; w = np.linspace(0, 1, K) ** ex * forca; w = w[None] * (0.35 + 0.65 * alto)[:, None] * (rng.random(NF) > 0.05)[:, None]; dif = Pt[viz] - Pt; esc_c = (comp / comp[viz]); Pt = Pt + dif * np.clip(w, 0, 0.9)[..., None] * np.clip(1.4 - np.abs(esc_c - 1), 0, 1)[:, None, None]
     rr_ = Pt - Ch; ds = np.linalg.norm(rr_, axis=2); Pt[:, 1:] += (rr_ / ds[..., None] * np.maximum(0, r0[:, None] * 0.99 + 0.010 * kk - ds)[..., None])[:, 1:]
     fios('cabelo', segue(mundo(Pt)), 0.000058, 0.78, 0.30)
+    # cílios: raiz na borda da pálpebra de cima, curva para fora e para cima; juntos fazem a linha escura do olho
+    ck = O['cilios']; me = avaliada(ck); co = co_de(me); uvv = np.zeros((len(co), 2)); [uvv.__setitem__(l.vertex_index, me.uv_layers[0].data[l.index].uv[:]) for l in me.loops]; Pc = []
+    globo_c = {n: co_de(avaliada(bpy.data.objects[n + '_g'])).mean(0) for n in ('olhoE', 'olhoD')}; bvp = BVHTree.FromPolygons([v.co.copy() for v in cv_.vertices], [list(p.vertices) for p in cv_.polygons])
+    for lado_ in (1, -1):
+        idx = np.where((co[:, 0] - olho_w[0]) * lado_ > 0)[0]; P_ = co[idx]; ce = min(globo_c.values(), key=lambda c: abs(c[0] - P_[:, 0].mean())); dist = np.array([bvp.find_nearest(Vector(x))[3] for x in P_]); raiz = P_[dist < np.percentile(dist, 38)]
+        xs = np.linspace(P_[:, 0].min() + 0.0012, P_[:, 0].max() - 0.0012, 60); raiz = raiz[np.argsort(raiz[:, 0])]; lin = np.stack([np.interp(xs, raiz[:, 0], np.convolve(np.pad(raiz[:, k_], 2, 'edge'), np.ones(5) / 5, 'valid')) for k_ in range(3)], 1)
+        n_c = int(arg('cilios', 210)); t_ = np.sort(rng.random(n_c)); b_ = np.stack([np.interp(t_, np.linspace(0, 1, 60), lin[:, k_]) for k_ in range(3)], 1); f_ = t_ if lado_ > 0 else 1 - t_   # f_ = 0 no canto do nariz, 1 no canto de fora
+        fora_ = b_ - ce; fora_ /= np.linalg.norm(fora_, axis=1)[:, None]; dc = np.stack([lado_ * (-0.12 + 0.50 * f_), -0.95 - 0 * f_, -0.06 + 0 * f_], 1) * 0.75 + fora_ * 0.25 + rng.normal(0, 0.045, (n_c, 3)); dc /= np.linalg.norm(dc, axis=1)[:, None]
+        cc = (0.0026 + 0.0036 * np.sin(np.pi * np.clip(0.12 + 0.70 * f_, 0, 1))) * rng.uniform(0.75, 1.1, n_c) * np.clip((1.04 - f_) / 0.16, 0.45, 1); u_ = np.linspace(0, 1, 8); up = np.array([0, 0, 1.0])
+        Pc.append(b_[:, None] + fora_[:, None] * 0.0002 + dc[:, None] * (u_[None, :, None] * cc[:, None, None]) + up * ((u_ ** 2 * 0.62 - u_ * 0.10)[None, :, None] * cc[:, None, None]))
+    fios('cilio', np.concatenate(Pc), 0.000055, 0.97, 0.1, ponta=0.08); bpy.data.objects.remove(ck)
     # sobrancelhas: fios sobre a malha original, só onde a textura tem pelo
     sb = O['sobrancelhas']; me = avaliada(sb); co = co_de(me); me.calc_loop_triangles(); T_ = np.array([t.vertices[:] for t in me.loop_triangles]); L_ = np.array([t.loops[:] for t in me.loop_triangles]); uvs = np.array([l.uv[:] for l in me.uv_layers[0].data]); img = next(n.image for n in sb.data.materials[0].node_tree.nodes if n.type == 'TEX_IMAGE'); wi, hi = img.size; px = np.empty(wi * hi * 4, np.float32); img.pixels.foreach_get(px); alfa = px.reshape(hi, wi, 4)[..., 3]
-    s, _ = sorteio(co, [list(t) for t in T_]); p_, n_, t_, bw = s(60000); uvp = (uvs[L_[t_]] * bw[..., None]).sum(1); a = alfa[np.clip((uvp[:, 1] % 1 * hi).astype(int), 0, hi - 1), np.clip((uvp[:, 0] % 1 * wi).astype(int), 0, wi - 1)]; ok = np.where(rng.random(len(a)) < a * 0.9)[0][:1050]; p_, n_ = p_[ok], n_[ok]; n_ *= np.sign((n_ * np.array([0, -1, 0])).sum(1))[:, None]; lado = np.sign(p_[:, 0] - olho_w[0]); xr = np.abs(p_[:, 0] - olho_w[0]); xr = (xr - xr.min()) / (np.ptp(xr) + 1e-9)
-    zc = np.array([np.median(p_[np.abs(xr - x) < 0.08][:, 2]) for x in xr]); di = np.stack([lado * (0.25 + 0.75 * xr), 0 * xr, (1 - xr) * 0.95 - 0.10 - (p_[:, 2] - zc) * 120 * (0.30 + 0.2 * xr)], 1) + rng.normal(0, 0.16, (len(p_), 3)); di -= n_ * (di * n_).sum(1)[:, None]; di /= np.linalg.norm(di, axis=1)[:, None]; cb = rng.uniform(0.0050, 0.0085, len(p_)) * (1 - 0.25 * xr); u_ = np.linspace(0, 1, 6)
-    fios('sobrancelha', p_[:, None] - n_[:, None] * 0.0004 + di[:, None] * (u_[None, :, None] * cb[:, None, None]) + n_[:, None] * (np.sin(u_ * 2.6)[None, :, None] * 0.0011), 0.000030, 0.62, 0.30, ponta=0.10); bpy.data.objects.remove(sb)
+    s, _ = sorteio(co, [list(t) for t in T_]); p_, n_, t_, bw = s(60000); uvp = (uvs[L_[t_]] * bw[..., None]).sum(1); a = alfa[np.clip((uvp[:, 1] % 1 * hi).astype(int), 0, hi - 1), np.clip((uvp[:, 0] % 1 * wi).astype(int), 0, wi - 1)]; ok = np.where(rng.random(len(a)) < a * 0.9)[0][:1200]; p_, n_ = p_[ok], n_[ok]; n_ *= np.sign((n_ * np.array([0, -1, 0])).sum(1))[:, None]; lado = np.sign(p_[:, 0] - olho_w[0]); xr = np.abs(p_[:, 0] - olho_w[0]); xr = (xr - xr.min()) / (np.ptp(xr) + 1e-9)
+    zc = np.array([np.median(p_[np.abs(xr - x) < 0.08][:, 2]) for x in xr]); di = np.stack([lado * (0.25 + 0.75 * xr), 0 * xr, (1 - xr) * 0.95 - 0.10 - (p_[:, 2] - zc) * 120 * (0.30 + 0.2 * xr)], 1) + rng.normal(0, 0.16, (len(p_), 3)); di -= n_ * (di * n_).sum(1)[:, None]; di /= np.linalg.norm(di, axis=1)[:, None]; cb = rng.uniform(0.0050, 0.0092, len(p_)) * (1 - 0.25 * xr); u_ = np.linspace(0, 1, 6)
+    fios('sobrancelha', p_[:, None] - n_[:, None] * 0.0004 + di[:, None] * (u_[None, :, None] * cb[:, None, None]) + n_[:, None] * (np.sin(u_ * 2.6)[None, :, None] * 0.0011), 0.000031, 0.62, 0.36, ponta=0.10); bpy.data.objects.remove(sb)
+    cvl = bpy.data.hair_curves.new('linha'); cvl.add_curves([4] * len(LINHA)); cvl.position_data.foreach_set('vector', np.array(LINHA, np.float32).ravel()); ra = cvl.attributes.get('radius') or cvl.attributes.new('radius', 'FLOAT', 'POINT'); ra.data.foreach_set('value', np.full(4 * len(LINHA), 0.00026, np.float32)); link(bpy.data.objects.new('linha', cvl)); ml = bpy.data.materials.new('linha_m'); ntl, bl = nos(ml); bl.inputs['Base Color'].default_value = (0.55, 0.055, 0.05, 1); bl.inputs['Roughness'].default_value = 0.6; cvl.materials.append(ml)
     # penugem: só aparece na contraluz, mas é o que tira a cara de plástico
     me = avaliada(cp); co = co_de(me); rosto = (q[:, 1] < 0.5) & (q[:, 1] > -1.6) & (q[:, 2] > -1.0); boca = (np.abs(q[:, 0]) < 0.30) & (np.abs(q[:, 1] + 0.72) < 0.13); olh = (np.abs(sx - 0.31) < 0.24) & (np.abs(q[:, 1]) < 0.17); bom = rosto & ~boca & ~olh; nv = len(bom); fcs = [list(p.vertices) for p in me.polygons if max(p.vertices) < nv and bom[list(p.vertices)].all()] if len(co) == nv else []
     diz('PENUGEM faces', len(fcs), len(co), nv)
@@ -247,7 +279,7 @@ def montar():
         elif n0 == 'roupa':
             b.inputs['Roughness'].default_value = 0.95; b.inputs['Specular IOR Level'].default_value = 0.2; b.inputs['Sheen Weight'].default_value = 0.12; b.inputs['Sheen Roughness'].default_value = 0.45; tc = no(nt, 'ShaderNodeTexCoord'); w1 = [no(nt, 'ShaderNodeTexWave', bands_direction=x) for x in 'XY']; h = no(nt, 'ShaderNodeMath', operation='ADD')
             for i, w in enumerate(w1): w.inputs['Scale'].default_value = 330; w.inputs['Distortion'].default_value = 0.8; lk(tc.outputs['UV'], w.inputs['Vector']); lk(w.outputs['Fac'], h.inputs[i])
-            bp = no(nt, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.22; bp.inputs['Distance'].default_value = 0.0004; lk(h.outputs[0], bp.inputs['Height']); lk(bp.outputs[0], b.inputs['Normal'])
+            bp = no(nt, 'ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.40; bp.inputs['Distance'].default_value = 0.0005; lk(h.outputs[0], bp.inputs['Height']); lk(bp.outputs[0], b.inputs['Normal'])
         elif n0 == 'dentes': b.inputs['Base Color'].default_value = (0.80, 0.755, 0.66, 1); b.inputs['Subsurface Weight'].default_value = 0.5; b.inputs['Subsurface Scale'].default_value = 0.0018; b.inputs['Roughness'].default_value = 0.16
     bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(arg('montar'))); diz('MONTADO', arg('montar'))
 
