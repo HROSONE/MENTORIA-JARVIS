@@ -37,6 +37,19 @@ function boxeadores(x, w, h) { // desenho da tatuagem: dois boxeadores em guarda
     for (const bx of [-24, 13.4]) for (let i = 0; i < 3; i++) tr([[bx, 40 + i * 2.4], [bx + 1.6, 40.8 + i * 2.4], [bx + 3, 40 + i * 2.4]], 0.5);
     parte([[[2, -31, 6.4], [10, -20, 4.6], [14, -13, 3.7]], [[14, -13, 3.9], [24, -19, 3.7], [33, -29, 2.7]]], P, Q); tr([[-1.6, -26], [3, -24.6], [6.6, -29]], 0.6); tr([[8.6, -23.6], [11.4, -19.4], [13, -17]], 0.45); parte([[[34.4, -31, 5.6], [37.4, -34.4, 5.0]]], LV, LS); parte([[[32, -33.6, 2.0], [35, -37.4, 1.9]]], LV, LS); tr([[30.4, -28.4], [32.4, -26.4], [35, -26]], 0.9); x.restore(); };
   boxe(w * 0.285, 1, '#3f6f62', '#1f3d38', '#2a1c16', 0); boxe(w * 0.715, -1, '#8c3a2c', '#4e1c18', '#5a3a1e', 1); x.strokeStyle = 'rgba(31,51,66,.75)'; x.lineWidth = S * 0.7; x.beginPath(); x.moveTo(w * 0.10, h * 0.985); x.quadraticCurveTo(w * 0.5, h * 0.965, w * 0.90, h * 0.985); x.stroke(); }
+/** impressão digital: cristas = linhas de nível de um campo (verticilo ou presilha) com ruído; cada dedo sai diferente */
+function digital(x, X, Y, r) {
+  const n = Math.ceil(r * 1.1), W = n * 2, c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), D = g.createImageData(W, W), S = X * 0.013 + Y * 0.007, tipo = Math.floor(Math.abs(Math.sin(S * 91.7)) * 3), gira = Math.sin(S * 37) * 0.35;
+  for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+    let u = (i - n) / r, v = (j - n) / r; const borda = Math.hypot(u / 0.70, v / 0.98) + 0.10 * (fbm(u * 3 + S, v * 3) - 0.5); if (borda > 1) continue;
+    const a = u * Math.cos(gira) - v * Math.sin(gira), b = u * Math.sin(gira) + v * Math.cos(gira), w = 0.16 * (fbm(u * 2.2 + S * 3, v * 2.2 + 7) - 0.5);
+    // verticilo: anéis ovais | presilha: arcos que descem para um lado; embaixo as cristas ficam quase retas
+    const nucleo = tipo === 0 ? Math.hypot(a * 1.25, b * 0.85) : Math.hypot(a + (b > 0 ? b * b * (tipo === 1 ? 0.9 : -0.9) : 0), b > 0 ? b * 0.35 : b * 0.95), base = 0.62 + (v - 0.55) * 0.9 + a * a * 0.35, k = suave((v - 0.42) / 0.36);
+    const f = Math.sin((lerp(nucleo, base, k) + w) * 82), falha = fbm(u * 26 + S * 5, v * 26), press = fbm(u * 4 + 3, v * 4 + S), t = clamp((f + 0.15 + (press - 0.5) * 1.6) * 1.6) * (falha < 0.30 ? 0.25 : 1) * clamp((1 - borda) * 9);
+    const q = (j * W + i) * 4; D.data[q] = 26; D.data[q + 1] = 30; D.data[q + 2] = 42; D.data[q + 3] = 225 * t;
+  }
+  g.putImageData(D, 0, 0); x.drawImage(c, X - n, Y - n);
+}
 async function tampo(cor = 0x9a6a44) { scene.background = C(0x080a10); scene.environmentIntensity = 0.22; const m = new THREE.Mesh(new THREE.PlaneGeometry(3, 3).rotateX(-Math.PI / 2), materialPH('oak_veneer_01', { rep: [5, 5], extra: { color: cor } })); m.receiveShadow = true; scene.add(m, new THREE.HemisphereLight(0x6888b8, 0x40281a, 0.5)); const s = new THREE.SpotLight(0xffcc8c, 5.5, 5, 0.9, 0.8, 1.7); s.position.set(-0.5, 0.75, -0.35); s.castShadow = true; s.shadow.mapSize.set(2048, 2048); s.shadow.bias = -0.0005; s.shadow.camera.near = 0.05; scene.add(s, s.target); return s; }
 /** tribunal: tribuna do juiz, caixa da testemunha com a cadeira vazia, janelas altas. antigo = 1935 */
 async function sala(antigo) {
