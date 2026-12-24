@@ -165,4 +165,6 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Fontes de mídia neste servidor:** Coverr, iNaturalist (1 pedido por segundo) e NASA funcionam; Pexels, Pixabay e Unsplash recusam; Wikimedia, Openverse e Mixkit limitam por horas. Insistir em laço só prolonga o bloqueio.
 - **Plano fantasma com fundo de textura:** o passe de oclusão (GTAO) desenha o fundo como um quadrado na origem. Zerar `scene.background` só durante o passe (`dez_nascimentos/js/base3d.js`).
 - **`core/render.js` pula quadros que já existem:** para refazer uma cena, mover a pasta antiga antes. A opção `so` renderiza só os quadros que a edição usa (`usados.py`).
+- **Conferir cada cena 3D em folha de contato antes do render final:** foi assim que apareceram o tubarão de barriga para cima, o rabo atravessando a parede do útero e a mordida que não encostava no dedo. Para uma ação de contato (mordida, toque, corte), fotografar o instante exato, não só 4 quadros espalhados.
+- **Tempos do vídeo de 9min49 (17.676 quadros, 1080p):** render da edição 33 min com 4 processos, encode 19 min, arquivo de 341 MiB a 4600k.
 - **world-atlas:** a Austrália (id 036) vem em dois pedaços; juntar com `addPath`.
