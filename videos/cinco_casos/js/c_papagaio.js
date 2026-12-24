@@ -1,7 +1,7 @@
 // Caso 4: Bud, o papagaio-cinzento (Michigan, 2015). Casa, quarto, a frase ouvida pela ex-mulher, o celular de madrugada, as cartas.
 // Regras: sem sangue, sem mostrar quem atirou (só a sombra de quem pede para não atirar), atores 3D genéricos.
 import { THREE, scene, V, C, clamp, lerp, suave, sorteio, olhar, lente, canvasTex, sol } from './util3d.js';
-import { ceu, chao, manchas, materialPH, prop, tufoG, espalhar, std, cx, folha, papelVelho } from './cen.js';
+import { ceu, chao, manchas, materialPH, prop, tufoG, espalhar, std, cx, folha, papelVelho, terreno, nevoa } from './cen.js';
 import { papagaio } from './papagaio.js';
 import { pessoa, ator } from './gente.js';
 import { plantas } from './epoca.js';
@@ -21,6 +21,9 @@ const poleiroX = (x, y, z, pai = scene) => { const g = new THREE.Group(), m = ma
 /** boca do Bud falando "não-a-ti-ra": quatro aberturas */
 const fala = t => { let b = 0; for (const [a, d, k] of [[0, 0.22, 0.8], [0.26, 0.14, 0.6], [0.42, 0.16, 0.7], [0.60, 0.26, 0.9]]) if (t > a && t < a + d) b = Math.max(b, k * Math.sin((t - a) / d * Math.PI)); return b; };
 export default {
+  pap_aereo: { dur: 8, ao: 0, async criar() { // sobrevoo do interior de Michigan de verdade (relevo e satélite), manhã
+    const S = ceu({ topo: 0x3f78b8, meio: 0xb8d0e0, hor: 0xffe6c0, est: 0, sol: 0xfff0d0, ks: 3.0, ps: [50, 26, -30], ac: 0xc0d4ec, ach: 0x5a6a3a, ka: 0.85, amb: 0.45, nev: 0xc4d6e4, dn: 0.0008, r: 420 }), T = await terreno('michigan', 1700, { ganho: 1.8, sat: 1.3, det: 0.5 }); let mn = 1e9; for (const h of T.H) if (h < mn) mn = h; T.alturas(h => (h - mn) * 0.32); const R = sorteio(9), L = []; for (let i = 0; i < 16; i++) { const x = (R() - 0.5) * 700, z = (R() - 0.5) * 620; L.push([x, T.y(x, z) + 7, z, 120 + 90 * R(), 18 + 12 * R(), 0.30]); } const n = nevoa(L, 0xf0f2ee, 1.1);
+    return t => { const u = t / 8; olhar(V(lerp(150, -20, u), lerp(165, 105, u), lerp(320, 190, u)), V(lerp(0, -50, u), 8, lerp(30, -60, u)), 42); S.t(t, V(0, 40, 0)); n.t ? n.t(t) : n(t); lente({ ao: 0, foco: 300, brilho: 0.25, limiar: 0.9 }); }; } },
   pap_casa: { dur: 8, ao: 0.4, async criar() { // a vizinha chega: porta da frente encostada
     const S = ceu({ topo: 0x3f7fc0, meio: 0x86b8dc, hor: 0xd8e6ec, est: 0, lua: 0, sol: 0xfff0d2, ks: 3.0, ps: [-9, 14, 12], ac: 0xcfe2f4, ach: 0x5a6a3a, ka: 0.9, amb: 0.5, nev: 0xc8dae4, dn: 0.004, r: 18 }), gr = manchas(materialPH('sparse_grass', { rep: [1, 1], extra: { color: 0xa8c078 } }), 0.25, 0.25); const ch = chao(() => 0, gr, 70, 40, 0.35);
     const g = new THREE.Group(); scene.add(g); const tab = std({ color: 0xc4d0d4, roughness: 0.65 }), br = std({ color: 0xf2efe8, roughness: 0.5 }), T = []; const parede = (x0, x1, y0, y1) => { const n = Math.round((y1 - y0) / 0.13); for (let i = 0; i < n; i++) { const b = new THREE.BoxGeometry(x1 - x0, 0.135, 0.05); b.rotateX(0.13); b.translate((x0 + x1) / 2, y0 + (i + 0.5) * (y1 - y0) / n, 0); T.push(b); } }; parede(-5.6, -3.7, 0.3, 2.75); parede(-3.7, -1.9, 0.3, 1.0); parede(-3.7, -1.9, 2.25, 2.75); parede(-1.9, -0.5, 0.3, 2.75); parede(-0.5, 0.5, 2.42, 2.75); parede(0.5, 1.7, 0.3, 2.75); parede(1.7, 3.9, 0.3, 1.0); parede(1.7, 3.9, 2.25, 2.75); parede(3.9, 5.6, 0.3, 2.75); const { mergeGeometries } = await import('./cen.js'); const pm = new THREE.Mesh(mergeGeometries(T), tab); pm.castShadow = pm.receiveShadow = true; g.add(pm); cx(11.2, 0.32, 0.3, std({ color: 0x8a8680, roughness: 0.95 }), 0, 0.14, -0.1, g); cx(11.1, 2.4, 0.05, std({ color: 0x20242a }), 0, 1.5, -0.5, g);
