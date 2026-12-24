@@ -170,3 +170,14 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 3216 | Footsteps on Gravels | | batalha_escorpiao: patas na areia |
 | 0318 | Rattle slow | | batalha_escorpiao: aranha-camelo esfregando as mandíbulas |
 | 0352 | Mouth Noises | | batalha_escorpiao: rato se lambendo |
+| 1588 | Gavel, 1 blow | | cinco_casos: martelo do juiz |
+| 3404 | Heidelberg printing press | | cinco_casos: jornal na prensa |
+| 2573 | Gulls on the Harbor | | cinco_casos: porto de Sydney |
+| 2824 | 8mm projector | | cinco_casos: cenas em preto e branco |
+| 2841 | Typewriter | | cinco_casos: registro sendo datilografado |
+| 2853 | Rifle: Shot | | cinco_casos: tiro do Chastel |
+| 1289 | Rain on concrete | | cinco_casos: chuva na casa em Kerala |
+| 3515 | Crowd of 50-60 People | | cinco_casos: público do tribunal |
+| 2776 | Cockatiel parakeet | | cinco_casos: reserva (papagaio) |
+| 0988 | Big branching fire | | cinco_casos: fogueira do acampamento |
+| 2718 | Thunder | | cinco_casos: reserva (trovão) |

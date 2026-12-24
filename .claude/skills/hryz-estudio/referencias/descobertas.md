@@ -173,3 +173,8 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Three 0.160 não tem `scene.environmentIntensity`:** multiplicar `envMapIntensity` dos materiais depois de criar a cena (`cinco_casos/js/base3d.js`).
 - **Roupa sob medida:** touca, chapéu e saia feitos com medidas fixas flutuam em alguns atores. Ler os vértices da cabeça (`getVertexPosition`) e construir o tecido por cima (`touca()` em `cinco_casos/js/epoca.js`).
 - **`ParadoPro` tem pernas abertas de luta:** para gente em pé normal, `P.emPe(t, ±1)`.
+
+## Edição presa às palavras do roteiro (cinco_casos)
+- Planos, títulos, efeitos e trilha usam **âncoras** (pedaço da frase), procuradas em ordem no roteiro. Dá para montar o vídeo inteiro antes da narração, com tempo estimado, e depois encaixar na transcrição com `difflib`. Modelo: `videos/cinco_casos/linha.py` + `planos.py`.
+- `gravura.py` transforma um quadro 3D ou foto livre em gravura antiga: três famílias de linhas que engrossam no escuro. Fica muito convincente e resolve quando não há imagem de época com licença.
+- Gravação com estalos (fogo, chuva) nivelada por RMS estoura no pico: passar por `tanh` antes de somar.

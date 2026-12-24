@@ -84,8 +84,11 @@ Atores 3D genéricos, sem copiar o rosto de ninguém. **REC** = leva a legenda "
 ## Encerramento
 Cinco cenas lado a lado, numeradas; pergunta da Besta; inscreva-se.
 
-## Falta (depende do áudio ou da edição)
-Sobrevoos de Kerala e Michigan, especialista segurando a cabeça da naja, tanque vazio com a luz apagando, tela dos cinco casos, títulos, efeitos e trilha.
+## Edição pronta para a voz
+- `planos.py`: 228 planos, títulos, efeitos e trilha, cada um preso a uma **frase do roteiro** (não a um tempo). `linha.py` monta `linha.json`.
+- **Sem a voz:** o tempo é estimado (~11 min). **Com a voz:** cortar com `corte.py` (modelo em `../dez_nascimentos/`), transcrever em `palavras.json` (`{"fim": s, "P": [[palavra, início, fim], ...]}`) e rodar `linha.py`: tudo cai no lugar. Se o dono mudar uma frase, trocar no `roteiro.md` e na âncora.
+- Ordem: `node render.js --cena X` → `quadros.py` → `linha.py` → `placas.py` → `usados.py` → `node render.js --saida quadros` → `som.py` → `../core/montar.sh`.
+- Gravuras: `gravura.py` desenha em traço de metal a partir das nossas imagens (o acervo da Wikimedia recusou os downloads). Levam a legenda "Ilustração".
 
 ## Trilha (aprovada pelo dono em 24/12/2026)
 Só estas quatro, uns 20 dB abaixo da voz, sem repetir a mesma faixa em dois casos seguidos. O dono recusou "Fallen (Asper)" e "Beyond These Walls" ("não combinam").
