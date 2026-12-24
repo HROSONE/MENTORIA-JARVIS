@@ -1,6 +1,6 @@
 {
  "nome": "mae_au",
- "descricao": "Mulher de uns 32 anos, cabelo preto curto, camiseta clara e calça, Austrália 1980 (5 casos: ator 3D genérico, não copia ninguém)",
+ "descricao": "Mulher de uns 32 anos, cabelo castanho-escuro preso, camiseta clara e calça, Austrália 1980 (5 casos: ator 3D genérico, não copia ninguém)",
  "corpo": {
   "genero": 0,
   "idade": 32,
@@ -50,11 +50,11 @@
   }
  },
  "cabelo": {
-  "tipo": "short03",
+  "tipo": "ponytail01",
   "cor": [
-   0.08,
-   0.06,
-   0.05
+   0.17,
+   0.1,
+   0.065
   ]
  },
  "sobrancelha": "eyebrow006",

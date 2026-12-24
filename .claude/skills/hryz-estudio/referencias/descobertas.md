@@ -178,7 +178,8 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Assar e tratar:** como os quadros saem fora de ordem, molas e trava dos pés não podem depender do quadro anterior. `fluido.js` toca a cena toda antes (60 poses/s), trata a trilha inteira e só depois renderiza.
 - **Giro acima de 90° vira o boneco:** ao copiar um quaternion, o Euler XYZ vira (π, y, π); mudar só `rotation.y` depois inverte o corpo quadro sim, quadro não. Usar `grupo.rotation.reorder('YXZ')`.
 - **Ombro encolhido na captura:** a clavícula da CMU sobe demais neste esqueleto; deixá-la no repouso (`SEM_OMBRO`).
-- **Captura com olhar no chão:** as esperas masculinas olham para baixo; levantar pescoço e cabeça uns 0,4 rad.
+- **Captura com olhar no chão ou cabeça tombada:** medir para onde a cabeça aponta e corrigir (`P.nivelar(k, alvo)` em `cinco_casos/js/gente.js`), nunca somar um ângulo fixo. A espera 113_21 tomba a cabeça até 30°: usar a 77_02.
+- **Antes e depois de verdade:** guardar os quadros antigos (`midia/_velho`); `?mov=0` só desliga o acabamento, não volta às poses antigas.
 - **Bicho de malha única sem esqueleto:** dobrar o pescoço no shader (`onBeforeCompile`, também no material de sombra); ver `boi()` em `cinco_casos/js/epoca.js`.
 
 ## Edição presa às palavras do roteiro (cinco_casos)
