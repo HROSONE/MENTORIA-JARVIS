@@ -1,6 +1,6 @@
 // Caso 2: a Besta de Gévaudan (França, 1764–1767). Encenação com atores 3D genéricos e roupa de época; nenhum ataque aparece, só a ameaça.
 import { placa, THREE, scene, V, C, clamp, lerp, suave, sorteio, olhar, lente, canvasTex, sol, fbm } from './util3d.js';
-import { ceu, chao, manchas, materialPH, prop, tufoG, espalhar, std, cx, terreno, nevoa, vulto, facho } from './cen.js';
+import { mata, ceu, chao, manchas, materialPH, prop, tufoG, espalhar, std, cx, terreno, nevoa, vulto, facho } from './cen.js';
 import { lobo } from './canideo.js';
 import { pessoa, ator } from './gente.js';
 import { saia, touca, chapeu, mosquete, vara, plantas, boi, xale, bruma } from './epoca.js';
@@ -21,7 +21,7 @@ const tinta = (P, c) => P.malhas.forEach(m => { if (m.material.name === 'roupa' 
 const NV = L => bruma(L);
 export default {
   franca_aereo: { dur: 7, ao: 0, async criar() { // sobrevoo da Lozère de verdade (relevo e satélite), com neblina nos vales
-    const S = ceu({ topo: 0x4a6a92, meio: 0xb0b6b4, hor: 0xf6d6a4, est: 0, sol: 0xffd8a0, ks: 3.2, ps: [-50, 17, -40], ac: 0xb8c8dc, ach: 0x5a6040, ka: 0.8, amb: 0.45, nev: 0xc8c6bc, dn: 0.0011, r: 420 }), T = await terreno('lozere', 1000, { ganho: 1.9, sat: 1.15, det: 0.5 }); let mn = 1e9; for (const h of T.H) if (h < mn) mn = h; T.alturas(h => (h - mn) * 0.14); const R = sorteio(4), L = []; for (let i = 0; i < 46; i++) { const x = (R() - 0.5) * 620, z = (R() - 0.5) * 620, y = T.y(x, z); if (y > 90) continue; L.push([x, y + 5, z, 130 + 90 * R(), 26 + 16 * R(), 0.34]); } const n = nevoa(L, 0xe6e4da, 1.2);
+    const S = ceu({ topo: 0x4a6a92, meio: 0xb0b6b4, hor: 0xf6d6a4, est: 0, sol: 0xffd8a0, ks: 3.2, ps: [-50, 17, -40], ac: 0xb8c8dc, ach: 0x5a6040, ka: 0.8, amb: 0.45, nev: 0xc8c6bc, dn: 0.0011, r: 420 }), T = await terreno('lozere', 1000, { ganho: 1.9, sat: 1.15, det: 0.5 }); let mn = 1e9; for (const h of T.H) if (h < mn) mn = h; T.alturas(h => (h - mn) * 0.14); mata(T, { area: [-330, 330, -420, 300], corte: 125, tam: [0.8, 0.9], pinho: 0.45, n: 130000, tenta: 420000, cores: [0x3c4a26, 0x4a5a2c, 0x5e6632, 0x6a6030] }); const R = sorteio(4), L = []; for (let i = 0; i < 46; i++) { const x = (R() - 0.5) * 620, z = (R() - 0.5) * 620, y = T.y(x, z); if (y > 90) continue; L.push([x, y + 5, z, 130 + 90 * R(), 26 + 16 * R(), 0.34]); } const n = nevoa(L, 0xe6e4da, 1.2);
     return t => { const u = t / 7; olhar(V(lerp(-150, 60, u), lerp(215, 178, u), lerp(330, 210, u)), V(lerp(-40, 40, u), 30, lerp(20, -90, u)), 42); S.t(t, V(0, 40, 0)); n?.t ? n.t(t) : n?.(t); lente({ ao: 0, foco: 300, brilho: 0.25, limiar: 0.9 }); }; } },
   franca_pastora: { dur: 9, ao: 0.4, async criar() { // Jeanne no pasto com o gado; no fim, um vulto grande anda dentro da neblina atrás dela
     const S = ceu(TEMPO.manha), y = await campina({ livre: 10, arv: 34 }); const gado = []; for (const [x, z, r, c] of [[-3.4, -3.2, 0.9, 0.8], [-5.6, -1.0, 2.4, 0.6], [3.9, -4.6, -0.7, 1], [6.0, -2.2, 3.6, 0.75]]) { const b = await boi(c, x); gado.push(b); b.position.set(x, y(x, z), z); b.rotation.y = r; }

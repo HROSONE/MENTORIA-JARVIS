@@ -186,3 +186,8 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - Planos, títulos, efeitos e trilha usam **âncoras** (pedaço da frase), procuradas em ordem no roteiro. Dá para montar o vídeo inteiro antes da narração, com tempo estimado, e depois encaixar na transcrição com `difflib`. Modelo: `videos/cinco_casos/linha.py` + `planos.py`.
 - `gravura.py` transforma um quadro 3D ou foto livre em gravura antiga: três famílias de linhas que engrossam no escuro. Fica muito convincente e resolve quando não há imagem de época com licença.
 - Gravação com estalos (fogo, chuva) nivelada por RMS estoura no pico: passar por `tanh` antes de somar.
+
+## Sobrevoo com satélite sem borrão (5 casos)
+- O satélite tem 10 m por ponto: a câmera baixa mostra borrão. Em `cinco_casos/js/cen.js`: `detalhar(T, 'rocha' | 'campo')` põe estrias, grão e relevo fino por shader; `mata(T, { area, corte, pinho })` planta 100 mil copas onde a foto é verde-escura.
+- **Memória:** cada página 3D pesada usa de 1 a 2 GB. Com a fila de 3 trabalhadores rodando, abrir no máximo UMA foto de teste por vez; duas mataram um render (15 GB no total).
+- **Fila calada:** conferir sempre `grep -l ERRO r_*.log` e contar os quadros usados; uma cena com erro de código passa em 10 s sem avisar.
