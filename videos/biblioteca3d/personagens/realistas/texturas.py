@@ -107,6 +107,13 @@ out = base * (0.50 + 0.50 * ao[..., None]) * (1 + fio[..., None])
 if R_.get('original'):   # mantém a textura do MakeHuman (camisa, gravata, botões, sapatos), só escurece/tinge
     orig = np.asarray(Image.open(f'{src}/{SUIT}_diffuse.png').convert('RGB').resize((N, N)), np.float32) / 255
     out = orig * R_.get('escurecer', 1.0) * (1 + fio[..., None])
+    if R_.get('tingir'):     # só a camiseta muda de cor (some com o desenho e os debruns); a calça fica com o jeans original
+        mk = Image.new('L', (N, N), 0); dk = ImageDraw.Draw(mk)
+        for k, c in zip(mant, cls):
+            if c != 'calca': dk.polygon([(VTp[t][0] * N, (1 - VTp[t][1]) * N) for t in Fp[k][1]], fill=255)
+        mk = np.asarray(mk.filter(ImageFilter.MaxFilter(9)), np.float32)[..., None] / 255; l = orig.mean(2); azul = (orig[..., 2] > orig[..., 0] * 1.6) & (l > 0.18); med = np.median(l[(mk[..., 0] > 0.5) & azul])
+        l = np.where(azul, l, med); suave_ = np.asarray(Image.fromarray((l * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)), np.float32) / 255
+        out = out * (1 - mk) + mk * (np.array(R_['tingir'])[None, None] * np.clip(0.35 + 0.65 * suave_ / med, 0.4, 1.35)[..., None] * (0.70 + 0.30 * ao[..., None]) * (1 + fio[..., None]))
 Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, 'roupa.jpg'), quality=92)
 
 # ---- cabelo (proxy do MakeHuman), sobrancelhas, cílios, sapatos: recoloridos mantendo o alfa

@@ -1,0 +1,104 @@
+{
+ "nome": "davi",
+ "descricao": "Davi, uns 13 anos: rosto bonito e simpático, corpo normal e saudável, camiseta vermelha HRYZ, jeans e tênis (vídeo dos 7 dias sem dormir)",
+ "corpo": {
+  "genero": 1,
+  "idade": 12.6,
+  "musculo": 0.55,
+  "peso": 0.5,
+  "altura": 0.5,
+  "etnia": {
+   "caucasian": 0.85,
+   "african": 0.15
+  },
+  "ajustes": {
+   "head/head-oval": 0.35,
+   "head/head-age-decr": 0.25,
+   "chin/chin-triangle": 0.15,
+   "chin/chin-jaw-drop-decr": 0.2,
+   "chin/chin-width-decr": 0.15,
+   "nose/nose-scale-horiz-decr": 0.3,
+   "nose/nose-point-up": 0.3,
+   "nose/nose-hump-decr": 0.4,
+   "nose/nose-width2-decr": 0.2,
+   "nose/nose-scale-vert-decr": 0.15,
+   "mouth/mouth-angles-up": 0.35,
+   "mouth/mouth-lowerlip-volume-incr": 0.2,
+   "mouth/mouth-upperlip-volume-incr": 0.15,
+   "mouth/mouth-cupidsbow-incr": 0.2,
+   "eyes/l-eye-scale-incr": 0.55,
+   "eyes/r-eye-scale-incr": 0.55,
+   "eyes/l-eye-bag-decr": 0.6,
+   "eyes/r-eye-bag-decr": 0.6,
+   "cheek/l-cheek-volume-incr": 0.22,
+   "cheek/r-cheek-volume-incr": 0.22,
+   "cheek/l-cheek-bones-incr": 0.12,
+   "cheek/r-cheek-bones-incr": 0.12,
+   "ears/l-ear-wing-decr": 0.55,
+   "ears/r-ear-wing-decr": 0.55,
+   "ears/l-ear-scale-decr": 0.35,
+   "ears/r-ear-scale-decr": 0.35,
+   "eyes/l-eye-corner2-up": 0.12,
+   "eyes/r-eye-corner2-up": 0.12,
+   "eyes/l-eye-height2-incr": 0.25,
+   "eyes/r-eye-height2-incr": 0.25,
+   "eyebrows/eyebrows-trans-up": 0.3,
+   "head/head-round": 0.15
+  }
+ },
+ "pele": {
+  "textura": "young_lightskinned_male_diffuse",
+  "tom": [
+   0.98,
+   0.9,
+   0.84
+  ],
+  "palidez": 0.05,
+  "rugosidade": 0.5
+ },
+ "olhos": [
+  0.36,
+  0.22,
+  0.11
+ ],
+ "roupa": {
+  "suit": "male_casualsuit04",
+  "manga": "curta",
+  "perna": "longa",
+  "original": true,
+  "tingir": [
+   0.72,
+   0.045,
+   0.04
+  ],
+  "cores": {
+   "cima": [
+    0.72,
+    0.05,
+    0.05
+   ],
+   "baixo": [
+    0.2,
+    0.27,
+    0.38
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "short02",
+  "cor": [
+   0.17,
+   0.105,
+   0.065
+  ]
+ },
+ "sobrancelha": "eyebrow001",
+ "sapatos": {
+  "tipo": "shoes02",
+  "cor": [
+   0.92,
+   0.92,
+   0.92
+  ]
+ }
+}
