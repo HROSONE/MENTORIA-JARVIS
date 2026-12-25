@@ -13,7 +13,7 @@ def pega(*nomes):
         for o in list(c.objects): bpy.context.scene.collection.objects.link(o); o.parent = v; o.location = (0, 0, 0)
     return O
 class Veiculo:
-    def __init__(s, A, trilho): s.A, s.tr = A, trilho; s.K = {}; s.L0 = Lugar((0, 0), 0); s.raiz = q.vazio('veiculo')
+    def __init__(s, A, trilho): s.A, s.tr = A, trilho; s.K = {}; s.mao, s.leva_junto = [], []; s.L0 = Lugar((0, 0), 0); s.raiz = q.vazio('veiculo')
     def k(s, n, t, pad=0): return chave(s.K[n], t) if n in s.K else pad
     def onde(s, t): d = s.tr.d(t); p, g = s.tr.em(d); return d, p, g
     def leva(s, t):
@@ -44,7 +44,9 @@ class Cadeira(Veiculo):
                 g = math.radians(-14 + 66 * u * emp); ra = s.ARO + .018 + .055 * solto * emp; p = L(-.221 + math.sin(g) * ra, e * (.352 + .035 * solto * emp), .300 + math.cos(g) * ra); tg = L.F * math.cos(g) - Z * math.sin(g); ra_ = L.F * math.sin(g) + Z * math.cos(g)
                 A.braco(l, p + ra_ * .02, L.E * e * .75 - L.F * .55 + Z * .10, un(tg * .55 - ra_ * .55 + L.E * e * .10), un(-L.E * e * .55 - ra_ * .6), pose='segura', ombro=4 + 1.0 * r)
         else: nas_coxas(A, L, .535, r, t, frente=.12, abre=.12)
+        for m in s.mao: m(A, L, t)                                                  # gestos: função(A, L, t) no espaço da cadeira, antes de ir para o lugar
         s.leva(t)
+        for m in s.leva_junto: m(A, t)                                              # objetos na mão: função(A, t) já no mundo
 class Bicicleta(Veiculo):
     RODA, PED, C = .313, .137, None
     def __init__(s, A, trilho, relacao=2.1):

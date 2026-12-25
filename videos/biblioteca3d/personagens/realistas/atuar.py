@@ -93,6 +93,7 @@ class Ator:
         s.ombro(l, u * L1 + f * L2 if (L1 := np.linalg.norm(s.P('lowerarm_' + l) - s.P('upperarm_' + l))) and (L2 := np.linalg.norm(s.P('hand_' + l) - s.P('lowerarm_' + l))) else u, ombro, True)
         A, L1, L2 = s.P('upperarm_' + l), np.linalg.norm(s.P('lowerarm_' + l) - s.P('upperarm_' + l)), np.linalg.norm(s.P('hand_' + l) - s.P('lowerarm_' + l)); s.braco(l, A + u * L1 + f * L2, un(u * L1 - (u * L1 + f * L2) * .5 - Y * .05), un(f + X * -sx * .06 + z * .22), un(-X * sx + Y * -.30), pose, None)
     def dedos(s, l, pose):
+        h = s.ix['hand_' + l]; dd_ = [i for i in s.desc[h] if i != h]; s.M[dd_] = (s.M[h] @ np.linalg.inv(s.R0[h])) @ s.R0[dd_]      # dedos partem sempre do repouso: sem isto a dobra SOMA com a do gesto anterior
         P = DEDOS[pose] if isinstance(pose, str) else pose; m_ = s.dirc('hand_' + l, 'middle_01_' + l); lado = un(s.P('index_01_' + l) - s.P('pinky_01_' + l)); palma = np.cross(m_, lado) * (1 if l == 'l' else -1); ex = np.cross(m_, palma)
         md = s.dirc('middle_01_' + l, 'middle_02_' + l)
         for k in ('index', 'ring', 'pinky'): a = s.dirc(f'{k}_01_{l}', f'{k}_02_{l}'); s.rumo(f'{k}_01_{l}', f'{k}_02_{l}', a * .45 + md * .55)

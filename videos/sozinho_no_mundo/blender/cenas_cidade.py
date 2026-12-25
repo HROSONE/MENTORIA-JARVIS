@@ -123,7 +123,7 @@ def i5(cache):
     """a onça anda no meio da avenida apagada, dona da rua; só a lua"""
     N = qs('i5', 1.2); s, M, _ = avenida('noite', perto=-10, raio=16); s.frame_start, s.frame_end = 0, N - 1; T = N / 24
     B.Onca([(.6, -26), (.2, -18), (-.3, -8)], [(0, 1.5), (T, 1.5 + T * 1.15)]).K.update(cabeca=[(0, 6), (2, 2)], vira=[(1.0, 0), (2.2, -24)])
-    voo(N, [(0, (-2.6, -10.5, 7.4)), (T, (-1.6, -12.5, 5.2))], [(0, (.5, -23.5, .3)), (T, (.2, -20.5, .5))], 30, 9)
+    voo(N, [(0, (-2.6, -10.5, 7.4)), (T, (-1.6, -12.5, 5.2))], [(0, (.5, -23.5, .3)), (T, (.2, -20.5, .5))], 46, 9)
 @E.cena('j2', qs('j2'))
 def j2(cache):
     """carros que ninguém liga há quarenta dias: poeira, mato na roda (o frasco de gasolina entra em corte, na edição)"""

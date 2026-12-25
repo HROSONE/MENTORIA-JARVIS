@@ -18,3 +18,8 @@
 - Asfalto, reboco, tijolo, concreto e céu: Poly Haven (CC0).
 - Prédios, calçada paulista, cortinas, portas de enrolar, placas, postes e fios: feitos por nós (`blender/cidade3d.py`, `blender/tex_cidade.py`).
 - Mochila: "Old Soviet Backpack", TwilightFox (Sketchfab, CC BY 4.0), com alças e lanterna feitas por nós.
+
+## Bichos e mercado (Sketchfab, CC BY)
+- Vira-lata caramelo: a partir de "Black Wolf", de Pigcraft (pelagem e cabeça refeitas).
+- Freezer do mercado: MisaelJ. Caixa do mercado: bretzel44.
+- Embalagens, placas e jornal: desenhados para o canal (marcas inventadas).

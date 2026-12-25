@@ -52,3 +52,17 @@ def mao_alta(A, L, l, p, dd, pa, pose, w=1.0, cot=.42, ombro=1):
     from captura import mistura
     if w <= 0: return
     s = 1 if l == 'l' else -1; Ma = A.M.copy(); A.braco(l, L(*p), L.E * s * cot - Z - L.F * .30, dd, pa, pose=pose, ombro=ombro); A.M = mistura(A, Ma, A.M, w)
+PAPEL = dict(PINCA, index=(42, 40, 10), middle=(44, 42, 14), ring=(46, 44, 16), pinky=(49, 46, 18))      # polegar de um lado e dedos quase juntos do outro: folha, barra, tampa
+def pinca(A, L, l, alvo, dd, pa, pose=None, w=1.0, cot=.5, ombro=2, voltas=5, diz=None, eixo=None):
+    """a mão se ajeita até o MEIO entre a ponta do polegar e a do indicador cair em alvo (no espaço em que a pose está sendo feita): segura papel, barra, tampa sem furar nem boiar.
+    eixo = direção do polegar para o indicador, atravessando a coisa segurada; com ele, dd é só a preferência de para onde os dedos apontam e pa é ignorado"""
+    from captura import mistura
+    if w <= 0: return
+    pose = PINCA if pose is None else pose; s = 1 if l == 'l' else -1; M0 = A.M.copy(); alvo = np.asarray(alvo, float); pta = lambda n: A.P(n) + un(A.P(n) - A.P(n.replace('_03_', '_02_'))) * (.019 if 'thumb' in n else .016); base = lambda a, b: np.stack([un(a), un(np.cross(a, b)), np.cross(un(a), un(np.cross(a, b)))], 1)
+    def faz(m, dd, pa): A.M = M0.copy(); A.braco(l, m, L.E * s * cot - Z - L.F * .30, dd, pa, pose=pose, ombro=ombro); return pta('thumb_03_' + l), pta('index_03_' + l)
+    m = alvo - un(dd) * .10
+    if eixo is not None:
+        a, b = faz(m, dd, pa); d1 = un(dd); p1 = un(np.asarray(pa, float) - d1 * (np.asarray(pa, float) @ d1)); R = base(eixo, dd) @ base(b - a, d1).T; dd, pa = R @ d1, R @ p1; m = alvo - dd * .10
+    for _ in range(voltas): a, b = faz(m, dd, pa); m = m + alvo - (a + b) / 2
+    if diz and not getattr(A, 'dito_' + diz, 0): setattr(A, 'dito_' + diz, 1); print('PINCA', diz, 'erro', np.round(np.linalg.norm(alvo - (a + b) / 2), 4), 'abertura', np.round(np.linalg.norm(a - b), 4), 'eixo', np.round(un(b - a), 2), 'dedos', np.round(dd, 2), 'punho', np.round(A.P('hand_' + l), 3))
+    A.M = mistura(A, M0, A.M, w)
