@@ -143,5 +143,97 @@ def revista():
     def mei(im, d): d.rectangle((60, 60, 990, 620), fill=(118, 146, 150)); [d.ellipse((x, 200 + 40 * (x % 3), x + 150, 350 + 40 * (x % 3)), outline=(232, 220, 192), width=8) for x in (140, 380, 640)]; d.text((60, 660), 'O sono', font=fonte(90, 'serifb'), fill=(36, 32, 34)); [_colunas(d, 60 + k * 318, 800, 288, 500, r) for k in range(3)]
     def cap(im, d): d.rectangle((0, 0, w, h), fill=(176, 54, 40)); d.text((w / 2, 170), 'HRYZ', font=fonte(270, 'serifb'), fill=(240, 226, 196), anchor='mm'); d.rectangle((90, 340, 960, 1250), fill=(232, 216, 180)); d.ellipse((300, 560, 750, 1010), fill=(40, 52, 78)); d.ellipse((380, 520, 810, 950), fill=(232, 216, 180)); d.text((w / 2, 1140), 'O QUE É O SONO?', font=fonte(64, 'sansb'), fill=(40, 52, 78), anchor='mm')
     for n, f in (('1', esq), ('2', dir_), ('3', mei), ('4', cap)): globals()['_seed'] = n; im = None; pg(int(n), f)
+def quebra(d, txt, f, w):
+    L, l = [], ''
+    for p in txt.split():
+        if d.textlength(l + ' ' + p, font=f) > w and l: L.append(l); l = p
+        else: l = (l + ' ' + p).strip()
+    return L + [l]
+ESTUDOS = [('Neurological findings after prolonged sleep deprivation', 'John J. Ross', 'Archives of Neurology', '1965'), ('Sleep patterns following 205 hours of sleep deprivation', 'Anthony Kales et al.', 'Psychosomatic Medicine', '1970'), ('Severe sleep deprivation causes hallucinations and a gradual progression toward psychosis with increasing time awake', 'Flavie Waters et al.', 'Frontiers in Psychiatry', '2018'), ('The human emotional brain without sleep: a prefrontal-amygdala disconnect', 'Seung-Schik Yoo et al.', 'Current Biology', '2007'), ('Local sleep in awake rats', 'Vladyslav Vyazovskiy et al.', 'Nature', '2011'), ('Sleep deprivation in the rat: III. Total sleep deprivation', 'Carol Everson et al.', 'Sleep', '1989')]
+@desenha
+def estudos():
+    for k, (t, a, r, y) in enumerate(ESTUDOS):
+        W, H = 1000, 1414; im = papel(W, H, [(244, 240, 228), (248, 246, 240), (246, 243, 234)][k % 3], k + 3, 5); d = ImageDraw.Draw(im); rd = random.Random(k); c = (44, 42, 40); d.text((90, 70), r.upper(), font=fonte(26, 'sansb'), fill=(120, 40, 34)); d.text((W - 90, 70), y, font=fonte(26, 'sansb'), fill=(120, 40, 34), anchor='ra'); d.line((90, 116, W - 90, 116), fill=(150, 140, 130), width=3); yy = 160
+        for l in quebra(d, t, fonte(50, 'serifb'), W - 180): d.text((90, yy), l, font=fonte(50, 'serifb'), fill=c); yy += 64
+        d.text((90, yy + 16), a, font=fonte(32), fill=(80, 74, 70)); yy += 96
+        for col in (0, 1):                                                                                  # o texto do estudo aparece só como linhas (nada de copiar nem de inventar frase)
+            x0 = 90 + col * 430; y0 = yy
+            while y0 < H - 110:
+                if False:
+                    if y0 < yy + 165: d.rectangle((x0, y0, x0 + 390, y0 + 250), outline=(90, 86, 82), width=3); pts = [(x0 + 20 + i * 35, y0 + 215 - (i / 10) ** 1.6 * 150 * (1 if k != 1 else math.sin(i * .5) ** 2) - rd.random() * 22) for i in range(11)]; d.line(pts, fill=(150, 44, 36), width=5); [d.ellipse((x - 6, y - 6, x + 6, y + 6), fill=(40, 60, 110)) for x, y in pts]
+                    y0 += 24; continue
+                if rd.random() < .07: y0 += 24; continue
+                d.rectangle((x0, y0, x0 + (390 if rd.random() < .82 else rd.uniform(120, 330)), y0 + 7), fill=(112, 108, 104)); y0 += 21
+        im.save(T + f'est_{k}.jpg', quality=92)
+def _carimbo(txts, cor, arq, W=1100, H=420):
+    im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im); d.rounded_rectangle((14, 14, W - 15, H - 15), 34, outline=255, width=16); d.rounded_rectangle((42, 42, W - 43, H - 43), 20, outline=255, width=5); n = len(txts); y = H / 2 - (n - 1) * 78
+    for t in txts:
+        px = 170
+        while d.textlength(t, font=fonte(px, 'sansb')) > W - 130: px -= 4
+        d.text((W / 2, y), t, font=fonte(px, 'sansb'), fill=255, anchor='mm'); y += 156
+    a = np.asarray(im, np.float32) / 255; r = np.random.default_rng(3); g = sum(np.asarray(Image.fromarray((r.random((H // e + 2, W // e + 2)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255 * m for e, m in ((60, .5), (9, .3), (2, .2))); a = a * np.clip((g - .30) * 9, .0, 1); Image.fromarray(np.dstack([np.full((H, W), c, np.uint8) for c in cor] + [(a * 255).astype(np.uint8)])).save(T + arq)
+@desenha
+def selos(): _carimbo(['ESTUDO', 'REAL'], (22, 104, 62), 'selo_real.png'); _carimbo(['IMAGINAÇÃO', 'DA SIMULAÇÃO'], (104, 44, 168), 'selo_imag.png'); _carimbo(['CATEGORIA', 'ENCERRADA'], (255, 244, 214), 'selo_enc.png'); _carimbo(['NORMAL'], (22, 104, 62), 'selo_normal.png', 900, 260)
+@desenha
+def capa_livro():
+    im = papel(1000, 1360, (92, 26, 26), 9, 16); d = ImageDraw.Draw(im); o = (222, 182, 96); [d.rectangle((m, m, 999 - m, 1359 - m), outline=o, width=w) for m, w in ((44, 9), (66, 3))]
+    for i, t in enumerate(('LIVRO', 'DOS', 'RECORDES')): d.text((500, 380 + i * 150), t, font=fonte(118 if t != 'DOS' else 76, 'serifb'), fill=o, anchor='mm')
+    [d.polygon([(500 + 90 * (1 if i % 2 == 0 else .42) * math.sin(i * math.pi / 5), 960 - 90 * (1 if i % 2 == 0 else .42) * math.cos(i * math.pi / 5)) for i in range(10)], fill=o)]; im.save(T + 'capa_livro.jpg', quality=93)
+@desenha
+def mapa_dias():
+    W, H = 4096, 1024; im = papel(W, H, (232, 218, 186), 12, 12); d = ImageDraw.Draw(im); r = random.Random(2); tin = (92, 66, 44)
+    for x in range(0, 2350, 64): d.line((x, 0, x, H), fill=(214, 198, 164), width=2)
+    for y in range(0, H, 64): d.line((0, y, 2350, y), fill=(214, 198, 164), width=2)
+    for k in range(5):
+        cx, cy = 260 + k * 430, 470 + 90 * math.sin(k * 2.1)
+        for j in range(9): R = 200 - j * 22; d.polygon([(cx + R * (1 + .10 * math.sin(3 * a + k) + .06 * math.sin(5 * a + j * .3)) * math.cos(a), cy + R * (.95 + .10 * math.sin(2 * a + k)) * math.sin(a)) for a in [i * math.pi / 40 for i in range(80)]], outline=(150, 108, 66), fill=None, width=3)
+        d.text((cx, 846), f'DIA {k + 1}', font=fonte(86, 'serifb'), fill=tin, anchor='mm')
+    pts = [(0, 520)] + [(260 + k * 430, 470 + 90 * math.sin(k * 2.1)) for k in range(5)] + [(2330, 520)]
+    for (a, b), (c, e) in zip(pts, pts[1:]):
+        for i in range(0, 14, 2): d.line((a + (c - a) * i / 14, b + (e - b) * i / 14, a + (c - a) * (i + 1) / 14, b + (e - b) * (i + 1) / 14), fill=(170, 40, 30), width=10)
+    a = np.asarray(im, np.float32); x = np.clip((np.arange(W) - 2200) / 300, 0, 1)[None, :, None]; a = a * (1 - x) + np.array([240, 236, 226], np.float32) * x + (np.random.default_rng(1).random((H, W, 1)) - .5) * 5; im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+    for i, t in enumerate(('6 ?', '7 ?')): d.text((2800 + i * 620, 846), 'DIA ' + t, font=fonte(86, 'serifb'), fill=(196, 188, 172), anchor='mm')
+    im.save(T + 'mapa_dias.jpg', quality=93)
+@desenha
+def titulos():
+    X = [('NO DIA 11', 'VOCÊ MORRE'), ('O DIA EXATO', 'DA SUA MORTE'), ('DIA 9:', 'O CORPO DESLIGA'), ('DIA 14', 'ADEUS'), ('MORTE CERTA', 'NO DIA 10'), ('NINGUÉM PASSA', 'DO DIA 12'), ('NO DIA 8', 'O CORAÇÃO PARA'), ('A HORA', 'EM QUE VOCÊ MORRE'), ('DIA 13:', 'O FIM')]; C = [((120, 16, 16), (255, 226, 60)), ((14, 20, 44), (255, 90, 70)), ((250, 206, 30), (24, 20, 20)), ((30, 30, 32), (255, 255, 255)), ((150, 20, 60), (255, 255, 255)), ((10, 70, 90), (255, 232, 90))]
+    for k, (a, b) in enumerate(X):
+        bg, fg = C[k % 6]; W, H = 1024, 576; y, x = np.mgrid[0:H, 0:W]; g = np.clip(1.25 - np.hypot(x - 760, y - 200) / 800, .35, 1.2)[..., None]; im = Image.fromarray(np.clip(np.array(bg, np.float32) * g, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+        d.ellipse((700, 130, 960, 430), fill=tuple(int(c * .55) for c in fg)); d.rectangle((765, 390, 895, 470), fill=tuple(int(c * .55) for c in fg)); [d.ellipse((x0, 240, x0 + 72, 325), fill=bg) for x0 in (752, 838)]; [d.rectangle((775 + i * 32, 410, 797 + i * 32, 470), fill=bg) for i in range(4)]
+        for i, t in enumerate((a, b)):
+            px = 118
+            while d.textlength(t, font=fonte(px, 'sansb')) > 640: px -= 4
+            d.text((46, 190 + i * 150), t, font=fonte(px, 'sansb'), fill=fg, anchor='lm')
+        d.rectangle((0, H - 14, W, H), fill=(90, 90, 90)); d.rectangle((0, H - 14, int(W * (.2 + .08 * k)), H), fill=(230, 30, 30)); im.save(T + f'tit_{k}.jpg', quality=92)
+@desenha
+def calend32():
+    W, H = 1200, 1100; im = papel(W, H, (240, 234, 216), 5, 6); d = ImageDraw.Draw(im); d.rectangle((0, 0, W, 130), fill=(52, 74, 96)); d.text((W / 2, 66), 'DIAS SEM DORMIR', font=fonte(70, 'sansb'), fill=(236, 232, 220), anchor='mm'); r = random.Random(1)
+    for k in range(32):
+        x, y = 40 + (k % 8) * 140, 170 + (k // 8) * 222; d.rectangle((x, y, x + 132, y + 212), outline=(120, 116, 108), width=4); d.text((x + 66, y + 106), str(k + 1), font=fonte(72, 'serifb'), fill=(60, 58, 56) if k < 31 else (180, 24, 20), anchor='mm')
+        if k < 31: [d.line((x + a + r.uniform(-5, 5), y + b, x + c + r.uniform(-5, 5), y + e), fill=(150, 40, 34), width=6) for a, b, c, e in ((18, 26, 114, 186), (114, 26, 18, 186))]
+        else: d.ellipse((x - 8, y + 4, x + 140, y + 208), outline=(200, 20, 16), width=12)
+    im.save(T + 'calend32.jpg', quality=93)
+@desenha
+def frase():
+    W, H = 1000, 1300; im = papel(W, H, (246, 240, 222), 8, 6); d = ImageDraw.Draw(im); [d.line((60, y, W - 60, y), fill=(176, 196, 214), width=3) for y in range(180, H - 60, 84)]; y = 176
+    for l in quebra(d, 'Não conheço nenhum caso de alguém que morreu só por ficar acordado.', fonte(62), W - 190): d.text((90, y), l, font=fonte(62), fill=(28, 40, 96), anchor='ls'); y += 84
+    im.save(T + 'frase.jpg', quality=93)
+@desenha
+def exames():
+    W, H = 1000, 1300; im = papel(W, H, (242, 242, 236), 8, 5); d = ImageDraw.Draw(im); d.text((80, 70), 'EXAMES · MESES DEPOIS', font=fonte(56, 'sansb'), fill=(40, 60, 90)); d.line((80, 160, W - 80, 160), fill=(40, 60, 90), width=6)
+    for i, t in enumerate(('Reflexos', 'Fala', 'Equilíbrio', 'Visão', 'Memória')): y = 260 + i * 190; d.text((90, y), t, font=fonte(66, 'serif'), fill=(40, 38, 36), anchor='lm'); d.rectangle((760, y - 56, 872, y + 56), outline=(70, 70, 70), width=6); d.line((80, y + 95, W - 80, y + 95), fill=(200, 198, 190), width=3)
+    im.save(T + 'exames.jpg', quality=93); c = Image.new('RGBA', (300, 300), (0, 0, 0, 0)); d = ImageDraw.Draw(c); d.line((40, 160, 120, 250, 270, 40), fill=(20, 130, 70, 255), width=44, joint='curve'); c.save(T + 'certo.png')
+    for k in range(1, 6):
+        im = papel(700, 800, (246, 242, 230), k, 5); d = ImageDraw.Draw(im); d.rectangle((0, 0, 700, 130), fill=(168, 40, 34)); d.text((350, 66), 'DEPOIS', font=fonte(70, 'sansb'), fill=(250, 244, 232), anchor='mm'); d.text((350, 460), str(2 * k), font=fonte(380, 'serifb'), fill=(44, 42, 40), anchor='mm'); im.save(T + f'fcal_{k}.jpg', quality=92)
+@desenha
+def mostrador():
+    n = 400; im = Image.new('RGB', (n, n), (3, 5, 9)); d = ImageDraw.Draw(im); c = n / 2; d.ellipse((12, 12, n - 12, n - 12), outline=(70, 120, 170), width=5)
+    for k in range(13): a = math.radians(-130 + k * 21.7); d.line((c + 150 * math.sin(a), c - 150 * math.cos(a), c + 178 * math.sin(a), c - 178 * math.cos(a)), fill=(150, 210, 255), width=7); k % 2 == 0 and d.text((c + 118 * math.sin(a), c - 118 * math.cos(a)), str(k * 20), font=fonte(30, 'sansb'), fill=(150, 210, 255), anchor='mm')
+    im.save(T + 'mostrador.jpg', quality=92)
+@desenha
+def relogio3():
+    n = 800; im = papel(n, n, (236, 230, 212), 4, 4); d = ImageDraw.Draw(im); c = n / 2
+    for k in range(60): a = k * math.pi / 30; r0 = 340 if k % 5 else 316; d.line((c + r0 * math.sin(a), c - r0 * math.cos(a), c + 366 * math.sin(a), c - 366 * math.cos(a)), fill=(30, 28, 28), width=5 if k % 5 else 13)
+    [d.text((c + 262 * math.sin(k * math.pi / 6), c - 262 * math.cos(k * math.pi / 6)), str(k or 12), font=fonte(74, 'serifb'), fill=(30, 28, 28), anchor='mm') for k in range(12)]; im.save(T + 'relogio3.jpg', quality=93)
 if __name__ == '__main__':
     for n in (sys.argv[1:] or F): F[n](); print(n)
