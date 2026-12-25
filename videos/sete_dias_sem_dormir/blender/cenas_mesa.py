@@ -279,12 +279,21 @@ def i2(cache):
         k = suave(min(1, (f - f1) / 26)); return pt(xb, y) * (1 - k) + V(.17, .17, TP + .02) * k
     G = K.Gente('cientista', (0, -.16, 0), 180, 1.76); cn = ob.raiz('caneta'); q.PAI[0] = cn; q.torno('can', [(0, 0), (.0012, .004), (.0042, .016), (.0045, .13), (.0030, .138), (0, .138)], K.cor('can_m', (22, 44, 96), .25), 20); q.PAI[0] = None
     def pose(t):
-        o = float(curva(t, [(0, 18), (4.8, 18), (5.6, 2), (8, 0)])); G.sentado(t, V(0, -.17, .555), 180, pes=[(-.14, .26), (.16, .24)], frente=float(curva(t, [(0, 19), (4.8, 18), (5.8, 9), (8, 8)])), cabeca=(o, float(curva(t, [(0, -4), (5.0, -4), (5.7, 24), (8, 26)])), 3)); p = pena(t); m = p + V(.045, -.060, .058); G.braco('r', m, un(V(.8, -.5, -.5)), un(V(-.55, .75, -.30)), un(V(-.35, -.2, -.9)), pose=PINCA_, ombro=3); G.braco('l', V(-.20, .20, TP + .035), un(V(-.8, -.4, -.4)), un(V(.75, .6, -.05)), -Z, pose='mesa', ombro=2); d = un(V(.0, -.34, .94)); PN.append((p, d))
+        o = float(curva(t, [(0, 18), (4.8, 18), (5.6, 2), (8, 0)])); G.sentado(t, V(0, -.17, .555), 180, pes=[(-.14, .26), (.16, .24)], frente=float(curva(t, [(0, 19), (4.8, 18), (5.8, 9), (8, 8)])), cabeca=(o, float(curva(t, [(0, -4), (5.0, -4), (5.7, 24), (8, 26)])), 3)); p = pena(t); d = pega_caneta(G, p); G.braco('l', V(-.20, .20, TP + .035), un(V(-.8, -.4, -.4)), un(V(.75, .6, -.05)), -Z, pose='mesa', ombro=2); PN.append((p, d))
     from poses import PINCA as PINCA_
     PN = []; G.gravar(0, N - 1, pose); PN = PN[-N:]; [ob_prende(cn, p, d, f) for f, (p, d) in enumerate(PN)]
     for x in (0,): q.caixa('al_base', (-.95, 1.22, 1.98), (.17, .05, .17), K.cor('al_m', (40, 42, 46), .4), bisel=.01); al = q.torno('tela_alerta', [(0, .10), (.030, .095), (.055, .07), (.062, .03), (.062, 0), (0, 0)], K.tela('luz_alerta', None, 5, (255, 40, 24)), 36, (-.95, 1.19, 1.98), (math.pi / 2, 0, 0))
     F0 = 136; ch = [(0, .02)] + [(F0 + 9 * k, 1 if k % 2 == 0 else .05) for k in range(7)]; K.liga(al, ch); K.energia(K.luz('luz_al', 'ponto', (-.95, 1.02, 1.98), 0, (1, .14, .08), raio=.06), [(0, 0), (F0 - 1, 0)] + [y for k in range(7) for y in ((F0 + 9 * k, 34 if k % 2 == 0 else 0), (F0 + 9 * k + 7, 26 if k % 2 == 0 else 0))]); K.quadro('pl_i2', .60, .15, K.foto('pl_i2m', 'placa_hryz.png', .5), (.10, 1.243, 1.86))
     curva_cam(N, [(0, (.20, .06, 1.30), (.075, .285, .74), 36), (4.9, (.175, .09, 1.24), (.065, .295, .74), 38), (5.0, (.60, -1.50, 1.52), (-.24, .60, 1.26), 30), (6.0, (.62, -1.55, 1.52), (-.24, .60, 1.26), 30), (8.1, (.66, -1.72, 1.53), (-.24, .60, 1.27), 30)], 34, 4, 120); E.corta(120)
+    if os.environ.get('PERTO'): [E.cam(f, Vector(PN[f][0]) + Vector((-.22, .10, .16)), Vector(PN[f][0]) + Vector((.02, -.02, .04)), 40, .3, 16) for f in range(N)]
+def pega_caneta(G, p, voltas=4):
+    """mão direita escrevendo de verdade: a caneta passa entre as pontas do polegar e do indicador e descansa na dobra entre os dois; a mão é que se ajeita para a ponta cair em p. Devolve a direção da caneta."""
+    from poses import PINCA; M0 = G.M.copy(); m = np.asarray(p, float) + V(.045, -.060, .058); bs = G.arm.data.bones
+    pta = lambda n: G.P(n) + un(G.M[G.ix[n]][:3, 1]) * bs[n].length * G.esc
+    for k in range(voltas):
+        G.M = M0.copy(); G.braco('r', m, un(V(.8, -.5, -.5)), un(V(-.42, .80, -.34)), un(V(-.80, -.30, -.52)), pose=PINCA, ombro=3); tp, ti = pta('thumb_03_r'), pta('index_03_r'); g = (tp + ti) / 2; junta, pol = G.P('index_01_r'), G.P('thumb_02_r'); n = np.cross(junta - G.P('hand_r'), G.P('pinky_01_r') - G.P('hand_r')); fora = un(junta - G.P('pinky_01_r')); w = junta * .62 + pol * .38 + fora * .016; d = un(w - g); m = m + (np.asarray(p, float) - (g - d * .030))
+    if not getattr(G, 'dito', 0): G.dito = 1; print('PEGADA', 'abertura', np.round(np.linalg.norm(tp - ti), 4), 'ponta-dobra', np.round(np.linalg.norm(w - g), 4), 'direção', np.round(d, 2), 'punho', np.round(G.P('hand_r') - p, 3), 'pinky', np.round(pta('pinky_03_r') - p, 3))
+    return d
 def ob_prende(o, p, d, f): o.rotation_mode = 'QUATERNION'; o.location = p; o.rotation_quaternion = Vector(d).to_track_quat('Z', 'Y'); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_quaternion', frame=f)
 # ---------------------------------------------------------------- i3: dia 32, gaiola vazia, e a porta escura do ser humano
 @E.cena('i3', 186)
