@@ -46,3 +46,16 @@ Medido na cena a7, 1280x720, `MF=3`, processador livre: 2,3 s -> 1,9 s por quadr
 - **Nunca rodar outro teste junto com a fila**: dobra o tempo dos dois. Para medir, pausar a fila.
 
 **Cena ao ar livre:** ponha `1` como 8º número do `ajuste` (`E.AJUSTE[:] = [cubinho, 0, neblina, r, g, b, .55, 1]`): o motor passa a guardar a luz do céu que rebate entre paredes. Sem isso a sombra da rua fica quase preta.
+
+## Revisão das ferramentas e do método (25/12, medido na cena de rua a8, 6,4 milhões de triângulos, e na de interior b9)
+| O que foi testado | Resultado | Decisão |
+|---|---|---|
+| Objeto que anda ao ar livre apagava TODA a luz rebatida guardada e remontava o cenário parado | 9,9 s → 2,7 s por quadro, e some o clarão que piscava na parede (quadro 2 da a8) | adotado: coisas que andam ficam numa cena própria (`CM`) e só vence a luz guardada a menos de 80 cm delas (só com `CEUR = 1`; em quarto continua refazendo tudo) |
+| Recorte de folha dentro da busca do raio (`rtcSetGeometryIntersectFilterFunction`, como manda a documentação do Embree) | sozinho não ganhou nada mensurável | mantido por ser o jeito certo e mais simples |
+| Cenário parado com `RTC_BUILD_QUALITY_HIGH` | perto de 5%, na margem do ruído | adotado |
+| Páginas grandes de memória (`GLIBC_TUNABLES=glibc.malloc.hugetlb=1`) | abre a cena em 1,3 s em vez de 1,9; luz ~5% | adotado (só ligar a variável) |
+| OIDN 2.4.1 e 2.5.1 no lugar do 2.3.0 | igual: a novidade delas para processador é AMX-FP16, que este não tem | ficar no 2.3.0 |
+| Compilação guiada por medição (PGO) | igual | não usar |
+| Embree usa AVX-512 aqui? | sim (`rtcNewDevice("verbose=1")`); o Embree que vem no Blender não | ficar com o do pacote `embreex` |
+
+**Lição:** antes de trocar de biblioteca, medir o que o nosso próprio código refaz à toa. O ganho grande estava ali. Cuidado: resultado parado pode sair idêntico e a SEQUÊNCIA mudar; comparar quadros seguidos também.
