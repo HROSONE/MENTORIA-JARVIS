@@ -131,5 +131,17 @@ def camisa10():
     d.arc([int(v * e) for v in (131, 60, 219, 178)], 0, 180, fill=255, width=int(13 * e)); d.rectangle([int(v * e) for v in (480, 80, 575, 113)], fill=255)
     def letras(t, f, cx, cy, sx): q = Image.new('L', (1400, 900), 0); ImageDraw.Draw(q).text((700, 450), t, font=fonte(f, 'sansb'), fill=255, anchor='mm'); q = q.crop(q.getbbox()); q = q.resize((max(1, int(q.width * sx * e)), max(1, int(q.height * e)))); m.paste(255, (int(cx * e - q.width / 2), int(cy * e - q.height / 2)), q)
     letras('HRYZ', 46, 175, 281, .62); letras('10', 190, 525, 300, .66); k = np.asarray(m.filter(ImageFilter.GaussianBlur(1.2)), np.float32)[..., None] / 255; O = (am * (1 - k) + ve * k) * lum[..., None]; O[fora] = am * .8; Image.fromarray(O.clip(0, 255).astype(np.uint8)).save(T + 'camisa10.png')
+def _colunas(d, x, y, w, h, r, cor=(70, 64, 60)):
+    while h > 0: d.line((x, y, x + w * (1 if h > 24 else .6) - r.uniform(0, 8), y), fill=cor, width=5); y += 15; h -= 15
+@desenha
+def revista():
+    """páginas da revista antiga: esquerda (texto), direita (a foto do estudante), capa e verso"""
+    r = random.Random(4); w, h = 1050, 1400; ft = Image.open(T + 'foto_c2.jpg')
+    def pg(n, faz): im = papel(w, h, (232, 220, 192), n, 6); d = ImageDraw.Draw(im); faz(im, d); im.save(T + f'rev_{n}.jpg', quality=93)
+    def dir_(im, d): d.text((60, 50), 'CIÊNCIA', font=fonte(40, 'sansb'), fill=(170, 46, 34)); d.text((990, 50), '1964', font=fonte(40, 'serif'), fill=(60, 54, 50), anchor='ra'); d.text((60, 110), '11 dias acordado', font=fonte(98, 'serifb'), fill=(36, 32, 34)); q = ft.resize((930, 523)); im.paste(q, (60, 262)); d.rectangle((60, 262, 990, 785), outline=(60, 54, 50), width=3); d.text((60, 798), 'O estudante marca cada dia no quadro.', font=fonte(27, 'serif'), fill=(96, 86, 80)); [_colunas(d, 60 + k * 318, 870, 288, 450, r) for k in range(3)]
+    def esq(im, d): d.text((60, 60), 'Feira de ciências', font=fonte(80, 'serifb'), fill=(36, 32, 34)); [_colunas(d, 60 + k * 318, 200, 288, 500 if k else 1100, r) for k in range(3)]; d.rectangle((378, 740, 990, 1300), fill=(196, 172, 128)); d.ellipse((560, 860, 810, 1110), outline=(70, 58, 46), width=10); d.line((685, 985, 685, 890), fill=(70, 58, 46), width=9); d.line((685, 985, 750, 1015), fill=(70, 58, 46), width=9)
+    def mei(im, d): d.rectangle((60, 60, 990, 620), fill=(118, 146, 150)); [d.ellipse((x, 200 + 40 * (x % 3), x + 150, 350 + 40 * (x % 3)), outline=(232, 220, 192), width=8) for x in (140, 380, 640)]; d.text((60, 660), 'O sono', font=fonte(90, 'serifb'), fill=(36, 32, 34)); [_colunas(d, 60 + k * 318, 800, 288, 500, r) for k in range(3)]
+    def cap(im, d): d.rectangle((0, 0, w, h), fill=(176, 54, 40)); d.text((w / 2, 170), 'HRYZ', font=fonte(270, 'serifb'), fill=(240, 226, 196), anchor='mm'); d.rectangle((90, 340, 960, 1250), fill=(232, 216, 180)); d.ellipse((300, 560, 750, 1010), fill=(40, 52, 78)); d.ellipse((380, 520, 810, 950), fill=(232, 216, 180)); d.text((w / 2, 1140), 'O QUE É O SONO?', font=fonte(64, 'sansb'), fill=(40, 52, 78), anchor='mm')
+    for n, f in (('1', esq), ('2', dir_), ('3', mei), ('4', cap)): globals()['_seed'] = n; im = None; pg(int(n), f)
 if __name__ == '__main__':
     for n in (sys.argv[1:] or F): F[n](); print(n)
