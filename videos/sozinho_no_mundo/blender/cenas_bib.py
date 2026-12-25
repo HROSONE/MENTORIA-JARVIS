@@ -38,7 +38,7 @@ def f7b(cache):
     def pose(A, t):
         u, w = k(t), ab(t); r = tomba(A, L, t, u, estica=.7 * es(t), vira=16 * es(t), baixa=-4 * (1 - u))
         for l, e in LADOS: A.braco(l, L(.16 * (1 - w) - .42 * w, e * (.20 + .36 * w), .46 * (1 - w) + .165 * w + .12 * math.sin(math.pi * w)), un(L.E * e * .8 - Z * .5 - L.F * .3), un((L.F * .6 - Z * .3) * (1 - w) + (L.E * e * .75 - L.F * .55) * w), un(-Z * (1 - w) + Z * w + L.F * .1), pose='mesa' if w < .5 else 'solta', ombro=4 + 8 * w)
-    A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0); A.olhar(0, V(-3.0, -1, 1.2)); A.olhar(24, V(-2.6, .6, 3.0)); K.luz('rosto', 'area', (-2.5, 1.2, 2.3), 26, (1, .90, .78), (-3.05, 2.0, .3), .9, reflete=False); caras(A, sorriso=[(0, .5), (.9, 1.0), (T, .95)], boca=[(.4, .1), (.75, .55), (1.3, .25), (T, .12)]); fecha_(A, N, 5)
+    A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0); A.olhar(0, V(-3.0, -1, 1.2)); A.olhar(24, V(-2.6, .6, 3.0)); K.luz('rosto', 'area', (-2.5, 1.2, 2.3), 26, (1, .90, .78), (-3.05, 2.0, .3), .9, reflete=False); caras(A, sorriso=[(0, .4), (.9, .95), (T, .9)], boca=[(.4, .05), (.75, .45), (1.3, .22), (T, .14)]); fecha_(A, N, 5)
     voo(N, [(0, (-2.42, .10, 1.62)), (T, (-2.50, .42, 1.98))], [(0, (-3.02, 1.40, .42)), (1.0, (-3.02, 1.52, .22)), (T, (-3.02, 1.56, .20))], [(0, 25), (T, 27)], 5, lambda t: V(-3.05, 1.7, .3))
 def dedo(A, L, l, alvo, dd, pa, w=1.0, pose=None, ombro=3):
     """a ponta do indicador encosta exatamente em alvo"""

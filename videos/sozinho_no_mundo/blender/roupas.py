@@ -1,11 +1,24 @@
 """Troca de roupa do Henrizinho. pijama() está em cenas_hospital; moletom(A) põe o moletom roxo por cima (sem simulação: segue o esqueleto)."""
-import bpy, os, math
+import bpy, numpy as np, os, math
 from mathutils import Matrix, Vector
 AQ = os.path.dirname(os.path.abspath(__file__)); D = bpy.data
-def moletom(A, pos, giro):
+def sobe_barra(o, arm, quanto=.115, faixa=.20):
+    """sentado, a barra sobe e pousa em cima do quadril em vez de ser furada pela coxa: comprime a parte de baixo e refaz os pesos pela altura nova"""
+    from mathutils.kdtree import KDTree
+    me = o.data; n = len(me.vertices); P = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3).astype(float); bpy.context.view_layer.update(); quad = (o.matrix_world.inverted() @ arm.matrix_world @ arm.data.bones['thigh_l'].head_local).z; tr = (np.abs(P[:, 0]) < .20) & (P[:, 2] < quad + faixa); z0 = P[tr, 2].min(); z1 = quad + faixa
+    W = [[(g.group, g.weight) for g in v.groups] for v in me.vertices]; kd = KDTree(n); [kd.insert(p, i) for i, p in enumerate(P)]; kd.balance(); Q = P.copy(); rib = .035; z = P[:, 2]
+    novo = np.where(z < z0 + rib, z + quanto, z0 + rib + quanto + (z - z0 - rib) * (z1 - z0 - rib - quanto) / (z1 - z0 - rib)); Q[tr, 2] = novo[tr]; I = np.where(tr & (Q[:, 2] - P[:, 2] > .002))[0]
+    for i in I:
+        ac = {}
+        for _, j, d in kd.find_n(Q[i], 6):
+            for g, w in W[j]: ac[g] = ac.get(g, 0) + w / (d + .004)
+        tot = sum(ac.values()); [o.vertex_groups[g].remove([int(i)]) for g, _ in W[i]]; [o.vertex_groups[g].add([int(i)], w / tot, 'REPLACE') for g, w in ac.items()]
+    me.vertices.foreach_set('co', Q.astype(np.float32).ravel()); me.update()
+def moletom(A, pos, giro, sentado=True):
     velha = A.O['camiseta']; D.objects.remove(velha, do_unlink=True)
     with D.libraries.load(AQ + '/moletom.blend') as (de, para): para.objects = ['moletom']
     o = para.objects[0]; o.name = 'camiseta'; bpy.context.scene.collection.objects.link(o); o.matrix_world = Matrix.Translation(Vector(pos)) @ Matrix.Rotation(math.radians(giro), 4, 'Z'); next(m for m in o.modifiers if m.type == 'ARMATURE').object = A.arm; o['camisa'] = AQ + '/tex/moletom.png'; A.O['camiseta'] = o
+    if sentado: sobe_barra(o, A.arm)
     for x in [x for x in D.objects if x.type == 'ARMATURE' and x != A.arm]: D.objects.remove(x, do_unlink=True)
     return o
 def no_osso(A, os_, osso, M=None):

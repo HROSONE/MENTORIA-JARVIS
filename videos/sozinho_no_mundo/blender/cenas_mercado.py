@@ -15,6 +15,7 @@ NEUTRO = 0
 def caras(A, **k):
     """expressão por chaves: nome=[(t, valor)]; 'sobe' = as duas sobrancelhas do lado de dentro, 'junta' = testa franzida"""
     for n, L in k.items():
+        if n == 'sorriso': chaves(A, 'mouth-corner-puller', L); chaves(A, 'bochecha', [(t, .7 * x) for t, x in L]); continue
         for m in dict(sobe=('eyebrows-left-inner-up', 'eyebrows-right-inner-up')).get(n, (n,)): chaves(A, m, L)
 def na_mao(v, o, l, t0, M0):
     """objeto parado em M0 até t0; daí em diante preso na mão l"""

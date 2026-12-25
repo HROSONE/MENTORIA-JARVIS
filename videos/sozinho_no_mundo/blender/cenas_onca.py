@@ -103,7 +103,7 @@ def i8(cache):
         if f < c: k = sv(f / c); p, al, l = V(.55 - .15 * k, -3.75 + .55 * k, .42 + .05 * k), V(0, -1.3, 1.02 + .10 * k), 27
         else: k = (f - c) / (N - c); p, al, l = V(1.0, .55 + .25 * k, 1.62), V(.6 + 1.2 * k, -6.8, .75), 27
         E.cam(f, p, al, l, (al - p).length, 4)
-def no_chao(A, L, t, alt=.125, frente=-6, joelho=.40, abre=.11, **kw):
+def no_chao(A, L, t, alt=.088, frente=-6, joelho=.40, abre=.11, **kw):
     r = corpo(A, L, t, alt, frente=frente, **kw)
     for l, e in LADOS: A.perna(l, L(joelho + e * .015, e * abre, .057), un(Z + L.F * .25 + L.E * e * .10), L.F + L.E * e * .15)
     return r

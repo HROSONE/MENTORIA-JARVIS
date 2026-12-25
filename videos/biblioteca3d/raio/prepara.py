@@ -16,7 +16,7 @@ def doglb(t, srgb):
     i = J['textures'][t['index']]['source']; v = J['bufferViews'][J['images'][i]['bufferView']]; return poe(('g', i, srgb), Image.open(io.BytesIO(B[v.get('byteOffset', 0):][:v['byteLength']])), srgb)
 COR = dict(parede=(.423, .539, .61), parede_vao=(.305, .402, .468), parede_corredor=(.107, .144, .175), teto=(.807, .791, .761))     # cores do quarto.py em luz linear (o .glb não leva cor com grão)
 # material: cor3, aspereza, metal, espec, verniz, verniz_asp, emissão3, veludo, tex cor/asp/normal, tipo, uv(escala2, desloc2)
-# tipo: 0 comum · 1 pele · 2 globo do olho · 3 córnea · 4 vidro (não faz sombra) · 5 led · 6 olho da presença
+# tipo: 0 comum · 1 pele · 2 globo do olho · 3 córnea · 4 vidro da janela (invisível) · 10 cristal (vidro e água que entortam a luz) · 5 led · 6 olho da presença
 mats = []
 def mat(cor=(1, 1, 1), asp=.8, metal=0, espec=.5, vern=0, vasp=.1, emi=(0, 0, 0), vel=0, tc=-1, ta=-1, tn=-1, tipo=0, uv=(1, 1, 0, 0), tc2=-1, forca_n=1): mats.append([*cor, asp, metal, espec, vern, vasp, *emi, vel, tc, ta, tn, tipo, *uv, tc2, forca_n]); return len(mats) - 1
 for m in J['materials']:
@@ -28,6 +28,7 @@ for m in J['materials']:
     if k['metal'] and 'ta' in k: k['metal'] = 0
     if nm in COR: k['cor'] = COR[nm]
     if nm == 'vidro': k = dict(tipo=4)
+    if nm.startswith('cristal'): k = dict(cor=k['cor'], tipo=10, asp=int(nm.split('_')[1]) / 100)                                   # cristal_100_x = vidro fino; cristal_133_x = água
     if nm == 'led': k.update(tipo=5, emi=(1, .03, .012))
     if nm == 'brilho_olho': k = dict(cor=(0, 0, 0), tipo=6)
     if nm.startswith('sombra_'): k['tipo'] = 9                                   # peça que não aparece, só faz sombra
