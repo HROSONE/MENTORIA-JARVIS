@@ -16,8 +16,9 @@ import json, os, roupas, bichos as B, chuva as CH
 from cenas_hospital import pijama
 from captura import Captura, mistura
 from atuar import suave as sv
-def garoto(pos, giro):
-    A = E.ator((*pos, 0), giro); pijama(); roupas.moletom(A, (*pos, 0), giro); return A, Lugar(pos, giro)
+def garoto(pos, giro, chao=None):
+    """chao=True: a cena inteira sentado no chão; chao=[(s, 0..1)]: senta durante a cena"""
+    A = E.ator((*pos, 0), giro); pijama(); roupas.moletom(A, (*pos, 0), giro, sentado=chao is None); chao and roupas.barra_chao(A, None if chao is True else chao); return A, Lugar(pos, giro)
 def fecha_(A, N, semente=1): atuar.piscadas(A, 0, N - 1, semente=semente); A.ligar()
 def pontos(nome, P):
     """guarda onde cada ponto do mundo aparece na tela, quadro a quadro, para a edição prender ícones e títulos"""
