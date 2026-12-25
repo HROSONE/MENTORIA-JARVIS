@@ -230,3 +230,11 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 ## Narração: cortar de ouvido fechado (5 casos e 7 dias)
 - O Whisper **esconde frase recomeçada e palavra dobrada**. Depois do corte, conferir com um modelo literal (wav2vec2 português em ONNX) e comparar os dois textos.
 - `sem_pausas` tira as pausas sem acelerar a voz. Cena que precisa respirar ganha tempo com ação e som próprios, nunca com silêncio parado (regra do dono).
+
+## 25/12: cena do Blender no Three.js com cara de cinema ("7 dias sem dormir")
+- **Decisão do dono:** se passar de 2 h de render, Three.js aqui. Medido na L4 do Colab: 26 s por quadro (Cycles, 1080p, 192 amostras) = 94 h e 161 unidades para 9 min. Na mesma cena, Eevee aqui: 46 a 53 s a 640x360, com a pele manchada. Motor novo em Three.js: 3,8 s a 1080p (o 1º quadro leva uns 13 s).
+- **A ponte** é `videos/sete_dias_sem_dormir/blender/leva.py`: abre a cena montada no Blender e grava quarto (.glb), malha do ator já deformada, fios, câmera, luzes, objetos e relógio por quadro. A atuação e a simulação de pano são aproveitadas inteiras (uns 2 s por quadro de exportação).
+- **O motor** é `three/js/filme.js` + `three/js/ator.js`; texturas da pele e da camiseta saem de `blender/assa_ator.py`.
+- Cabelo: fio opaco com largura mínima em pixels. `alphaToCoverage` com o mesmo alfa em todos os fios dá a mesma máscara e o cabelo fica transparente. Fio fino (cílio, sobrancelha): sortear quais aparecem em vez de alfa.
+- A sombra do cabelo na testa vem pronta por vértice (contagem de fios em cubinhos de 4 mm): o mapa de sombra não tem resolução para isso.
+- glTF: usar `export_current_frame=True`, senão a porta animada sai fechada. Metade do tempo do quadro é mapa de sombra: usar poucos focos.

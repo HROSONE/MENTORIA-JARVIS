@@ -1,0 +1,64 @@
+"""Leva uma cena montada no Blender (cenas_*.py) para o Three.js: o quarto parado vira um .glb e tudo o que se mexe vira um arquivo por quadro.
+uso: blender -b --python leva.py -- cena pasta de ate [passo]
+  quarto.glb        quarto como está nesta cena (sem ator)
+  ator.json/.bin    malhas do ator: triângulos, uv e tamanho (parte fixa)
+  fios.bin          cabelo, sobrancelha e cílios (pontos no espaço da cabeça)
+  q00000.bin        posições (float16) + normais (int8) de cada malha do ator
+  mov.json          por quadro: câmera, luzes, exposição, matriz dos objetos que se mexem, traços do relógio, cabeça"""
+import bpy, sys, os, json, time, numpy as np
+AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); import estudio as E
+a = sys.argv[sys.argv.index('--') + 1:]; nome, sai, de, ate = a[0], a[1], int(a[2]), int(a[3]); passo = int(a[4]) if len(a) > 4 else 1; os.makedirs(sai, exist_ok=True); D = bpy.data
+E.carrega(); f, n = E.CENAS[nome]; f(os.environ.get('CACHE', '/tmp/cache')); s = bpy.context.scene; ate = min(ate, n - 1)
+MALHAS = [m for m in ('corpo', 'camiseta', 'calca', 'sapatos', 'dentes', 'lingua', 'mucosa', 'olhoD_g', 'olhoD_c', 'olhoE_g', 'olhoE_c') if m in D.objects]; FIOS = dict(cabelo=(2, 7), sobrancelha=(1, 5), cilio=(1, 6)); ATOR = set(MALHAS) | set(FIOS) | {'penugem', 'esqueleto', 'colisor', 'mira', 'olhoD_piv', 'olhoE_piv'}
+uvc = np.fromfile(AQUI + '/../three/ator/camiseta_uv.bin', np.float32).reshape(-1, 2); me = D.objects['camiseta'].data
+if 'UV' not in me.uv_layers and len(me.loops) == len(uvc): me.uv_layers.new(name='UV').data.foreach_set('uv', uvc.ravel())
+for m in MALHAS:
+    for x in D.objects[m].modifiers:
+        if x.type == 'SUBSURF': x.levels = 1 if m in ('corpo', 'calca', 'camiseta') else 0
+        x.show_viewport = x.show_render
+def malha(o, dg):
+    e = o.evaluated_get(dg); m = e.to_mesh(); m.calc_loop_triangles(); return e, m
+def pega(m, k, n, t=np.float32): v = np.empty(n, t); return v
+T0 = time.time(); s.frame_set(de); dg = bpy.context.evaluated_depsgraph_get(); info, bruto, MAPA = [], [], {}; pos = 0
+for nm in MALHAS:
+    e, m = malha(D.objects[nm], dg); L = len(m.loops); vi = np.empty(L, np.int32); m.loops.foreach_get('vertex_index', vi); uv = np.zeros(L * 2, np.float32)
+    if m.uv_layers: m.uv_layers.active.data.foreach_get('uv', uv)
+    uv = uv.reshape(-1, 2); ch = np.concatenate([vi[:, None].astype(np.int64), np.round(uv * 8192).astype(np.int64)], 1); _, prim, inv = np.unique(ch, axis=0, return_index=True, return_inverse=True); tri = np.empty(len(m.loop_triangles) * 3, np.int32); m.loop_triangles.foreach_get('loops', tri); ind = inv.ravel()[tri].astype(np.uint32); MAPA[nm] = vi[prim]
+    U = uv[prim].astype(np.float32); info.append(dict(nome=nm, v=len(prim), i=len(ind), oi=pos, ou=pos + ind.nbytes)); bruto += [ind.tobytes(), U.tobytes()]; pos += ind.nbytes + U.nbytes; e.to_mesh_clear()
+def sombra_cabelo(V, N):
+    """quanto cabelo existe logo acima de cada ponto da pele (0..1): contagem em cubinhos de 4 mm, espalhada"""
+    o = D.objects['cabelo']; c = o.data; P = np.empty(len(c.points) * 3, np.float32); c.attributes['position'].data.foreach_get('vector', P); M = np.array(o.evaluated_get(dg).matrix_world); P = P.reshape(-1, 3)[::3] @ M[:3, :3].T + M[:3, 3]; lo = P.min(0) - .03; n = (np.ceil((P.max(0) + .03 - lo) / .004)).astype(int); G = np.zeros(n, np.float32); np.add.at(G, tuple(((P - lo) / .004).astype(int).T), 1)
+    for _ in range(5):
+        for ax in range(3): G = (np.roll(G, 1, ax) + G + np.roll(G, -1, ax)) / 3
+    s_ = np.zeros(len(V), np.float32)
+    for d in (.003, .007): k = ((V + N * d - lo) / .004).astype(int); ok = ((k >= 0) & (k < n)).all(1); s_[ok] = np.maximum(s_[ok], G[tuple(k[ok].T)])
+    return np.clip(s_ / 3.0, 0, 1)
+e, m = malha(D.objects['corpo'], dg); V = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get('co', V); N = np.empty_like(V); m.vertex_normals.foreach_get('vector', N); W = np.array(e.matrix_world); sc = sombra_cabelo(V.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3], N.reshape(-1, 3) @ np.linalg.inv(W[:3, :3]))[MAPA['corpo']].astype(np.float32); e.to_mesh_clear(); info[0]['os'] = pos; bruto.append(sc.tobytes()); pos += sc.nbytes
+open(sai + '/ator.bin', 'wb').write(b''.join(bruto)); arm = D.objects['esqueleto']; fb, fi, p0 = [], [], 0
+cab0 = np.array(arm.matrix_world @ arm.pose.bones['head'].matrix)
+for nm, (pula, np_) in FIOS.items():
+    o = D.objects[nm]; c = o.data; P = np.empty(len(c.points) * 3, np.float32); c.attributes['position'].data.foreach_get('vector', P); R = np.empty(len(c.points), np.float32); c.attributes['radius'].data.foreach_get('value', R); k = len(c.points) // len(c.curves); P = P.reshape(-1, k, 3)[::pula]; R = R.reshape(-1, k)[::pula]
+    M = np.linalg.inv(cab0) @ np.array(o.evaluated_get(dg).matrix_world); w = np.linspace(0, k - 1, np_); i0 = np.floor(w).astype(int).clip(0, k - 2); g = (w - i0)[None, :, None]; Q = P[:, i0] * (1 - g) + P[:, i0 + 1] * g; Rq = R[:, i0] * (1 - g[..., 0]) + R[:, i0 + 1] * g[..., 0]; Q = Q @ M[:3, :3].T + M[:3, 3]
+    A = np.concatenate([Q, Rq[..., None]], 2).astype(np.float32); fb.append(A.tobytes()); fi.append(dict(nome=nm, fios=A.shape[0], pontos=np_, o=p0)); p0 += A.nbytes
+open(sai + '/fios.bin', 'wb').write(b''.join(fb)); mov = {}; ant = {}; OBJ = [o for o in D.objects if o.type == 'MESH' and o.name not in ATOR]
+for q in range(de, ate + 1, passo):
+    s.frame_set(q); dg = bpy.context.evaluated_depsgraph_get(); E.expoe(s, q); b = []
+    for nm in MALHAS:
+        o = D.objects[nm]; e, m = malha(o, dg); V = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get('co', V); N = np.empty(len(m.vertices) * 3, np.float32); m.vertex_normals.foreach_get('vector', N); W = np.array(e.matrix_world); V = V.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]; N = N.reshape(-1, 3) @ np.linalg.inv(W[:3, :3]); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; k = MAPA[nm]; b += [V[k].astype(np.float32).tobytes(), np.concatenate([N[k] * 127, np.zeros((len(k), 1))], 1).round().astype(np.int8).tobytes()]; e.to_mesh_clear()
+    open(f'{sai}/q{q:05d}.bin', 'wb').write(b''.join(b)); cm = s.camera; r = dict(cam=[list(l) for l in cm.matrix_world], lente=cm.data.lens, sensor=cm.data.sensor_width, foco=cm.data.dof.focus_distance, f=cm.data.dof.aperture_fstop, expo=s.view_settings.exposure, cabeca=[list(l) for l in arm.matrix_world @ arm.pose.bones['head'].matrix], cansaco=D.objects['corpo'].get('cansaco', 0), luz={}, obj={}, led={}, some=[])
+    for o in D.objects:
+        if o.type == 'LIGHT' and not o.hide_render: r['luz'][o.name] = dict(t=o.data.type, w=o.data.energy, cor=list(o.data.color), m=[list(l) for l in o.matrix_world], a=getattr(o.data, 'size', 0), b=getattr(o.data, 'size_y', 0))
+        if o.name.startswith('led_'): r['led'][o.name] = float(o.evaluated_get(dg).get('on', 0))
+    for o in OBJ:
+        w = [round(x, 5) for l in o.evaluated_get(dg).matrix_world for x in l]
+        if ant.get(o.name) != w: ant[o.name] = w; q > de and r['obj'].__setitem__(o.name, w)
+        if o.hide_render: r['some'].append(o.name)
+    mov[q] = r
+json.dump(dict(cena=nome, fps=E.FPS, malhas=info, fios=fi, quadros=mov), open(sai + '/mov.json', 'w')); print('QUADROS', len(mov), round(time.time() - T0, 1), 's', [(i['nome'], i['v']) for i in info], flush=True)
+s.frame_set(de)
+for o in list(D.objects):
+    if o.name in ATOR or o.type in ('LIGHT', 'CAMERA'): D.objects.remove(o, do_unlink=True)
+for o in D.objects: o.hide_viewport = False
+for o in D.objects:
+    if o.type == 'MESH' and not o.name.startswith(('led', 'presenca')): o['n'] = o.name
+bpy.ops.export_scene.gltf(filepath=sai + '/quarto.glb', export_format='GLB', export_image_format='JPEG', export_jpeg_quality=90, export_apply=True, export_lights=False, export_cameras=False, export_animations=False, export_current_frame=True, export_extras=True); print('EXPORTOU', os.path.getsize(sai + '/quarto.glb') // 1024, 'KB', round(time.time() - T0, 1), 's')
