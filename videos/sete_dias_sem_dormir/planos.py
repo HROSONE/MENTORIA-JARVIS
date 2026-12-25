@@ -24,7 +24,7 @@ P = [
 ('b5', 67.6, 73.2, 0, 'Dentro de um carro parado', 'Ponto de vista do motorista', 'Farol, volante e a rua em dobro. O número vira 0,10%.', 'Seta do carro', 'D'),
 ('b6', 73.2, 75.25, 0, Q+' (noite)', 'Plano médio', 'Ele olha o copo de leite, olha para você e dá de ombros.', '', 'I'),
 ('b7', 75.25, 76.85, 4.0, Q+' (noite)', 'Close bem perto', 'ATUADO: um bocejo enorme, de quatro segundos, com lágrima no olho.', 'Bocejo', 'I'),
-('b8', 76.85, 78.2, 0, Q+' (noite)', 'Plano geral', 'Ele sozinho no quarto, relógio em 24:00.', '', 'I'),
+('b8', 76.85, 78.2, 2.5, Q+' (noite)', 'Plano geral parado', 'Ele sozinho no quarto, relógio em 24:00. ATUADO: ele apaga o abajur e deita a cabeça na mesa; a câmera não corta.', 'Clique do abajur, silêncio', 'I'),
 ('DIA 2: o cérebro apaga de olho aberto', None),
 ('c1', 78.2, 83.1, 0, Q+' (amanhecer)', 'Plano médio, mergulho na foto', 'No tapete, folheia uma revista antiga. A câmera entra na foto e estamos em 1963.', 'Página virando', 'I'),
 ('c2', 83.1, 91.35, 0, R, 'De costas, travelling lateral', 'Um estudante (sempre de costas) marca X no calendário: onze dias.', 'Rádio antigo, lápis', 'D'),
@@ -39,9 +39,9 @@ P = [
 ('c11', 124.25, 131.0, 0, Q+' (noite)', 'Macro do olho', 'Olho aberto e parado. No reflexo, luzes apagam uma a uma. Pisca e volta.', 'Som abafado', 'D'),
 ('c12', 131.0, 132.5, 2.5, 'Estrada à noite', 'Ponto de vista do motorista', 'A curva chega e o carro segue reto. ATUADO: a faixa some, farol no mato, corte seco antes da batida.', 'Pneu na brita', 'I'),
 ('DIA 3: o mundo começa a entortar', None),
-('d1', 132.5, 135.1, 0, Q+' (noite)', 'De cima, girando devagar', 'Deitado no chão feito estrela, olho aberto.', '', 'I'),
+('d1', 132.5, 135.1, 4.4, Q+' (noite)', 'Médio de lado, 40 mm, com a porta desfocada no fundo; por cima do ombro, 26 mm; close, 70 mm, rosto à esquerda e vão da porta à direita', 'Na mesa, a cabeça dele despenca de sono e ele acorda no susto. ATUADO: ele olha em volta, o relógio vira de 71:59 para 72:00 e o abajur falha. Fica só a luz vermelha no rosto. (É a cena do teste.)', 'Zumbido do relógio, abajur estalando', 'I'),
 ('d2', 135.1, 141.95, 0, Q+' (noite)', 'Plano médio, ele lê a parede', 'O trava-língua projetado na parede, palavra por palavra, e ele acompanha com o dedo.', 'Tique de karaokê', 'D'),
-('d3', 141.95, 145.45, 0, Q+' (noite)', 'Travelling acompanhando', 'Anda torto com a mão na barriga e esbarra no guarda-roupa.', 'Batida na madeira', 'D'),
+('d3', 141.95, 145.45, 2.0, Q+' (noite)', 'Travelling acompanhando', 'Anda torto com a mão na barriga e esbarra no guarda-roupa. ATUADO: ele para e escuta.', 'Batida na madeira', 'D'),
 ('d4', 145.45, 151.65, 2.5, Q+' (noite)', 'Close, boca em sincronia', 'Ele tenta falar e trava. ATUADO: as letras despencam da parede em cima dele.', 'Letras caindo', 'I'),
 ('d5', 151.65, 157.95, 0, Q+' (noite)', 'Efeito vertigem (o fundo foge)', 'Ele parado no meio, o quarto estica atrás dele.', 'Madeira rangendo', 'D'),
 ('d6', 157.95, 162.75, 3.0, Q+' (noite)', 'Rente ao chão', 'A cadeira cresce até ficar gigante. ATUADO: a luminária se dobra e "olha" para ele.', 'Metal rangendo', 'I'),
@@ -64,13 +64,13 @@ P = [
 ('f5', 235.45, 244.05, 0, Q+' (luz fria)', 'Câmera inclinando devagar', 'As sombras crescem na parede em volta dele. O gráfico vira para baixo.', 'Grave subindo', 'D'),
 ('f6', 244.05, 249.2, 0, 'Mesa do quarto', 'De cima', 'Dois estudos lado a lado, um aponta para cima, outro para baixo.', '', 'E'),
 ('f7', 249.2, 253.15, 4.0, R, 'De costas, aproximação', 'A parede se abre num caminho de floresta, folhas entram. ATUADO: ele estica a mão e toca... papel de parede.', 'Vento e pássaros que somem', 'D'),
-('f8', 253.15, 258.15, 4.0, Q+' (noite)', 'Detalhe do ouvido, giro rápido', 'ATUADO: silêncio, um sussurro só no lado esquerdo do fone: "Henrizinho". Ele vira. Ninguém.', 'Sussurro', 'I'),
+('f8', 253.15, 258.15, 5.5, Q+' (noite)', 'Detalhe do ouvido, giro rápido', 'ATUADO: silêncio, um sussurro só no lado esquerdo do fone: "Henrizinho". Ele vira. Ninguém.', 'Sussurro', 'I'),
 ('f9', 258.15, 259.4, 0, Q+' (noite)', 'Close, olhando para a câmera', 'Ele olha direto para você.', '', 'I'),
 ('DIA 6: as palavras somem', None),
 ('g1', 259.4, 269.0, 0, 'Mesa com mapa', 'Voo rasante sobre o papel', 'Cinco dias desenhados em relevo; do sexto em diante, papel em branco. Oito peões.', 'Papel', 'D'),
 ('g2', 269.0, 274.4, 0, 'Mesa com mapa', 'Aproximação em um peão', 'Um peão só fica aceso: o Randy.', '', 'D'),
 ('g3', 274.4, 284.55, 0, R, 'Detalhe das mãos', 'As mãos giram uma colher, um pente, uma moeda, e no lugar do nome aparece "???". A moeda cai.', 'Moeda rolando', 'D'),
-('g4', 284.55, 290.6, 4.5, Q+' (noite)', 'Médio por trás; a câmera desce até a mão', 'Ele encara a porta. A chave está na mão dele. ATUADO: olha a chave, tenta no lugar errado, erra de novo.', 'Metal arranhando', 'I'),
+('g4', 284.55, 290.6, 6.0, Q+' (noite)', 'Médio por trás; a câmera desce até a mão', 'Ele encara a porta. A chave está na mão dele. ATUADO: olha a chave, tenta no lugar errado, erra de novo.', 'Metal arranhando', 'I'),
 ('g5', 290.6, 293.85, 0, C, 'Mergulho na cabeça', 'O cérebro é um prédio à noite: janelas apagam e acendem.', 'Interruptores', 'E'),
 ('g6', 293.85, 301.55, 0, 'Laboratório de ratos', 'Macro na altura do rato', 'Rato de pé, cheirando, e luzinhas que apagam em grupo.', 'Patinhas', 'D'),
 ('g7', 301.55, 307.65, 2.5, 'Laboratório de ratos', 'Macro', 'A patinha entra na fresta para pegar a comida. ATUADO: erra, a bolinha cai.', 'Bolinha caindo', 'D'),
@@ -95,20 +95,42 @@ P = [
 ('i5', 393.8, 399.95, 0, 'Mesa do médico', 'De cima', 'Folhas do calendário voam; os exames ganham um certo.', 'Papel', 'D'),
 ('i6', 399.95, 406.65, 0, 'Quarto escuro', 'Silhueta na janela', 'Um senhor sentado na beira da cama às 3 da manhã. Duas peças de dominó que não se encostam.', 'Relógio de parede', 'D'),
 ('i7', 406.65, 412.7, 5.0, Q+' (noite calma)', 'Médio; grua subindo', 'Ele dá boa noite. ATUADO: cai na cama e dorme na hora; a energia sobe e a cor volta.', 'Caixinha, grilos', 'I'),
-('i8', 412.7, 419.6, 0, Q+' (abajur)', 'Plano médio, luz quente', 'Um adulto senta ao lado dele e escuta. Texto: conta pra alguém de confiança.', '', 'E'),
+('i8', 412.7, 419.6, 2.5, Q+' (abajur)', 'Plano médio, luz quente', 'Um adulto senta ao lado dele e escuta. Texto: conta pra alguém de confiança. ATUADO: ele encosta a cabeça no ombro do adulto e respira aliviado.', 'Silêncio bom, uma respiração calma', 'E'),
 ('i9', 419.6, 426.93, 3.0, Q+' (noite)', 'Três portas; volta para a cama', 'Três portas com ?, convite para comentar. ATUADO: ele dorme e, no canto, os dois pontos brilham por meio segundo.', 'Estalo da abertura', 'I'),
 ]
+# CAMADA DE TERROR (pedido do dono: causar sentimentos ao longo do vídeo). Uma presença chega mais perto a cada dia (jardim, corredor, atrás dele, frente a frente); o público percebe antes do Henrizinho.
+# Regras: só aparece no quarto da simulação (selo IMAGINAÇÃO), nunca nas cenas de estudo real; sem sangue e sem ferimento; a cena continua clara o bastante para ver no celular.
+TERROR = {
+ 'a2': 'Os dois pontos respiram: ouve-se uma respiração grave que não é a dele. Esse som volta em toda aparição.',
+ 'b4': 'Quando o quarto balança e volta, a janela, que estava fechada, está aberta um palmo. Ninguém comenta.',
+ 'b8': 'Lá fora, no jardim escuro, dois pontos acendem pela primeira vez, bem longe. Ele não vê.',
+ 'c10': 'A imagem volta e a cadeira atrás dele, que estava de costas, agora está virada para ele.',
+ 'c11': 'O reflexo do olho mostra a janela. Quando as luzes voltam, há uma forma parada do outro lado do vidro.',
+ 'd1': 'A porta do quarto abre sozinha atrás dele, rangendo, e para no instante em que ele acorda. O abajur falha e morre. No vão escuro, os dois pontos acendem e respiram. Ele não vira a cabeça: só os olhos escorregam para o lado.',
+ 'd3': 'Do corredor, duas batidas respondem.',
+ 'd7': 'A manga da camiseta afunda, como se dedos apertassem o braço. Não tem ninguém.',
+ 'd8': 'O bicho vira o rosto para ele. Quando volta a ser mochila, está mais perto.',
+ 'e1': 'A placa não vira o corpo, só a cabeça, devagar demais.',
+ 'f5': 'Ela entrou no quarto: uma das sombras na parede tem ombros largos e não imita os movimentos dele.',
+ 'f8': 'Ele vira para a frente de novo, mas o reflexo dele na janela continua olhando para trás.',
+ 'f9': 'O abajur pisca e, por um instante, os dois pontos estão logo atrás do ombro dele.',
+ 'g4': 'Ele está trancado com aquilo. Atrás dele, no canto, os dois pontos esperam.',
+ 'h2': 'O canto da abertura, a mesma respiração, agora no mesmo ritmo da dele. A câmera demora a virar.',
+ 'h10': 'O medo vira pena: a coisa que respirava desde o começo está ali sentada, cansada também.',
+ 'i9': 'O último susto, com os dois pontos no canto.',
+}
+SENTIR = [('Abertura', 'medo e curiosidade', 'quarto vermelho, dois pontos no canto, a respiração'), ('Dia 1', 'alegria, com um incômodo no fim', 'sol, dança e riso; à noite, a janela aberta e dois pontos no **jardim**'), ('Dia 2', 'pena, riso nervoso, susto', 'o choro pelo pão; a tela apaga e o quarto volta diferente, com alguém **do outro lado do vidro**'), ('Dia 3', 'tensão', 'a porta abre sozinha: agora está no **corredor**'), ('Dia 4', 'paranoia e tristeza', 'a placa que vira a cabeça; o craque que está sozinho na rua'), ('Dia 5', 'alívio falso, depois pavor', 'o sorriso que congela, a voz no ouvido, os pontos **atrás do ombro dele**'), ('Dia 6', 'angústia', 'a chave está na mão e ele não consegue sair: está **trancado com ela**'), ('Dia 7', 'terror e pena', '**frente a frente**: ela aparece, e está tão cansada quanto ele'), ('Depois', 'carinho e alívio', 'o abraço, a cor volta, ele dorme; e um último arrepio')]
 CENAS = [p for p in P if p[1] is not None]
 def linha():
     t, o = 0.0, []
     for c in CENAS: d = c[2] - c[1]; o.append(dict(id=c[0], v0=c[1], v1=c[2], extra=c[3], t0=round(t, 3), fala_fim=round(t + d, 3), t1=round(t + d + c[3], 3), lugar=c[4])); t += d + c[3]
     return o, t
 if __name__ == '__main__':
-    Lh, fim = linha(); W = json.load(open('palavras.json'))['P']; json.dump(dict(fim=round(fim, 3), cenas=Lh), open('linha.json', 'w'), ensure_ascii=False, indent=0); pos = {l['id']: l for l in Lh}; mm = lambda t: f'{int(t // 60)}:{int(t % 60):02d}'
+    Lh, fim = linha(); W = json.load(open('palavras.json'))['P']; json.dump(dict(fim=round(fim, 3), cenas=Lh), open('linha.json', 'w'), ensure_ascii=False, indent=0); pos = {l['id']: l for l in Lh}; mm = lambda t: f'{int(round(t) // 60)}:{int(round(t) % 60):02d}'
     for a, b in zip(CENAS, CENAS[1:]): assert abs(a[2] - b[1]) < 1e-6, (a[0], b[0])
-    ex = [c for c in CENAS if c[3]]; o = ['# 7 dias sem dormir: plano de cenas', '', f'Voz: 7:07. Com **{len(ex)} momentos atuados** (a voz para e a cena continua, com som) o vídeo fica com **{mm(fim)}**.', '', 'Selo na tela: **ESTUDO REAL** quando aconteceu de verdade; **IMAGINAÇÃO DA SIMULAÇÃO** quando é invenção nossa. O Randy e os homens do laboratório são pessoas reais, por isso aparecem sempre de costas ou em silhueta.', '']
+    ex = [c for c in CENAS if c[3]]; o = ['# 7 dias sem dormir: plano de cenas', '', f'Voz: 7:07. Com **{len(ex)} momentos atuados** (a voz para e a cena continua, com som) o vídeo fica com **{mm(fim)}**.', '', 'Selo na tela: **ESTUDO REAL** quando aconteceu de verdade; **IMAGINAÇÃO DA SIMULAÇÃO** quando é invenção nossa. O Randy e os homens do laboratório são pessoas reais, por isso aparecem sempre de costas ou em silhueta.', '', '## O que a pessoa sente', '', 'Uma presença **chega mais perto a cada dia**: jardim (dia 1), corredor (dia 3), atrás dele (dia 5), frente a frente (dia 7). Quem assiste percebe antes do Henrizinho. Ela só aparece na simulação, nunca nas cenas de estudo real. Sem sangue e sem ferimento.', '', '| Parte | Sentimento | Como |', '|---|---|---|'] + [f'| {a} | {b} | {c} |' for a, b, c in SENTIR] + ['']; assert all(k in {c[0] for c in CENAS} for k in TERROR)
     nome = {'D': 'estudo real', 'I': 'imaginação', 'E': 'explicação'}
     for c in P:
         if c[1] is None: o += ['', f'## {c[0]}', '']; continue
-        l = pos[c[0]]; f = ' '.join(w[0].strip() for w in W if c[1] - .05 <= (w[1] + w[2]) / 2 < c[2]); o.append(f'**{c[0]} · {mm(l["t0"])} a {mm(l["t1"])}** · {c[4]} · *{nome[c[8]]}*  \n> {f}\n\n{c[6]}  \nCâmera: {c[5]}.' + (f' Som: {c[7].lower()}.' if c[7] else '') + (f' **Atuado: {c[3]:g} s.**' if c[3] else '') + '\n')
-    open('decupagem.md', 'w').write('\n'.join(o)); print(len(CENAS), 'cenas', len(ex), 'atuadas', sum(c[3] for c in ex), 's; total', mm(fim))
+        l = pos[c[0]]; f = ' '.join(w[0].strip() for w in W if c[1] - .05 <= (w[1] + w[2]) / 2 < c[2]); o.append(f'**{c[0]} · {mm(l["t0"])} a {mm(l["t1"])}** · {c[4]} · *{nome[c[8]]}*  \n> {f}\n\n{c[6]}  \nCâmera: {c[5]}.' + (f' Som: {c[7].lower()}.' if c[7] else '') + (f' **Atuado: {c[3]:g} s.**' if c[3] else '') + (f'  \n**Terror:** {TERROR[c[0]]}' if c[0] in TERROR else '') + '\n')
+    open('decupagem.md', 'w').write('\n'.join(o)); print(len(TERROR), 'momentos de terror;', len(CENAS), 'cenas', len(ex), 'atuadas', sum(c[3] for c in ex), 's; total', mm(fim))

@@ -95,7 +95,7 @@ def plano(nome, pts, m, uv=None):
 # ------------------------------------------------------------ montagem
 def materiais(T):
     P = BIB + '/polyhaven/textura/'; cp, lf, li, cj = [P + f'{n}/{n}_' for n in ('coated_pine_02', 'laminate_floor_03', 'rough_linen', 'cotton_jersey')]; M = {}
-    M['parede'] = mat('parede', (174, 194, 205), .62, grao=(260, .10), spec=.35); M['teto'] = mat('teto', (232, 230, 226), .8, grao=(180, .10), spec=.2); M['branco'] = mat('tinta_branca', (236, 234, 228), .32, spec=.45); M['vao'] = mat('parede_vao', (150, 170, 182), .7, grao=(260, .1), spec=.3)
+    M['parede'] = mat('parede', (174, 194, 205), .62, grao=(260, .10), spec=.35); M['teto'] = mat('teto', (232, 230, 226), .8, grao=(180, .10), spec=.2); M['branco'] = mat('tinta_branca', (236, 234, 228), .32, spec=.45); M['vao'] = mat('parede_vao', (150, 170, 182), .7, grao=(260, .1), spec=.3); M['corredor'] = mat('parede_corredor', (92, 106, 116), .8, grao=(260, .1), spec=.2)
     M['piso'] = mat('piso', rug=.36, tex=T + 'piso.jpg', trugo=lf + 'rough_2k.jpg', normal=lf + 'nor_gl_2k.jpg', escala=2.08, relevo=.55, spec=.45)
     M['pinho'] = mat('pinho', rug=.42, tex=T + 'pinho.jpg', trugo=cp + 'rough_2k.jpg', normal=cp + 'nor_gl_2k.jpg', escala=1.05, relevo=.35, spec=.45, var=.07); M['pinho'].node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value = .12; M['pinho'].node_tree.nodes['Principled BSDF'].inputs['Coat Roughness'].default_value = .22
     M['aco'] = mat('aco_escovado', (178, 174, 166), .32, 1); M['aco2'] = mat('aco_interno', (240, 238, 230), .4); M['latao'] = mat('latao', (150, 128, 96), .35, 1); M['preto'] = mat('plastico_preto', (18, 18, 20), .38); M['cabo'] = mat('cabo', (10, 10, 12), .5); M['tomada'] = mat('tomada', (226, 220, 206), .35); M['bomba'] = mat('vidro_fosco', (250, 246, 236), .3)
@@ -108,20 +108,23 @@ def materiais(T):
 def estrutura(M):
     ATUAL[0] = 'estrutura'; e = .14; P = M['parede']
     def bl(n, x0, x1, y0, y1, z0, z1, m): return caixa(n, ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (x1 - x0, y1 - y0, z1 - z0), m, bisel=0)
-    vao0, vao1, vaoh, vaod = 2.36, X1, 2.10, .95
-    piso = plano('piso', [(X0 - e, Y0 - e, 0), (X1 + e, Y0 - e, 0), (X1 + e, Y1 + 1.2, 0), (X0 - e, Y1 + 1.2, 0)], M['piso'])
+    vao0, vao1, vaoh, vaod = 2.36, X1, 2.10, .95; px0, px1, ph, cf = 1.15, 1.95, 2.03, 7.25         # porta e fundo do corredor
+    piso = plano('piso', [(X0 - e, Y0 - e, 0), (X1 + e, Y0 - e, 0), (X1 + e, cf + .1, 0), (X0 - e, cf + .1, 0)], M['piso'])
     bl('teto', X0 - e, X1 + e, Y0 - e, Y1 + e, ALT, ALT + e, M['teto']); bl('par_esq', X0 - e, X0, Y0 - e, Y1 + e, 0, ALT, P); bl('par_frente', X0, X1, Y0 - e, Y0, 0, ALT, P)
-    bl('par_fundo', X0, vao0, Y1, Y1 + e, 0, ALT, P); bl('par_fundo2', vao0, X1, Y1, Y1 + e, vaoh, ALT, P); V = M['vao']
+    bl('par_fundo', X0, px0, Y1, Y1 + e, 0, ALT, P); bl('par_fundo3', px1, vao0, Y1, Y1 + e, 0, ALT, P); bl('par_fundo4', px0, px1, Y1, Y1 + e, ph, ALT, P); bl('par_fundo2', vao0, X1, Y1, Y1 + e, vaoh, ALT, P); V = M['vao']
     bl('vao_esq', vao0 - .1, vao0, Y1 + .0, Y1 + vaod, 0, ALT, V); bl('vao_dir', X1, X1 + e, Y1, Y1 + vaod, 0, ALT, V); bl('vao_fundo', vao0 - .1, X1 + e, Y1 + vaod, Y1 + vaod + e, 0, ALT, V); bl('vao_teto', vao0 - .1, X1 + e, Y1 + e, Y1 + vaod, vaoh, vaoh + .1, V)
     jy0, jy1, jz0, jz1 = .80, 2.02, .60, 2.08                                                     # vão da janela na parede direita
     bl('par_dir1', X1, X1 + e, Y0 - e, jy0, 0, ALT, P); bl('par_dir2', X1, X1 + e, jy1, Y1 + e, 0, ALT, P); bl('par_dir3', X1, X1 + e, jy0, jy1, 0, jz0, P); bl('par_dir4', X1, X1 + e, jy0, jy1, jz1, ALT, P)
     W = M['branco']
+    for a, b, c, d in ((px0, px0 + .003, 0, ph), (px1 - .003, px1, 0, ph), (px0, px1, ph - .003, ph)): bl('forro_porta', a, b, Y1 + .004, Y1 + e, c, d, W)
+    K = M['corredor']; cy = Y1 + e; bl('cor_dentro', X0 - .1, px0, cy, cy + .004, 0, ALT, K); bl('cor_dentro2', px1, vao0 - .1, cy, cy + .004, 0, ALT, K); bl('cor_dentro3', px0, px1, cy, cy + .004, ph, ALT, K)
+    bl('cor_fundo', X0 - .1, vao0 + .1, cf, cf + .1, 0, ALT, K); bl('cor_esq', X0 - .2, X0 - .1, cy, cf + .1, 0, ALT, K); bl('cor_dir', vao0 - .1, vao0, Y1 + vaod, cf + .1, 0, ALT, K); bl('cor_teto', X0 - .2, vao0 + .1, cy, cf + .1, ALT, ALT + .1, K)
     def rodape(p0, p1, n):                                                                          # p0->p1 ao longo da parede; n = para dentro do quarto
         p0, p1, n = Vector(p0), Vector(p1), Vector(n); c = (p0 + p1) / 2; L = (p1 - p0).length; ax = abs(p1.x - p0.x) > abs(p1.y - p0.y)
         for h, z, t in ((.105, .0525, .016), (.026, .117, .011), (.012, .006, .024)): q = c + n * t / 2; caixa('rodape', (q.x, q.y, z), (L, t, h) if ax else (t, L, h), W, 'x' if ax else 'y', .004)
     rodape((X0, Y0), (X0, Y1), (1, 0)); rodape((X0, Y0), (X1, Y0), (0, 1)); rodape((X1, Y0), (X1, Y1 + vaod), (-1, 0)); rodape((X0, Y1), (1.065, Y1), (0, -1)); rodape((2.035, Y1), (vao0, Y1), (0, -1)); rodape((vao0, Y1), (vao0, Y1 + vaod), (1, 0)); rodape((vao0, Y1 + vaod), (X1, Y1 + vaod), (0, -1))
     # porta de dois painéis
-    px0, px1, ph = 1.15, 1.95, 2.03; pc = (px0 + px1) / 2
+    pc = (px0 + px1) / 2
     for x in (px0 - .045, px1 + .045):
         caixa('guarnicao', (x, Y1 - .009, ph / 2 + .009), (.078, .018, ph + .018), W, 'z', .004); caixa('guarnicao2', (x + (.03 if x < pc else -.03) * -1, Y1 - .014, ph / 2 + .035), (.018, .028, ph + .07), W, 'z', .005)
     caixa('guarnicao', (pc, Y1 - .009, ph + .058), (px1 - px0 + .168, .018, .078), W, 'x', .004); caixa('guarnicao2', (pc, Y1 - .014, ph + .088), (px1 - px0 + .168, .028, .018), W, 'x', .005)
@@ -332,6 +335,12 @@ def ceu(hdri, forca=1.0, giro=0.0, cor=(1, 1, 1), sol=0.0, sol_cor=(1, .86, .68)
     j = D.objects['luz_janela']; j.data.energy = janela; j.data.color = janela_cor; j.hide_render = janela <= 0
     if 'sol' not in D.objects: o = D.objects.new('sol', D.lights.new('sol', 'SUN')); colecao('luzes').objects.link(o); o.data.angle = math.radians(.9)
     s = D.objects['sol']; s.data.energy = sol; s.data.color = sol_cor; s.rotation_euler = Vector(sol_dir).to_track_quat('-Z', 'Y').to_euler(); s.hide_render = sol <= 0
+def presenca(M=None):
+    """a coisa do canto: silhueta em tamanho real, olhos na origem (x, y), de frente para -Y; nasce escondida. Animar por estudio.presenca()."""
+    ATUAL[0] = 'presenca'; d = np.load(AQUI + '/presenca.npz'); m = mat('pelo_escuro', (15, 13, 13), .62, spec=.25); m.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value = .25; b = emissor('brilho_olho', (255, 138, 60), 2.3); piv = vazio('presenca', (0, 0, 0)); me = D.meshes.new('pr_corpo'); me.from_pydata(d['v'].tolist(), [], d['f'].tolist()); me.shade_smooth(); o = obj('pr_corpo', me, m); o.parent = piv
+    for n, p in zip(('pr_olho1', 'pr_olho2'), d['olhos']): bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=.0125); e = D.meshes.new(n); bm.to_mesh(e); bm.free(); e.shade_smooth(); x = obj(n, e, b); x.parent = piv; x.location = (float(p[0]), float(p[1]) - .006, float(p[2]))
+    for x in piv.children: x.hide_render = True; x.hide_viewport = True
+    return piv
 def camera(pos, alvo, lente=35, foco=None, f=2.8, desloca=(0, 0)):
     c = D.objects.get('cam')
     if not c: c = D.objects.new('cam', D.cameras.new('cam')); C.scene.collection.objects.link(c)
@@ -343,7 +352,7 @@ def render(png, larg, alt, amostras=32, threads=0, placa=False, exposicao=0.0, o
     if threads: s.render.threads_mode = 'FIXED'; s.render.threads = threads
     s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = larg, alt, 100; s.view_settings.view_transform = 'AgX'; s.view_settings.look = olhar; s.view_settings.exposure = exposicao; s.render.image_settings.file_format = 'PNG'; s.render.filepath = png; bpy.ops.render.render(write_still=True)
 def monta(a):
-    bpy.ops.wm.read_factory_settings(use_empty=True); M = materiais(a['tex'].rstrip('/') + '/'); estrutura(M); cama(M); criado(M); guarda_roupa(M); mesa(M); cadeira(M); objetos(M, a); relogio_monta(M); relogio('00:00'); return M
+    bpy.ops.wm.read_factory_settings(use_empty=True); M = materiais(a['tex'].rstrip('/') + '/'); estrutura(M); cama(M); criado(M); guarda_roupa(M); mesa(M); cadeira(M); objetos(M, a); relogio_monta(M); relogio('00:00'); presenca(M); return M
 if __name__ == '__main__':
     A = sys.argv[sys.argv.index('--') + 1:]; a = {A[i][2:]: A[i + 1] for i in range(0, len(A), 2)}; import time; t0 = time.time(); M = monta(a); print('MONTADO', len(D.objects), 'objetos', round(time.time() - t0, 1), 's')
     if a.get('tecidos') and os.path.exists(a['tecidos']): sys.path.insert(0, AQUI); import tecidos; tecidos.poe(M, a['tecidos'], colecao('cama'), (0, CAMA_DY, 0))

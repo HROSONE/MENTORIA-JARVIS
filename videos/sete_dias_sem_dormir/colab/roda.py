@@ -1,10 +1,10 @@
 """Roda no Colab (chamado pelo notebook) ou aqui: renderiza uma cena do filme, mostra o andamento, continua de onde parou, monta o MP4 e calcula o custo do filme inteiro.
-uso: python3 roda.py --blender /content/blender/blender --cena teste --saida pasta --placa 1 [--larg 1920 --alt 1080 --am 192] [--quadros_filme 12672]"""
+uso: python3 roda.py --blender /content/blender/blender --cena teste --saida pasta --placa 1 [--larg 1920 --alt 1080 --am 192] [--quadros_filme 13028]"""
 import subprocess, sys, os, re, json, time, glob
 a = {sys.argv[i][2:]: sys.argv[i + 1] for i in range(1, len(sys.argv) - 1, 2)}; AQUI = os.path.dirname(os.path.abspath(__file__)); BL = os.path.abspath(AQUI + '/../blender'); saida = os.path.abspath(a['saida']); cena = a.get('cena', 'teste'); os.makedirs(saida, exist_ok=True)
-QUADROS = {'teste': 120}; n = int(a.get('ate', QUADROS.get(cena, 120) - 1)) + 1; FILME = int(a.get('quadros_filme', 12672)); placa = a.get('placa', '1')
+QUADROS = {'teste': 168}; n = int(a.get('ate', QUADROS.get(cena, 120) - 1)) + 1; FILME = int(a.get('quadros_filme', 13028)); placa = a.get('placa', '1')
 cmd = [a['blender'], '-b', '--python', BL + '/estudio.py', '--', '--cena', cena, '--saida', saida, '--placa', placa, '--larg', a.get('larg', '1920'), '--alt', a.get('alt', '1080'), '--am', a.get('am', '192'), '--ate', str(n - 1), '--passo', a.get('passo', '1'), '--cache', a.get('cache', saida + '/../tecido')]
-ja = len(glob.glob(f'{saida}/{cena}_[0-9][0-9][0-9][0-9].jpg')); print(f'Já prontos de antes: {ja} de {n} quadros.' if ja else 'Começando do zero.', flush=True); print('Preparando a cena: a camiseta é simulada na primeira vez (1 a 3 minutos)...', flush=True)
+ja = len(glob.glob(f'{saida}/{cena}_[0-9][0-9][0-9][0-9].jpg')); print(f'Já prontos de antes: {ja} de {n} quadros.' if ja else 'Começando do zero.', flush=True); print('Preparando a cena: a camiseta é simulada na primeira vez (uns 5 minutos)...', flush=True)
 T, erro = [], []
 def roda(amb):
     global T, erro
@@ -24,8 +24,14 @@ if erro and not T and usada.startswith('OPTIX'): print('O modo OptiX falhou nest
 q = sorted(glob.glob(f'{saida}/{cena}_[0-9][0-9][0-9][0-9].jpg'))
 if T:
     m = sum(T[1:] or T) / len(T[1:] or T); json.dump(dict(cena=cena, segundos_por_quadro=round(m, 2), primeiro=round(T[0], 1), quadros=len(T), larg=a.get('larg', '1920'), amostras=a.get('am', '192'), placa=usada), open(saida + '/resultado.json', 'w'))
-    h = FILME * m / 3600; u = h * 1.71; print(f'\n===== RESULTADO: {m:.1f} segundos por quadro =====\nFilme inteiro ({FILME} quadros, 8min48): cerca de {h:.0f} horas de L4\nGasto estimado: {u:.0f} unidades de computação (uns US$ {u / 10:.0f}, contando 100 unidades = US$ 10)\nConfira o preço de hoje na sua conta do Colab antes de comprar.\nTire um print desta parte e mande para mim.')
+    h = FILME * m / 3600; u = h * 1.71; print(f'\n===== RESULTADO: {m:.1f} segundos por quadro =====\nFilme inteiro ({FILME} quadros, {FILME / 24 / 60:.0f} minutos): cerca de {h:.0f} horas de L4\nGasto estimado: {u:.0f} unidades de computação (uns US$ {u / 10:.0f}, contando 100 unidades = US$ 10)\nConfira o preço de hoje na sua conta do Colab antes de comprar.\nTire um print desta parte e mande para mim.')
 if len(q) >= n or a.get('monta') == '1':
-    lista = saida + '/lista.txt'; open(lista, 'w').write(''.join(f"file '{f}'\nduration {1 / 24:.6f}\n" for f in q)); mp4 = f'{saida}/{cena}.mp4'; r = subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lista, '-r', '24', '-c:v', 'libx264', '-crf', '14', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4]); print('VÍDEO PRONTO:' if r.returncode == 0 else 'O vídeo não montou:', mp4)
+    lista = saida + '/lista.txt'; open(lista, 'w').write(''.join(f"file '{f}'\nduration {1 / 24:.6f}\n" for f in q)); mp4 = f'{saida}/{cena}.mp4'; r = subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lista, '-r', '24', '-c:v', 'libx264', '-crf', '14', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4]); 
+    som = AQUI + f'/../som/{cena}.py'                                                                   # som da cena: gravações baixadas do banco de sons e misturadas aqui
+    if r.returncode == 0 and len(q) >= n and os.path.exists(som):
+        w, t = f'{saida}/{cena}.wav', f'{saida}/{cena}_som.mp4'; k = subprocess.run([sys.executable, som, w], capture_output=True, text=True)
+        if k.returncode == 0 and subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', mp4, '-i', w, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', t]).returncode == 0: os.replace(t, mp4)
+        else: print('(o som não entrou, mas o vídeo está inteiro)', k.stderr.strip()[-200:])
+    print('VÍDEO PRONTO:' if r.returncode == 0 else 'O vídeo não montou:', mp4)
 else: print(f'Parou em {len(q)} de {n}. É só apertar o play desta célula de novo: ele continua de onde parou.')
 sys.exit(1 if erro and not T and len(q) < n else 0)
