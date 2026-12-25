@@ -178,6 +178,14 @@ class Ator:
         [cs.modifiers.remove(m) for m in list(cs.modifiers)]; cs.parent = None; cs.matrix_world = Matrix(); m = cs.modifiers.new('cache', 'MESH_CACHE'); m.cache_format = 'PC2'; m.filepath = arquivo; m.interpolation = 'LINEAR'; m.frame_start = f0
         so = cs.modifiers.new('esp', 'SOLIDIFY'); so.thickness = .0017; so.offset = 0; sb = cs.modifiers.new('sub', 'SUBSURF'); sb.levels = 0; sb.render_levels = 2; return s
     # ---- pelos do rosto acompanham a pele (chamado a cada quadro, inclusive nos meios-quadros do desfoque de movimento)
+    def _doador(s, I, W3):
+        """para cada cílio, de qual cílio vizinho copiar o movimento: alguns nasceram num ponto da pálpebra que desce menos e ficavam atravessados nela com o olho fechado"""
+        if getattr(s, '_doa', None) is None:
+            w = np.zeros(len(s.chaves)); w[[s.chaves.index('eye-left-closure'), s.chaves.index('eye-right-closure')]] = 1; d = np.tensordot(w, s.D['DE'], 1); dz = (d[I] * W3[..., None]).sum(1)[:, 2]; o = (s.D['B'][I] * W3[..., None]).sum(1); s._doa = np.arange(len(I)); cima = s.D['cilio_p'][:, -1, 2] > s.D['cilio_p'][:, 0, 2]
+            for lado in (1, -1):
+                k = np.where((o[:, 0] * lado > 0) & cima)[0]; k = k[np.argsort(o[k, 0])]; z = dz[k]; piso = np.array([np.percentile(z[max(0, j - 22):j + 23], 25) for j in range(len(k))]); bom = z < piso + .0011; b = np.where(bom)[0]
+                for j in np.where(~bom)[0]: s._doa[k[j]] = k[b[np.abs(b - j).argmin()]]
+        return s._doa
     def pelos(s, *_):
         kb = s.cp.data.shape_keys.key_blocks; w = np.array([kb[n].value for n in s.chaves], np.float32)
         if getattr(s, '_w', None) is not None and np.abs(w - s._w).max() < 1e-5: return
@@ -186,6 +194,7 @@ class Ator:
             I, W3, P0 = s.D[n + '_i'], s.D[n + '_w'], s.D[n + '_p']
             def quadro(V): a, b, c = V[I[:, 0]], V[I[:, 1]], V[I[:, 2]]; o = (V[I] * W3[..., None]).sum(1); x = b - a; x /= np.linalg.norm(x, axis=1)[:, None]; z = np.cross(x, c - a); z /= np.linalg.norm(z, axis=1)[:, None]; return o, np.stack([x, np.cross(z, x), z], 2)
             o0, R0 = quadro(B); o1, R1 = quadro(N); Rg = R1 @ R0.transpose(0, 2, 1)
+            if n == 'cilio': o1 = o0 + (o1 - o0)[s._doador(I, W3)]                              # fio plantado acima da borda não ficava para trás na piscada
             if n == 'cilio':                                                                    # o cílio gira com a pálpebra em volta do olho
                 c = np.where(o0[:, :1] > 0, s.D['mucosa_c'][0], s.D['mucosa_c'][1]); a0, a1 = o0 - c, o1 - c; g = np.arctan2(a1[:, 2], -a1[:, 1]) - np.arctan2(a0[:, 2], -a0[:, 1]); g *= 1.25; Rg = np.zeros((len(g), 3, 3)); Rg[:, 0, 0] = 1; Rg[:, 1, 1] = Rg[:, 2, 2] = np.cos(g); Rg[:, 1, 2], Rg[:, 2, 1] = np.sin(g), -np.sin(g)
             P = np.einsum('nij,nkj->nki', Rg, P0 - o0[:, None]) + o1[:, None]; cv = s.O[n].data; cv.position_data.foreach_set('vector', P.astype(np.float32).ravel()); cv.update_tag()
