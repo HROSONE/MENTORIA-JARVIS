@@ -1,0 +1,35 @@
+# RAIO: motor próprio de luz por raios
+
+Calcula o caminho da luz direto no processador, sem placa de vídeo, sem Cycles e sem llvmpipe. Recebe a cena montada no Blender (pose, roupa, câmera, luzes) e devolve os quadros prontos.
+
+## Como usar
+```bash
+CACHE=<panos> blender -b --python blender/leva.py -- <cena> <pasta> <de> <ate>   # exporta quarto.glb, ator, fios e movimento
+python3 raio/prepara.py <pasta>                                                    # junta em cena.raio e mov.raio
+bash raio/compila.sh <trabalho> <pasta_do_blender>                                 # uma vez por máquina
+MF=6 <trabalho>/raio <pasta> <saida> <de> <ate> 1920 1080 1                        # quadros JPEG; continua de onde parou
+```
+- Último número = amostras por ponto. `MF` multiplica as amostras em fio, olho e contorno.
+- `MEMO=8` = quantos quadros a memória soma (0 desliga). `LINEAR=1` grava também a luz crua. `GANHO<n>` multiplica a lâmpada n.
+- A memória precisa de quadros seguidos: dividir por trechos, nunca intercalar.
+
+## Compilar
+Precisa de g++, dos cabeçalhos do Embree 4.4 e do OIDN 2.3 (`<trabalho>/inc`), do pacote `embreex` do pip (traz o `libembree4`) e do Blender (traz o `libOpenImageDenoise`).
+`rtcore_config.h` e `config.h` são gerados na instalação oficial; aqui foram escritos à mão com as mesmas versões.
+
+## O que ele calcula
+| Parte | Como |
+|---|---|
+| Sombra | raio até um ponto sorteado de cada lâmpada (tamanho real da lâmpada) |
+| Luz rebatida | um raio por amostra, que consulta a luz do quarto guardada **por lâmpada** em cubos de 8 cm (4 rebatidas). A lâmpada pode piscar sem refazer a conta |
+| Pele | a luz entra num ponto e sai em outro: 3 mm no vermelho, 0,7 mm no verde e azul |
+| Cabelo | brilho da casca, luz que atravessa o fio e brilho interno; só pega de leve a luz grande da janela, como no Blender |
+| Olho | córnea reflete o quarto de verdade |
+| Vidro da janela | barra a luz inclinada, conforme o ângulo |
+| Lente | abertura real, com o foco da câmera do Blender |
+| Cor final | tabela copiada do AgX do Blender (`faz_lut.py`) |
+
+## Por que é rápido e não treme
+1. Uma amostra por ponto, e mais só onde há fio, olho ou contorno.
+2. Limpeza (OIDN) guiada pela cor e pelo relevo da cena.
+3. Memória entre quadros: cada ponto do rosto volta exatamente para onde estava no quadro anterior (o movimento vem da própria malha). **Primeiro limpa, depois soma**: ao contrário, o grão vira textura.

@@ -62,4 +62,22 @@ with open(d + '/mov.raio', 'wb') as f:
         for i, (nm, l) in L: lz += [i, dict(AREA=0, SPOT=1, POINT=2, SUN=3)[l['t']], l['w'], *l['cor'], *sum(l['m'], []), l['a'], l['b'] or l['a'], l.get('raio', .026), l.get('cone', math.radians(150)), l.get('borda', .6), l.get('reflete', 0 if nm == 'luz_janela' else 1)]
         mo = [(i, M) for nm, M in vivo.items() for i in nomes.get(nm, [])]; so = [i for nm in r['some'] for i in nomes.get(nm, [])]; le = [(i, v) for nm, v in r['led'].items() for i in nomes.get(nm, [])]
         f.write(struct.pack('<5i', int(q), len(L), len(mo), len(so), len(le)) + np.array(x + lz, np.float32).tobytes()); [f.write(struct.pack('<i', i) + np.array(M, np.float32).tobytes()) for i, M in mo]; f.write(np.array(so, np.int32).tobytes()); [f.write(struct.pack('<if', i, v)) for i, v in le]
+# céu: imagem .hdr reduzida (1024 x 512), luz linear
+hd = next((mv['quadros'][q]['ceu'].get('img') for q in mv['quadros'] if mv['quadros'][q].get('ceu', {}).get('img')), '')
+def le_hdr(f):
+    b = open(f, 'rb').read(); i = b.index(b'\n\n') + 2; j = b.index(b'\n', i); _, h, _, w = b[i:j].split(); h, w = int(h), int(w); d = np.frombuffer(b, np.uint8, offset=j + 1); o = np.empty((h, w, 4), np.uint8); k = 0
+    for y in range(h):
+        k += 4
+        for c in range(4):
+            x = 0
+            while x < w:
+                n = int(d[k]); k += 1
+                if n > 128: n -= 128; o[y, x:x + n, c] = d[k]; k += 1
+                else: o[y, x:x + n, c] = d[k:k + n]; k += n
+                x += n
+    return o[..., :3].astype(np.float32) * np.exp2(o[..., 3:].astype(np.float32) - 136) * (o[..., 3:] > 0)
+if hd and os.path.exists(hd):
+    im = le_hdr(hd); k = im.shape[1] // 1024
+    if k > 1: im = im[:512 * k, :1024 * k].reshape(512, k, 1024, k, 3).mean((1, 3))
+    open(d + '/ceu.raio', 'wb').write(struct.pack('<ii', im.shape[1], im.shape[0]) + im.astype(np.float32).tobytes())
 print('PRONTO', len(tex), 'texturas', len(mats), 'materiais', len(objs), 'objetos', sum(len(o[6]) for o in objs), 'triângulos', len(Q), 'quadros', os.path.getsize(d + '/cena.raio') >> 20, 'MB')

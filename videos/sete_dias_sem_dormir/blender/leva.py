@@ -50,12 +50,16 @@ for q in range(de, ate + 1, passo):
     cq = np.array(arm.matrix_world @ arm.pose.bones['head'].matrix); b += [fio(nm, *FIOS[nm], cq).tobytes() for nm in ('sobrancelha', 'cilio')]           # acompanham a piscada e a testa
     open(f'{sai}/q{q:05d}.bin', 'wb').write(b''.join(b)); cm = s.camera; r = dict(cam=[list(l) for l in cm.matrix_world], lente=cm.data.lens, sensor=cm.data.sensor_width, foco=cm.data.dof.focus_distance, f=cm.data.dof.aperture_fstop, expo=s.view_settings.exposure, cabeca=[list(l) for l in arm.matrix_world @ arm.pose.bones['head'].matrix], cansaco=D.objects['corpo'].get('cansaco', 0), luz={}, obj={}, led={}, some=[])
     for o in D.objects:
-        if o.type == 'LIGHT' and not o.hide_render: r['luz'][o.name] = dict(t=o.data.type, w=o.data.energy, cor=list(o.data.color), m=[list(l) for l in o.matrix_world], a=getattr(o.data, 'size', 0), b=getattr(o.data, 'size_y', 0))
+        if o.type == 'LIGHT' and not o.hide_render: r['luz'][o.name] = dict(t=o.data.type, w=o.data.energy, cor=list(o.data.color), m=[list(l) for l in o.matrix_world], a=getattr(o.data, 'size', 0), b=getattr(o.data, 'size_y', 0) if getattr(o.data, 'shape', '') in ('RECTANGLE', 'ELLIPSE') else 0, raio=getattr(o.data, 'shadow_soft_size', .026), cone=getattr(o.data, 'spot_size', 2.6), borda=getattr(o.data, 'spot_blend', .6), reflete=int(o.visible_glossy))
         if o.name.startswith('led_'): r['led'][o.name] = float(o.evaluated_get(dg).get('on', 0))
     for o in OBJ:
         w = [round(x, 5) for l in o.evaluated_get(dg).matrix_world for x in l]
         if ant.get(o.name) != w: ant[o.name] = w; q > de and r['obj'].__setitem__(o.name, w)
         if o.hide_render: r['some'].append(o.name)
+    if s.world and s.world.node_tree:                                                          # céu: imagem, força, cor e giro (quarto.ceu)
+        nt = s.world.node_tree; mt = next((x for x in nt.nodes if x.type == 'MATH'), None); mx = next((x for x in nt.nodes if x.type == 'MIX'), None); mp = next((x for x in nt.nodes if x.type == 'MAPPING'), None); im = next((x.image for x in nt.nodes if x.type == 'TEX_ENVIRONMENT' and x.image), None)
+        if mt and mx and mp: r['ceu'] = dict(forca=mt.inputs[2].default_value, cor=list(mx.inputs[7].default_value)[:3], giro=mp.inputs['Rotation'].default_value[2] * 57.29578, img=bpy.path.abspath(im.filepath) if im else '')
+    fo = D.materials.get('led') and D.materials['led'].node_tree.nodes.get('forca'); r['led_forca'] = fo.inputs[1].default_value if fo else 2.4
     mov[q] = r
 json.dump(dict(cena=nome, fps=E.FPS, malhas=info, fios=fi, quadros=mov), open(sai + '/mov.json', 'w')); print('QUADROS', len(mov), round(time.time() - T0, 1), 's', [(i['nome'], i['v']) for i in info], flush=True)
 s.frame_set(de)
