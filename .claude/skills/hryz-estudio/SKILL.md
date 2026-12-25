@@ -21,6 +21,7 @@ Antes de qualquer vídeo, as regras do dono valem acima de tudo: `CLAUDE.md`, `v
 | Montar o MP4 | `bash montar.sh <quadros> <som.wav> <saida.mp4>` (~16–20 MB) | [videos-3d.md](referencias/videos-3d.md) |
 | Fazer um Short 2D | `videos/svg/<nome>/` (página SVG + `render_svg.js`) | DIRETRIZES §9 |
 | Criar personagem | gerador Python do elenco (`biblioteca3d/personagens/elenco/gerador/`) | [modelos.md](referencias/modelos.md) |
+| Cena de cinema com gente (Blender Cycles, render no Colab) | copiar `videos/sete_dias_sem_dormir/` (`blender/estudio.py`, `poses.py`, `cenas_*.py`, `som/`, `colab/`) | [descobertas.md](referencias/descobertas.md) |
 | Criar objeto/veículo "perfeito" | script do Blender (`blender -b -P criar_x.py -- --glb x.glb --render pasta`) | [modelos.md](referencias/modelos.md) |
 | Criar veículo leve para o jogo | kit procedural Three.js (`biblioteca3d/veiculos/kit/kit.js`) | [modelos.md](referencias/modelos.md) |
 | Mexer no jogo | `jogo/jogo.js` (laço, entradas, física) + módulos | [jogo.md](referencias/jogo.md) |

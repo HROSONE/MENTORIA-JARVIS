@@ -335,9 +335,14 @@ def ceu(hdri, forca=1.0, giro=0.0, cor=(1, 1, 1), sol=0.0, sol_cor=(1, .86, .68)
     j = D.objects['luz_janela']; j.data.energy = janela; j.data.color = janela_cor; j.hide_render = janela <= 0
     if 'sol' not in D.objects: o = D.objects.new('sol', D.lights.new('sol', 'SUN')); colecao('luzes').objects.link(o); o.data.angle = math.radians(.9)
     s = D.objects['sol']; s.data.energy = sol; s.data.color = sol_cor; s.rotation_euler = Vector(sol_dir).to_track_quat('-Z', 'Y').to_euler(); s.hide_render = sol <= 0
+def olho_vivo(m):
+    """brilho de olho no escuro: âmbar no meio, apaga nas bordas (não é uma lâmpada redonda)"""
+    nt = m.node_tree; saida = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL'); lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .5; r = nt.nodes.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position, e[0].color = .0, (1.0, .50, .16, 1); e[1].position, e[1].color = .95, (.05, .006, .001, 1)
+    for p, c in ((.30, (1.0, .34, .075, 1)), (.62, (.46, .085, .012, 1))): x = e.new(p); x.color = c
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Strength'].default_value = .4; nt.links.new(lw.outputs['Facing'], r.inputs[0]); nt.links.new(r.outputs[0], em.inputs[0]); nt.links.new(em.outputs[0], saida.inputs['Surface'])
 def presenca(M=None):
     """a coisa do canto: silhueta em tamanho real, olhos na origem (x, y), de frente para -Y; nasce escondida. Animar por estudio.presenca()."""
-    ATUAL[0] = 'presenca'; d = np.load(AQUI + '/presenca.npz'); m = mat('pelo_escuro', (15, 13, 13), .62, spec=.25); m.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value = .25; b = emissor('brilho_olho', (255, 138, 60), 2.3); piv = vazio('presenca', (0, 0, 0)); me = D.meshes.new('pr_corpo'); me.from_pydata(d['v'].tolist(), [], d['f'].tolist()); me.shade_smooth(); o = obj('pr_corpo', me, m); o.parent = piv
+    ATUAL[0] = 'presenca'; d = np.load(AQUI + '/presenca.npz'); m = mat('pelo_escuro', (15, 13, 13), .62, spec=.25); m.node_tree.nodes['Principled BSDF'].inputs['Sheen Weight'].default_value = .25; b = emissor('brilho_olho', (255, 138, 60), 2.3); olho_vivo(b); piv = vazio('presenca', (0, 0, 0)); me = D.meshes.new('pr_corpo'); me.from_pydata(d['v'].tolist(), [], d['f'].tolist()); me.shade_smooth(); o = obj('pr_corpo', me, m); o.parent = piv
     for n, p in zip(('pr_olho1', 'pr_olho2'), d['olhos']): bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=12, radius=.0125); e = D.meshes.new(n); bm.to_mesh(e); bm.free(); e.shade_smooth(); x = obj(n, e, b); x.parent = piv; x.location = (float(p[0]), float(p[1]) - .006, float(p[2]))
     for x in piv.children: x.hide_render = True; x.hide_viewport = True
     return piv

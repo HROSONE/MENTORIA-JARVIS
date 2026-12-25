@@ -208,3 +208,21 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - Um só script espera as cenas 3D, refaz as que faltarem (com 2 trabalhadores), renderiza a edição e junta com o som. Assim não há tempo parado entre etapas.
 - **Tempos medidos sem nada pesado ao lado:** 16.654 quadros da edição em 37 min (4 trabalhadores) e montagem em 24 min.
 - Teste de outro projeto em paralelo atrasa a entrega e pode derrubar cenas por falta de memória: esperar o vídeo sair.
+
+## Ator de cinema, quarto e terror em Blender Cycles (7 dias sem dormir, 25/12/2026)
+- **Onde está:** ator `biblioteca3d/personagens/realistas/ator.py` (monta) + `atuar.py` (atua, veste, confere, renderiza); quarto `sete_dias_sem_dormir/blender/quarto.py`; cenas em `cenas_*.py` com `estudio.py` (luz, porta, relógio, câmera, presença) e `poses.py` (sentar, mãos na cama, câmera em volta do rosto).
+- **Roupa:** uma simulação por vez, com `-t 4` (212 quadros em 4 a 5 min). Pinos macios, axila fora da colisão, folga nas costas, `shrink_max` ≥ `shrink_min`. O `vestir` termina com `ROUPA OK` ou `ROUPA FALHA`: não renderizar com falha.
+- **Peças soltas** (camiseta, olhos, dentes) precisam andar junto quando o ator muda de lugar: guardar a matriz de quem não tem pai antes de mover o esqueleto. Sem isso o corpo parece sumir por trás da roupa.
+- **Câmera no rosto:** nunca chutar a altura. `poses.olhos(A, L, pose, t)` dá o ponto entre os olhos no segundo t; câmera e foco saem dele.
+- **Cabeça:** em `poses.corpo`, `baixa` é para onde o rosto aponta no mundo. A inclinação do tronco é compensada sozinha.
+- **Olhar de lado:** passando de 60 a 70 graus para longe da câmera a íris some e parece defeito. Girar a cabeça primeiro, depois só deslizar os olhos.
+- **Canto escuro só funciona se a câmera e o ator enxergam por dentro dele:** medir o ângulo entre as duas quinas que formam o vão antes de pôr alguma coisa lá.
+- **Terror que o dono pediu ("inserções que causam sentimentos"):** a coisa chega mais perto a cada dia (jardim, corredor, atrás dele, frente a frente). Só nas cenas da simulação, nunca nas de estudo real. Sem sangue. Mostrar pouco: porta que abre sozinha, luz que falha, dois pontos que piscam. O susto é a imagem parada que muda, não o grito.
+- **Som do terror:** o zumbido do aparelho ligado no fundo e, na hora, ele morre (`desce` em `som/teste.py`). Porta rangendo a 0,42x vira osso torcendo. Respiração a 0,5x, com eco de corredor, vira bicho.
+- **Memória:** os meus comandos têm 13,4 GB no total e cada Blender com o quarto e o ator usa de 4 a 5 GB. Máximo de DOIS ao mesmo tempo; o terceiro derruba um deles sem avisar (`dmesg | grep Killed`). Foto de teste durante um render só com `echo 1000 > /proc/self/oom_score_adj` antes, e mesmo assim pode levar outro junto.
+- **Testar o caderno do Colab numa cópia limpa** (mesmo `git clone` do caderno, pasta vazia). Pegou um defeito invisível aqui: a pasta das gravações de som não existia lá e o vídeo sairia mudo.
+- **Clone enxuto para o Colab:** `--filter=blob:none --no-checkout` + `sparse-checkout` só com as pastas da cena: 5 segundos.
+
+## Narração: cortar de ouvido fechado (5 casos e 7 dias)
+- O Whisper **esconde frase recomeçada e palavra dobrada**. Depois do corte, conferir com um modelo literal (wav2vec2 português em ONNX) e comparar os dois textos.
+- `sem_pausas` tira as pausas sem acelerar a voz. Cena que precisa respirar ganha tempo com ação e som próprios, nunca com silêncio parado (regra do dono).

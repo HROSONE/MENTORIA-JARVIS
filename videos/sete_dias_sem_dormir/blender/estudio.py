@@ -54,15 +54,17 @@ def vermelho(chaves):
     L = D.objects['luz_relogio'].data
     for f, w in chaves: L.energy = w; L.keyframe_insert('energy', frame=f)
     _degrau(L)
-def presenca(lugar, giro=0, some=(), olhos=()):
-    """a coisa do canto: lugar = [(quadro, (x, y, z))]; some = [(quadro, 1 aparece / 0 some)]; olhos = [(quadro, 0 fechado .. 1 aberto)]"""
-    p = D.objects['presenca']; p.rotation_euler.z = math.radians(giro)
+def presenca(lugar, giro=0, some=(), olhos=(), corpo=True, tomba=()):
+    """a coisa do canto: lugar = [(quadro, (x, y, z))]; some = [(quadro, 1 aparece / 0 some)]; olhos = [(quadro, 0 fechado .. 1 aberto)]; tomba = [(quadro, graus)] inclina a cabeça; corpo=False deixa só os dois pontos"""
+    p = D.objects['presenca']; p.rotation_euler.z = math.radians(giro); ol = [D.objects['pr_olho1'], D.objects['pr_olho2']]; P0 = [o.location.copy() for o in ol]; m = (P0[0] + P0[1]) / 2
     for f, l in lugar: p.location = l; p.keyframe_insert('location', frame=f)
     for o in p.children:
+        if o not in ol and not corpo: o.hide_render = o.hide_viewport = True; continue
         o.hide_viewport = False
         for f, v in some or ((0, 1),): o.hide_render = not v; o.keyframe_insert('hide_render', frame=f)
-        if 'olho' in o.name:
-            for f, v in olhos: o.scale = (1, 1, max(v, .001)) if v > .01 else (.001,) * 3; o.keyframe_insert('scale', frame=f)
+    for o, p0 in zip(ol, P0):
+        for f, v in olhos: o.scale = (1, 1, max(v, .001)) if v > .01 else (.001,) * 3; o.keyframe_insert('scale', frame=f)
+        for f, g in tomba: o.location = m + Matrix.Rotation(math.radians(g), 3, 'Y') @ (p0 - m); o.rotation_euler.y = math.radians(g); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
 def na_mao(A, o, l, p0, eixo, f):
     """prende um objeto (eixo Z dele) à mão, quadro a quadro: p0 = ponta, eixo = direção."""
     z = Vector(eixo).normalized(); o.rotation_mode = 'QUATERNION'; o.location = p0; o.rotation_quaternion = z.to_track_quat('Z', 'Y'); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_quaternion', frame=f)

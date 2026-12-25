@@ -30,7 +30,7 @@ def monta(voz=None):
     m.por('0613', q(88), -9, ini=.0, dur=.5, vel=.72, espaco='quarto', pan=.15); m.por('0026', q(88), -13, dur=.5, vel=.85, espaco='quarto', pan=.15)
     for f, s, d in ((98, '2143', -5), (101, '2145', -6), (104, '2144', -5), (107, '2143', -3)): m.por(s, q(f), d, espaco='quarto', pan=-.1)
     m.por('0026', q(109), -9, dur=.4, vel=.6, espaco='quarto', pan=-.1)
-    m.por('3547', 5.58 - 1.45, -11, ini=6.75, ate=7, lp=520, ataque=.7, soltura=.02); m.por('0218', 5.25, -15, ate=7, lp=300, ataque=.05, soltura=.02)
+    m.por('0146', 4.1, -7, ini=8, vel=.4, ate=7, lp=420, ataque=1.2, soltura=.02); m.por('0218', 5.25, -15, ate=7, lp=300, ataque=.05, soltura=.02)
     m.por('2195', 5.22, -13, ini=puxa[1][0], dur=.5, vel=1.45, espaco='quarto', pan=-.2, soltura=.12)                                   # ele prende o ar
     m.por('2195', q(133), 1, ini=solta[0][0], dur=.8, vel=.50, espaco='corredor', pan=.6, lp=1500, ataque=.25, soltura=.35)             # a coisa respira, no corredor
     m.por('2195', 6.45, 5, ini=puxa[0][0], dur=.5, vel=.50, espaco='corredor', pan=.35, lp=2300, ataque=.12, soltura=.02)              # mais perto

@@ -181,3 +181,15 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 2776 | Cockatiel parakeet | | cinco_casos: reserva (papagaio) |
 | 0988 | Big branching fire | | cinco_casos: fogueira do acampamento |
 | 2718 | Thunder | | cinco_casos: reserva (trovão) |
+| 2120 | Neon or transformer | 10 s | sete_dias: zumbido do relógio e do abajur (cai de tom quando a luz morre) |
+| 3209 | Creaking door | 5 s | sete_dias: porta que abre sozinha; a 0,42x, cabeça inclinando |
+| 0221 | Pencil | 33 s | sete_dias: lápis escrevendo no caderno |
+| 0243 | Heartbeat (uma batida seca) | | sete_dias: baque do susto e do primeiro quadro |
+| 0518 | Squeaks from a floating wood floor | 18 s | sete_dias: assoalho e cama rangendo |
+| 2143, 2144, 2145 | Flashing light bulb | 1 s | sete_dias: lâmpada falhando |
+| 3547 | Drone (é um drone de brinquedo voando, não um grave de suspense) | 21 s | não usar para terror |
+| 0146 | Strong Wind | 79 s | sete_dias: a 0,4x e abafado, vira o grave que cresce no escuro |
+| 0015 | Light door: knock | 5 s | sete_dias: reserva (batida na porta) |
+| 0039 | Opening and closing a window | 5 s | sete_dias: reserva (janela que abre) |
+| 2842, 2841 | Typewriter key / slow typing | 2 s | sete_dias: reserva (máquina de escrever) |
+| 1225 | Notebook page torn and crumpled | | sete_dias: reserva (caderno) |
