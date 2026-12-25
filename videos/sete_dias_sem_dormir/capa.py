@@ -10,9 +10,10 @@ gris = lambda a, r: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype('
 vao = passo(938, 950, X) * (1 - passo(1640, 1652, X)); corpo = vao * (1 - passo(.035, .085, gris(im[..., 0], 1.2))); corpo[900:, 1085:1400] = 1.0                 # máscara da silhueta: preta contra a parede vermelha
 rosto = np.exp(-(((X - 360) / 420) ** 2 + ((Y - 560) / 560) ** 2) ** 2)[..., None]; im = im * (1 + .22 * rosto); g = im.mean(2, keepdims=True); im = g + (im - g) * 1.14
 parede = passo(690, 940, X)[..., None] * (1 - vao[..., None]); im = im * (1 - .30 * (1 - rosto)) * (1 - parede * .55) * (1 - .5 * passo(1640, 1920, X)[..., None])   # quarto escuro, rosto legível
-aura = gris(corpo, 9) * .55 + gris(corpo, 34) * .80 + gris(corpo, 85) * .62                                  # brilho vermelho que nasce no contorno e morre no preto
-fora = (vao * (1 - corpo))[..., None]; im = im * (1 - fora) + fora * np.clip(im * .22 + aura[..., None] ** 1.5 * np.array([1.05, .085, .04], np.float32), 0, 1)
-fio = np.clip(gris(vao * (1 - corpo), 7) - .06, 0, 1) * corpo * vao; im = im + (fio ** 1.3)[..., None] * np.array([1.0, .10, .05], np.float32) * .75 # um fio de luz já dentro da borda
+# luz vermelha difusa ATRÁS dele, sem contorno (pedido do dono): uma mancha que nasce atrás da cabeça e dos ombros e morre no preto, com névoa irregular
+rd = np.random.default_rng(7); nev = sum(p * np.asarray(Image.fromarray((rd.random((n, int(n * 1.78))) * 255).astype('uint8')).resize((W, H), Image.BICUBIC)).astype(np.float32) / 255 for n, p in ((4, .5), (9, .3), (20, .2)))
+bola = np.exp(-(((X - 1360) / 235) ** 2 + ((Y - 270) / 270) ** 2)) * .62 + np.exp(-(((X - 1330) / 420) ** 2 + ((Y - 380) / 430) ** 2)) * .20; bola = bola * (.62 + .76 * nev)
+corpo = gris(corpo, 3.2); fora = (vao * (1 - corpo))[..., None]; im = im * (1 - vao[..., None]) + fora * bola[..., None] * np.array([1.0, .075, .035], np.float32)
 dente = (np.exp(-(((X - 443) / 72) ** 2 + ((Y - 777) / 17) ** 2) ** 3) * np.clip((im[..., 2] - im[..., 0]) * 9 + .5, 0, 1))[..., None]; c = im.max(2, keepdims=True); im = im * (1 - dente) + dente * c * np.array([1.0, .94, .87], np.float32)            # dentes sem o azul do quarto
 for x, y in ((375, 501), (588, 514)): luz(x, y, 4.6, (1, .97, .92), 1.0, 1.6)                                                                                                # brilho nos olhos do menino
 CX, OY, SEP, R = 1375, 288, 54, 15                                                                                                                                          # os olhos na silhueta
