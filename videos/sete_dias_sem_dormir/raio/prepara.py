@@ -1,0 +1,65 @@
+"""Junta a cena exportada pelo leva.py num arquivo só, pronto para o motor "raio": python3 prepara.py pasta_dos_dados
+quarto.glb + mov.json + texturas do ator -> cena.raio (texturas, materiais, objetos em espaço local) e mov.raio (por quadro)"""
+import sys, json, struct, io, os, math, numpy as np
+from PIL import Image
+d = sys.argv[1]; AQ = os.path.dirname(os.path.abspath(__file__)); TA = AQ + '/../three/ator/'; b = open(d + '/quarto.glb', 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); B = b[28 + n:]
+TT = {5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}; NC = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4)
+def acc(i):
+    a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]; t = TT[a['componentType']]; k = NC[a['type']]; o = v.get('byteOffset', 0) + a.get('byteOffset', 0); assert not v.get('byteStride') or v['byteStride'] == k * t().nbytes; return np.frombuffer(B, t, a['count'] * k, o).reshape(-1, k)
+tex, idx = [], {}
+def poe(ch, im, srgb):
+    if ch in idx: return idx[ch]
+    im = im.convert('RGBA'); m = max(im.size)
+    if m > 2048: im = im.resize([round(x * 2048 / m) for x in im.size], Image.LANCZOS)
+    tex.append((im.size, srgb, im.tobytes())); idx[ch] = len(tex) - 1; return idx[ch]
+def doglb(t, srgb):
+    i = J['textures'][t['index']]['source']; v = J['bufferViews'][J['images'][i]['bufferView']]; return poe(('g', i, srgb), Image.open(io.BytesIO(B[v.get('byteOffset', 0):][:v['byteLength']])), srgb)
+COR = dict(parede=(.423, .539, .61), parede_vao=(.305, .402, .468), parede_corredor=(.107, .144, .175), teto=(.807, .791, .761))     # cores do quarto.py em luz linear (o .glb não leva cor com grão)
+# material: cor3, aspereza, metal, espec, verniz, verniz_asp, emissão3, veludo, tex cor/asp/normal, tipo, uv(escala2, desloc2)
+# tipo: 0 comum · 1 pele · 2 globo do olho · 3 córnea · 4 vidro (não faz sombra) · 5 led · 6 olho da presença
+mats = []
+def mat(cor=(1, 1, 1), asp=.8, metal=0, espec=.5, vern=0, vasp=.1, emi=(0, 0, 0), vel=0, tc=-1, ta=-1, tn=-1, tipo=0, uv=(1, 1, 0, 0), tc2=-1, forca_n=1): mats.append([*cor, asp, metal, espec, vern, vasp, *emi, vel, tc, ta, tn, tipo, *uv, tc2, forca_n]); return len(mats) - 1
+for m in J['materials']:
+    p = m.get('pbrMetallicRoughness', {}); x = m.get('extensions', {}); nm = m['name']; k = dict(cor=p.get('baseColorFactor', [1, 1, 1])[:3], asp=p.get('roughnessFactor', 1), metal=p.get('metallicFactor', 1), espec=.5 * x.get('KHR_materials_specular', {}).get('specularFactor', 1), vern=x.get('KHR_materials_clearcoat', {}).get('clearcoatFactor', 0), vasp=x.get('KHR_materials_clearcoat', {}).get('clearcoatRoughnessFactor', .1), vel=max(x.get('KHR_materials_sheen', {}).get('sheenColorFactor', [0])))
+    uvs = []
+    for c, o, s in ((p.get('baseColorTexture'), 'tc', True), (p.get('metallicRoughnessTexture'), 'ta', False), (m.get('normalTexture'), 'tn', False)):
+        if c: k[o] = doglb(c, s); tt = c.get('extensions', {}).get('KHR_texture_transform', {}); uvs.append((tuple(tt.get('scale', (1, 1))), tuple(tt.get('offset', (0, 0))), tt.get('rotation', 0)))
+    if uvs: k['uv'] = (*uvs[0][0], *uvs[0][1]); len(set(uvs)) > 1 and print('AVISO: escalas de textura diferentes em', nm, uvs)
+    if k['metal'] and 'ta' in k: k['metal'] = 0
+    if nm in COR: k['cor'] = COR[nm]
+    if nm == 'vidro': k = dict(tipo=4)
+    if nm == 'led': k.update(tipo=5, emi=(1, .03, .012))
+    if nm == 'brilho_olho': k = dict(cor=(0, 0, 0), tipo=6)
+    mats.append(None); mats.pop(); mat(**k)
+nq = len(mats); T2B = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1.]]); B2T = T2B.T; objs = []
+def mtx(n):
+    if 'matrix' in n: return np.array(n['matrix']).reshape(4, 4).T
+    x, y, z, w = n.get('rotation', (0, 0, 0, 1)); s = n.get('scale', (1, 1, 1)); t = n.get('translation', (0, 0, 0)); R = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]); M = np.eye(4); M[:3, :3] = R * s; M[:3, 3] = t; return M
+def anda(i, P):
+    n = J['nodes'][i]; G = P @ mtx(n)
+    if 'mesh' in n:
+        nm = n.get('extras', {}).get('n') or n['name']
+        for p in J['meshes'][n['mesh']]['primitives']:
+            A = p['attributes']; V = acc(A['POSITION']); N = acc(A['NORMAL']); U = acc(A['TEXCOORD_0']).astype(np.float32).copy() if 'TEXCOORD_0' in A else np.zeros((len(V), 2), np.float32); s = mats[p['material']][16:20]; U = U * [s[0], s[1]] + [s[2], s[3]]; U[:, 1] = 1 - U[:, 1]; r = lambda a: np.stack([a[:, 0], -a[:, 2], a[:, 1]], 1).astype(np.float32); objs.append((nm, p['material'], T2B @ G @ B2T, r(V), r(N), U.astype(np.float32), acc(p['indices']).astype(np.uint32).reshape(-1, 3)))
+    for c in n.get('children', []): anda(c, G)
+for r in J['scenes'][J.get('scene', 0)]['nodes']: anda(r, np.eye(4))
+# ---- ator
+t = lambda f, s=True: poe(f, Image.open(TA + f), s); PELE = mat(tc=t('pele0.webp'), tc2=t('pele1.webp'), tn=t('pele_n.webp', False), asp=.50, espec=.4, vern=.07, vasp=.24, tipo=1); CAM = mat(tc=t('camiseta.webp'), asp=.86, espec=.22, vel=.16); CAL = mat(tc=t('roupa.webp'), tn=t('male_casualsuit04_normal.webp', False), asp=.92, espec=.2, vel=.08); SAP = mat(tc=t('sapatos.webp'), asp=.6); GLO = mat(tc=t('olho_descansado.webp'), tc2=t('olho_cansado.webp'), asp=.35, espec=.15, tipo=2); COR_ = mat(cor=(0, 0, 0), asp=.01, tipo=3); DEN = mat(cor=(.8, .755, .66), asp=.16); LIN = mat(cor=(.62, .3, .3), asp=.4); MUC = mat(cor=(.62, .25, .22), asp=.12)
+MA = dict(corpo=PELE, camiseta=CAM, calca=CAL, sapatos=SAP, dentes=DEN, lingua=LIN, mucosa=MUC, olhoD_g=GLO, olhoE_g=GLO, olhoD_c=COR_, olhoE_c=COR_); mv = json.load(open(d + '/mov.json'))
+with open(d + '/cena.raio', 'wb') as f:
+    w = lambda *a: f.write(struct.pack('<' + 'i' * len(a), *a)); w(len(tex), len(mats), len(objs), len(mv['malhas']), len(mv['fios']))
+    for (W, H), s, by in tex: w(W, H, int(s)); f.write(by)
+    f.write(np.array(mats, np.float32).tobytes())
+    for nm, m, M, V, N, U, I in objs: f.write(nm.encode()[:47].ljust(48, b'\0')); w(m, len(V), len(I)); f.write(M.astype(np.float32).tobytes() + V.tobytes() + N.tobytes() + U.tobytes() + I.tobytes())
+    for m in mv['malhas']: f.write(m['nome'].encode().ljust(48, b'\0')); w(MA[m['nome']], m['v'], m['i'] // 3, m['oi'], m['ou'])
+    for m in mv['fios']: f.write(m['nome'].encode().ljust(48, b'\0')); w(m['fios'], m['pontos'], m['o'])
+nomes = {}; [nomes.setdefault(o[0], []).append(i) for i, o in enumerate(objs)]; vivo = {}
+with open(d + '/mov.raio', 'wb') as f:
+    Q = sorted(mv['quadros'], key=int); f.write(struct.pack('<i', len(Q)))
+    for q in Q:
+        r = mv['quadros'][q]; vivo.update(r['obj']); c = r.get('ceu', dict(forca=.1, cor=[.28, .45, 1], giro=40)); L = [(i, l) for i, l in enumerate(sorted(r['luz'].items())) if l[1]['w'] > 0]; x = [*sum(r['cam'], []), r['lente'], r['sensor'], r['foco'], r['f'], r['expo'], r['cansaco'], *sum(r['cabeca'], []), c['forca'], *c['cor'], math.radians(c['giro']), r.get('led_forca', 2.4)]
+        lz = []
+        for i, (nm, l) in L: lz += [i, dict(AREA=0, SPOT=1, POINT=2, SUN=3)[l['t']], l['w'], *l['cor'], *sum(l['m'], []), l['a'], l['b'] or l['a'], l.get('raio', .026), l.get('cone', math.radians(150)), l.get('borda', .6), l.get('reflete', 0 if nm == 'luz_janela' else 1)]
+        mo = [(i, M) for nm, M in vivo.items() for i in nomes.get(nm, [])]; so = [i for nm in r['some'] for i in nomes.get(nm, [])]; le = [(i, v) for nm, v in r['led'].items() for i in nomes.get(nm, [])]
+        f.write(struct.pack('<5i', int(q), len(L), len(mo), len(so), len(le)) + np.array(x + lz, np.float32).tobytes()); [f.write(struct.pack('<i', i) + np.array(M, np.float32).tobytes()) for i, M in mo]; f.write(np.array(so, np.int32).tobytes()); [f.write(struct.pack('<if', i, v)) for i, v in le]
+print('PRONTO', len(tex), 'texturas', len(mats), 'materiais', len(objs), 'objetos', sum(len(o[6]) for o in objs), 'triângulos', len(Q), 'quadros', os.path.getsize(d + '/cena.raio') >> 20, 'MB')
