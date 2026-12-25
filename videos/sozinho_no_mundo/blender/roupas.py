@@ -106,3 +106,42 @@ def mochila(A, osso='spine_03', lanterna=True):
     if lanterna:
         L = [q.tubo('lanterna', [(-.122, .172, .96), (-.122, .172, 1.03)], .0155, K.cor('lant_c', (26, 27, 30), .4)), q.tubo('lanterna', [(-.122, .172, .935), (-.122, .172, .965)], .021, K.cor('lant_b', (40, 42, 46), .35)), q.tubo('lanterna', [(-.122, .172, 1.03), (-.108, .172, 1.075), (-.088, .166, 1.09)], .003, m)]; P += L
     return no_osso(A, P, osso)
+FILHO = dict(pelvis='spine_01', spine_01='spine_02', spine_02='spine_03', spine_03='neck_01', neck_01='head', **{f'{a}_{l}': f'{b}_{l}' for l in 'lr' for a, b in (('clavicle', 'upperarm'), ('upperarm', 'lowerarm'), ('lowerarm', 'hand'), ('thigh', 'calf'), ('calf', 'foot'))})
+def moletom_gente(g, img, d=.012):
+    """o mesmo moletom num figurante (K.Gente): leva cada vértice do esqueleto do Henrizinho para o dele (só posição das juntas), e a roupa de baixo encolhe"""
+    import cenarios as K; bpy.context.view_layer.update(); antes = set(D.objects)
+    with D.libraries.load(AQ + '/moletom.blend') as (de, para): para.objects = ['moletom']
+    o = para.objects[0]; o.name = f'moletom_{g.arm.name}'; bpy.context.scene.collection.objects.link(o); md = next(m for m in o.modifiers if m.type == 'ARMATURE'); me = o.data; J = {k: np.array(v) for k, v in __import__('json').load(open(AQ + '/moletom_juntas.json')).items()}; bg = g.arm.data.bones
+    bpy.context.view_layer.update(); ph = lambda n: J[n]; pg = lambda n: np.array(g.arm.matrix_world @ bg[n].head_local); Z0 = Matrix.Rotation(math.radians(g.giro), 4, 'Z'); T = {}
+    def certo(n):
+        for a, b in (('upperarm', 'upperarm'), ('lowerarm', 'lowerarm'), ('hand', 'lowerarm'), ('thigh', 'pelvis'), ('calf', 'pelvis')):
+            if n.startswith(a): return b if b == 'pelvis' else f'{b}_{n[-1]}'
+        return n if n in FILHO and n in bg else 'spine_03' if n not in ('head',) else 'neck_01'
+    for n in J:
+        k = certo(n)
+        c = FILHO[k]; a = Vector(ph(c) - ph(k)); b = Z0.inverted().to_3x3() @ Vector(pg(c) - pg(k)); R = Z0.to_3x3() @ a.rotation_difference(b).to_matrix(); e = min(1.25, max(.85, b.length / a.length)); T[n] = (np.array(R) * e, pg(k) - np.array(R) @ ph(k) * e)
+    Mw = np.array(o.matrix_world); G_ = {x.index: x.name for x in o.vertex_groups}; nv = len(me.vertices); P = np.array([v.co[:] for v in me.vertices]) @ Mw[:3, :3].T + Mw[:3, 3]; Q = np.zeros((nv, 3)); W = np.zeros(nv)
+    for v in me.vertices:
+        for x in v.groups:
+            n = G_[x.group]
+            if n in T and x.weight > 0: R, t = T[n]; Q[v.index] += x.weight * (R @ P[v.index] + t); W[v.index] += x.weight
+    Q /= np.maximum(W, 1e-6)[:, None]; zp = pg('pelvis')[2] + .02; b_ = Q[:, 2] < zp; Q[b_, 2] = zp + (Q[b_, 2] - zp) * .42; o.parent = None; o.matrix_world = Matrix(); me.vertices.foreach_set('co', Q.ravel()); me.update()
+    for x in list(o.vertex_groups):
+        k = certo(x.name) if x.name in J else 'spine_03'
+        if k == x.name: continue
+        y = o.vertex_groups.get(k) or o.vertex_groups.new(name=k)
+        for v in me.vertices:
+            for z in v.groups:
+                if z.group == x.index and z.weight > 0: y.add([v.index], z.weight, 'ADD')
+        o.vertex_groups.remove(x)
+    md.object = g.arm; me.materials.clear(); me.materials.append(K.foto('pano_' + os.path.basename(img)[:-4], img, .9)); o['viva'] = 1; g.O['moletom'] = o
+    for x in set(D.objects) - antes - {o}: D.objects.remove(x, do_unlink=True)
+    # a camiseta e o braço de baixo recuam para não furar
+    zq = pg('pelvis')[2]; pul = [pg('hand_l'), pg('hand_r')]
+    for nm in ('roupa', 'corpo'):
+        b = g.O.get(nm)
+        if not b: continue
+        L = b.matrix_world; N_ = np.array([v.normal[:] for v in b.data.vertices]); Gb = {x.index: x.name for x in b.vertex_groups}; s_ = L.to_scale()[0]; co = np.array([v.co[:] for v in b.data.vertices]); w3 = np.array([L @ v.co for v in b.data.vertices])
+        w = np.array([sum(x.weight for x in v.groups if any(k in Gb[x.group] for k in ('upperarm', 'lowerarm', 'clavicle', 'spine', 'breast', 'pelvis'))) for v in b.data.vertices]); w *= np.clip((w3[:, 2] - zq + .06) / .06, 0, 1) if nm == 'roupa' else np.clip((np.minimum(*[np.linalg.norm(w3 - p, axis=1) for p in pul]) - .05) / .05, 0, 1); w *= np.clip((pg('neck_01')[2] + .01 - w3[:, 2]) / .03, 0, 1)
+        co -= N_ * (d / s_ * w)[:, None]; b.data.vertices.foreach_set('co', co.ravel()); b.data.update()
+    print('MOLETOM GENTE', nv, np.round(Q.min(0), 2), np.round(Q.max(0), 2)); return o

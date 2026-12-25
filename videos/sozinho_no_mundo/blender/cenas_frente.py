@@ -86,6 +86,9 @@ def manha(N, expo=.55, sol=5.5, **k):
     return s, M, I
 def moca(pos, giro, sentado=True):
     A, L = CG.nina(pos, giro); roupas.moletom(A, (*pos, 0), giro, sentado=sentado)['camisa'] = C.T + 'moletom_mostarda.png'; return A, L
+def outra(pos, giro, z=0):
+    """a mesma pessoa como figurante (quando o ator de cinema da cena é ele)"""
+    g = K.Gente('mae_au', (*pos, z), giro, 1.56, dict(roupa=(.62, .72, 1.05, .8))); roupas.moletom_gente(g, C.T + 'moletom_mostarda.png'); return g
 def lanterna_colo(N, L, aperta=None):
     return Lanterna(N, lambda t: L(.36, -.02, .70), lambda t: L(.72, .12, 1.7), lambda t: 1, 60, 30, nome='lant_ela')
 def ela_sentada(A, L, t, lan, frente=16, baixa=4, vira=0, **k):
@@ -99,7 +102,7 @@ def m2(cache):
         po0(A, t); k = ap(t)
         if k > 0: _, p, g = v.onde(t); L = Lugar(tuple(p), g); a = A.P('foot_r'); b = np.array(L(.02, -.33, .085)); A.perna('r', a + (b - a) * k, un(L.F - L.E * .35), un(L.F - L.E * .25))
     A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0); mira(A, v, N, [(0, None), (1.0, (ELA[0], ELA[1], 1.1))]); A.ligar(); W.passageira(v, N)
-    g = K.Gente('mae_au', (*ELA, PISO), GE, 1.56, dict(roupa=(2.3, 1.55, .42, 1.25))); L = Lugar(ELA, GE); lan = Lanterna(N, lambda t: L(.33, -.05, .80), lambda t: L(1.3, -.12, .2), lambda t: 1, 60, 30)
+    g = outra(ELA, GE, PISO); L = Lugar(ELA, GE); lan = Lanterna(N, lambda t: L(.33, -.05, .80), lambda t: L(1.3, -.12, .2), lambda t: 1, 60, 30)
     def pl(t):
         u = chave([(1.2, 0), (2.2, 1)], t); g.sentado(t, (*ELA, PISO + .53), GE, frente=22 - 14 * u, cabeca=(20 - 24 * u, 14 * u, 0), vivo=.5); c = np.array(L(.33, -.05, .80)); g.braco('r', c + un(-L.F) * .06 + Z * .03, un(-L.E * .8 - Z * .6), un(L.F + L.E * .3 - Z * .2), un(-Z + L.E * .3), 'segura'); g.braco('l', np.array(L(.30, .12, .80)), un(L.E * .8 - Z * .6), un(L.F - L.E * .5 - Z * .2), -Z, 'solta')
     g.gravar(0, N - 1, pl); voo(N, [(0, (-2.9, .35, 1.55)), (T, (-2.4, .40, 1.55))], [(0, (9, .45, 1.70)), (T, (9, .55, 1.70))], [(0, 28), (T, 30)], 6, lambda t: V(8, 0, 1.3))

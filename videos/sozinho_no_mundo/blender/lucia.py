@@ -7,9 +7,9 @@ from cenas_predio import tintas
 from poses import Z, un
 D = bpy.data; V = lambda *a: Vector(a); sm = lambda u: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, u)))
 VERDE = (62, 142, 146)
-def lucia(pos, giro, N, pose=None):
+def lucia(pos, giro, N, pose=None, cor=None):
     import bmesh
-    g = K.Gente('mae_au', (*pos, 0), giro, 1.64, dict(CORES)); o = g.O['sapatos']; M = o.matrix_world; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if (M @ v.co).z > .078], context='VERTS'); bm.to_mesh(o.data); bm.free(); return g        # o cano da bota furava a barra da calça
+    g = K.Gente('mae_au', (*pos, 0), giro, 1.64, dict(cor or CORES)); o = g.O['sapatos']; M = o.matrix_world; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if (M @ v.co).z > .078], context='VERTS'); bm.to_mesh(o.data); bm.free(); return g        # o cano da bota furava a barra da calça
 CORES = dict(roupa=(.42, 1.9, 1.75, 1.0))                                       # uniforme verde-azulado: tira a cor da roupa original e pinta por cima
 def anda(g, t, P, vel=1.05, passo=.60, frente=3, cabeca=(6, 0, 0), braco=1.0, abre=.075, t0=0.0):
     """caminha pelos pontos P=[(x, y), ...] a vel m/s, pé plantado; devolve a distância"""
