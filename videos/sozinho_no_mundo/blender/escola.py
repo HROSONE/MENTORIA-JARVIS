@@ -30,7 +30,18 @@ def folha_portao(M, e):
     F.caixa('pt', (-e * 1.86, .05, 1.14), (.20, .05, .05)); O = F.cria('portao', M)
     for o in O: o.parent = r
     return r
-def escola(hora='dia', perto=True, cubinho=.35, raio=1.0, arvores=True, mato=0, telhado=False):
+def sala_aberta(M, H, w, m_, x, y1, v):
+    """vão com a porta aberta para dentro e a sala de aula de verdade atrás: carteiras, lousa e janelões claros no fundo"""
+    F = C.Malha(); a, b, d, P = w / 2 - .5, w / 2 + .5, 2.15, 'p_creme'; f = lambda s0, s1, z0, z1, y=0, m=P: F.folha(m, (s0, y, z0), (s1, y, z0), (s1, y, z1), (s0, y, z1), [(s0, z0), (s1, z0), (s1, z1), (s0, z1)])
+    f(0, a, 0, AND); f(b, w, 0, AND); f(a, b, d, AND); [F.caixa('az', c, t) for c, t in (((a + .03, .07, d / 2), (.06, .16, d)), ((b - .03, .07, d / 2), (.06, .16, d)), ((w / 2, .07, d - .03), (1.0, .16, .06)))]; F.caixa('pf', (a + .10, .60, 1.07), (.045, .92, 2.10))
+    x0, x1, yb = -.9, w + .9, 6.2; F.folha('piso', (x0, .02, .012), (x1, .02, .012), (x1, yb, .012), (x0, yb, .012)); F.folha('p_branco', (x0, .15, AND - .2), (x0, yb, AND - .2), (x1, yb, AND - .2), (x1, .15, AND - .2))
+    for xx in (x0, x1): F.folha(P, (xx, .1, 0), (xx, yb, 0), (xx, yb, AND), (xx, .1, AND)); F.caixa('barra', (xx, yb / 2, .5), (.02, yb, 1.0))
+    F.folha(P, (x0, yb, 0), (x1, yb, 0), (x1, yb, 1.1), (x0, yb, 1.1)); F.folha(P, (x0, yb, 2.7), (x1, yb, 2.7), (x1, yb, AND), (x0, yb, AND)); F.folha('luz_sala', (x0, yb + .1, 1.1), (x1, yb + .1, 1.1), (x1, yb + .1, 2.7), (x0, yb + .1, 2.7)); [F.caixa('az', (x0 + i * (x1 - x0) / 5, yb, 1.9), (.06, .06, 1.6)) for i in range(6)]; F.caixa('az', ((x0 + x1) / 2, yb, 1.95), (x1 - x0, .06, .05))
+    for i in range(3):
+        for j in range(3):
+            cx, cy = .55 + i * 1.25, 1.75 + j * 1.35; F.caixa('madeira', (cx, cy, .70), (.60, .42, .03)); F.caixa('madeira', (cx, cy + .52, .42), (.38, .36, .025)); F.caixa('madeira', (cx, cy + .70, .68), (.38, .02, .20)); [F.caixa('ant', (cx + dx, cy + dy, h / 2), (.025, .025, h)) for dx, dy, h in ((-.27, -.18, .69), (.27, -.18, .69), (-.27, .18, .69), (.27, .18, .69), (-.17, .36, .42), (.17, .36, .42), (-.17, .70, .60), (.17, .70, .60))]
+    M['luz_sala'] = q.emissor('luz_sala', (214, 230, 255), 2.2); H.junta(F, m_); K.luz(f'sala_{v}', 'area', (x + w / 2, y1 + 5.9, 1.9), 70, (.92, .96, 1), (x + w / 2, y1, .4), 2.4, 1.4, reflete=False)
+def escola(hora='dia', perto=True, cubinho=.35, raio=1.0, arvores=True, mato=0, telhado=False, salas=()):
     f = LUZ[hora]; s = K.novo(cubinho, neblina=.0016 if hora not in ('noite', 'estrelas', 'luacheia', 'tempestade') else .0010, cor_neblina=f[5], ceu=f[1], forca=f[0], sol=f[2], sol_cor=f[3], sol_dir=f[4]); M = C.materiais(); C.carrega_rua(); R = random.Random(8); G = C.Malha()
     M.update(az=K.cor('esq_azul', (40, 88, 150), .5), pt=K.cor('ferro_portao', (52, 100, 150), .48), barra=q.mat('barra_e', (52, 104, 160), .6), mural=K.foto('mural', T + 'e_mural.png', .8, .3), letr=K.foto('letreiro', T + 'e_letreiro.png', .6, .3), plc=K.foto('placa_e', T + 'e_placa.png', .6, .3), amar=K.foto('amarelinha', T + 'e_amarelinha.png', .85, .2), piso=K.tx('painted_concrete_02', 3.0, rug=.85), qv=q.mat('quadra_v', rug=.75, tex=C.tinge('painted_concrete_02', (64, 118, 96), 'quadra_v'), escala=3.0), ql=K.cor('linha_q', (222, 220, 206), .7), qa=K.cor('linha_qa', (222, 178, 62), .7), pf=K.cor('porta_e', (92, 134, 172), .55), int_=K.cor('interior_e', (30, 34, 38), .9), madeira=K.tx('stained_pine', 1.0, rug=.7), tj=K.tx('red_brick', 1.2, rug=.9), terra2=q.mat('terra_c', rug=.95, tex=C.tinge('brown_mud_leaves_01', (88, 60, 42), 'terra_c'), escala=1.6))
     # chão: rua, calçada, pátio, quadra
@@ -49,7 +60,8 @@ def escola(hora='dia', perto=True, cubinho=.35, raio=1.0, arvores=True, mato=0, 
     nv = 9; w = 2 * XP / nv; jan = (.45, w - .45, 1.15, 2.65); y1 = YB + 2.6; H = C.Malha()
     for v in range(nv):
         x = -XP + v * w; c = R.choice((0, 0, 1, 2, 3)); H.junta(janelao('p_creme', w, AND, jan, c), C.desl(x, YB, AND + .35)); G.caixa('barra', (x, YB + .15, AND / 2 + .1), (.30, .30, AND + .2)); m_ = C.desl(x, y1, 0)
-        if v in (1, 3, 6, 8): F = C.vao('p_creme', w, AND, (w / 2 - .5, w / 2 + .5, .0, 2.15), 'az', 0, fundo=.10); F.caixa('pf', (w / 2, .06, 1.07), (.96, .05, 2.12)); H.junta(F, m_)
+        if v in salas: sala_aberta(M, H, w, m_, x, y1, v)
+        elif v in (1, 3, 6, 8): F = C.vao('p_creme', w, AND, (w / 2 - .5, w / 2 + .5, .0, 2.15), 'az', 0, fundo=.10); F.caixa('pf', (w / 2, .06, 1.07), (.96, .05, 2.12)); H.junta(F, m_)
         elif v == 4: F = C.Malha(); F.folha('int_', (0, 1.5, 0), (w, 1.5, 0), (w, 1.5, AND), (0, 1.5, AND)); [F.folha('p_creme', (x_, 0, 0), (x_, 1.5, 0), (x_, 1.5, AND), (x_, 0, AND)) for x_ in (0.01, w - .01)]; H.junta(F, m_)
         else: H.junta(janelao('p_creme', w, AND, jan, c), m_)
         if v != 4: G.folha('barra', (x, y1 - .004, 0), (x + (w / 2 - .5 if v in (1, 3, 6, 8) else w), y1 - .004, 0), (x + (w / 2 - .5 if v in (1, 3, 6, 8) else w), y1 - .004, 1.0), (x, y1 - .004, 1.0)); v in (1, 3, 6, 8) and G.folha('barra', (x + w / 2 + .5, y1 - .004, 0), (x + w, y1 - .004, 0), (x + w, y1 - .004, 1.0), (x + w / 2 + .5, y1 - .004, 1.0))

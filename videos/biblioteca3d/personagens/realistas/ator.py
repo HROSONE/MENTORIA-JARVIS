@@ -81,6 +81,43 @@ def cabelo(V, F, G, gr, dados, OM, kk, Ch, orelhas, N, rng, bagunca=0.0):
     solto = rng.random(N) < 0.018 + 0.03 * bagunca; Pt[solto] += (rng.normal(0, 0.05, (int(solto.sum()), 1, 3)) + Nn[solto][:, None] * 0.05) * (s ** 1.5)[None, :, None] * alto[solto][:, None, None]
     rs, r, uu = raio(Pt.reshape(-1, 3)); falta = np.maximum(0, rs + np.repeat(alt0, K) * np.tile(np.minimum(1, np.arange(K) / 3), N) - r); falta[::K] = 0; return (Pt.reshape(-1, 3) + uu * falta[:, None]).reshape(N, K, 3), contorno
 
+def cabelo_rabo(V, F, G, gr, dados, OM, kk, Ch, orelhas, N, rng, bagunca=0.0):
+    """rabo de cavalo: cada fio acompanha o crânio da raiz até o elástico e depois cai junto com os outros; umas mechinhas soltas nas têmporas. Pontos (N, K, 3) em dm"""
+    from mh import vertices_orelhas
+    EV = vertices_orelhas(dados, V); OR = np.array([e.mean(0) for e in EV]); eo = np.vstack(EV); kdo = KDTree(len(eo)); [kdo.insert(x, n) for n, x in enumerate(eo)]; kdo.balance(); perto_o = lambda x: kdo.find(x)[2]
+    fc = [vs for (vs, _), g in zip(F, G) if g == 'body' and V[vs][:, 1].min() > OM[1] - 1.1 * kk and np.linalg.norm(V[vs].mean(0) - Ch) < 1.9 * kk and perto_o(V[vs].mean(0)) > .045]; us = sorted({i for f in fc for i in f}); mp = {v: i for i, v in enumerate(us)}; bv = BVHTree.FromPolygons([Vector(V[i]) for i in us], [[mp[i] for i in f] for f in fc])
+    nT, nP = 72, 144; R_ = np.full((nT + 1, nP + 1), np.nan)
+    for a in range(nT + 1):
+        for b in range(nP + 1):
+            th, ph = math.pi * a / nT, 2 * math.pi * b / nP - math.pi; h = bv.ray_cast(Vector(Ch), Vector((math.sin(th) * math.sin(ph), math.cos(th), math.sin(th) * math.cos(ph))), 5)
+            if h[0]: R_[a, b] = h[3]
+    for _ in range(60):
+        nan = np.isnan(R_)
+        if not nan.any(): break
+        q = np.pad(R_, 1, 'edge'); viz = np.stack([q[:-2, 1:-1], q[2:, 1:-1], q[1:-1, :-2], q[1:-1, 2:]]); cont = (~np.isnan(viz)).sum(0); m = np.where(cont > 0, np.nansum(viz, 0) / np.maximum(cont, 1), np.nan); R_[nan] = m[nan]
+    def raio(u):
+        th = np.arccos(np.clip(u[..., 1], -1, 1)) / math.pi * nT; ph = (np.arctan2(u[..., 0], u[..., 2]) + math.pi) / (2 * math.pi) * nP; a, b = np.clip(th.astype(int), 0, nT - 1), np.clip(ph.astype(int), 0, nP - 1); fa, fb = th - a, ph - b
+        return (R_[a, b] * (1 - fa) + R_[a + 1, b] * fa) * (1 - fb) + (R_[a, b + 1] * (1 - fa) + R_[a + 1, b + 1] * fa) * fb
+    T_ = np.array([(vs[0], vs[a], vs[a + 1]) for vs in fc for a in range(1, len(vs) - 1)]); a_, b_, c_ = V[T_[:, 0]], V[T_[:, 1]], V[T_[:, 2]]; nf = np.cross(b_ - a_, c_ - a_); ar = np.linalg.norm(nf, axis=1); nf /= ar[:, None] + 1e-12
+    AZ = lambda p: np.arctan2(np.abs(p[:, 0] - Ch[0]), p[:, 2] - Ch[2]); aE = AZ(OR).mean(); yT = (eo[:, 1].max() - OM[1]) / kk; yB = (eo[:, 1].min() - OM[1]) / kk
+    linha = lambda p: np.interp(AZ(p), [0, .30, .55, .80, aE - .30, aE - .10, aE + .12, aE + .30, aE + .7, np.pi], [.58, .56, .50, .34, .06, yT - .02, yT - .08, yB + .10, yB - .18, yB - .24])
+    R0, Nn = np.zeros((0, 3)), np.zeros((0, 3))
+    while len(R0) < N:
+        t = rng.choice(len(T_), N * 2, p=ar / ar.sum()); u, v = rng.random(N * 2), rng.random(N * 2); q = u + v > 1; u[q], v[q] = 1 - u[q], 1 - v[q]; p = a_[t] + u[:, None] * (b_[t] - a_[t]) + v[:, None] * (c_[t] - a_[t]); n = nf[t] * np.sign((nf[t] * (p - Ch)).sum(1))[:, None]; fo = (p[:, 1] - OM[1]) / kk - linha(p); ok = fo > np.abs(rng.normal(0, .05, len(p))); ok[ok] = np.array([perto_o(x) for x in p[ok]]) > .055; R0 = np.vstack([R0, p[ok]]); Nn = np.vstack([Nn, n[ok]])
+    R0, Nn = R0[:N], Nn[:N]; K1, K2 = 15, 15; K = K1 + K2; Pt = np.zeros((N, K, 3)); dT = np.array([0, .36, -.93]); dT /= np.linalg.norm(dT); u0 = R0 - Ch; r0 = np.linalg.norm(u0, axis=1); u0 /= r0[:, None]; T0 = Ch + dT * (raio(dT[None])[0] + .10)
+    def ruido(p, se, e): r = np.random.default_rng(se); w = r.normal(0, e, (6, 3)); f = r.uniform(0, 6.28, 6); return np.sin(p @ w.T + f).mean(1)
+    borda = np.clip(((R0[:, 1] - OM[1]) / kk - linha(R0)) / .25, 0, 1); co = np.clip(u0 @ dT, -1, 1); an = np.arccos(co); ord_ = np.argsort(np.argsort(an)) / N; alt = .012 + .030 * rng.random(N) + .055 * ord_ * np.clip(1 + .8 * ruido(R0 / kk, 11, 5), .2, 2); pe = u0 - dT * co[:, None]; pe /= np.linalg.norm(pe, axis=1)[:, None] + 1e-9; cr = rng.random(N) ** .5; cx = pe * (cr * .085)[:, None] + rng.normal(0, .008, (N, 3)); ond = .030 * ruido(R0 / kk, 13, 9) * borda
+    for i in range(K1):
+        f = i / (K1 - 1); g = 1 - (1 - f) ** 1.15; w = np.sin((1 - g) * an) / np.sin(an + 1e-9); z = np.sin(g * an) / np.sin(an + 1e-9); u = u0 * w[:, None] + dT * z[:, None]; lat = np.cross(u0, dT); lat /= np.linalg.norm(lat, axis=1)[:, None] + 1e-9; u = u + lat * (ond * math.sin(math.pi * f))[:, None]; u /= np.linalg.norm(u, axis=1)[:, None]; e = min(1, i / 3); r = raio(u) + alt * e * (1 + .4 * math.sin(math.pi * f)); r = r * (1 - e) + r * e if i else r0 - .012; Pt[:, i] = Ch + u * (r if i == 0 else np.maximum(r, raio(u) + .006))[:, None]
+    fim = T0[None] + cx; k_ = suave(np.linspace(-.6, 1, K1))[None, :, None]; Pt[:, :K1] = Pt[:, :K1] * (1 - k_ ** 3) + fim[:, None] * k_ ** 3
+    s = np.linspace(0, 1, K2 + 1)[1:]; L = 1.55 * kk * rng.uniform(.72, 1.0, N) * (1 - .12 * cr); eixo = np.stack([.05 * np.sin(s * 3), .10 * np.sin(np.clip(s * 5, 0, np.pi)) - s ** 1.15, -.34 * (1 - np.exp(-s * 6)) + .16 * s], 1); esp = 1 + 1.5 * np.sin(np.pi * np.clip(s * .95 + .05, 0, 1)) ** .8; mex = np.stack([ruido(cx * 14, 40 + i, 3.0) for i in range(3)], 1)
+    Pt[:, K1:] = fim[:, None] + np.stack([eixo[:, 0] * kk + 0 * s, 0 * s, eixo[:, 2] * kk], 1)[None] + (eixo[:, 1][None] * L[:, None])[..., None] * np.array([0, 1, 0]) + cx[:, None] * (esp - 1)[None, :, None] * np.array([1, .3, 1]) + mex[:, None] * (.10 * s ** 1.4)[None, :, None] * np.array([1, .2, 1]) * kk
+    so = np.where((np.abs(AZ(R0) - (aE - .42)) < .16) & (borda < .5) & (rng.random(N) < .16))[0]                           # mechinhas soltas nas têmporas
+    for lado in (1, -1):
+        q = so[(R0[so, 0] - Ch[0]) * lado > 0]; c_ = R0[q].mean(0) if len(q) else Ch; f = np.linspace(0, 1, K); C1 = 1.25 * kk * rng.uniform(.55, 1, len(q)); y = f[None] * C1[:, None]; fo_ = .10 * kk * np.sin(np.pi * np.clip(f * 1.1, 0, 1)); Pt[q] = R0[q][:, None] * (1 - .55 * f[None, :, None]) + (c_[None, None] * .55 * f[None, :, None]) + np.stack([lado * (fo_[None] + .02 + .05 * kk * f[None] ** 2) * np.ones_like(y), -y, (.13 * np.sin(np.pi * f[None] * .8) - .05 * f[None]) * kk * np.ones_like(y)], -1)
+        for i in range(1, K): u = Pt[q, i] - Ch; r = np.linalg.norm(u, axis=1); u /= r[:, None] + 1e-9; Pt[q, i] += u * (np.maximum(0, raio(u) + .02 - r) * (Pt[q, i][:, 1] > OM[1] - 1.0 * kk))[:, None]
+    solto = rng.random(N) < .014; Pt[solto] += (rng.normal(0, .035, (int(solto.sum()), 1, 3)) + Nn[solto][:, None] * .03) * np.sin(np.linspace(0, np.pi, K))[None, :, None]; return Pt, linha
+
 def geodesica(me, sementes):
     """distância pela malha até um conjunto de vértices (Dijkstra simples)"""
     import heapq; viz = [[] for _ in me.vertices]; c = co_de(me)
@@ -188,7 +225,7 @@ def montar():
         a_, b_ = [np.array(x) for x in ax_[l]]; ax = (b_ - a_) / np.linalg.norm(b_ - a_); h = (cw - a_) @ ax; perto_ = np.linalg.norm((cw - a_) - h[:, None] * ax, axis=1) < 0.12; em_ = np.where(perto_, np.minimum(em_, np.abs(h - 0.012)), em_); sg_ = 1 if a_[0] > 0 else -1
         tor = (h < 0.012) & (cw[:, 0] * sg_ > 0.03); yl = float(np.median(cw[tor & (cw[:, 2] < ombro_z - 0.12) & (cw[:, 0] * sg_ > 0.08)][:, 1])) if (tor & (cw[:, 2] < ombro_z - 0.12) & (cw[:, 0] * sg_ > 0.08)).any() else 0
         em_ = np.where(tor & (cw[:, 2] < ombro_z - 0.05) & (np.abs(cw[:, 0]) > 0.06), np.minimum(em_, np.abs(cw[:, 1] - yl)), em_); em_ = np.where(tor & (cw[:, 2] > ombro_z - 0.02), np.minimum(em_, np.abs(cw[:, 1] - (a_[1] - 0.006))), em_)
-    dg, db = geodesica(mc, topo_), geodesica(mc, barras); atributo(mc, 'gola_d', dg); atributo(mc, 'barra_d', db); atributo(mc, 'costura_d', em_); atributo(mc, 'rest', cw); cg = cw[topo_].mean(0); GUARDA['peito'] = np.array([0.0, osso0('spine_03')[2]]); GUARDA['peito'][1] = ombro_z - float(FICHA['roupa']['estampa'].get('desce', 0.040))
+    dg, db = geodesica(mc, topo_), geodesica(mc, barras); atributo(mc, 'gola_d', dg); atributo(mc, 'barra_d', db); atributo(mc, 'costura_d', em_); atributo(mc, 'rest', cw); cg = cw[topo_].mean(0); GUARDA['peito'] = np.array([0.0, osso0('spine_03')[2]]); GUARDA['peito'][1] = ombro_z - float(FICHA['roupa'].get('estampa', {}).get('desce', 0.040))
     vb = camisa.vertex_groups.new(name='bainha'); pn = camisa.vertex_groups.new(name='pino')
     for i in range(len(cw)):
         w = max(0, 1 - db[i] / 0.020, 1 - dg[i] / 0.022); w2 = max(0, 1 - dg[i] / 0.045) * (0.80 if cw[i][1] > cg[1] else 0.45)
@@ -230,7 +267,7 @@ def montar():
             if n_.endswith('_c'): s = o.modifiers.new('sub', 'SUBSURF'); s.levels = s.render_levels = 1
     diz('olhos')
     # ---- cabelo
-    Pt, contorno = cabelo(V, F, G, gr, D, OM, kk, Ch, orelhas, int(arg('fios', 80000)), rng, float(arg('bagunca', 0))); cb = FICHA.get('fio', {}); na_cabeca(curvas('cabelo', mundo(Pt), 0.000050, mat=mat_fio('cabelo', cb.get('melanina', 0.76), cb.get('ruivo', 0.24), 0.32, 0.42, 0.40))); diz('cabelo', len(Pt))
+    cb = FICHA.get('fio', {}); Pt, contorno = (cabelo_rabo if cb.get('corte') == 'rabo' else cabelo)(V, F, G, gr, D, OM, kk, Ch, orelhas, int(arg('fios', 80000)), rng, float(arg('bagunca', 0))); na_cabeca(curvas('cabelo', mundo(Pt), 0.000050, mat=mat_fio('cabelo', cb.get('melanina', 0.76), cb.get('ruivo', 0.24), 0.32, 0.42, 0.40))); diz('cabelo', len(Pt))
     # ---- pelos presos na pele: cada raiz guarda o triângulo e o fio gira junto com ele (sobrancelha, cílios, penugem)
     cz = B[tri].mean(1); rosto = tri[(cz[:, 2] > olho_w[2] - 0.17) & (cz[:, 1] < Ch[2] * -.1 + 0.02)]; ce = B[rosto].mean(1)
     def prende(Pw):
