@@ -14,7 +14,7 @@ def prepara():
         l,c,n=x; feitas.add(l); d=vagas.get(); t=time.time(); say('prepara',c)
         r=subprocess.run([BL,'-b','--python',P+'/blender/leva.py','--',c,d,'0',str(n-1)],cwd=P,env={**os.environ,'CACHE':S+'/quarto/cache'},capture_output=True,text=True); q=[x for x in r.stdout.split('\n') if x.startswith('QUADROS')]
         if not q: say('ERRO ao montar',c,(r.stdout+r.stderr)[-900:]); vagas.put(d); continue
-        r=subprocess.run(['python3','raio/prepara.py',d],cwd=P,capture_output=True,text=True)
+        r=subprocess.run(['python3','../biblioteca3d/raio/prepara.py',d],cwd=P,capture_output=True,text=True)
         if 'PRONTO' not in r.stdout: say('ERRO prepara',c,(r.stdout+r.stderr)[-600:]); vagas.put(d); continue
         say('montada',c,round(time.time()-t),'s'); prontas.put((c,n,d))
 threading.Thread(target=prepara,daemon=True).start()

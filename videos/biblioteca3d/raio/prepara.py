@@ -2,7 +2,7 @@
 quarto.glb + mov.json + texturas do ator -> cena.raio (texturas, materiais, objetos em espaço local) e mov.raio (por quadro)"""
 import sys, json, struct, io, os, math, numpy as np
 from PIL import Image
-d = sys.argv[1]; AQ = os.path.dirname(os.path.abspath(__file__)); TA = AQ + '/../three/ator/'; b = open(d + '/quarto.glb', 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); B = b[28 + n:]
+d = sys.argv[1]; AQ = os.path.dirname(os.path.abspath(__file__)); TA = os.environ.get('ATOR_TEX', AQ + '/../../sete_dias_sem_dormir/three/ator') + '/'; b = open(d + '/quarto.glb', 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); B = b[28 + n:]
 TT = {5122: np.int16, 5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}; NC = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4)
 def acc(i):
     a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]; t = TT[a['componentType']]; k = NC[a['type']]; o = v.get('byteOffset', 0) + a.get('byteOffset', 0); assert not v.get('byteStride') or v['byteStride'] == k * t().nbytes; return np.frombuffer(B, t, a['count'] * k, o).reshape(-1, k)

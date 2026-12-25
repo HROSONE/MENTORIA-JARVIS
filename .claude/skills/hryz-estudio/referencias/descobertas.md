@@ -240,7 +240,7 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - glTF: usar `export_current_frame=True`, senão a porta animada sai fechada. Metade do tempo do quadro é mapa de sombra: usar poucos focos.
 
 ## 25/12: motor RAIO, luz por raios no processador, sem placa de vídeo ("7 dias sem dormir")
-Guia de uso em `videos/sete_dias_sem_dormir/raio/README.md`. Imagem quase igual à do Cycles (erro médio de cor 7 em 255) em uns 4 a 5 s por quadro Full HD aqui, contra 26 s na L4.
+Guia de uso em `videos/biblioteca3d/raio/README.md`. Imagem quase igual à do Cycles (erro médio de cor 7 em 255) em uns 4 a 5 s por quadro Full HD aqui, contra 26 s na L4.
 - **Memória entre quadros:** guardar o quadro limpo e buscar cada ponto onde ele estava no quadro anterior (a posição vem da própria malha, não de fluxo óptico). Oscila menos que o Cycles com 192 amostras. **Limpar antes de somar**; somar antes deixa grão que a limpeza toma por textura.
 - **Amostra onde precisa:** um raio de reconhecimento por ponto; fio, olho e contorno ganham 3 a 12 vezes mais amostras.
 - **Luz rebatida guardada por lâmpada** (cubos de 8 cm): abajur pode falhar sem refazer a conta. Só refazer quando algo grande anda.
@@ -260,3 +260,10 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Mão fechada:** dobrar 64/92/16 graus (base, meio, ponta). Dobrar demais a ponta (50) enterra o dedo na palma e ele vira toco. O polegar vai por direção (`pol`), deitado por cima dos dedos, e o mindinho precisa girar uns 13 graus para dentro (`junta`). Conferir com `blender/cenas_maos.py` (palma, costas e lado).
 - **Fenda no pulso:** modelo vindo de GLB repete pontos na emenda da textura e a suavização abre a pele. Soldar a malha antes (`leva.py`), nunca pelo modificador Weld, que muda a quantidade de pontos quando o olho fecha.
 - **Ajuste leve do RAIO:** 1280x720 com `MF=3` e ampliado: 1,6 a 1,9 s por quadro, quase igual ao Full HD de 5 s.
+
+## 25/12: fechar um filme longo em 3D ("7 dias sem dormir", 84 cenas, 9min03)
+- **Conferir o arquivo montado, não só os quadros.** A montagem estragou a cor sem ninguém ver: vinheta `PI/7` somada a `contrast=1.04` escureceu os cantos em 30% e amarelou. Usar `vignette=PI/12`, contraste até 1.02 e gravar a cor como **bt709** (`scale=out_color_matrix=bt709` + `-colorspace bt709 -color_primaries bt709 -color_trc bt709`), senão o player adivinha.
+- **Achar cena parada por programa:** `freezedetect=n=0.0008:d=1` e `blackdetect` no arquivo final. O aviso de "cenas incompletas" do `edita.py` é erro, não detalhe: faltavam 69 quadros numa cena de duas tomadas.
+- **Caneta na mão** (`blender/cenas_mesa.py`, `pega_caneta`): a caneta passa pelas pontas do polegar e do indicador e descansa no vão entre os dois; a mão se ajusta para a ponta cair no papel. Prender a caneta no pulso ou na palma sempre atravessa.
+- **Braço que encosta no corpo:** a camiseta simulada sobe por cima do braço. Afastar o braço (cotovelo para a frente e para fora) antes de simular, em vez de corrigir o pano.
+- **Envio:** limite de 400 MiB. Filme de 9 min em 1080p24 cabe com `-crf 18 -maxrate 5600k` e áudio de 256k (400 MB).

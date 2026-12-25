@@ -3,10 +3,14 @@
 Calcula o caminho da luz direto no processador, sem placa de vídeo, sem Cycles e sem llvmpipe. Recebe a cena montada no Blender (pose, roupa, câmera, luzes) e devolve os quadros prontos.
 
 ## Como usar
+Comandos dados de dentro da pasta do vídeo (`videos/sete_dias_sem_dormir`, que tem o `blender/leva.py` e é o exemplo completo). As texturas do ator vêm de `three/ator` desse vídeo; para outro ator, `ATOR_TEX=<pasta>`.
+
+**Ajuste aprovado para filme longo:** 1280×720 com `MF=3`, ampliado para 1080p na montagem. Uns 1 a 2 s por quadro; `MF=6` em 1080p leva 4 a 5 s e quase não muda a imagem.
+
 ```bash
 CACHE=<panos> blender -b --python blender/leva.py -- <cena> <pasta> <de> <ate>   # exporta quarto.glb, ator, fios e movimento
-python3 raio/prepara.py <pasta>                                                    # junta em cena.raio e mov.raio
-bash raio/compila.sh <trabalho> <pasta_do_blender>                                 # uma vez por máquina
+python3 ../biblioteca3d/raio/prepara.py <pasta>                                                    # junta em cena.raio e mov.raio
+bash ../biblioteca3d/raio/compila.sh <trabalho> <pasta_do_blender>                                 # uma vez por máquina
 MF=6 <trabalho>/raio <pasta> <saida> <de> <ate> 1920 1080 1                        # quadros JPEG; continua de onde parou
 ```
 - Último número = amostras por ponto. `MF` multiplica as amostras em fio, olho e contorno.
