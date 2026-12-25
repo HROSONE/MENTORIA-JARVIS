@@ -8,7 +8,8 @@ from poses import Z, un
 D = bpy.data; V = lambda *a: Vector(a); sm = lambda u: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, u)))
 VERDE = (62, 142, 146)
 def lucia(pos, giro, N, pose=None):
-    g = K.Gente('mae_au', (*pos, 0), giro, 1.64, dict(CORES)); return g
+    import bmesh
+    g = K.Gente('mae_au', (*pos, 0), giro, 1.64, dict(CORES)); o = g.O['sapatos']; M = o.matrix_world; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if (M @ v.co).z > .078], context='VERTS'); bm.to_mesh(o.data); bm.free(); return g        # o cano da bota furava a barra da calça
 CORES = dict(roupa=(.42, 1.9, 1.75, 1.0))                                       # uniforme verde-azulado: tira a cor da roupa original e pinta por cima
 def anda(g, t, P, vel=1.05, passo=.60, frente=3, cabeca=(6, 0, 0), braco=1.0, abre=.075, t0=0.0):
     """caminha pelos pontos P=[(x, y), ...] a vel m/s, pé plantado; devolve a distância"""
@@ -43,7 +44,7 @@ def despertador(tipo, loc, giro=0, hora=(4, 52), cor=(196, 60, 52), nome='desp',
     if vivo: r['poe'] = 0; return r, poe
     return r
 CORD = [(196, 60, 52), (44, 118, 160), (230, 200, 90), (70, 150, 120), (226, 226, 220), (40, 44, 52), (214, 128, 60), (150, 96, 160)]
-def sala(dia=True, relogios=True, anima=None, cheia=True):
+def sala(dia=True, relogios=True, cadeira=(.15, -.62), cheia=True, expo=.45):
     """copa dos funcionários do andar de cima; mesa em (0, 0), porta em y = -2.6, janela no fundo (y = 2.4)"""
     s = K.novo(.12, ceu='kloofendal_misty_morning_puresky', forca=1.6 if dia else .02, cor=(.78, .88, 1) if dia else (.4, .6, 1), sol=6 if dia else 0, sol_cor=(1, .84, .62), sol_dir=(.35, -1, -.55)); M = tintas(); X0, X1, Y0, Y1, H = -2.3, 2.3, -2.6, 2.4, 2.7; K.sala(X0, X1, Y0, Y1, H, M['par'], M['chao'], M['teto'], abertas=('y1', 'y0'), barra=M['rod'])
     for a, b, c, d in ((X0 - .1, -.9, 0, H), (.9, X1 + .1, 0, H), (-.9, .9, 0, .95), (-.9, .9, 2.2, H)): q.caixa('parede_j', ((a + b) / 2, Y1 + .07, (c + d) / 2), (b - a, .14, d - c), M['par'], bisel=0)
@@ -53,12 +54,12 @@ def sala(dia=True, relogios=True, anima=None, cheia=True):
     for x in (-.53, .53): q.caixa('batente', (x, Y0 - .01, 1.06), (.07, .10, 2.14), M['rod'])
     q.caixa('batente_c', (0, Y0 - .01, 2.13), (1.13, .10, .07), M['rod']); ta = K.cor('tampo_copa', (186, 152, 108), .45); q.caixa('tampo', (0, .1, .735), (1.5, .8, .035), ta); [q.tubo('perna_m', [(x, y, 0), (x, y, .72)], .02, M['al']) for x in (-.68, .68) for y in (-.23, .43)]
     q.caixa('armario', (-2.02, .6, .45), (.5, 1.9, .90), M['mp']); q.caixa('armario_t', (-2.0, .6, .915), (.56, 1.96, .03), M['br']); [q.caixa('puxa', (-1.765, y, .72), (.012, .14, .014), M['al']) for y in (-.05, .6, 1.25)]; q.caixa('prat', (2.12, .5, 1.35), (.30, 2.0, .025), ta); q.caixa('prat', (2.12, .5, 1.75), (.30, 2.0, .025), ta)
-    K.modelo('painted_wooden_chair_01', (.15, -.62, 0), 180); K.modelo('painted_wooden_chair_01', (1.55, 1.4, 0), 40)
+    cadeira and K.modelo('painted_wooden_chair_01', (*cadeira, 0), 180); K.modelo('painted_wooden_chair_01', (1.55, 1.4, 0), 40)
     if relogios:
         r = random.Random(12); P = [(-.55, .22, .7525), (-.38, .36, .7525), (-.18, .30, .7525), (.36, .34, .7525), (.52, .20, .7525), (.63, .38, .7525), (-.64, .02, .7525)] + [(-1.95 + .06 * (i % 2), -.22 + i * .235, .93) for i in range(8)] + [(2.10, -.35 + i * .25, 1.3625) for i in range(8)] + [(2.10, -.2 + i * .33, 1.7625) for i in range(5)] + [(-.6 + i * .33, 2.36, .9625) for i in range(5)] + [(1.52, 1.42, .47), (1.1, .9, 0), (1.3, .55, 0), (-1.2, 1.4, 0), (-1.0, 1.75, 0), (.9, 1.6, 0), (-1.35, -.9, 0), (1.45, -.7, 0), (1.7, -1.1, 0), (-1.6, -1.3, 0)]
         for i, (x, y, z) in enumerate(P if cheia else P[:9]): g = math.degrees(math.atan2(x - 0, -(y + 2.4) * -1)) if False else -math.degrees(math.atan2(0 - x, -2.6 - y)) + 180; g = math.degrees(math.atan2(0 - x, y + 2.6)); despertador(r.choice((0, 0, 1, 2)), (x, y, z), g + r.uniform(-16, 16), (r.randrange(12), r.randrange(60)), CORD[i % 8], 'desp%d' % i)
     if dia: K.luz('luz_js', 'area', (0, Y1 - .02, 1.6), 80, (.90, .95, 1), (0, -.6, .7), 1.7, 1.2, reflete=False); K.luz('luz_ps', 'area', (0, -2.4, 2.4), 10, (.88, .94, 1), (0, .2, .8), 1.0, reflete=False)
-    s['expo'] = .45; return s
+    s['expo'] = expo; return s
 def cracha(loc, giro=8):
     r = q.vazio('cracha', loc, (0, 0, math.radians(giro))); q.PAI[0] = r; o = K.quadro('cracha_f', .070, .105, K.foto('m_cracha', TX + 'h_cracha.png', .22, .5), (0, 0, .0022), (-90, 0, 0)); q.caixa('cracha_v', (0, 0, .0009), (.074, .109, .0018), K.cor('plastico_c', (206, 220, 226), .15, spec=.6), bisel=.0006); a = K.cor('cordao', (34, 104, 140), .7); q.tubo('cordao', [(0, .055, .002), (.015, .085, .003), (.07, .12, .003), (.12, .10, .003), (.135, .04, .003), (.10, .0, .003), (.085, .05, .005), (.05, .105, .004), (.0, .056, .003)], .0028, a); q.PAI[0] = None; return r
 def caderno(loc, giro=0, folha=0, vira=None):
@@ -67,7 +68,7 @@ def caderno(loc, giro=0, folha=0, vira=None):
     def pag(nome, lado, u0, u1, mat, alto=.010, verso=False):
         Vv, F, U = [], [], []
         for i in range(nx + 1):
-            t = i / nx; x = W * t; z = .003 + alto * math.sin(min(1, t * 2.2) * math.pi / 2) * (1 - .35 * t)
+            t = i / nx; x = W * t; z = .0072 + alto * math.sin(min(1, t * 2.2) * math.pi / 2) * (1 - .35 * t)
             for j, y in enumerate((-H / 2, H / 2)): Vv.append((lado * x, y, z)); U.append(((u0 + (u1 - u0) * t), j))
         for i in range(nx): a = i * 2; F.append((a, a + 2, a + 3, a + 1) if (lado > 0) != verso else (a, a + 1, a + 3, a + 2))
         me = D.meshes.new(nome); me.from_pydata(Vv, [], F); uv = me.uv_layers.new(name='UV'); [setattr(uv.data[l.index], 'uv', U[l.vertex_index]) for l in me.loops]; return q.obj(nome, me, mat, liso=True)

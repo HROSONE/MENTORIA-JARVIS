@@ -49,7 +49,7 @@ def sobe_(A, L, t, PS, tr=0.0, frente=14, baixa=-6, mao=True, cede=0.0, vira=0):
 @E.cena('b16', qs('b16'))
 def b16(cache):
     """de cima: um degrau, dois, e a perna não obedece"""
-    N = qs('b16'); T = N / 24; s = escada(); s.frame_start, s.frame_end = 0, N - 1; s['expo'] = .70; L = ESC; d = [.5 * PISADA, 1.5 * PISADA, 2.5 * PISADA]; PS = [(1.4, 2.0, 'l', d[0]), (2.4, 3.1, 'r', d[0]), (3.7, 4.3, 'l', d[1]), (4.7, 5.0, 'r', d[0] + .06), (5.2, 5.5, 'r', d[0] - .01)]; tr = suave([(4.6, 0), (5.4, 1)]); ce = suave([(5.4, 0), (6.1, 1), (T, .9)])
+    N = qs('b16'); T = N / 24; s = escada(); s.frame_start, s.frame_end = 0, N - 1; s['expo'] = .70; L = ESC; d = [.5 * PISADA, 1.5 * PISADA, 2.5 * PISADA]; PS = [(1.4, 2.0, 'l', d[0]), (2.4, 3.1, 'r', d[0]), (3.7, 4.3, 'l', d[1]), (4.7, 5.0, 'r', d[0] - .03), (5.2, 5.5, 'r', d[0] - .01)]; tr = suave([(4.6, 0), (5.4, 1)]); ce = suave([(5.4, 0), (6.1, 1), (T, .9)])
     def pose(A, t): sobe_(A, L, t, PS, tr(t), baixa=curva(t, [(0, -26), (1.2, -16), (3, 8), (4.6, 14), (6, 26), (T, -20)]), cede=ce(t)); A.solto('l', abre=16 + 10 * ce(t), frente=6, dobra=28, afasta=8)
     K.luz('esc_f', 'area', (-.9, 1.7, 2.6), 13, (.88, .95, 1), (-.7, -.1, .9), .7, reflete=False); A = paciente(cache, 'b16', N, pose, L); caras(A, sobe=[(0, .5), (6, .9)], boca=[(0, .1), (5, .2), (6, .32)]); A.olhar(0, V(-.4, 2.5, 3.0)); A.olhar(40, V(-.6, .5, .3)); A.olhar(150, V(-.6, .5, .3)); A.olhar(168, V(-.3, 2.5, 3.2)); pronto(A, cache, 'b16', pose, N)
     voo(N, [(0, (-1.12, 2.55, 2.75)), (T, (-1.05, 2.15, 2.35))], [(0, (-.60, -.1, .62)), (T, (-.58, .05, .75))], [(0, 24), (T, 29)], 5, fig_foco(A, L, pose))
