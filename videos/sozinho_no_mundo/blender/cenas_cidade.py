@@ -78,8 +78,8 @@ def av(cache):
 
 LIN = {c['id']: c for c in json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/../linha.json'))['cenas']}
 def qs(i, folga=.4): return round((LIN[i]['t1'] - LIN[i]['t0'] + folga) * 24)                                # quadros da cena, com um pouco de sobra para o corte
-def menino(veic, pts, andado, N, capacete=False, mochila=False, **k):
-    A = E.ator((0, 0, 0), 0); pijama(); roupas.moletom(A, (0, 0, 0), 0); capacete and roupas.capacete(A); mochila and roupas.mochila(A); v = getattr(W, veic)(A, W.Trilho(pts, andado)); v.K.update(k.pop('K', {})); [setattr(v, a, b) for a, b in k.items()]; v.anima(0, N - 1); A.gravar(0, N - 1, lambda t: v.pose(A, t), pre=0, segura=0); atuar.piscadas(A, 0, N - 1, semente=len(pts) + N); return A, v
+def menino(veic, pts, andado, N, capacete=False, mochila=False, casa=False, **k):
+    A = E.ator((0, 0, 0), 0); casa or (pijama(), roupas.moletom(A, (0, 0, 0), 0)); capacete and roupas.capacete(A); mochila and roupas.mochila(A); v = getattr(W, veic)(A, W.Trilho(pts, andado)); v.K.update(k.pop('K', {})); [setattr(v, a, b) for a, b in k.items()]; v.anima(0, N - 1); A.gravar(0, N - 1, lambda t: v.pose(A, t), pre=0, segura=0); atuar.piscadas(A, 0, N - 1, semente=len(pts) + N); return A, v
 def mira(A, v, N, L):
     """para onde ele olha: L = [(t, (x, y, z) no mundo ou None = reto em frente)]"""
     for f in range(0, N, 6):
