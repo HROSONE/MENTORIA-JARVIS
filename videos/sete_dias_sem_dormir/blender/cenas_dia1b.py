@@ -32,7 +32,7 @@ def a9(cache):
 # ---------------------------------------------------------------- a11: "Relógio zerado, valendo." 00:00 vira 00:01; ele puxa a cordinha, a persiana sobe e o sol toma o quarto
 @E.cena('a11', 96)
 def a11(cache):
-    N = 96; CORTE = 34; s = abre(N, 'manha', reb=((2.2, .1, 1.6), (2.62, 1.6, 1.2), 3.5, .8)); q.relogio('00:00', 0); q.relogio('00:01', 27); E.persiana([(0, 1), (CORTE + 9, 1), (CORTE + 13, .93), (CORTE + 19, .55), (CORTE + 26, .12), (CORTE + 31, 0), (N - 1, 0)]); E.exposicao([(0, .9), (CORTE - 1, .9), (CORTE, 2.1), (CORTE + 13, 2.1), (CORTE + 30, .25), (N - 1, .0)])
+    N = 96; CORTE = 34; s = abre(N, 'manha', reb=((2.2, .1, 1.6), (2.62, 1.6, 1.2), 3.5, .8)); q.relogio('00:00', 0); q.relogio('00:01', 27); E.persiana([(0, 1), (CORTE + 9, 1), (CORTE + 13, .93), (CORTE + 19, .55), (CORTE + 26, .12), (CORTE + 31, 0), (N - 1, 0)]); E.exposicao([(0, .9), (CORTE - 1, .9), (CORTE, 2.1), (CORTE + 13, 2.1), (CORTE + 19, .9), (CORTE + 26, -.25), (CORTE + 31, -.70), (N - 1, -.80)])
     L = Lugar((2.60, 1.60), 90); A = E.ator((*L.pos, 0), L.giro); T = CORTE / 24
     def pose(A, t):
         u = t - T; puxa = float(curva(u, [(.38, 0), (1.20, 1)])); r = corpo(A, L, t, .727, frente=curva(u, [(0, 2), (.35, -3), (1.1, 5), (1.7, -1), (2.6, -4)]), lado=curva(u, [(0, 0), (.35, -5), (1.2, 4), (1.9, 0)]), torce=curva(u, [(0, 5), (.4, 12), (1.2, -4), (2.0, 0)]), baixa=curva(u, [(0, -10), (.4, -16), (1.15, 2), (1.5, 8), (2.0, -6), (2.6, -9)]), vira=curva(u, [(0, 18), (.45, 20), (1.2, 4), (2.0, -8), (2.6, -10)]), inclina=curva(u, [(0, 0), (1.4, 5), (2.6, 2)]))
@@ -69,7 +69,7 @@ def b2a(cache):
         for _ in range(3): A.braco('r', pega - un(-L.E * .1 + e * .55 + Z * .32) * .085, -L.E * .85 - Z * .45 - L.F * .1, un(e * .75 + Z * .38), un(L.E * .55 - Z * .75), pose=COLHER, ombro=4)
         if grava is not None: grava.append((pega, e))
     G = []; A.gravar(0, N - 1, lambda t: pose(A, t, G)); [prende(cl, p, e, Z - e * (Z @ e), f) for f, (p, e) in enumerate(G[1:])]
-    chaves(A, 'boca', [(0, .30), (.16, .42), (.30, .10), (.75, .05)]); chaves(A, 'pisca', [(0, .25), (.3, .15), (.75, .1)]); chaves(A, 'mouth-corner-puller', [(0, .05), (.3, .1), (.75, .45)]); sobrancelhas(A, cima=[(0, .5), (.3, .3), (.75, .4)]); A.olhar(0, tuple(np.array([2.58, 2.5, .8]))); A.olhar(9, (2.6, 2.5, .8)); A.olhar(12, (3.0, 1.75, 1.0)); pano(A, cache, 'b2a', [(o, .004) for o in D.objects if o.name.startswith('cd_assento')])
+    chaves(A, 'boca', [(0, .30), (.16, .42), (.30, .10), (.75, .05)]); chaves(A, 'pisca', [(0, .25), (.3, .15), (.75, .1)]); chaves(A, 'mouth-corner-puller', [(0, .05), (.3, .1), (.75, .45)]); sobrancelhas(A, cima=[(0, .5), (.3, .3), (.75, .4)]); A.olhar(0, (3.05, 2.22, .92)); A.olhar(8, (3.05, 2.22, .92)); A.olhar(12, (3.02, 1.92, 1.03)); pano(A, cache, 'b2a', [(o, .004) for o in D.objects if o.name.startswith('cd_assento')])
     filma(A, L, pose, N, lambda k, r, R: ((3.02 - .03 * k, 1.90 + .02 * k, 1.02), Vector((2.40, 2.52, .945)), 40, 2.8, 0))
 @E.cena('b2b', 17)
 def b2b(cache):
