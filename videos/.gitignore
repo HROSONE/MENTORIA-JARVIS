@@ -65,3 +65,4 @@ biblioteca3d/mocap/cmu/*.amc
 biblioteca3d/sons/commons/*.ogg
 biblioteca3d/sons/commons/*.mp3
 biblioteca3d/sons/commons/*.wav
+*.blend1
