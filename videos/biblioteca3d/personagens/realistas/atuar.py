@@ -34,7 +34,7 @@ class Ator:
         with bpy.data.libraries.load(os.path.abspath(blend)) as (de, para): para.objects = list(de.objects)
         s.O = {o.name.split('.')[0]: o for o in para.objects if o}; s.cena = bpy.context.scene; [s.cena.collection.objects.link(o) for o in s.O.values()]
         s.arm = s.O['esqueleto']; s.D = dict(np.load(os.path.splitext(os.path.abspath(blend))[0] + '.npz')); s.chaves = list(s.D['nomes']); s.cp = s.O['corpo']; s.vivo = Vivo(3)
-        bpy.context.view_layer.update(); s.arm.matrix_world = Matrix.Translation(Vector(pos)) @ Matrix.Rotation(math.radians(giro), 4, 'Z') @ s.arm.matrix_world; s.giro = giro; bpy.context.view_layer.update(); s.MW = np.array(s.arm.matrix_world); s.IW = np.linalg.inv(s.MW)
+        bpy.context.view_layer.update(); T = Matrix.Translation(Vector(pos)) @ Matrix.Rotation(math.radians(giro), 4, 'Z'); soltos = [o for o in s.O.values() if o.parent is None]; print('ATOR peças soltas', [o.name for o in soltos]); W0 = [T @ o.matrix_world.copy() for o in soltos]; [setattr(o, 'matrix_world', w) for o, w in zip(soltos, W0)]; s.giro = giro; bpy.context.view_layer.update(); s.MW = np.array(s.arm.matrix_world); s.IW = np.linalg.inv(s.MW)
         bs = s.arm.data.bones; s.nomes = [b.name for b in bs]; s.ix = {n: i for i, n in enumerate(s.nomes)}; s.pai = [s.ix[b.parent.name] if b.parent else -1 for b in bs]; s.R0 = np.stack([s.MW @ np.array(b.matrix_local) for b in bs]); s.desc = {}
         for i in range(len(bs)): s.desc[i] = [j for j in range(len(bs)) if s._sobe(j, i)]
         s.M = s.R0.copy(); s.altura = float(s.D['olho'][2])
@@ -105,7 +105,7 @@ class Ator:
             p = s.pai[i]; b = np.linalg.inv(L0[i]) @ (L[i] if p < 0 else L0[p] @ np.linalg.inv(L[p]) @ L[i]); pb = s.arm.pose.bones[n]; q = Matrix(b[:3, :3].tolist()).to_quaternion(); u = s._uq.get(n) if hasattr(s, '_uq') else None
             if u and u.dot(q) < 0: q.negate()
             s.__dict__.setdefault('_uq', {})[n] = q.copy(); pb.rotation_quaternion = q; pb.location = Vector(b[:3, 3].tolist()); pb.keyframe_insert('rotation_quaternion', frame=f); pb.keyframe_insert('location', frame=f)
-    def gravar(s, f0, f1, pose, pre=30, segura=8):
+    def gravar(s, f0, f1, pose, pre=44, segura=12):
         """grava a atuação (pose(t em segundos) monta s.M) e, antes de f0, a passagem do repouso até a primeira pose, para o tecido cair direito"""
         fps = s.cena.render.fps; s.f0, s.f1, s.pre = f0, f1, pre; s._uq = {}; s.zera(); s.grava(f0 - pre); s.zera(); pose(0.0); s.grava(f0 - segura); s.grava(f0)
         for f in range(f0, f1 + 1): s.zera(); pose((f - f0) / fps); s.grava(f)
@@ -124,19 +124,40 @@ class Ator:
             for n, v in (('cansaco', cansaco), ('oleo', oleo)):
                 if n in o: o[n] = float(v); o.keyframe_insert(f'["{n}"]', frame=f)
     # ---- tecido
-    def vestir(s, arquivo, extras=(), qualidade=6):
+    def _pinos(s, manga=.62, axila=.80):
+        """a manga acompanha o braço por molas fracas e a dobra da axila anda com a pele (fora das colisões): sem isso o braço levado à frente fura o tecido e a manga sobe. As costas ganham folga de pano (grupo 'folga'): sem ela, os dois braços à frente esticam o tecido através do corpo"""
+        cs = s.O['camiseta']; me = cs.data; n = len(me.vertices); G = {g.index: g.name for g in cs.vertex_groups}; M = np.array(cs.matrix_world); co = np.empty(n * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; w = np.zeros(n); W = {l: np.zeros(n) for l in 'lr'}
+        for v in me.vertices:
+            for g in v.groups:
+                m = G[g.group]
+                if m == 'pino': w[v.index] = max(w[v.index], g.weight)
+                elif m[:-1] in ('upperarm_', 'lowerarm_'): W[m[-1]][v.index] += g.weight
+        pn = cs.vertex_groups['pino']; sc = cs.vertex_groups.get('sem_colisao') or cs.vertex_groups.new(name='sem_colisao'); s._axila = np.zeros(n, bool)
+        for l in 'lr':
+            a0, a1 = [np.array(s.arm.matrix_world @ s.arm.data.bones[k + l].head_local) for k in ('upperarm_', 'lowerarm_')]; L = np.linalg.norm(a1 - a0); ax = (a1 - a0) / L; d = co - a0; h = d @ ax; b = W[l]; k = np.clip((b - .30) / .45, 0, 1); w = np.maximum(w, manga * k * k * (3 - 2 * k)); baixo = -(d - h[:, None] * ax)[:, 2]
+            cr = (b > .10) & (b < .93) & (baixo > .018) & (h < .42 * L); w = np.where(cr, np.maximum(w, axila * np.clip((baixo - .010) / .022, 0, 1)), w); s._axila |= cr & (w > .45)
+        [pn.add([i], float(x), 'REPLACE') for i, x in enumerate(w) if x > .01]; sc.add([int(i) for i in np.where(s._axila)[0]], 1.0, 'REPLACE'); s._bracos = W; q = np.empty(n * 3, np.float32); me.attributes['rest'].data.foreach_get('vector', q); q = q.reshape(-1, 3); k = np.clip(q[:, 1] / .04, 0, 1) * np.clip((q[:, 2] - .88) / .08, 0, 1) * np.clip((.17 - np.abs(q[:, 0])) / .04, 0, 1); fg = cs.vertex_groups.get('folga') or cs.vertex_groups.new(name='folga'); [fg.add([i], float(1 - x), 'REPLACE') for i, x in enumerate(k)]
+    def _confere(s, v, bv, f, R):
+        """mede a roupa no quadro: pontos dentro do corpo e altura da barra da manga no braço (0 = ombro, 1 = cotovelo)"""
+        d = np.array([(Vector(p) - q[0]).dot(q[1]) for p in v.tolist() for q in [bv.find_nearest(Vector(p))]]); x = np.empty(len(v), np.float32); s.O['camiseta'].data.attributes['barra_d'].data.foreach_get('value', x); H = []
+        for l in 'lr': a0, a1 = [np.array(s.arm.matrix_world @ s.arm.pose.bones[k + l].head) for k in ('upperarm_', 'lowerarm_')]; L = np.linalg.norm(a1 - a0); H.append((v[(s._bracos[l] > .6) & (x < .012)] - a0) @ (a1 - a0) / L / L)
+        ok = ~s._axila; R.append((f, int((d[ok] < -.001).sum()), float(d[ok].min() * 1000), float(np.concatenate(H).min()), float(np.concatenate(H).max())))
+    def vestir(s, arquivo, extras=(), qualidade=10):
         """simula a camiseta de f0 - pre até f1 e grava em .pc2 (com a cache pronta, só liga)"""
         cs = s.O['camiseta']; f0, f1 = s.f0, s.f1; arquivo = os.path.abspath(arquivo)
         if not os.path.exists(arquivo):
-            col = s.O['colisor']
+            from mathutils.bvhtree import BVHTree
+            col = s.O['colisor']; s._pinos(); R = []
             for o, e in [(col, .0035), (s.O['calca'], .002)] + list(extras):
                 if not any(m.type == 'COLLISION' for m in o.modifiers): o.modifiers.new('col', 'COLLISION')
                 o.collision.thickness_outer = e; o.collision.cloth_friction = 8; o.collision.damping = .5
-            c = cs.modifiers.new('pano', 'CLOTH'); st = c.settings; st.quality = qualidade; st.mass = .16; st.tension_stiffness = st.compression_stiffness = 14; st.shear_stiffness = 6; st.bending_stiffness = .035; st.shrink_min = -.035; st.tension_damping = 6; st.air_damping = 1.5; st.vertex_group_bending = 'bainha'; st.bending_stiffness_max = 5; st.vertex_group_structural_stiffness = 'bainha'; st.tension_stiffness_max = 45; st.compression_stiffness_max = 45; st.vertex_group_mass = 'pino'; st.pin_stiffness = .6
-            c.collision_settings.collision_quality = 3; c.collision_settings.distance_min = .002; c.collision_settings.use_self_collision = False; c.point_cache.frame_start = f0 - s.pre; c.point_cache.frame_end = f1; Q = []
+            c = cs.modifiers.new('pano', 'CLOTH'); st = c.settings; st.quality = qualidade; st.mass = .16; st.tension_stiffness = st.compression_stiffness = 14; st.shear_stiffness = 6; st.bending_stiffness = .035; st.vertex_group_shrink = 'folga'; st.shrink_max = -.035; st.shrink_min = -.16; st.shrink_max = -.035; st.tension_damping = 6; st.air_damping = 1.5; st.vertex_group_bending = 'bainha'; st.bending_stiffness_max = 5; st.vertex_group_structural_stiffness = 'bainha'; st.tension_stiffness_max = 45; st.compression_stiffness_max = 45; st.vertex_group_mass = 'pino'; st.pin_stiffness = 20
+            c.collision_settings.collision_quality = 5; c.collision_settings.distance_min = .002; c.collision_settings.vertex_group_object_collisions = 'sem_colisao'; c.collision_settings.use_self_collision = False; c.point_cache.frame_start = f0 - s.pre; c.point_cache.frame_end = f1; Q = []
             for f in range(f0 - s.pre, f1 + 1):
                 s.cena.frame_set(f)
                 if f >= f0: dg = bpy.context.evaluated_depsgraph_get(); e = cs.evaluated_get(dg); me = e.to_mesh(); v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); W = np.array(cs.matrix_world); Q.append((v.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]).astype(np.float32)); e.to_mesh_clear()
+                if f >= f0 and (f - f0) % 6 == 0: ec = col.evaluated_get(dg); mc = ec.to_mesh(); u = np.empty(len(mc.vertices) * 3, np.float32); mc.vertices.foreach_get('co', u); W = np.array(col.matrix_world); s._confere(Q[-1], BVHTree.FromPolygons((u.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]).tolist(), [p.vertices[:] for p in mc.polygons]), f, R); ec.to_mesh_clear()
+            pior = max(R, key=lambda r: r[1]); lo, hi = min(r[3] for r in R), max(r[4] for r in R); print('ROUPA', 'OK' if pior[1] <= 12 and lo > .38 and hi < 1.02 else 'FALHA', f'pontos dentro do corpo (pior quadro {pior[0]}): {pior[1]}, {min(r[2] for r in R):.1f} mm; barra da manga entre {lo:.2f} e {hi:.2f} do braço', flush=True)
             with open(arquivo, 'wb') as h: h.write(struct.pack('<12siiffi', b'POINTCACHE2\0', 1, len(Q[0]), float(f0), 1.0, len(Q))); h.write(np.stack(Q).tobytes())
             cs.modifiers.remove(c); [o.modifiers.remove(m) for o in [col, s.O['calca']] + [x[0] for x in extras] for m in list(o.modifiers) if m.type == 'COLLISION']
         [cs.modifiers.remove(m) for m in list(cs.modifiers)]; cs.parent = None; cs.matrix_world = Matrix(); m = cs.modifiers.new('cache', 'MESH_CACHE'); m.cache_format = 'PC2'; m.filepath = arquivo; m.interpolation = 'LINEAR'; m.frame_start = f0
@@ -164,7 +185,7 @@ def render(cena, larg, alt, amostras, placa=False, threads=0, desfoque=True, rui
     r = cena.render; r.engine = 'CYCLES'; cy = cena.cycles; cy.samples = amostras; cy.use_adaptive_sampling = True; cy.adaptive_threshold = ruido; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; cy.denoising_prefilter = 'ACCURATE'; r.resolution_x, r.resolution_y, r.resolution_percentage = larg, alt, 100; cy.transparent_max_bounces = 16; cy.sample_clamp_indirect = 6; r.use_motion_blur = desfoque; r.motion_blur_shutter = .45; r.use_persistent_data = True; r.image_settings.file_format = 'PNG'
     if placa:
         pf = bpy.context.preferences.addons['cycles'].preferences
-        for t in ('OPTIX', 'CUDA'):
+        for t in (os.environ.get('CYCLES_PLACA') or 'OPTIX,CUDA').split(','):
             try: pf.compute_device_type = t; pf.get_devices(); ds = [d for d in pf.devices if d.type == t]
             except Exception: ds = []
             if ds: [setattr(d, 'use', d.type == t) for d in pf.devices]; cy.device = 'GPU'; cy.denoising_use_gpu = True; print('PLACA', t, [d.name for d in ds]); break
