@@ -21,3 +21,4 @@ As falas de "vida real" foram comparadas com as fontes do roteiro. Uma precisa d
 - O moletom segue o esqueleto, sem simular pano: economiza uns 3 minutos por cena. O pijama ainda é simulado (`leito()` usa uma cópia leve da cama).
 - Luz perto dele sempre com `reflete=False`: com reflexo ligado o cabelo castanho vira cobre.
 - `CENAS=<pasta>` diz ao `estudio.py` onde estão as cenas deste vídeo.
+- **Bichos** (`faz_bichos.py` prepara, `bichos.py` anima): `Galinha(pontos, andado)` e `Onca(pontos, andado)` seguem um caminho com o pé plantado; gestos em `.K` (bica, vira, inclina, asas / abaixa, cabeca, orelha, chicote). Provas: cenas `gb` e `gc`.
