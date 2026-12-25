@@ -26,3 +26,7 @@
 
 ## Céu da noite
 - Via Láctea: *Deep Star Maps 2020*, NASA/Goddard Space Flight Center Scientific Visualization Studio (https://svs.gsfc.nasa.gov/4851/). Girado para o horizonte de São Paulo em `blender/ceus.py`.
+
+## Mapa do Brasil da biblioteca
+- Contornos dos estados: IBGE, API de malhas geográficas (https://servicodados.ibge.gov.br/api/docs/malhas).
+- Países vizinhos: Natural Earth (domínio público).
