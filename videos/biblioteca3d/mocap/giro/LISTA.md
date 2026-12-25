@@ -24,3 +24,6 @@ O site da CMU às vezes fica fora do ar; o espelho é `https://raw.githubusercon
 | 15_04_giro | twist | 5 s |
 | 15_04_passos | passos rápidos com balanço de braços | 8,5 s |
 | 15_04_mergulho | "mergulho" com agachamento | 3,8 s |
+| 77_20 | manca da perna direita, anda pela sala | 13,1 s |
+| 09_02 | corrida reta (um passo e meio; usar `.ciclo()` para correr sem parar) | 1,1 s |
+| 16_08 | corre e para de repente | 2,0 s |

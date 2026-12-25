@@ -104,7 +104,7 @@ def le_hdr(f):
                 x += n
     return o[..., :3].astype(np.float32) * np.exp2(o[..., 3:].astype(np.float32) - 136) * (o[..., 3:] > 0)
 if hd and os.path.exists(hd):
-    im = le_hdr(hd); k = im.shape[1] // 1024
+    im = le_hdr(hd); k = 1 if 'vialactea' in hd else im.shape[1] // 1024                              # estrelas precisam da imagem inteira
     if k > 1: im = im[:512 * k, :1024 * k].reshape(512, k, 1024, k, 3).mean((1, 3))
     open(d + '/ceu.raio', 'wb').write(struct.pack('<ii', im.shape[1], im.shape[0]) + im.astype(np.float32).tobytes())
 print('PRONTO', len(tex), 'texturas', len(mats), 'materiais', len(objs), 'objetos', sum(len(o[6]) for o in objs), 'triângulos', len(Q), 'quadros', os.path.getsize(d + '/cena.raio') >> 20, 'MB')

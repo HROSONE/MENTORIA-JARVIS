@@ -267,3 +267,12 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Caneta na mão** (`blender/cenas_mesa.py`, `pega_caneta`): a caneta passa pelas pontas do polegar e do indicador e descansa no vão entre os dois; a mão se ajusta para a ponta cair no papel. Prender a caneta no pulso ou na palma sempre atravessa.
 - **Braço que encosta no corpo:** a camiseta simulada sobe por cima do braço. Afastar o braço (cotovelo para a frente e para fora) antes de simular, em vez de corrigir o pano.
 - **Envio:** limite de 400 MiB. Filme de 9 min em 1080p24 cabe com `-crf 18 -maxrate 5600k` e áudio de 256k (400 MB).
+
+## Motor RAIO ao ar livre (dezembro de 2026)
+- **O céu precisa clarear direto.** `olha()` devolvia zero quando o raio difuso escapava para o céu; a luz só chegava depois de rebater, então a sombra ficava escura e pegava a cor do chão (pele verde na quadra). Com `CEUR = 1` (o `E.AJUSTE.append(1)` das cenas de rua) o céu agora clareia direto. Quarto fechado não muda.
+- Nunca pôr comentário `//` no meio das linhas compridas do `raio.cpp`: ele desliga o resto da linha. Sinal do erro: `rebatida 0` no fim do quadro.
+- Céus nossos em `videos/sozinho_no_mundo/blender/ceus.py`: `temporal` (nublado) e `vialactea` (mapa da NASA girado para São Paulo, 4K). O preparador só reduz os outros céus.
+- Material com nome `luz_*` ou `tela_*` brilha sozinho (olho da onça, vidro da lanterna, lua, estrela). Para piscar, animar a escala do objeto.
+- Cena no telhado: descer o cenário inteiro (`telhado()` em `cenas_telhado.py`) em vez de subir o ator; roupa e pose esperam o chão em z = 0. Chamar `view_layer.update()` antes de multiplicar `matrix_world`.
+- `Captura(...).ciclo()` repete a passada sem emenda (corrida, caminhada). `frente=` corrige a captura que não anda para onde o quadril aponta (comparar rumo do deslocamento com a frente do quadril).
+

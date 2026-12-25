@@ -23,3 +23,6 @@
 - Vira-lata caramelo: a partir de "Black Wolf", de Pigcraft (pelagem e cabeça refeitas).
 - Freezer do mercado: MisaelJ. Caixa do mercado: bretzel44.
 - Embalagens, placas e jornal: desenhados para o canal (marcas inventadas).
+
+## Céu da noite
+- Via Láctea: *Deep Star Maps 2020*, NASA/Goddard Space Flight Center Scientific Visualization Studio (https://svs.gsfc.nasa.gov/4851/). Girado para o horizonte de São Paulo em `blender/ceus.py`.

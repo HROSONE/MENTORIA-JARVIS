@@ -30,6 +30,15 @@ class Captura:
             E = np.diag([-1., 1, 1]); tr = [s.J.index(n.replace('Left', '#').replace('Right', 'Left').replace('#', 'Right') if 'Left' in n or 'Right' in n else ('R' + n[1:] if n.startswith(('LHip', 'LThumb')) else 'L' + n[1:] if n.startswith(('RHip', 'RThumb')) else n)) for n in s.J]; P = P[:, tr] @ E; R = E @ R[:, tr] @ E; s.rep = s.rep[tr] @ E
         s.P, s.R, s.n, s.dura = P, np.array([[_orto(x) for x in y] for y in R]) if len(R) < 400 else R, len(P), (len(P) - 1) / 30 / vel
     def i(s, n): return s.J.index(n)
+    def ciclo(s, vezes=6, minimo=.45, emenda=4):
+        """repete a passada sem emenda: acha os dois quadros mais parecidos, tira o desvio e encadeia (corrida, caminhada)"""
+        h = s.i('Hips'); rel = s.P - s.P[:, h:h + 1] * [1, 1, 0]; m = int(minimo * 30); melhor = min(((np.linalg.norm(rel[a] - rel[b], axis=1).mean() + .4 * np.linalg.norm((rel[a + 1] - rel[a]) - (rel[b] - rel[b - 1]), axis=1).mean(), a, b) for a in range(1, s.n - m - 1) for b in range(a + m, s.n)), key=lambda x: x[0]); _, a, b = melhor; L = b - a; dd = (s.P[b, h] - s.P[a, h]) * [1, 1, 0]; P, R = s.P[a:b].copy(), s.R[a:b].copy()
+        dif = s.P[a] + dd - s.P[b]                                                    # o que sobra na emenda se espalha pela passada
+        for k in range(L): P[k] += dif * (k / L)
+        qa = [Matrix(x.tolist()).to_quaternion() for x in s.R[a]]; qb = [Matrix(x.tolist()).to_quaternion() for x in s.R[b]]
+        for k in range(L):
+            for j in range(len(s.J)): c = qb[j].rotation_difference(qa[j]); c = Quaternion().slerp(c, k / L); R[k, j] = np.array(Matrix(R[k, j].tolist()).to_quaternion().to_matrix() @ c.to_matrix()) if False else np.array((qa[j] @ qb[j].inverted()).to_matrix().to_quaternion().slerp(Quaternion(), 1 - k / L).to_matrix()) @ R[k, j]
+        s.P = np.concatenate([P + dd * v for v in range(vezes)]); s.R = np.concatenate([R] * vezes); s.n = len(s.P); s.dura = (s.n - 1) / 30 / s.vel; print('CICLO', a, b, 'erro', round(melhor[0], 4), 'anda', np.round(np.linalg.norm(dd), 2), 'm por passada de', round(L / 30, 2), 's'); return s
     def _em(s, X, t): x = min(max(t * s.vel, 0), (s.n - 1) / 30) * 30; k = min(int(x), s.n - 2); u = x - k; return X[k] * (1 - u) + X[k + 1] * u
     def prepara(s, A, L, n, fps=24, frente=0.0, solta_pes=False, fecha=1.0):
         """frente = giro extra (graus) em relação a L.F; fecha < 1 aproxima os pés; solta_pes = não trava no chão (pulo, queda)"""
