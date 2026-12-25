@@ -36,7 +36,7 @@ Scientific American e estudo de 1989 com ratos: até onde vai o limite
 
 🎵 MÚSICA E SONS
 'Signal to Noise' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
-"Curiosity": Diego Nava. "A Voice from The Past", "The Farewell" e "Nield Grohm Hanging 1": Eugenio Mininni. "Gimme that Groove!": Mixkit (Mixkit License)
+"Curiosity": Diego Nava. "A Voice from The Past", "The Farewell" e "Nield Grohm Hanging 1": Eugenio Mininni. "Gimme that Groove!": Michael Ramir C. (todas Mixkit)
 Efeitos sonoros: BigSoundBank (Joseph Sardin) e Mixkit
 
 🧊 MODELOS 3D (Sketchfab, CC BY 4.0, alterados pelo canal)
