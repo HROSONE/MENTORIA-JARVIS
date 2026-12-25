@@ -99,7 +99,7 @@ T = [(c, q if isinstance(q, (int, float)) else max(0, quando(c, q) - .08), *r) f
 T = [(c, q, min(d, (C[c]['f1'] - C[c]['f0']) / FPS - q), *r) for c, q, d, *r in T]
 DIAS = {'b1': 1, 'c1': 2, 'd1': 3, 'e1': 4, 'f1': 5, 'g1': 6, 'h1': 7}
 # ------------------------------------------------------------------ selo (o que é simulação, o que é estudo) e bateria
-IMAG = {'a1', 'a2', 'd6', 'd9', 'e5', 'e6', 'f8', 'f9', 'h2', 'h10', 'h11'}; ESTUDO = set('a3 a4 f2 f7 h3 h4 h5 h6 h7 h8 h9'.split()); DADO = set('a8 b4 b5 c8 d5 d7 d8 f5 g1 g5 g6 g7 g8 i1 i2 i3'.split()); RANDY = set('c2 c3 c4 c5 d2 d3 e1 e2 e3 e4 f3 g2 g3 i4 i5 i6'.split()); SEM = {'a7', 'i8', 'i9', 'a10', 'f6'}
+IMAG = {'a1', 'a2', 'd6', 'd9', 'e5', 'e6', 'f8', 'f9', 'h2', 'h10', 'h11'}; ESTUDO = set('a3 a4 f2 f7 h3 h4 h5 h6 h7 h8 h9'.split()); DADO = set('a8 b4 b5 c8 d5 d7 d8 f5 g1 g5 g6 g7 g8 i1 i2 i3'.split()); RANDY = set('c2 c3 c4 c5 d3 e1 e2 e3 e4 f3 g2 g3 i4 i5 i6'.split()); SEM = {'a7', 'i8', 'i9', 'a10', 'f6'}
 def selo(i): return None if i in SEM else ('IMAGINAÇÃO DA SIMULAÇÃO', VERM) if i in IMAG else ('CASO REAL · RECONSTITUIÇÃO', CREME) if i in RANDY else ('ESTUDO REAL · RECONSTITUIÇÃO', CREME) if i in ESTUDO else ('DADO DE FONTE REAL', CREME) if i in DADO else ('SIMULAÇÃO', (96, 176, 236))
 ENERG = [(C['a11']['t0'], 100), (C['b1']['t0'], 100), (C['c1']['t0'], 90), (C['d1']['t0'], 70), (C['e1']['t0'], 50), (C['f1']['t0'], 35), (C['f1']['t0'] + 3, 45), (C['f5']['t0'], 45), (C['g1']['t0'], 25), (C['h1']['t0'], 12), (C['h2']['t0'], 1), (C['h11']['t1'], 1), (C['i7']['t0'], 1), (C['i7']['t1'], 100), (C['i9']['t1'], 100)]
 def energia(t): return float(np.interp(t, [a for a, _ in ENERG], [b for _, b in ENERG]))

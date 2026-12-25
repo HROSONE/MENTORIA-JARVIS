@@ -141,9 +141,10 @@ def i4(cache):
     A = K.Gente(ESTUDANTE['arq'], (.15, -.1, 0), 0, ESTUDANTE['altura'], ESTUDANTE['cores']); T = .95
     def pose(t):
         k = float(curva(t, [(.25, 0), (T, 1), (T + .12, .985), (T + .28, 1)])); k2 = float(curva(t, [(T, 0), (T + .5, 1)])); v = A.vivo; r = .004 * math.sin(t * 2 * math.pi / 3.6)
-        hp = V(.15, -.86 + .02 * k, .0) * k + V(.15, .10, 0) * (1 - k); hz = .93 * (1 - k) + (.685 + r) * k; A.gira('pelvis', atuar.rot([1, 0, 0], 90 * k)); A.anda('pelvis', V(hp[0], hp[1], hz) - A.P('pelvis')); A.tronco(2 - 4 * k, 0, 0); A.cabeca(-6 * k, 52 * k2, 0)
+        sb = float(curva(k, [(.10, 0), (.55, 1)])); th = math.pi / 2 * k; zp = .07 + .59 * sb; hp = V(.15, .10 - .94 * math.sin(th), 0); hz = max(zp + .86 * math.cos(th) + (.025 + r) * k, .685 + r);  # cai inteiro, girando sobre os pés: a perna fica esticada e não afunda no colchão
+        A.gira('pelvis', atuar.rot([1, 0, 0], 90 * k)); A.anda('pelvis', V(hp[0], hp[1], hz) - A.P('pelvis')); A.tronco(2 - 4 * k, 0, 0); A.cabeca(-6 * k, 52 * k2, 0)
         for l, sx in (('l', 1), ('r', -1)):
-            ax = sx * .115; pe = V(.15 + ax, .06, .07) * (1 - k) + V(.15 + ax * 1.3, .02 + (.0 if sx > 0 else .06), .66) * k; A.perna(l, pe, un(V(sx * .15, -1, .1) * (1 - k) + V(sx * .5, .1, -1) * k), un(V(sx * .1, -1, 0) * (1 - k) + V(sx * .25, .75, -.65) * k), un(V(0, 0, 1) * (1 - k) + V(0, -.65, -.75) * k) if k > .5 else (0, 0, 1))
+            ax = sx * .115; pe = V(.15 + ax, .06, .07) * (1 - k) + V(.15 + ax * 1.3, .02 + (.0 if sx > 0 else .06), .66) * k; pe[2] = zp; A.perna(l, pe, un(V(sx * .15, -1, .1) * (1 - k) + V(sx * .5, .1, -1) * k), un(V(sx * .1, -1, 0) * (1 - k) + V(sx * .25, .75, -.65) * k), un(V(0, 0, 1) * (1 - k) + V(0, -.65, -.75) * k) if k > .5 else (0, 0, 1))
             om = A.P('upperarm_' + l); al = om + V(sx * .10, -.30, .02 if k > .5 else -.2); al[2] = al[2] * (1 - k) + .625 * k; A.braco(l, al, un(V(sx * 1, .35, -.1 - (1 - k))), un(V(-sx * .55, -.85, -.15)), V(0, 0, -1), 'mesa')
     A.gravar(0, 163, pose); m = 6
     W = V(-2.56, -.2, 1.50); lz = [K.luz(f'luz_sol{i}', 'area', tuple(W + (W - V(*a)) * .34), 0, c, a, .16, .22, reflete=False) for i, (a, c) in enumerate((((1.7, -.45, 0), (1, .66, .40)), ((.95, -.9, .3), (1, .82, .60)), ((.2, -1.05, .65), (1, .94, .82)), ((-.45, -1.15, .3), (1, .95, .84)), ((-1.0, -1.1, 0), (1, .80, .52)), ((-1.5, -1.0, 0), (1, .56, .32))))]
