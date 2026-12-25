@@ -7,7 +7,7 @@ Regra: **só gravação real** (efeitos, vozes e música de biblioteca). Nada de
 - **Eco com economia:** usado só quando importa, para o ouvido não acostumar (Silo: https://www.asoundeffect.com/silo-series-sound/). Aqui: eco grande só no grito, na garrafa batida no corrimão e nas batidas do portão.
 - **Som em camadas; o ambiente entra mais alto no plano de abertura e recua para a fala** (https://www.soundonsound.com/techniques/sound-design-visual-media).
 
-## Música (Scott Buckley, CC BY 4.0, uso comercial livre com crédito na descrição: https://www.scottbuckley.com.au/library/using-this-music/) — AGUARDA APROVAÇÃO
+## Música (Scott Buckley, CC BY 4.0, uso comercial livre com crédito na descrição: https://www.scottbuckley.com.au/library/using-this-music/) — APROVADAS pelo dono em 25/12 (as 8)
 | Emoção | Faixa | Onde |
 |---|---|---|
 | Solidão (tema, volta no fim) | The Long Dark | acordar, cidade vazia, encerramento |
@@ -20,4 +20,5 @@ Regra: **só gravação real** (efeitos, vozes e música de biblioteca). Nada de
 | Final | Clear Skies | três luzes, encontro, a cidade responde |
 
 ## Gritos (gente de verdade, FSD50K/Freesound, licença por arquivo; CC BY pede crédito)
+**Escolhido pelo dono: o grito 4 (261853 "A Scream").**
 368824 "man screaming HEY breaking voice" · 163729 "yell 1" · 219858 "Scream 01" · 261853 "A Scream". Autor e link em `todos.json` do FSD50K (campos uploader e license).
