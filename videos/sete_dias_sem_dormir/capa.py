@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Acabamento da miniatura: capa.py <base 1920x1080> <saida.jpg> <gorila.png> <gorila_rosto.png> [fonte]. A base sai da cena 'capa' (blender/cenas_capa.py, quadro 158)."""
+"""Acabamento da miniatura: capa.py <base 1920x1080> <saida.jpg> <gorila.png> [fonte]. A base sai da cena 'capa' (blender/cenas_capa.py, quadro 158)."""
 import sys, os, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 W, H = 1920, 1080; FT = os.path.dirname(os.path.abspath(__file__)) + '/../biblioteca3d/fontes/'
@@ -11,14 +11,14 @@ vao = passo(938, 950, X) * (1 - passo(1640, 1652, X));                # máscara
 rosto = np.exp(-(((X - 360) / 420) ** 2 + ((Y - 560) / 560) ** 2) ** 2)[..., None]; im = im * (1 + .22 * rosto); g = im.mean(2, keepdims=True); im = g + (im - g) * 1.14
 parede = passo(690, 940, X)[..., None] * (1 - vao[..., None]); im = im * (1 - .30 * (1 - rosto)) * (1 - parede * .55) * (1 - .5 * passo(1640, 1920, X)[..., None])   # quarto escuro, rosto legível
 # o gorila com pelo de verdade e luz vermelha só no pelo (blender/capa_gorila.py) entra no vão escuro, sem brilho na parede
-gor = Image.open(sys.argv[3]).convert('RGBA').resize((W, H), Image.LANCZOS); gor = np.asarray(gor).astype(np.float32) / 255; ag = gor[..., 3:] * vao[..., None]; escuro = np.array([.014, .010, .016], np.float32); im = im * (1 - vao[..., None]) + vao[..., None] * escuro; ros = np.asarray(Image.open(sys.argv[4]).convert('RGB').resize((W, H), Image.LANCZOS)).astype(np.float32) / 255; im = im * (1 - ag) + ag * np.clip(gor[..., :3] + ros * .85, 0, 1)
+gor = Image.open(sys.argv[3]).convert('RGBA').resize((W, H), Image.LANCZOS); gor = np.asarray(gor).astype(np.float32) / 255; ag = gor[..., 3:] * vao[..., None]; escuro = np.array([.014, .010, .016], np.float32); im = im * (1 - vao[..., None]) + vao[..., None] * escuro; im = im * (1 - ag) + ag * gor[..., :3]
 dente = (np.exp(-(((X - 443) / 72) ** 2 + ((Y - 777) / 17) ** 2) ** 3) * np.clip((im[..., 2] - im[..., 0]) * 9 + .5, 0, 1))[..., None]; c = im.max(2, keepdims=True); im = im * (1 - dente) + dente * c * np.array([1.0, .94, .87], np.float32)            # dentes sem o azul do quarto
 for x, y in ((375, 501), (588, 514)): luz(x, y, 4.6, (1, .97, .92), 1.0, 1.6)                                                                                                # brilho nos olhos do menino
 CX, OY, SEP, R = 1365, 296, 54, 13                                                                                                                                          # os olhos na silhueta
 for k in (-1, 1):
     cx, cy = CX - 6 + k * SEP, OY; luz(cx, cy, 58, (1, .20, .02), .34); luz(cx, cy, 28, (1, .50, .10), .55); d = np.hypot(X - cx, (Y - cy) * 1.15); m = (1 - passo(R - 3, R + 3, d))[..., None]; im = im * (1 - m) + m * (np.array([1, .72, .20]) + (1 - np.clip(d / R, 0, 1))[..., None] ** .8 * np.array([0, .24, .45]))
 o = Image.fromarray((np.clip(im, 0, 1) ** .94 * 255).astype('uint8'))
-VERM, CREME, AMAR = (226, 26, 22), (250, 244, 228), (255, 205, 40); LARG = 790; CX = 1375; X0, X1 = CX - LARG // 2, CX + LARG // 2; FONTE = sys.argv[5] if len(sys.argv) > 5 else 'Creepster'                                                        # tudo entre X0 e X1, centrado no gorila
+VERM, CREME, AMAR = (226, 26, 22), (250, 244, 228), (255, 205, 40); LARG = 790; CX = 1375; X0, X1 = CX - LARG // 2, CX + LARG // 2; FONTE = sys.argv[4] if len(sys.argv) > 4 else 'Creepster'                                                        # tudo entre X0 e X1, centrado no gorila
 def tinta(t):
     """só a tinta da linha, com a largura exata das colunas (sem as folgas da fonte)"""
     f = ImageFont.truetype(FT + FONTE + '.ttf', 600); c = Image.new('L', (5200, 1300)); ImageDraw.Draw(c).text((200, 200), t, font=f, fill=255); c = c.crop(c.getbbox()); return c.resize((LARG, round(c.height * LARG / c.width)), Image.LANCZOS)

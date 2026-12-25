@@ -24,8 +24,6 @@ F = (C - G).normalized(); F.z = 0; R = Vector((-F.y, F.x, 0)); cab = Vector((G.x
 def area(n, p, alvo, w, tam, cor=V): K.luz(n, 'area', p, w, cor, alvo, tam)
 k = float(os.environ.get('FORCA', 1)); area('tras_e', cab - R * .95 - F * 1.75 + Vector((0, 0, .55)), cab, 62 * k, .35); area('tras_d', cab + R * .95 - F * 1.75 + Vector((0, 0, .55)), cab, 62 * k, .35); area('cima', cab - F * 1.1 + Vector((0, 0, 1.25)), cab, 26 * k, .35)
 area('frente', C + Vector((0, 0, .6)), cab, .35, .6, (.55, .65, 1))
-if os.environ.get('ROSTO'):                                                                                             # segunda imagem: só uma luz fraca e baixa no focinho, somada depois na capa (capa.py)
-    [D.objects.remove(o, do_unlink=True) for o in list(D.objects) if o.type == 'LIGHT']; area('rosto', cab + F * .8 + R * .35 + Vector((0, 0, -.25)), cab + Vector((0, 0, -.03)), 5, .3, (1, .10, .05))
 for o in D.objects:
     if o.type == 'LIGHT': o.visible_camera = False
 g = math.radians(119.4); E.cam(0, C, C + Vector((math.cos(g), math.sin(g), -.002)) * 2, 68, 3.4, 16); s.camera = D.objects['cam']; s.frame_set(0)
