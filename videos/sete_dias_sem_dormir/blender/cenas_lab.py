@@ -239,15 +239,15 @@ def quarto_crianca():
     co = K.tx('rough_linen', .5, 'colcha', .95, cor=(180, 190, 200)); q.caixa('colchao', (0, -.2, .40), (1.05, 1.95, .26), co, bisel=.07, seg=5); fe = K.cor('ferro', (190, 196, 200), .35, .2)
     for y, h in ((.80, 1.0), (-1.20, .72)): [q.caixa('pe_cama', (x, y, h / 2), (.045, .045, h), fe) for x in (-.54, .54)]; [q.caixa('barra_c', (0, y, z), (1.08, .035, .035), fe) for z in (h - .03, .42)]; [q.caixa('grade', (x, y, (h + .40) / 2), (.018, .018, h - .42), fe) for x in (-.36, -.18, 0, .18, .36)]
     K.luz('luz_lua', 'area', (.2, -2.05, 1.5), 34, (.72, .84, 1), (0, .1, .6), 1.1, 1.2, reflete=False); K.luz('luz_fundo', 'area', (-1.6, 1.8, 2.3), 5, (.55, .66, 1), (0, -.2, .7), 1.2, reflete=False); return s
-@E.cena('h8b', 88)
+@E.cena('h8b', 144)
 def h8b(cache):
     s = quarto_crianca(); A = K.Gente('menino_fr', (0, -.1, 0), 0, cores=dict(roupa=(1.6, 1.7, 1.9)))
     def p(t):
         PV = V(0, .02, .60); A.anda('pelvis', PV - A.P('pelvis')); m = A.vivo(0, t); A.tronco(24 + .6 * m + 1.2 * math.sin(t * 5.2), 1.0 * A.vivo(1, t), 0); A.cabeca(6 + A.vivo(3, t) - 10 * suave((t - 2.0) / .5), 16 * suave((t - 2.0) / .5) - 16 * suave((t - 3.0) / .4), 0)
         for l, sx in (('l', 1), ('r', -1)): A.perna(l, V(sx * .10, -.32, .60), un(V(sx * .10, -.35, 1)), un(V(sx * .1, -1, 0)), (0, 0, 1))
         for l, sx in (('l', 1), ('r', -1)): A.braco(l, V(-sx * .02, -.36, .80 + .012 * sx), un(V(sx * .9, .1, -.4)), un(V(-sx, -.1, -.05)), un(V(0, 1, 0)), 'segura')
-    A.gravar(0, 87, p)
-    for f, y in ((0, 2.02), (87, 1.72)): E.cam(f, (-.36 + .10 * f / 87, y, 1.16), (.02, -.4, .92), 32, y + .05, 2.4)
+    A.gravar(0, 143, p)
+    for f, y in ((0, 2.02), (143, 1.62)): E.cam(f, (-.36 + .10 * f / 143, y, 1.16), (.02, -.4, .92), 32, y + .05, 2.4)
     E.EXPO[:] = [(0, 1.1)]
 # ------------------------------------------------------------ h9: as mãos dos colegas no ombro dele; ele continua
 @E.cena('h9', 120)

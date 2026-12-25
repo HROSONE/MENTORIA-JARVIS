@@ -19,7 +19,7 @@ def quando(cena, pal, n=0):
     if len(r) <= n: raise SystemExit(f'palavra "{pal}" não achada em {cena}: {[w for w, _ in C[cena]["pal"]]}')
     return r[n]
 # ------------------------------------------------------------------ quadros
-PASTA = {'b2': ['b2a', 'b2b', 'b2c', 'b2d', 'b2e', 'b2f'], 'h8': ['h8a', 'h8b'], 'i9': ['i9a', 'i9b'], 'd1': ['teste']}; CORTES = {'b2': [18, 17, 25, 62, 62, 63], 'h8': [81, None], 'i9': [175, 73]}
+PASTA = {'b2': ['b2a', 'b2b', 'b2c', 'b2d', 'b2e', 'b2f'], 'h8': ['h8a', 'h8b'], 'i9': ['i9a', 'i9b'], 'd1': ['teste']}; CORTES = {'b2': [18, 17, 25, 62, 62, 63], 'h8': [98, None], 'i9': [175, 73]}
 FALTAM = set()
 @functools.lru_cache(8)
 def quadro(pasta, f):
@@ -179,6 +179,6 @@ if __name__ == '__main__':
         cv2.imwrite(out, o, [cv2.IMWRITE_JPEG_QUALITY, 88])
     else:
         a, b = (round(float(sys.argv[3]) * FPS), min(TOTAL, round(float(sys.argv[4]) * FPS))) if len(sys.argv) > 4 else (0, TOTAL)
-        p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', 'eq=contrast=1.04:saturation=1.06,vignette=PI/7,noise=alls=4:allf=t,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '6500k', '-bufsize', '13000k', '-g', '48', '-threads', '1', out], stdin=subprocess.PIPE)
+        p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,eq=contrast=1.02:saturation=1.05:gamma=1.07,vignette=PI/12,noise=c0s=3:c0f=t', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-maxrate', '5600k', '-bufsize', '11200k', '-g', '48', '-threads', '1', out], stdin=subprocess.PIPE)
         for f in range(a, b): p.stdin.write(desenha(f).tobytes()); (f - a) % 240 == 0 and print(f'{f - a}/{b - a}', flush=True)
         p.stdin.close(); p.wait(); print('PRONTO', out, 'cenas incompletas:', sorted(FALTAM))
