@@ -8,7 +8,7 @@
 - **Nada de assustar com pessoa morta.** As cortinas fechadas e a porta fechada dizem tudo.
 
 ## O Henrizinho
-É o mesmo menino dos 7 dias sem dormir. Partes 1 a 4: pijama de hospital, com camisa e calça, descalço. Partes 5 a 13: moletom roxo por cima. Da parte 11 em diante, capacete e lanterna na mochila.
+É o mesmo menino dos 7 dias sem dormir. Partes 1 a 4: pijama de hospital, com camisa e calça, de pantufa azul (o modelo dele não tem pés por baixo do tênis). Partes 5 a 13: moletom roxo por cima. Da parte 11 em diante, capacete e lanterna na mochila.
 
 ## Fatos conferidos
 As falas de "vida real" foram comparadas com as fontes do roteiro. Uma precisa de ajuste:

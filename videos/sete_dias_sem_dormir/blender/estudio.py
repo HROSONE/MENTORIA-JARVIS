@@ -116,7 +116,8 @@ def render(a, nome, n, cache):
     if T: json.dump(dict(cena=nome, quadros=len(T), primeiro=round(T[0], 1), media=round(float(np.mean(T[1:] or T)), 2), larg=larg, amostras=am, placa=placa), open(f'{a["saida"]}/tempo_{nome}.json', 'w')); print('MEDIA', round(float(np.mean(T[1:] or T)), 2), 's por quadro', flush=True)
 def carrega():
     """registra as cenas; se um arquivo de cena não abrir (faltou alguma peça), avisa e segue com os outros"""
-    for f in sorted(glob.glob(AQUI + '/cenas_*.py')):
+    PC = os.environ.get('CENAS', AQUI); PC in sys.path or sys.path.insert(0, PC)          # outro vídeo pode ter a própria pasta de cenas
+    for f in sorted(glob.glob(PC + '/cenas_*.py')):
         try: importlib.import_module(os.path.basename(f)[:-3])
         except Exception as e: print('AVISO: não abri', os.path.basename(f), repr(e)[:160], flush=True)
 def principal(A):

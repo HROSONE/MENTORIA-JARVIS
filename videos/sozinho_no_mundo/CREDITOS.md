@@ -1,0 +1,13 @@
+# Modelos usados (Sketchfab, todos CC Attribution: citar na descrição)
+- Cama de hospital: "Hospital Bed", Ansh_Singla
+- Suporte de soro: "Iv drip stand", saba.nazir
+- Material de soro: "IV Supplies", Ethan Cragun
+- Cadeira de rodas: "Wheelchair", Maxence Rouillet
+- Despertadores: "Alarm Clock", Brout; "1960s Westclox Alarm Clock", Fishboe; "Bell Alarm Clock", stanislau.see
+- Bicicleta: "A20_city_bicycle", PVE-visp
+- Capacete: "Bicycle Helmet", AT design studio
+- Copo de café: "Paper Cup (Unperfect)", RoboHoloclone12
+- Carteira escolar: "School Desk and Chair", T I A N
+- Estante: "Wooden Bookcases with Books", Matthew Collings
+- Galinha: "GA Free_201_Village Hen – Speckled Farm Chicken", Galaxy Abundant
+- Onça-parda: "Puma Gray" (autor sem nome público no Sketchfab)

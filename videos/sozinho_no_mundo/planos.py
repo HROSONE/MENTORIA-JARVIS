@@ -22,7 +22,7 @@ P = [
 ('b1', 'A primeira coisa que ele faz', 2.0, H, 'Close de frente, 50 mm', 'Ele enche o peito e grita. ATUADO: não sai nada, ele põe a mão na garganta.', 'Um fio de ar', 'F'),
 ('b2', 'Sai um fiozinho', 0, CO, 'Plano geral do corredor vazio', 'O fiozinho de voz se perde no corredor comprido.', 'Eco fraco', 'F'),
 ('b3', 'Vida real: quem passa um tempo', 0, CG, 'Corte lateral da garganta, órbita curta', 'As pregas vocais inchadas depois do tubo, vibrando mal; depois voltam ao normal.', 'Voz rouca virando limpa', 'V'),
-('b4', 'Então ele resolve levantar', 0, H, 'Rente ao chão, o pé descendo', 'O pé descalço toca o piso frio. A mão aperta a grade.', 'Pele no piso', 'F'),
+('b4', 'Então ele resolve levantar', 0, H, 'Rente ao chão, o pé descendo', 'O pé de pantufa toca o piso frio. A mão aperta a grade.', 'Pantufa no piso', 'F'),
 ('b5', 'Chão.', 2.5, H, 'Mesma câmera rente ao chão', 'ATUADO: a perna dobra, ele desaba na altura da lente e fica olhando para a gente.', 'Baque seco, silêncio', 'F'),
 ('b6', 'Vida real de novo: um estudo', 0, CG, 'Coxa em corte, contador de dias', 'O músculo encolhe do dia 1 ao dia 10: −17,7%.', 'Tique por dia', 'V'),
 ('b7', 'E eu vou ser sincero', 0, CG, 'Lateral, linha do tempo desenhada', 'Sete silhuetas, da cama até em pé: semanas e meses. A simulação passa tudo para frente.', 'Fita acelerada no fim', 'V'),

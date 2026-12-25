@@ -65,7 +65,7 @@ for q in ([int(x) for x in os.environ['QUADROS'].split(',')] if os.environ.get('
     r['rugas'] = [min(1.2, sobe + .25 * kb.get('dia3', 0) + .2 * kb.get('dia7', 0)), min(1.2, desce + .45 * v('eyebrows-left-inner-up', 'eyebrows-right-inner-up') + .8 * kb.get('nariz-franze', 0)), min(1.2, .9 * kb.get('bochecha', 0) + .6 * v('eye-left-slit', 'eye-right-slit') + .5 * kb.get('mouth-corner-puller', 0) + .35 * kb.get('dia1', 0)), min(1.2, .9 * kb.get('mouth-corner-puller', 0) + .7 * kb.get('dia1', 0) + .4 * kb.get('bochecha', 0) + .7 * kb.get('nariz-franze', 0) + .3 * kb.get('dia7', 0))]      # testa, entre as sobrancelhas, canto do olho, lado da boca
     r['led_forca'] = fo.inputs[1].default_value if fo else 2.4
     mov[q] = r
-json.dump(dict(ajuste=list(E.AJUSTE), camisa=D.objects['camiseta'].get('camisa', '') if MENINO else '', cena=nome, fps=E.FPS, malhas=info, fios=fi, quadros=mov), open(sai + '/mov.json', 'w')); print('QUADROS', len(mov), round(time.time() - T0, 1), 's', [(i['nome'], i['v']) for i in info], flush=True)
+json.dump(dict(ajuste=list(E.AJUSTE), camisa=D.objects['camiseta'].get('camisa', '') if MENINO else '', calca=D.objects['calca'].get('tex', '') if MENINO else '', sapatos=D.objects['sapatos'].get('tex', '') if MENINO else '', cena=nome, fps=E.FPS, malhas=info, fios=fi, quadros=mov), open(sai + '/mov.json', 'w')); print('QUADROS', len(mov), round(time.time() - T0, 1), 's', [(i['nome'], i['v']) for i in info], flush=True)
 s.frame_set(de)
 for nm in VIVAS:                                                                              # o material da malha viva vai num triângulo de recado, que o prepara.py joga fora
     o = D.objects[nm]
