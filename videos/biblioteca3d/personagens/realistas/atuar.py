@@ -85,7 +85,7 @@ class Ator:
         if dedos_para is not None:
             ei = s.dirc('lowerarm_' + l, 'hand_' + l); m0 = s.dirc('hand_' + l, 'middle_01_' + l); lado = un(s.P('index_01_' + l) - s.P('pinky_01_' + l)); pa = np.cross(m0, lado) * (1 if l == 'l' else -1); B0 = np.stack([m0, un(pa - m0 * (pa @ m0)), np.cross(m0, un(pa - m0 * (pa @ m0)))], 1); m1 = un(dedos_para); p1 = np.asarray(palma, float); p1 = un(p1 - m1 * (p1 @ m1)); B1 = np.stack([m1, p1, np.cross(m1, p1)], 1); R = B1 @ B0.T
             q = Matrix(R.tolist()).to_quaternion(); pr = Vector((q.x, q.y, q.z)).dot(Vector(ei)); g = math.degrees(2 * math.atan2(pr, q.w)); g = (g + 180) % 360 - 180; s.gira('hand_' + l, R)
-            for n, k in (('lowerarm_tw1_', .5), ('lowerarm_tw2_', 1.)): i = s.ix[n + l]; c = s.M[i][:3, 3].copy(); T = np.eye(4); r = rot(ei, g * k); T[:3, :3] = r; T[:3, 3] = c - r @ c; s.M[i] = T @ s.M[i]
+            for n, k in (('lowerarm_tw1_', .5), ('lowerarm_tw2_', 1.)) if 'lowerarm_tw1_' + l in s.ix else (): i = s.ix[n + l]; c = s.M[i][:3, 3].copy(); T = np.eye(4); r = rot(ei, g * k); T[:3, :3] = r; T[:3, 3] = c - r @ c; s.M[i] = T @ s.M[i]
         s.dedos(l, pose)
     def solto(s, l, abre=9, frente=4, dobra=13, afasta=3, pose='solta', ombro=0.0):
         """braço pendurado, afastado do corpo (nunca encosta): graus de abertura, para a frente, dobra do cotovelo e afastamento do antebraço"""

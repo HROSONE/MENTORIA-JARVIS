@@ -3,7 +3,7 @@ quarto.glb + mov.json + texturas do ator -> cena.raio (texturas, materiais, obje
 import sys, json, struct, io, os, math, numpy as np
 from PIL import Image
 d = sys.argv[1]; AQ = os.path.dirname(os.path.abspath(__file__)); TA = AQ + '/../three/ator/'; b = open(d + '/quarto.glb', 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); B = b[28 + n:]
-TT = {5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}; NC = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4)
+TT = {5122: np.int16, 5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}; NC = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4)
 def acc(i):
     a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]; t = TT[a['componentType']]; k = NC[a['type']]; o = v.get('byteOffset', 0) + a.get('byteOffset', 0); assert not v.get('byteStride') or v['byteStride'] == k * t().nbytes; return np.frombuffer(B, t, a['count'] * k, o).reshape(-1, k)
 tex, idx = [], {}
@@ -30,22 +30,48 @@ for m in J['materials']:
     if nm == 'vidro': k = dict(tipo=4)
     if nm == 'led': k.update(tipo=5, emi=(1, .03, .012))
     if nm == 'brilho_olho': k = dict(cor=(0, 0, 0), tipo=6)
+    if nm.startswith(('luz_', 'tela_')): e = m.get('emissiveFactor', [0, 0, 0]); q_ = x.get('KHR_materials_emissive_strength', {}).get('emissiveStrength', 1); c = m.get('emissiveTexture'); k = dict(cor=(1, 1, 1), tipo=8, emi=[v * q_ for v in e], **(dict(tc=doglb(c, True)) if c else {}))      # lâmpada, tela e janela acesa: brilho próprio
+    if m.get('extras', {}).get('recorte') or (m.get('alphaMode') in ('MASK', 'BLEND') and 'baseColorTexture' in p): k['tipo'] = 7
     mats.append(None); mats.pop(); mat(**k)
 nq = len(mats); T2B = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1.]]); B2T = T2B.T; objs = []
 def mtx(n):
     if 'matrix' in n: return np.array(n['matrix']).reshape(4, 4).T
     x, y, z, w = n.get('rotation', (0, 0, 0, 1)); s = n.get('scale', (1, 1, 1)); t = n.get('translation', (0, 0, 0)); R = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]); M = np.eye(4); M[:3, :3] = R * s; M[:3, 3] = t; return M
+RECADO = {}
 def anda(i, P):
     n = J['nodes'][i]; G = P @ mtx(n)
     if 'mesh' in n:
         nm = n.get('extras', {}).get('n') or n['name']
         for p in J['meshes'][n['mesh']]['primitives']:
+            if nm.startswith('MATG_'): RECADO[nm[5:]] = p['material']; continue
             A = p['attributes']; V = acc(A['POSITION']); N = acc(A['NORMAL']); U = acc(A['TEXCOORD_0']).astype(np.float32).copy() if 'TEXCOORD_0' in A else np.zeros((len(V), 2), np.float32); s = mats[p['material']][16:20]; U = U * [s[0], s[1]] + [s[2], s[3]]; U[:, 1] = 1 - U[:, 1]; r = lambda a: np.stack([a[:, 0], -a[:, 2], a[:, 1]], 1).astype(np.float32); objs.append((nm, p['material'], T2B @ G @ B2T, r(V), r(N), U.astype(np.float32), acc(p['indices']).astype(np.uint32).reshape(-1, 3)))
     for c in n.get('children', []): anda(c, G)
 for r in J['scenes'][J.get('scene', 0)]['nodes']: anda(r, np.eye(4))
 # ---- ator
-t = lambda f, s=True: poe(f, Image.open(TA + f), s); PELE = mat(tc=t('pele0.webp'), tc2=t('pele1.webp'), tn=t('pele_n.webp', False), asp=.50, espec=.4, vern=.07, vasp=.24, tipo=1, forca_n=.45); CAM = mat(tc=t('camiseta.webp'), asp=.86, espec=.22, vel=.16); CAL = mat(tc=t('roupa.webp'), tn=t('male_casualsuit04_normal.webp', False), asp=.92, espec=.2, vel=.08); SAP = mat(tc=t('sapatos.webp'), asp=.6); GLO = mat(tc=t('olho_descansado.webp'), tc2=t('olho_cansado.webp'), asp=.35, espec=.15, tipo=2); COR_ = mat(cor=(0, 0, 0), asp=.01, tipo=3); DEN = mat(cor=(.8, .755, .66), asp=.16); LIN = mat(cor=(.62, .3, .3), asp=.4); RUG = poe('rugas', Image.open(TA + 'rugas.webp'), False); MUC = mat(cor=(.60, .33, .28), asp=.12)
-MA = dict(corpo=PELE, camiseta=CAM, calca=CAL, sapatos=SAP, dentes=DEN, lingua=LIN, mucosa=MUC, olhoD_g=GLO, olhoE_g=GLO, olhoD_c=COR_, olhoE_c=COR_); mv = json.load(open(d + '/mov.json'))
+mv = json.load(open(d + '/mov.json')); MENINO = any(m['nome'] == 'corpo' for m in mv['malhas']); t = lambda f, s=True: -1 if not MENINO else poe(f, Image.open(TA + f), s); PELE = mat(tc=t('pele0.webp'), tc2=t('pele1.webp'), tn=t('pele_n.webp', False), asp=.50, espec=.4, vern=.07, vasp=.24, tipo=1, forca_n=.45); CAM = mat(tc=t('camiseta.webp'), asp=.86, espec=.22, vel=.16); CAL = mat(tc=t('roupa.webp'), tn=t('male_casualsuit04_normal.webp', False), asp=.92, espec=.2, vel=.08); SAP = mat(tc=t('sapatos.webp'), asp=.6); GLO = mat(tc=t('olho_descansado.webp'), tc2=t('olho_cansado.webp'), asp=.35, espec=.15, tipo=2); COR_ = mat(cor=(0, 0, 0), asp=.01, tipo=3); DEN = mat(cor=(.8, .755, .66), asp=.16); LIN = mat(cor=(.62, .3, .3), asp=.4); RUG = poe('rugas', Image.open(TA + 'rugas.webp'), False) if MENINO else -1; MUC = mat(cor=(.60, .33, .28), asp=.12)
+MA = dict(corpo=PELE, camiseta=CAM, calca=CAL, sapatos=SAP, dentes=DEN, lingua=LIN, mucosa=MUC, olhoD_g=GLO, olhoE_g=GLO, olhoD_c=COR_, olhoE_c=COR_)
+# ---- gente e bicho (malha viva): material do .glb de origem, com a transparência do cabelo; sem origem, o do quarto.glb
+FO = {}
+def fonte(f):
+    if f not in FO: b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); FO[f] = (j, b[28 + n:])
+    return FO[f]
+def tfonte(f, c, srgb, cinza=0):
+    j, b = fonte(f); q = j['textures'][c['index']]; i = q.get('source', q.get('extensions', {}).get('EXT_texture_webp', {}).get('source')); v = j['bufferViews'][j['images'][i]['bufferView']]; im = Image.open(io.BytesIO(b[v.get('byteOffset', 0):][:v['byteLength']]))
+    if cinza: A_ = np.asarray(im.convert('RGBA')).astype(np.float32); y_ = A_[..., :3].mean(2, keepdims=True); A_[..., :3] = A_[..., :3] * (1 - cinza) + y_ * cinza; im = Image.fromarray(A_.clip(0, 255).astype(np.uint8))
+    return poe((f, i, srgb, cinza), im, srgb)
+for m in mv['malhas']:
+    if not m.get('viva'): continue
+    if not m['fonte']:
+        MA[m['nome']] = RECADO[m['nome']]; continue
+    j, _ = fonte(m['fonte']); g = next(x for x in j['meshes'] if x['name'] == m['malha']); g = j['materials'][g['primitives'][0]['material']]; p = g.get('pbrMetallicRoughness', {}); nm = g['name']; c = [a * b for a, b in zip(p.get('baseColorFactor', [1, 1, 1])[:3], m['cor'])]; k = dict(cor=c, asp=max(.3, p.get('roughnessFactor', .8)), espec=.3)
+    if 'baseColorTexture' in p: k['tc'] = tfonte(m['fonte'], p['baseColorTexture'], True, m['cor'][3] if len(m['cor']) > 3 else 0)
+    if 'normalTexture' in g: k['tn'] = tfonte(m['fonte'], g['normalTexture'], False)
+    if nm == 'pele': k.update(tipo=1, asp=.52, espec=.4)
+    elif nm == 'olho': k.update(asp=.12, espec=.5, vern=.6, vasp=.03)
+    elif nm in ('roupa', 'cabelo'): k.update(asp=.88, espec=.2, vel=.08 if nm == 'roupa' else 0)
+    if g.get('alphaMode') in ('BLEND', 'MASK') and 'tc' in k: k['tipo'] = 7
+    MA[m['nome']] = mat(**k)
+open(d + '/ajuste.txt', 'w').write(' '.join(str(x) for x in mv.get('ajuste') or [.08, 1, 0, 0, 0, 0, .55]))
 with open(d + '/cena.raio', 'wb') as f:
     w = lambda *a: f.write(struct.pack('<' + 'i' * len(a), *a)); w(len(tex), len(mats), len(objs), len(mv['malhas']), len(mv['fios']), RUG)
     for (W, H), s, by in tex: w(W, H, int(s)); f.write(by)

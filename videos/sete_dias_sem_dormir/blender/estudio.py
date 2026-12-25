@@ -6,7 +6,7 @@ import numpy as np
 from mathutils import Vector, Matrix, Euler, noise
 AQUI = os.path.dirname(os.path.abspath(__file__)); PERS = os.path.abspath(AQUI + '/../../biblioteca3d/personagens/realistas'); sys.path[:0] = [AQUI, PERS]
 import atuar, quarto as q
-FPS = 24; CENAS = {}; EXPO = []; CORTES, PISCAS = [], []; D = bpy.data; HDRI = q.BIB + '/polyhaven/hdri/suburban_garden_2k.hdr'
+FPS = 24; AJUSTE = []; CENAS = {}; EXPO = []; CORTES, PISCAS = [], []; D = bpy.data; HDRI = q.BIB + '/polyhaven/hdri/suburban_garden_2k.hdr'
 def cena(nome, n):
     def r(f): CENAS[nome] = (f, n); return f
     return r
@@ -61,8 +61,9 @@ def janela_abre(chaves):
             z = o.location.z
             for f, v in chaves: o.location.z = z + v; o.keyframe_insert('location', index=2, frame=f)
 def cam(f, pos, alvo, lente, foco, abertura=2.8, inclina=0.0):
-    c = q.camera(pos, alvo, lente, foco=foco, f=abertura)
+    velho = D.objects['cam'].rotation_euler.copy() if 'cam' in D.objects else None; c = q.camera(pos, alvo, lente, foco=foco, f=abertura)
     if inclina: c.rotation_euler = (c.rotation_euler.to_matrix() @ Matrix.Rotation(math.radians(inclina), 3, 'Z')).to_euler()
+    if velho is not None: x = c.rotation_euler.copy(); x.make_compatible(velho); c.rotation_euler = x                    # sem dar a volta quando o rumo passa de 180 para -180
     for p in ('location', 'rotation_euler'): c.keyframe_insert(p, frame=f)
     c.data.keyframe_insert('lens', frame=f); c.data.dof.keyframe_insert('focus_distance', frame=f); c.data.dof.keyframe_insert('aperture_fstop', frame=f); return c
 def corta(*fs):
