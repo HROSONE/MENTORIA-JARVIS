@@ -44,3 +44,8 @@ VI2 = (((1.9, -1.9, 1.35), (0, 0, .85), 38), ((-2.4, .1, 1.1), (0, 0, .85), 38),
 def pc(cache): prova_veiculo('Cadeira', 24, VIS)
 @E.cena('pb', 24)
 def pb(cache): prova_veiculo('Bicicleta', 24, VI2, anda=2.4)
+@E.cena('pd', 48)
+def pd(cache):
+    import bichos as B
+    estudio(48); B.Cao([(.9, 0), (0, 0), (-.9, 0)], [(0, 0), (2, 1.8)]).K['vira'] = [(1, 0), (1.5, -40)]
+    for f in range(48): p, a = (Vector((-.6, -2.6, .7)), Vector((0, 0, .3))) if f < 30 else (Vector((-1.3, -1.5, .6)), Vector((-.65, 0, .38))); E.cam(f, p, a, 45, (a - p).length, 9)

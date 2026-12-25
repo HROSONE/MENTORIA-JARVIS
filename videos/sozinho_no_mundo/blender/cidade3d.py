@@ -125,3 +125,26 @@ def carro(k, cor, x, y, giro):
         return MC[k, cor]
     return copia('carro_' + k, (x, y, 0), giro, troca=(cor, malha))
 def fio(P, n=9, r=.012, barriga=.5): a, b = P; return [tuple(Vector(a).lerp(Vector(b), i / (n - 1)) - Vector((0, 0, barriga * (1 - (2 * i / (n - 1) - 1) ** 2)))) for i in range(n)]
+
+def empoeira(forca=.5):
+    """semanas sem ninguém lavar: poeira na lataria e nos vidros"""
+    r = np.random.default_rng(8); bege = np.array([.50, .45, .37])
+    for m in D.materials:
+        b = m.node_tree and m.node_tree.nodes.get('Principled BSDF')
+        if not b: continue
+        if m.name.startswith('Glass'): b.inputs['Base Color'].default_value = (.15, .135, .11, 1); b.inputs['Roughness'].default_value = .55; b.inputs['Coat Weight'].default_value = .25; b.inputs['Coat Roughness'].default_value = .35
+        if m.name.startswith('lataria_') and m.users:
+            t = next(n for n in m.node_tree.nodes if n.type == 'TEX_IMAGE'); i = t.image; w, h = i.size; v = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(v); v = v.reshape(h, w, 4); g = r.normal(0, 1, (h // 32, w // 32)).repeat(32, 0).repeat(32, 1)[:h, :w]
+            for _ in range(3): g = (g + np.roll(g, 9, 0) + np.roll(g, 9, 1) + np.roll(g, -9, 0) + np.roll(g, -9, 1)) / 5
+            k = np.clip(forca + g * .22 + r.normal(0, .05, (h, w)), .1, .85)[..., None]; v[..., :3] = v[..., :3] * (1 - k) + bege * k; n = D.images.new(i.name + '_po', w, h); n.pixels.foreach_set(v.ravel()); n.pack(); t.image = n; b.inputs['Coat Weight'].default_value = .12; b.inputs['Coat Roughness'].default_value = .4; b.inputs['Roughness'].default_value = .7
+def capim(F, P, r, alto=(.08, .24), folhas=11):
+    """tufos de mato: P = (n, 3) pontos no chão; cada folha é uma lâmina dobrada em duas"""
+    n = len(P); a = r.uniform(0, 2 * np.pi, (n, folhas)); h = r.uniform(*alto, (n, 1)) * r.uniform(.55, 1.1, (n, folhas)); dx = np.stack([np.cos(a), np.sin(a), 0 * a], 2); la = np.stack([-np.sin(a), np.cos(a), 0 * a], 2) * .0045; b = P[:, None] + dx * r.uniform(0, .035, (n, folhas, 1)); m = b + dx * (h * .22)[..., None]; m[..., 2] += h * .62; t = b + dx * (h * .62)[..., None]; t[..., 2] += h; q1 = np.stack([b - la, b + la, m + la * .8, m - la * .8], 2).reshape(-1, 4, 3); q2 = np.stack([m - la * .8, m + la * .8, t + la * .1, t - la * .1], 2).reshape(-1, 4, 3); c = r.random(len(q1)) < .7
+    for q_ in (q1, q2): F.põe('mato1', q_[c], np.zeros((c.sum(), 4, 2))); F.põe('mato2', q_[~c], np.zeros(((~c).sum(), 4, 2)))
+def mato(M, x_guia, y0, y1, evita=(0, 0), semente=9):
+    """mato na junta da guia, em volta das rodas e saindo das rachaduras do asfalto"""
+    r = np.random.default_rng(semente); F = Malha(); M['mato1'] = K.cor('mato1', (92, 122, 44), .75); M['mato2'] = K.cor('mato2', (146, 142, 70), .8); ok = lambda P: P[(P[:, 1] < evita[0]) | (P[:, 1] > evita[1])]; n = int((y1 - y0) * 9); sx = r.choice((-1, 1), n); G = np.stack([sx * (x_guia - .03 - np.abs(r.normal(0, .05, n))), r.uniform(y0, y1, n), np.full(n, .004)], 1); G = G[np.sin(G[:, 1] * 1.3 + G[:, 0]) + .6 * np.sin(G[:, 1] * 3.1) > -.5]; capim(F, ok(G), r, (.08, .30)); R = []
+    for _ in range(int((y1 - y0) / 1.1)):
+        x, y, g = r.uniform(-x_guia + 1, x_guia - 1), r.uniform(y0, y1), r.uniform(0, 6.28)
+        for _ in range(r.integers(14, 44)): g += r.normal(0, .35); x += math.cos(g) * .13; y += math.sin(g) * .13; r.random() < .8 and R.append((x + r.normal(0, .02), y + r.normal(0, .02), .004))
+    R = np.array(R); R = R[np.abs(R[:, 0]) < x_guia - .2]; capim(F, ok(R), r, (.05, .19), 9); C_ = np.stack([r.choice((-1, 1), n) * r.uniform(x_guia + .3, x_guia + 3.5, n), r.uniform(y0, y1, n), np.full(n, .165)], 1); C_[:, 0] = np.sign(C_[:, 0]) * (x_guia + .2 + np.round((np.abs(C_[:, 0]) - x_guia) / .6) * .6); capim(F, ok(C_[: n // 2]), r, (.05, .16), 7); return F.cria('mato', M)

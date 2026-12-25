@@ -28,10 +28,10 @@ def chave(L, t):
         if t <= b: return x + (y - x) * float(sm(a, b, t)) if b > a else y
     return L[-1][1]
 class Bicho:
-    OBJ = (); PASSO = 1; APOIO = .6; FASE = {}; ALTO = .03
+    OBJ = (); ARQ_ = None; PASSO = 1; APOIO = .6; FASE = {}; ALTO = .03
     def __init__(s, pts=((0, 0),), andado=None, giro=0, nome=''):
         if s.OBJ[0] not in D.objects:
-            with D.libraries.load(ARQ) as (f, t): t.objects = list(s.OBJ)
+            with D.libraries.load(s.ARQ_ or ARQ) as (f, t): t.objects = list(s.OBJ)
             for o in t.objects: bpy.context.scene.collection.objects.link(o)
         s.O = [D.objects[n] for n in s.OBJ]; s.K = {}; s.trilho = Trilho(pts, andado, giro); s.P = []
         for o in s.O: o['viva'] = 1; s.P.append(np.array([v.co for v in o.data.vertices], float))
@@ -103,3 +103,20 @@ class Onca(Bicho):
     def olhos(s, f):
         """centro dos dois olhos no mundo, para o brilho verde da lanterna"""
         s.quadro(f); o = s.O[1]; P = np.array([v.co for v in o.data.vertices]); e = s.P[1][:, 0] > 0; return [Vector(P[e].mean(0)), Vector(P[~e].mean(0))]
+
+class Cao(Bicho):
+    """vira-lata caramelo. K: 'cabeca' (graus, + para baixo), 'vira', 'rabo' (0..1 abana)"""
+    OBJ = ('cao', 'cao_cara'); ARQ_ = os.path.dirname(ARQ) + '/cao.blend'; PASSO = .78; APOIO = .60; FASE = dict(tl=0, dl=.25, tr=.5, dr=.75); ALTO = .05
+    JUNTA = {k: ((.055 * sg, -.17, .45), (.075 * sg, -.17, .245), (.082 * sg, -.197, .065), (.095 * sg, -.25, .012)) for k, sg in (('dl', 1), ('dr', -1))} | {k: ((.05 * sg, .215, .40), (.075 * sg, .165, .265), (.075 * sg, .335, .165), (.105 * sg, .27, .012)) for k, sg in (('tl', 1), ('tr', -1))}; PES = {k: (v[3][0] * .8, v[3][1]) for k, v in JUNTA.items()}
+    G = dict(raiz='quad', coluna1='corpo', coluna2='corpo', pescoco='pesc', cabeca='cab', boca='cab', cauda0='r0', cauda1='r1', cauda2='r2', cauda3='r3') | {n + e: t + p + l for e, l in (('E', 'l'), ('D', 'r')) for n, t, p in (('ombro', 'c', 'd'), ('braco', 'c', 'd'), ('antebraco', 's', 'd'), ('mao', 'f', 'd'), ('coxa', 'c', 't'), ('perna', 's', 't'), ('meta', 'f', 't'), ('pe', 'f', 't'))}
+    def pesos(s, p):
+        o = next(o for o in s.O if len(o.data.vertices) == len(p)); nm = {g.index: s.G.get(g.name, 'corpo') for g in o.vertex_groups}; W = {k: np.zeros(len(p)) for k in set(s.G.values())}
+        for i, v in enumerate(o.data.vertices):
+            for g in v.groups: W[nm[g.group]][i] += g.weight
+        return normaliza(W)
+    def pose(s, t, d, vel, p, g):
+        w = min(1, vel / .4); fi = 2 * math.pi * d / s.PASSO; piv = np.array([0, 0, .42]); R = ry(2.2 * math.sin(fi) * w) @ rz(2.2 * math.sin(fi) * w); C = (R, piv - R @ piv + [0, 0, .008 * math.cos(2 * fi) * w - .012 * w]); Q = junta_em(C, rz(-4 * math.sin(fi) * w), (0, .10, .42)); T = dict(corpo=C, quad=Q)
+        for k in s.JUNTA: q, gp, bal = s.pe(k, d, vel); tr = k[0] == 't'; T['c' + k], T['s' + k], T['f' + k] = s.perna(k, s.local(q, p, g) + [0, 0, .012], Q if tr else C, (44 if not tr else 28) * math.sin(math.pi * min(1, bal * 1.2)) if bal else 0, -1 if tr else 1)
+        c = s.k('cabeca', t, 0) + 2.5 * math.sin(2 * fi) * w; T['pesc'] = junta_em(C, rx(-14 + c * .5) @ rz(s.k('vira', t) * .4), (0, -.20, .45)); n = T['pesc']; T['cab'] = junta_em(n, rx(8 + c * .5) @ rz(s.k('vira', t) * .6), (0, -.34, .455)); M = Q; ab = s.k('rabo', t, .5)
+        for i, (y, z, cu) in enumerate(((.27, .455, 34), (.35, .43, 30), (.40, .35, 26), (.43, .26, 18))): M = junta_em(M, rx(cu) @ rz(ab * 15 * math.sin(t * 9 - i * .5)), (0, y, z)); T[f'r{i}'] = M
+        return T

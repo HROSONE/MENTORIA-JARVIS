@@ -1,0 +1,7 @@
+"""depois do faz_moletom.py: tira os dois volumes do peito (moletom grosso cai reto), sem mexer nos detalhes. blender -b moletom.blend --python alisa_moletom.py"""
+import bpy, numpy as np
+o = bpy.data.objects['moletom']; assert not o.get('alisado'), 'já alisado'; n = len(o.data.vertices); P = np.empty(n * 3, np.float32); o.data.vertices.foreach_get('co', P); P = P.reshape(-1, 3).astype(float); x, y, z = P.T; sm = lambda a, b, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
+F = (y < -.045) & (np.abs(x) < .19) & (z > .86) & (z < 1.21); Q = P[F]; med = np.zeros(n)
+for i in np.where(F)[0]: w = np.exp(-((Q[:, 0] - x[i]) ** 2 + (Q[:, 2] - z[i]) ** 2) / (2 * .013 ** 2)); med[i] = (w * Q[:, 1]).sum() / w.sum()
+yc = np.interp(z, [.88, .94, 1.0, 1.06, 1.11, 1.15, 1.18], [-.150, -.146, -.137, -.123, -.106, -.087, -.070]); per = np.interp(np.abs(x), [0, .04, .06, .08, .10, .12, .14, .17], [1, .985, .965, .925, .86, .77, .60, .30]); alvo = yc * per; k = sm(.89, .96, z) * sm(1.175, 1.12, z) * sm(.150, .115, np.abs(x)) * F
+P[:, 1] = y + (alvo - med) * k; o.data.vertices.foreach_set('co', P.astype(np.float32).ravel()); o.data.update(); o['alisado'] = 1; print('ALISOU', int((k > .1).sum()), 'pontos, maior ajuste', round(float(np.abs((alvo - med) * k).max()) * 1000, 1), 'mm'); bpy.data.libraries.write(bpy.data.filepath + '.novo', {o}, compress=True, fake_user=True); import os; os.replace(bpy.data.filepath + '.novo', bpy.data.filepath)

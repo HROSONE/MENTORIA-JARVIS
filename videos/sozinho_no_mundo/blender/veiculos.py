@@ -62,3 +62,14 @@ class Bicicleta(Veiculo):
             eixo = un(L.F * -.79 + L.E * e * .61 - Z * .08); g_ = L(.427, e * .226, .960); pa = un(-Z * .80 - L.E * e * .42 - L.F * .20); pa = un(pa - eixo * (pa @ eixo)); dd = un(np.cross(eixo, pa) * (1 if l == 'l' else -1)); dd = dd if dd @ (L.F + L.E * e * .6) > 0 else -dd
             A.braco(l, g_ - dd * .070 - pa * .026, L.E * e * .60 - Z * .85 - L.F * .10, dd, pa, pose='segura', ombro=3 + r)
         s.leva(t)
+def passageira(b, N, alto=.72, frente=.62):
+    """a Diretora agachada na cestinha: acompanha a bicicleta, equilibra a cabeça e deixa o vento mexer nas penas"""
+    import bichos as B
+    g = B.Galinha([(0, 0)]); g.K.update(agacha=[(0, .055)], altura=[(0, alto)], vira=[(0, 0), (1.2, 30), (2.4, -20), (3.8, 0), (5.2, 24), (6.6, 0)], asas=[(0, .06), (1.5, .18), (1.9, .05), (4.4, .05), (4.8, .3), (5.4, .05)], corpo=[(0, -4)]); base = g.quadro
+    class Segue:
+        fixo, total = False, 0
+        def d(s, t): return 0
+        def em(s, d): _, p, a = b.onde(s.t); r = math.radians(a); return p + np.array([math.sin(r), -math.cos(r)]) * (frente + d), a
+    t = g.trilho = Segue(); t.t = 0
+    def q_(f): t.t = f / 24; base(f)
+    H = bpy.app.handlers.frame_change_pre; K.por_quadro(q_); return g
