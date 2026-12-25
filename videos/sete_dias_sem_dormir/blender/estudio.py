@@ -8,7 +8,10 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); PERS = os.path.abspath(AQUI +
 import atuar, quarto as q
 FPS = 24; AJUSTE = []; CENAS = {}; EXPO = []; CORTES, PISCAS = [], []; D = bpy.data; HDRI = q.BIB + '/polyhaven/hdri/suburban_garden_2k.hdr'
 def cena(nome, n):
-    def r(f): CENAS[nome] = (f, n); return f
+    def r(f):
+        pc = os.path.abspath(os.environ['CENAS']) + os.sep if os.environ.get('CENAS') else None; meu = lambda g: os.path.abspath(g.__code__.co_filename).startswith(pc)
+        if not (pc and nome in CENAS and meu(CENAS[nome][0]) and not meu(f)): CENAS[nome] = (f, n)      # nomes iguais em dois filmes: vale o do filme que está em CENAS
+        return f
     return r
 def abre_quarto():
     bpy.ops.wm.open_mainfile(filepath=os.environ.get('QUARTO', AQUI + '/quarto.blend')); s = bpy.context.scene; s.render.fps = FPS; return s

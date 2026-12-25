@@ -51,6 +51,7 @@ def escada(dia=True, de=-2, ate=2):
             q.caixa('patamar_m', (0, R + .65, z + 1.5 - .08), (X1 - X0, 1.3, .16), M['deg'], bisel=0)
             for k, (x0, x1, dy, zb) in enumerate(((-1.45, -.16, 1, z), (.16, 1.45, -1, z + 1.5))):
                 for i in range(N9 - 1): y = (i + .5) * PISADA if dy > 0 else R - (i + .5) * PISADA; h = zb + (i + 1) * SUBIDA; q.caixa('degrau', ((x0 + x1) / 2, y, h - .11), (x1 - x0, PISADA + .02, .22), M['deg'], bisel=.004); q.caixa('friso', ((x0 + x1) / 2, y - dy * (PISADA / 2 - .012), h + .001), (x1 - x0 - .04, .035, .004), M['fr'])
+                ye = R - PISADA / 2 if dy > 0 else PISADA / 2; q.caixa('patamar_e', ((x0 + x1) / 2, ye, zb + N9 * SUBIDA - .08), (x1 - x0, PISADA + .01, .16), M['deg'], bisel=.004); q.caixa('friso', ((x0 + x1) / 2, ye - dy * (PISADA / 2 - .012), zb + N9 * SUBIDA + .001), (x1 - x0 - .04, .035, .004), M['fr'])                      # o último degrau é a beira do patamar
                 xc = -.20 if k == 0 else .20; a, b = (0, R) if dy > 0 else (R, 0); P = [(xc, a - dy * .05, zb + .92), (xc, b + dy * .02, zb + 1.5 + .92)]; q.tubo('corrimao', P, .022, M['am'])
                 for i in range(N9 + 1): t = i / N9; y = a + (b - a) * t; q.tubo('balaustre', [(xc, y, zb + 1.5 * t + .02), (xc, y, zb + 1.5 * t + .90)], .008, M['am'])
             for a, b, c0, c1 in ((X0, -.7, 0, 3), (.7, X1, 0, 3), (-.7, .7, 0, 2.3), (-.7, .7, 2.95, 3)): q.caixa('parede_y1', ((a + b) / 2, Y1 + .06, z + (c0 + c1) / 2), (b - a, .12, c1 - c0), M['par'], bisel=0)

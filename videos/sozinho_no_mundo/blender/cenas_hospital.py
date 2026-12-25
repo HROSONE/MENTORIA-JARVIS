@@ -19,8 +19,8 @@ def cortina(nome, x0, x1, y, z0, z1, m, ondas=9, fundo=.05):
     for j in range(12):
         for i in range(n): a = j * (n + 1) + i; F.append((a, a + 1, a + n + 2, a + n + 1))
     me = D.meshes.new(nome); me.from_pydata(V, [], F); uv = me.uv_layers.new(name='UV'); [setattr(uv.data[l.index], 'uv', U[l.vertex_index]) for l in me.loops]; return q.obj(nome, me, m, liso=True)
-def hospital(hora='tarde', porta=28):
-    dia = hora == 'tarde'; s = K.novo(.10, ceu='kloofendal_misty_morning_puresky', forca=1.5 if dia else .02, cor=(.72, .87, 1) if dia else (.4, .6, 1), sol=7.5 if dia else 0, sol_cor=(1, .84, .62), sol_dir=(-.42, -1, -.62))
+def hospital(hora='tarde', porta=28, ventilador=True, sol=(-.42, -1, -.62), forca_sol=7.5):
+    dia = hora == 'tarde'; s = K.novo(.10, ceu='kloofendal_misty_morning_puresky', forca=1.5 if dia else .02, cor=(.72, .87, 1) if dia else (.4, .6, 1), sol=forca_sol if dia else 0, sol_cor=(1, .84, .62), sol_dir=sol)
     par = K.cor('parede_h', (212, 220, 218), .82); faixa = K.cor('faixa_h', (118, 160, 176), .5); teto = K.cor('teto_h', (214, 216, 212), .92); chao = q.mat('piso_h', (150, 156, 154), .42, tex=K.TEX + 'piso_lab.jpg', escala=.61, spec=.45); rod = K.cor('rodape_h', (96, 116, 124), .5)
     al = K.cor('aluminio_h', (188, 192, 194), .35, 1); br = K.cor('branco_h', (222, 224, 220), .5); pr = K.cor('preto_h', (18, 19, 21), .22); po = K.cor('poeira', (158, 150, 136), .98)
     X0, X1, Y0, Y1, H = -2.45, 2.35, -2.0, 2.0, 2.75; K.sala(X0, X1, Y0, Y1, H, par, chao, teto, abertas=('y0', 'y1'), barra=rod)
@@ -40,13 +40,13 @@ def hospital(hora='tarde', porta=28):
     q.caixa('batente_c', (( PX0 + PX1) / 2, Y0 + .01, 2.13), (w + .14, .06, .07), rod); q.caixa('corredor_chao', (-1.5, -3.3, -.05), (4, 2.5, .1), chao, bisel=0); q.caixa('corredor_fundo', (-1.5, -4.5, 1.4), (4, .1, 2.8), par, bisel=0); q.caixa('corredor_t', (-1.5, -3.3, 2.80), (4, 2.5, .1), teto, bisel=0); [q.caixa('corredor_l', (x, -3.3, 1.4), (.1, 2.5, 2.8), par, bisel=0) for x in (-3.5, .5)]
     # cama, suporte com a bolsa, régua de gases, monitor apagado, televisão, cadeira, criado, ventilador
     glb('cama', None, (1.12, 0, .025), 0, .60); bpy.context.view_layer.update()
-    for o in D.objects:                                                                  # travesseiro afundado pelo peso: senão engole os ombros
-        if o.type == 'MESH' and any(m and m.name.startswith('Material.008') for m in o.data.materials): o.matrix_world = Matrix.Translation((.10, 0, -.105)) @ o.matrix_world
+    for o in [o for o in D.objects if o.type == 'MESH' and any(m and m.name.startswith('Material.008') for m in o.data.materials)]: D.objects.remove(o)      # o travesseiro do modelo ficava atravessado nas costas dele
+    travesseiro()
     q.caixa('regua', (X1 - .03, 0, 1.55), (.06, 1.5, .16), br, grao='y'); [q.torno('tomada_gas', [(0, .012), (.022, .012), (.028, 0)], K.cor(f'gas{i}', c, .4), 24, (X1 - .06, -.55 + i * .16, 1.55), (0, -math.pi / 2, 0)) for i, c in enumerate(((60, 130, 80), (220, 200, 70), (170, 170, 176)))]
     q.caixa('monitor', (X1 - .20, -.95, 1.42), (.16, .34, .27), br, bisel=.012); K.quadro('monitor_vidro', .29, .20, pr, (X1 - .283, -.95, 1.43), (0, 0, -90)); q.tubo('braco_monitor', [(X1, -.95, 1.38), (X1 - .13, -.95, 1.38)], .02, al)
     q.caixa('tv', (X0 + .13, .15, 1.98), (.06, .92, .54), pr, bisel=.008); q.tubo('braco_tv', [(X0, .15, 1.98), (X0 + .11, .15, 1.98)], .025, al)
     K.modelo('painted_wooden_chair_01', (-1.75, 1.15, 0), 60); K.modelo('metal_office_desk', (0, 0, 0), 0) if False else None; q.caixa('criado', (1.98, -1.28, .36), (.46, .42, .70), br, bisel=.01); q.caixa('criado_tampo', (1.98, -1.28, .72), (.50, .46, .025), al); [q.caixa('gaveta', (1.745, -1.28, z), (.008, .36, .18), mp) for z in (.56, .33)]
-    K.modelo('ceiling_fan', (-.85, 0, H), 0); suporte()
+    ventilador and K.modelo('ceiling_fan', (-.85, 0, H), 0); suporte()
     r = random.Random(4)                                                                 # três semanas de pó: folhas secas perto da janela e papéis no chão
     for i in range(7): K.quadro('papel_chao', .21, .297, K.foto('papel_h%d' % (i % 2), K.TEX + 'papel_coracao.jpg', .9) if False else br, (r.uniform(-2.1, -.3), r.uniform(-1.6, 1.4), .004 + i * .0006), (-90, 0, r.uniform(0, 360)))
     if dia: K.luz('luz_janela', 'area', (cx, Y1 - .02, 1.62), 105, (.88, .94, 1), (cx - .2, -1, .7), L - .1, 1.25, reflete=False); K.luz('luz_corredor', 'area', (-1.5, -4.2, 2.5), 3.5, (.7, .84, 1), (-1.5, -2.2, 1), .8, reflete=False)
@@ -67,6 +67,22 @@ def suporte():
     for sy in (-1, 1): K.quadro('rot_b', .082, .100, bra, (BOLSA.x, BOLSA.y + sy * .0312, BOLSA.z - .105), (0, 0, 0 if sy < 0 else 180), curva=.0); K.quadro('rot_v', .082, .026, rot_, (BOLSA.x, BOLSA.y + sy * .0318, BOLSA.z - .068), (0, 0, 0 if sy < 0 else 180))
     b = BOLSA + Vector((0, 0, -Hh)); q.torno('conta_gotas', [(0, 0), (.004, .0), (.010, -.012), (.010, -.060), (.004, -.072), (0, -.072)], liq, 24, b)
     q.tubo('tubinho', [b + Vector((0, 0, -.07)), (1.62, 1.00, 1.05), (1.54, .86, .84), (1.40, .62, .74), (1.30, .44, .79), (1.255, .32, .835), ACESSO], .0026, liq)
+def travesseiro():
+    """travesseiro só debaixo da cabeça, apoiado no encosto e afundado pelo peso dela; começa depois dos ombros"""
+    CO = ((1.6, .885), (1.7, .937), (1.8, .971), (1.9, 1.028), (2.0, 1.030), (2.3, 1.0)); CA = ((1.70, .935), (1.76, .975), (1.84, 1.048), (1.92, 1.098), (2.02, 1.16), (2.3, 1.3)); I = lambda T, x: float(np.interp(x, *zip(*T))); X0, X1, W = 1.735, 2.215, .30; nx, ny = 44, 56; V, F, U = [], [], []; r = np.random.default_rng(3); on = [(r.uniform(9, 30), r.uniform(9, 30), r.uniform(0, 6), r.uniform(.0006, .0018)) for _ in range(9)]
+    for lado in (1, 0):
+        for i in range(nx + 1):
+            for j in range(ny + 1):
+                u, v = 2 * i / nx - 1, 2 * j / ny - 1; k = (max(0, 1 - abs(u) ** 3.2) * max(0, 1 - abs(v) ** 3.6)) ** .5; x = (X0 + X1) / 2 + (X1 - X0) / 2 * u * (1 - .045 * (1 - v * v)); y = W * v * (1 - .04 * (1 - u * u)); b = I(CO, x) + .012; h = .155 * k; m = b + .045 * (1 - k)
+                if lado: z = max(m, b + h) if k > 0 else m; z += k * sum(a * math.sin(p * x + q_ * y + f) for p, q_, f, a in on); c = I(CA, x) - .004 + 3.2 * max(0, abs(y) - .075) ** 1.6; z = min(z, z * .15 + c * .85) if z > c else z; z = max(z, b + .003)
+                else: z = m - .040 * k
+                V.append((x, y, z)); U.append((u, v))
+    n = (nx + 1) * (ny + 1)
+    for i in range(nx):
+        for j in range(ny): a = i * (ny + 1) + j; F += [(a, a + ny + 1, a + ny + 2, a + 1), (n + a, n + a + 1, n + a + ny + 2, n + a + ny + 1)]
+    for a in [i * (ny + 1) for i in range(nx)]: F += [(a, a + n, a + n + ny + 1, a + ny + 1), (a + ny, a + ny + ny + 1, a + n + ny + ny + 1, a + n + ny)]
+    for j in range(ny): a = j; F.append((a, a + 1, a + n + 1, a + n)); a = nx * (ny + 1) + j; F.append((a, a + n, a + n + 1, a + 1))
+    me = D.meshes.new('travesseiro'); me.from_pydata(V, [], F); return q.obj('travesseiro', me, K.cor('fronha', (222, 226, 226), .92), liso=True)
 def pijama():
     import bmesh                                                                        # cós mais alto e barra mais comprida: sem vão na cintura nem no tornozelo
     o = D.objects['calca']; M = o.matrix_world; bm = bmesh.new(); bm.from_mesh(o.data); borda = [e for e in bm.edges if e.is_boundary]; alto = max((M @ v.co).z for v in bm.verts)
@@ -93,7 +109,7 @@ def recostado(A, L, t, sobe=0.0, baixa=0, vira=0, inclina=0, bracos=True, resp=1
 def acesso(A, pose, N):
     """curativo branco com a agulha no dorso da mão direita, seguindo a mão"""
     b = K.cor('esparadrapo', (240, 240, 236), .8); o = q.caixa('curativo', (0, 0, 0), (.030, .042, .003), b, bisel=.001)
-    for f in range(N): A.zera(); pose(A, f / 24); c, d, n, la = palma(A, 'r'); prende(o, Vector(c - n * .0145 - d * .012), d, -n, f)
+    for f in range(N): A.zera(); pose(A, f / 24); c, d, n, la = palma(A, 'r'); prende(o, Vector(c - n * .0125 - d * .012), d, -n, f)
 def leito(A, cache, nome):
     """a camisa encosta numa cópia simples e invisível da cama (a malha do modelo é pesada demais para simular)"""
     Dg = bpy.context.evaluated_depsgraph_get(); C = [o for o in D.objects if o.type == 'MESH' and o.name.startswith('NurbsCurve') and any(m and m.name.startswith(('Material.005', 'Material.006', 'Material.008')) for m in o.data.materials)]; nx, ny = 44, 26; V, F = [], []
@@ -104,7 +120,7 @@ def leito(A, cache, nome):
         for j in range(ny): x, y = .30 + 1.80 * i / (nx - 1), -.56 + 1.12 * j / (ny - 1); z = [h[0].z for b in B for h in [b.ray_cast(Vector((x, y, 1.5)), Vector((0, 0, -1)))] if h[0]]; V.append((x, y, max(z) if z else .5))
     for i in range(nx - 1):
         for j in range(ny - 1): a = i * ny + j; F.append((a, a + ny, a + ny + 1, a + 1))
-    me = D.meshes.new('cama_col'); me.from_pydata(V, [], F); o = D.objects.new('cama_col', me); q.colecao('ajuda').objects.link(o); o.hide_render = True; pano(A, cache, nome, [(o, .004)]); D.objects.remove(o, do_unlink=True)
+    me = D.meshes.new('cama_col'); me.from_pydata(V, [], F); o = D.objects.new('cama_col', me); q.colecao('ajuda').objects.link(o); o.hide_render = True; __import__('cenas_chao').pano(A, cache, nome, [(o, .004)]); D.objects.remove(o, do_unlink=True)
 @E.cena('a6', 96)
 def a6(cache):
     """'Se não tem mais ninguém nesse prédio... quem é que trocou o soro dele?' Ele olha a bolsa e depois a porta entreaberta."""

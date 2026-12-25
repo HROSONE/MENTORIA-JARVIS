@@ -47,11 +47,11 @@ def g1(cache):
         def m(A, L, t):
             k = suave([(1.0, 0), (1.35, 1), (2.35, 1), (2.6, 0)])(t); f_ = t > 3.0; n_ = suave([(1.85, 0), (2.2, 1), (2.4, 1), (2.6, 0)])(t)
             for l, e in LADOS:
-                if f_: A.braco(l, L(.50, e * .16, 1.02 + .02 * e), un(L.E * e * .9 - Z * .5 - L.F * .3), un(Z * .85 + L.F * .35 + L.E * e * .1), un(L.F), pose='ABERTA' if False else ABERTA, ombro=8)
+                if f_: A.braco(l, L(.476, e * .16, 1.02 + .02 * e), un(L.E * e * .9 - Z * .5 - L.F * .3), un(Z * .85 + L.F * .35 + L.E * e * .1), un(L.F), pose='ABERTA' if False else ABERTA, ombro=8)
                 elif l == 'l': A.braco(l, L(.40, .22 + .10 * min(1, ab(t) / 60), .93), un(L.E * .9 - Z * .5 - L.F * .3), un(L.F * .8 + Z * .2 + L.E * .3), un(-L.E * .7 - Z * .5), pose='segura', ombro=5)
                 else: A.braco(l, L(.20 + .10 * n_, -.16 + .10 * n_, .70 + .27 * n_), un(-L.E * .9 - Z * .5 - L.F * .2), un(L.F * (.8 - .8 * n_) + Z * .75 * n_ + L.E * (.1 + .7 * n_)), un(-Z * (1 - n_) - L.F * n_), pose='solta' if n_ < .4 else ABERTA, ombro=4 + 4 * n_)
         v.mao.append(m)
-    A, v = cadeira([(eu.x, eu.y)], [], N, prep, giro=-90, K=dict(frente=[(0, 6), (1.2, 10), (1.6, 12), (2.0, -4), (2.6, 0), (3.1, 14), (3.6, 16), (T, 13)], baixa=[(0, 4), (1.2, 6), (1.9, -6), (2.6, 0), (3.2, 10), (4.4, 2)], olha=[(0, 0), (1.8, 0), (2.1, 24), (2.5, 16), (3.1, 0), (3.5, -44), (T, -40)], inclina=[(1.8, 0), (2.2, -8), (2.7, 0)]))
+    A, v = cadeira([(eu.x, eu.y)], [], N, prep, giro=-90, K=dict(frente=[(0, 6), (.4, 2), (.8, -9), (1.05, -6), (1.35, 10), (1.6, 12), (2.0, -4), (2.6, 0), (3.1, 11), (3.6, 13), (T, 10)], baixa=[(0, 4), (1.2, 6), (1.9, -6), (2.6, 0), (3.2, 10), (4.4, 2)], olha=[(0, 0), (1.8, 0), (2.1, 24), (2.5, 16), (3.1, 0), (3.5, -44), (T, -40)], inclina=[(1.8, 0), (2.2, -8), (2.7, 0)]))
     A.olhar(0, G_ + V(0, 0, .8)); A.olhar(46, G_ + V(0, 0, .6)); A.olhar(80, V(-.2, 1.4, 1.2)); fz = lambda *L_: list(L_)
     caras(A, **{'nariz-franze': [(1.6, 0), (1.9, 1), (T, .7)], 'mouth-depression': [(1.6, 0), (1.95, 1.0), (T, .6)], 'mouth-retraction': [(1.6, 0), (2.0, .6), (T, .2)], 'eye-left-slit': [(1.6, 0), (1.95, .9), (3.2, .7), (4.4, .2)], 'eye-right-slit': [(1.6, 0), (1.95, .9), (3.2, .7), (4.4, .2)], 'queixo': [(1.6, 0), (2, .7), (T, .3)]}, sobe=[(.8, .5), (1.4, .6), (1.8, .1), (3.8, .6)], boca=[(.9, .08), (1.4, .14), (1.8, .05), (2.05, .30), (3.6, .1), (4.2, .32), (T, .18)], sorriso=[(.6, .25), (1.3, .35), (1.65, 0)]); A.ligar()
     K.luz('dentro', 'area', G_ + V(.02, 0, 1.40), 5, (.95, 1, .92), G_ + V(.1, 0, .4), .4, reflete=False); K.luz('rosto', 'area', (-.55, -1.3, 1.9), 16, (1, .95, .88), (-.7, -.75, 1.1), .8, reflete=False)
@@ -90,9 +90,10 @@ def em_pe(pos, giro, N, mao, olha=None, alvo=None, **cara):
     """ele de pé, encostado na bancada; mao(A, L, t) põe os braços"""
     from cenas_dia2 import ajoelha
     A, L = garoto(pos, giro); k = dict(frente=8, baixa=22, vira=0); k.update(olha or {}); A.gravar(0, N - 1, lambda t: (ajoelha(A, L, t, alt=.252, k=0.0, **{a: (b(t) if callable(b) else b) for a, b in k.items()}), mao(A, L, t))[0], pre=0, segura=0); cara and caras(A, **cara); alvo and [A.olhar(f, V(*alvo(f / 24))) for f in range(0, N, 3)]; fecha_(A, N, 5); return A, L
-def agarra(A, L, l, p, eixo, pa, cot, ombro=4):
+GARRAFA = dict(index=(58, 56, 34), middle=(60, 58, 36), ring=(61, 59, 37), pinky=(62, 60, 38), polegar=.4)                      # mão em volta de algo grosso (raio de 3 a 4 cm), medida com os ossos dela
+def agarra(A, L, l, p, eixo, pa, cot, ombro=4, raio=.012):
     """mão fechada em volta de uma alça: p = meio da alça, eixo = alça (do mindinho para o polegar), pa = para onde a palma olha"""
-    eixo = un(eixo); pa = un(np.asarray(pa, float) - eixo * (np.asarray(pa, float) @ eixo)); dd = un(np.cross(eixo, pa) * (1 if l == 'l' else -1)); A.braco(l, np.asarray(p, float) - dd * .070 - pa * .026, cot, dd, pa, pose='segura', ombro=ombro)
+    eixo = un(eixo); pa = un(np.asarray(pa, float) - eixo * (np.asarray(pa, float) @ eixo)); dd = un(np.cross(eixo, pa) * (1 if l == 'l' else -1)); A.braco(l, np.asarray(p, float) - dd * (.070 if raio < .025 else .100) - pa * (.014 + raio), cot, dd, pa, pose='segura' if raio < .025 else GARRAFA, ombro=ombro)
 def pano_(c, R, sag=.072):
     """pano xadrez na boca da panela: barriga no meio, pregas na borda, pontas caindo para fora"""
     n = 72; L_ = .46; P, F, U = [], [], []

@@ -103,10 +103,10 @@ def f8(cache):
     A, L = garoto((0, 0), 0); per, i0 = .98, 4
     def fase(t): n = math.floor(t / per); u = t / per - n; return i0 + n, u
     def pose(A, t):
-        n, u = fase(t); s1 = float(chave([(.14, 0), (.52, 1)], u)); arc = math.sin(math.pi * s1); i = n + s1; y, z = i * PI + .15, (i + 1) * SU; inc = float(chave([(0, 0), (.14, 1), (.45, 1), (.60, 0)], u)); r = corpo(A, L, t, z + .098 + .055 * arc, frente=6 + 13 * inc, baixa=14 + 8 * inc, desloca=(-y, 0), vira=10 * math.sin(t * 1.3), resp=1.7, ritmo=2.0, lado=3 * math.sin(t * math.pi / per))
+        n, u = fase(t); s1 = float(chave([(.14, 0), (.52, 1)], u)); arc = math.sin(math.pi * s1); i = n + s1; y, z = i * PI + .15, (i + 1) * SU; inc = float(chave([(0, 0), (.14, 1), (.45, 1), (.60, 0)], u)); r = corpo(A, L, t, z + .128 + .055 * arc, frente=6 + 13 * inc, baixa=14 + 8 * inc, desloca=(-y, 0), vira=10 * math.sin(t * 1.3), resp=1.7, ritmo=2.0, lado=3 * math.sin(t * math.pi / per))
         for l, e in LADOS:
             d = .55 if l == 'l' else .70; k = float(chave([(d, 0), (d + .22, 1)], u)); j = n - 2 + k; A.perna(l, np.array([e * .12, j * PI + .10, (j + 1) * SU + .057 + .05 * math.sin(math.pi * k)]), un(Z + L.F * .2 + L.E * e * .12), L.F + L.E * e * .15)
-        k = float(chave([(.78, 0), (.99, 1)], u)); j = n + 1 + k; A.braco('l', np.array([.31, j * PI + .10, (j + 1) * SU + .028 + .05 * math.sin(math.pi * k)]), un(L.E * .8 - L.F * .8), un(L.F * .5 + L.E * .75 - Z * .1), -Z, pose='mesa', ombro=4 + 7 * inc); lz.pega(A, L, t, cot=.8, sobe=.2)
+        k = float(chave([(.78, 0), (.99, 1)], u)); j = n + 1 + k; A.braco('l', np.array([.31, j * PI + .10, (j + 1) * SU + .070 + .05 * math.sin(math.pi * k)]), un(L.E * .8 - L.F * .8), un(L.F * .5 + L.E * .75 - Z * .1), -Z, pose='mesa', ombro=4 + 7 * inc); lz.pega(A, L, t, cot=.8, sobe=.2)
     def cl(t): n, u = fase(t); i = n + float(chave([(.14, 0), (.52, 1)], u)); return V(-.21 + .01 * math.sin(t * 2), i * PI + .15 - .27, (i + 1) * SU + .33 + .02 * math.sin(t * 6.4))
     lz = Lanterna(N, cl, lambda t: cl(t) + V(.12 + .10 * math.sin(t * 1.1), -1.6, -.55), energia=420, cone=50); A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0); A.olhar(0, V(0, -1, .4)); caras(A, boca=[(0, .1), (1, .22), (2, .08), (3, .24), (4, .1), (5, .25), (T, .1)], sobe=[(0, .3)], franze=[(0, .3)]) if False else caras(A, boca=[(0, .1), (1, .22), (2, .08), (3, .24), (4, .1), (5, .25), (T, .1)], sobe=[(0, .3)]); fecha_(A, N, 5)
     K.luz('rosto', 'area', (-.30, -.9, 1.9), 15, (1, .88, .72), (0, 2.2, 1.6), .7, reflete=False)

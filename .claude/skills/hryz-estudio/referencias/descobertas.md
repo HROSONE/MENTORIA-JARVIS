@@ -276,3 +276,11 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - Cena no telhado: descer o cenário inteiro (`telhado()` em `cenas_telhado.py`) em vez de subir o ator; roupa e pose esperam o chão em z = 0. Chamar `view_layer.update()` antes de multiplicar `matrix_world`.
 - `Captura(...).ciclo()` repete a passada sem emenda (corrida, caminhada). `frente=` corrige a captura que não anda para onde o quadril aponta (comparar rumo do deslocamento com a frente do quadril).
 
+
+## Fiscal automático das cenas (pedido do dono: "você tem que notar sem depender que eu fale")
+- **Rodar `videos/sozinho_no_mundo/blender/fiscal.py -- <cena>` em TODA cena antes de mostrar ou renderizar** (5 s por cena, sem simular pano). Acusa: olho sem íris, mão/pé/cabeça dentro de objeto, braço dentro do tronco e câmera enterrada. Conferir também a imagem: o fiscal não julga beleza.
+- Prova feita: com `SEM_LIMITE=1` ele acusa o "olho branco" (íris 0% visível) nas cenas em que o dono viu o defeito.
+- **Olho branco:** o alvo do olhar ficava alto ou de lado demais e a íris sumia na pálpebra. `leva.py` agora limita o giro (28° para o lado, 9° para cima, 24° para baixo) e desce o olho quando a pálpebra cai. A direção da cabeça é `arm.matrix_world @ pose @ rest⁻¹`; multiplicar ainda pela inversa do mundo desfaz o giro do ator.
+- **Mão em algo grosso** (garrafa, r = 3,3 cm): `agarra(..., raio=.034)` usa a pose `GARRAFA`, medida com os ossos dele.
+- **Pés na escada:** o tornozelo vai 4 cm atrás do meio do degrau, senão o bico do calçado entra no degrau de cima.
+- **Cenas de filmes diferentes com o mesmo nome:** vence a pasta em `CENAS`. O pano do pijama é guardado com o nome + um resumo da pose, então mudar a pose recalcula sozinho.

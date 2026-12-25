@@ -5,7 +5,7 @@ uso: blender -b --python leva.py -- cena pasta de ate [passo]
   fios.bin          cabelo, sobrancelha e cílios (pontos no espaço da cabeça)
   q00000.bin        posições (float16) + normais (int8) de cada malha do ator
   mov.json          por quadro: câmera, luzes, exposição, matriz dos objetos que se mexem, traços do relógio, cabeça"""
-import bpy, sys, os, json, time, numpy as np
+import bpy, math, sys, os, json, time, numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); import estudio as E
 a = sys.argv[sys.argv.index('--') + 1:]; nome, sai, de, ate = a[0], a[1], int(a[2]), int(a[3]); passo = int(a[4]) if len(a) > 4 else 1; os.makedirs(sai, exist_ok=True); D = bpy.data
 E.carrega(); f, n = E.CENAS[nome]; f(os.environ.get('CACHE', '/tmp/cache')); s = bpy.context.scene; ate = min(ate, n - 1)
@@ -37,6 +37,14 @@ def sombra_cabelo(V, N):
     return np.clip(s_ / 9.0, 0, 1)
 if MENINO: e, m = malha(D.objects['corpo'], dg); V = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get('co', V); N = np.empty_like(V); m.vertex_normals.foreach_get('vector', N); W = np.array(e.matrix_world); sc = sombra_cabelo(V.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3], N.reshape(-1, 3) @ np.linalg.inv(W[:3, :3]))[MAPA['corpo']].astype(np.float32); e.to_mesh_clear(); info[0]['os'] = pos; bruto.append(sc.tobytes()); pos += sc.nbytes
 open(sai + '/ator.bin', 'wb').write(b''.join(bruto)); arm = D.objects.get('esqueleto') if MENINO else None; fb, fi, p0 = [], [], 0
+def limita_olhar(lado=28, cima=9, baixo=24):
+    """o olho de verdade gira pouco: sem limite, um alvo alto ou atrás some com a íris e sobra só o branco"""
+    m = D.objects.get('mira'); arm = next((o for o in D.objects if o.type == 'ARMATURE' and 'head' in o.pose.bones and o.data.bones), None); pv = D.objects.get('olhoE_piv'); pd = D.objects.get('olhoD_piv')
+    if not (m and pv and pd): return
+    arm = pv.parent; dg = bpy.context.evaluated_depsgraph_get(); ae = arm.evaluated_get(dg); H = (ae.matrix_world @ ae.pose.bones['head'].matrix @ arm.data.bones['head'].matrix_local.inverted()).to_3x3().normalized(); c = (pv.evaluated_get(dg).matrix_world.translation + pd.evaluated_get(dg).matrix_world.translation) / 2; v = m.evaluated_get(dg).matrix_world.translation - c; d = max(v.length, .25); l = (H.inverted() @ v) / max(v.length, 1e-6)
+    g = math.degrees(math.atan2(l.x, -l.y)); e = math.degrees(math.asin(max(-1, min(1, l.z)))); q_ = math.hypot(g / lado, e / (cima if e > 0 else baixo)); k_ = 1 if q_ < .7 else (.7 + .3 * math.tanh((q_ - .7) / .3)) / q_; g2, e2 = g * k_, e * k_; kb = D.objects['corpo'].data.shape_keys; fe = max([kb.key_blocks[k].value for k in ('eye-left-closure', 'eye-right-closure') if k in kb.key_blocks] or [0]) if kb else 0; e2 = min(e2, 9 - 34 * fe)                       # pálpebra caindo: o olho desce junto, senão sobra só o branco
+    if abs(g - g2) + abs(e - e2) < .05: return
+    a, b = math.radians(g2), math.radians(e2); m.location = c + H @ type(c)((math.sin(a) * math.cos(b), -math.cos(a) * math.cos(b), math.sin(b))) * d; bpy.context.view_layer.update()
 def fio(nm, pula, np_, cab):
     o = D.objects[nm]; c = o.data; P = np.empty(len(c.points) * 3, np.float32); c.attributes['position'].data.foreach_get('vector', P); R = np.empty(len(c.points), np.float32); c.attributes['radius'].data.foreach_get('value', R); k = len(c.points) // len(c.curves); P = P.reshape(-1, k, 3)[::pula]; R = R.reshape(-1, k)[::pula]
     M = np.linalg.inv(cab) @ np.array(o.evaluated_get(dg).matrix_world); w = np.linspace(0, k - 1, np_); i0 = np.floor(w).astype(int).clip(0, k - 2); g = (w - i0)[None, :, None]; Q = P[:, i0] * (1 - g) + P[:, i0 + 1] * g; Rq = R[:, i0] * (1 - g[..., 0]) + R[:, i0 + 1] * g[..., 0]; Q = Q @ M[:3, :3].T + M[:3, 3]
@@ -47,7 +55,7 @@ for nm, (pula, np_) in FIOS.items():
     A = fio(nm, pula, np_, cab0); fb.append(A.tobytes()); fi.append(dict(nome=nm, fios=A.shape[0], pontos=np_, o=p0)); p0 += A.nbytes
 open(sai + '/fios.bin', 'wb').write(b''.join(fb)); mov = {}; ant = {}; OBJ = [o for o in D.objects if o.type in ('MESH', 'CURVE') and o.name not in ATOR and not o.get('viva')]
 for q in ([int(x) for x in os.environ['QUADROS'].split(',')] if os.environ.get('QUADROS') else range(de, ate + 1, passo)):
-    s.frame_set(q); dg = bpy.context.evaluated_depsgraph_get(); E.expoe(s, q); b = []
+    s.frame_set(q); limita_olhar(); dg = bpy.context.evaluated_depsgraph_get(); E.expoe(s, q); b = []
     for nm in MALHAS:
         o = D.objects[nm]; e, m = malha(o, dg); V = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get('co', V); N = np.empty(len(m.vertices) * 3, np.float32); m.vertex_normals.foreach_get('vector', N); W = np.array(e.matrix_world); V = V.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]; N = N.reshape(-1, 3) @ np.linalg.inv(W[:3, :3]); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; k = MAPA[nm]; b += [V[k].astype(np.float32).tobytes(), np.concatenate([N[k] * 127, np.zeros((len(k), 1))], 1).round().astype(np.int8).tobytes()]; e.to_mesh_clear()
     cq = np.array(arm.matrix_world @ arm.pose.bones['head'].matrix) if MENINO else np.eye(4); b += [fio(nm, *FIOS[nm], cq).tobytes() for nm in ('sobrancelha', 'cilio') if MENINO]           # acompanham a piscada e a testa
