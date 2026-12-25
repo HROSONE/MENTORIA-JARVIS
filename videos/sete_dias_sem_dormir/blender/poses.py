@@ -30,3 +30,12 @@ def olhos(A, L, pose, t):
 def em_volta(centro, L, giro, sobe, dist):
     """câmera em volta de um ponto: giro 0 = de frente para ele, + = para a esquerda DELE (graus); sobe em graus"""
     g, e = math.radians(giro), math.radians(sobe); return np.asarray(centro) + (L.F * math.cos(g) + L.E * math.sin(g)) * math.cos(e) * dist + Z * math.sin(e) * dist
+def palma(A, l):
+    """centro da palma, direção dos dedos, para onde a palma olha e o lado do indicador"""
+    h, m = A.P('hand_' + l), A.P('middle_01_' + l); d = un(m - h); la = un(A.P('index_01_' + l) - A.P('pinky_01_' + l)); n = un(np.cross(d, la) * (1 if l == 'l' else -1)); return h * .35 + m * .65, d, n, un(la - d * (la @ d))
+def prende(o, p, x, z, f):
+    """põe o objeto no ponto p com o eixo X dele em x e o Z em z (mundo), no quadro f"""
+    from mathutils import Matrix as Mx
+    z = un(z); x = un(np.asarray(x, float) - z * (np.asarray(x, float) @ z)); y = np.cross(z, x); o.rotation_mode = 'QUATERNION'; qt = Mx(np.stack([x, y, z], 1).tolist()).to_quaternion()
+    if o.get('_f') is not None and o.rotation_quaternion.dot(qt) < 0: qt.negate()
+    o['_f'] = f; o.location = p; o.rotation_quaternion = qt; o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_quaternion', frame=f)

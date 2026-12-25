@@ -20,13 +20,46 @@ def move(nome, loc=None, giro=None):
     return o
 def caderno_dia(n): D.materials['caderno'].node_tree.nodes[[k.name for k in D.materials['caderno'].node_tree.nodes if k.type == 'TEX_IMAGE'][0]].image = D.images.get(f'caderno{n}.jpg') or D.images.load(AQUI + f'/tex/caderno{n}.jpg')
 # ---- luz: cada hora do dia é um conjunto pronto (o dono não quer cena escura: a noite também tem que dar para ver)
-def luz(hora, mesa=0, cabeceira=0, led=1.0, giro=40):
-    if hora == 'dia': q.ceu(HDRI, 9, math.radians(giro), sol=16, janela=420); e = 0
-    elif hora == 'manha': q.ceu(HDRI, 6, math.radians(giro), cor=(1, .86, .7), sol=13, sol_cor=(1, .74, .5), sol_dir=(-1, .42, -.40), janela=300, janela_cor=(1, .93, .86)); e = .1
-    elif hora == 'frio': q.ceu(HDRI, 5, math.radians(giro), cor=(.7, .84, 1), janela=190, janela_cor=(.72, .84, 1)); e = .5
-    elif hora == 'noite': q.ceu(HDRI, .10, math.radians(giro), cor=(.28, .45, 1), janela=84, janela_cor=(.46, .63, 1)); e = 1.6
-    elif hora == 'breu': q.ceu(HDRI, .04, math.radians(giro), cor=(.25, .42, 1), janela=20, janela_cor=(.38, .56, 1)); e = 1.9
-    q.acende('mesa', mesa); q.acende('cabeceira', cabeceira); D.objects['luz_relogio'].data.energy = 1.1 * led if hora in ('noite', 'breu') else .2 * led; D.materials['led'].node_tree.nodes['forca'].inputs[1].default_value = 2.4 if hora in ('noite', 'breu') else 2.2; return e
+# força do céu e do sol, cor, direção do sol, luz da janela e exposição de cada hora
+HORAS = dict(dia=dict(forca=9, cor=(1, 1, 1), sol=16, sol_cor=(1, .86, .68), sol_dir=(-1, .55, -.62), janela=420, janela_cor=(.86, .93, 1), e=0),
+             manha=dict(forca=6, cor=(1, .86, .7), sol=13, sol_cor=(1, .74, .5), sol_dir=(-1, .42, -.40), janela=300, janela_cor=(1, .93, .86), e=.1),
+             tarde=dict(forca=4.5, cor=(1, .70, .46), sol=13, sol_cor=(1, .50, .24), sol_dir=(-1, -.22, -.30), janela=240, janela_cor=(1, .80, .62), e=.3),
+             frio=dict(forca=5, cor=(.7, .84, 1), sol=0, sol_cor=(1, .86, .68), sol_dir=(-1, .55, -.62), janela=190, janela_cor=(.72, .84, 1), e=.5),
+             anoitecer=dict(forca=1.1, cor=(.60, .56, 1), sol=0, sol_cor=(1, .5, .3), sol_dir=(-1, -.3, -.2), janela=135, janela_cor=(.62, .64, 1), e=1.0),
+             noite=dict(forca=.10, cor=(.28, .45, 1), sol=0, sol_cor=(1, .86, .68), sol_dir=(-1, .55, -.62), janela=84, janela_cor=(.46, .63, 1), e=1.6),
+             breu=dict(forca=.04, cor=(.25, .42, 1), sol=0, sol_cor=(1, .86, .68), sol_dir=(-1, .55, -.62), janela=20, janela_cor=(.38, .56, 1), e=1.9))
+def luz(hora, mesa=0, cabeceira=0, led=1.0, giro=40, **muda):
+    h = {**HORAS[hora], **muda}; e = h.pop('e'); h['sol_dir'] = tuple(h['sol_dir']); q.ceu(HDRI, h.pop('forca'), math.radians(giro), **h); escuro = hora in ('noite', 'breu', 'anoitecer')
+    q.acende('mesa', mesa); q.acende('cabeceira', cabeceira); D.objects['luz_relogio'].data.energy = 1.1 * led if escuro else .2 * led; D.materials['led'].node_tree.nodes['forca'].inputs[1].default_value = 2.4 if escuro else 2.2; return e
+def luz_anima(chaves, giro=40):
+    """o tempo passando: chaves = [(quadro, hora, {mudanças}), ...]; anima céu, sol, janela, abajures, relógio e exposição"""
+    luz(chaves[0][1], giro=giro); nt = bpy.context.scene.world.node_tree; mx = next(n for n in nt.nodes if n.type == 'MIX'); mt = next(n for n in nt.nodes if n.type == 'MATH'); so, ja = D.objects['sol'], D.objects['luz_janela']; so.hide_render = ja.hide_render = False; EXPO[:] = []
+    for c in chaves:
+        f, hora, m = c[0], c[1], (c[2] if len(c) > 2 else {}); h = {**HORAS[hora], **m}; escuro = hora in ('noite', 'breu', 'anoitecer')
+        for a, v in ((mt.inputs[1], -h['forca']), (mt.inputs[2], h['forca']), (mx.inputs[7], (*h['cor'], 1))): a.default_value = v; a.keyframe_insert('default_value', frame=f)
+        for o, w, k in ((so.data, h['sol'], h['sol_cor']), (ja.data, h['janela'], h['janela_cor'])): o.energy = w; o.color = k; o.keyframe_insert('energy', frame=f); o.keyframe_insert('color', frame=f)
+        so.rotation_euler = Vector(h['sol_dir']).to_track_quat('-Z', 'Y').to_euler(); so.keyframe_insert('rotation_euler', frame=f); L = D.objects['luz_relogio'].data; L.energy = (1.1 if escuro else .2) * m.get('led', 1); L.keyframe_insert('energy', frame=f)
+        for n in ('mesa', 'cabeceira'): q.acende(n, m.get(n, 0)); D.lights['luz_' + n].keyframe_insert('energy', frame=f); D.materials['lampada_' + n].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].keyframe_insert('default_value', frame=f)
+        EXPO.append((f, h['e'] + m.get('expo', 0)))
+def preenche(nome, pos, alvo, energia, tam=.9, cor=(1, .96, .92)):
+    """rebatedor: luz grande e macia que não aparece na imagem (para o rosto nunca ficar escuro)"""
+    L = D.lights.new(nome, 'AREA'); L.shape = 'DISK'; L.size = tam; L.energy = energia; L.color = cor; o = D.objects.new(nome, L); bpy.context.scene.collection.objects.link(o); o.location = pos; o.rotation_euler = (Vector(alvo) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler(); o.visible_camera = o.visible_glossy = o.visible_transmission = False; return o
+def persiana(chaves):
+    """[(quadro, 0 recolhida .. 1 descida), ...]: a base sobe juntando as lâminas uma a uma"""
+    L = sorted([o for o in D.objects if o.name.split('.')[0] == 'persiana'], key=lambda o: -o.location.z); base = D.objects['persiana_base']; x, y = L[0].location.x, L[0].location.y; topo = L[0].location.z; W = L[0].data.materials[0]
+    for o in L[:17]: c = D.objects.new('persiana_x', o.data); L[0].users_collection[0].objects.link(c); c.location = o.location; L.append(c)
+    n = len(L); F = [q.caixa('persiana_fio2', (x - .006, y + d, 0), (.0012, .0012, 1), W, 'z', 0) for d in (-.45, .45)]; [setattr(o, 'hide_render', True) for o in D.objects if o.name.split('.')[0] == 'persiana_fio']; f0, f1 = chaves[0][0], chaves[-1][0]
+    for f in range(int(f0), int(f1) + 1):
+        v = float(np.interp(f, [c[0] for c in chaves], [c[1] for c in chaves])); zb = topo - n * .0063 - .008 - v * (1.372 - n * .0063)
+        for k, o in enumerate(L): solto = topo - k * .0400; preso = zb + .010 + (n - 1 - k) * .0063; z = max(solto, preso) if v > 0 else topo - k * .0063; a = .20 + .92 * min(1, max(0, (solto - preso) / .05 + (1 if v > .98 else 0))); o.location.z = min(topo - k * .0063, z); o.rotation_euler.y = a; o.keyframe_insert('location', index=2, frame=f); o.keyframe_insert('rotation_euler', index=1, frame=f)
+        base.location.z = zb; base.keyframe_insert('location', index=2, frame=f)
+        for o in F: h = topo + .02 - zb; o.scale.z = h; o.location.z = zb + h / 2; o.keyframe_insert('scale', frame=f); o.keyframe_insert('location', frame=f)
+def janela_abre(chaves):
+    """folha de baixo da janela de guilhotina: [(quadro, metros aberta)]"""
+    for o in D.objects:
+        if o.name.split('.')[0] in ('folha', 'pinazio', 'vidro') and abs(o.location.x - (q.X1 + .040)) < .008:
+            z = o.location.z
+            for f, v in chaves: o.location.z = z + v; o.keyframe_insert('location', index=2, frame=f)
 def cam(f, pos, alvo, lente, foco, abertura=2.8, inclina=0.0):
     c = q.camera(pos, alvo, lente, foco=foco, f=abertura)
     if inclina: c.rotation_euler = (c.rotation_euler.to_matrix() @ Matrix.Rotation(math.radians(inclina), 3, 'Z')).to_euler()
