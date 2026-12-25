@@ -1,0 +1,4 @@
+// quadros em sequência, continua de onde parou: node tira.js dados/curto saida de ate [larg alt]
+const { abrir } = require('../../core/harness'), fs = require('fs'), [d, sai, de, ate, w = 1920, h = 1080] = process.argv.slice(2);
+(async () => { fs.mkdirSync(sai, { recursive: true }); const { p, fechar } = await abrir(__dirname, `cena.html?d=${d}&`, +w, +h); let t0 = 0, n = 0;
+  for (let q = +de; q <= +ate; q++) { const f = `${sai}/f${String(q).padStart(5, '0')}.jpg`; if (fs.existsSync(f)) continue; const u = await p.evaluate(n => window.__quadro(n, .95), q); fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); if (n++ === 0) t0 = Date.now(); else console.log(q, ((Date.now() - t0) / (n - 1) / 1000).toFixed(2), 's/quadro'); } await fechar(); console.log('PRONTO'); })().catch(e => { console.error('ERRO', String(e).slice(0, 500)); process.exit(1); });

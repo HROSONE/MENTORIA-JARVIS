@@ -9,7 +9,7 @@ import bpy, sys, os, json, time, numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); import estudio as E
 a = sys.argv[sys.argv.index('--') + 1:]; nome, sai, de, ate = a[0], a[1], int(a[2]), int(a[3]); passo = int(a[4]) if len(a) > 4 else 1; os.makedirs(sai, exist_ok=True); D = bpy.data
 E.carrega(); f, n = E.CENAS[nome]; f(os.environ.get('CACHE', '/tmp/cache')); s = bpy.context.scene; ate = min(ate, n - 1)
-MALHAS = [m for m in ('corpo', 'camiseta', 'calca', 'sapatos', 'dentes', 'lingua', 'mucosa', 'olhoD_g', 'olhoD_c', 'olhoE_g', 'olhoE_c') if m in D.objects]; FIOS = dict(cabelo=(2, 7), sobrancelha=(1, 5), cilio=(1, 6)); ATOR = set(MALHAS) | set(FIOS) | {'penugem', 'esqueleto', 'colisor', 'mira', 'olhoD_piv', 'olhoE_piv'}
+MALHAS = [m for m in ('corpo', 'camiseta', 'calca', 'sapatos', 'dentes', 'lingua', 'mucosa', 'olhoD_g', 'olhoD_c', 'olhoE_g', 'olhoE_c') if m in D.objects]; FIOS = dict(cabelo=(1, 6), sobrancelha=(1, 5), cilio=(1, 6)); ATOR = set(MALHAS) | set(FIOS) | {'penugem', 'esqueleto', 'colisor', 'mira', 'olhoD_piv', 'olhoE_piv'}
 uvc = np.fromfile(AQUI + '/../three/ator/camiseta_uv.bin', np.float32).reshape(-1, 2); me = D.objects['camiseta'].data
 if 'UV' not in me.uv_layers and len(me.loops) == len(uvc): me.uv_layers.new(name='UV').data.foreach_set('uv', uvc.ravel())
 for m in MALHAS:
@@ -32,19 +32,22 @@ def sombra_cabelo(V, N):
         for ax in range(3): G = (np.roll(G, 1, ax) + G + np.roll(G, -1, ax)) / 3
     s_ = np.zeros(len(V), np.float32)
     for d in (.003, .007): k = ((V + N * d - lo) / .004).astype(int); ok = ((k >= 0) & (k < n)).all(1); s_[ok] = np.maximum(s_[ok], G[tuple(k[ok].T)])
-    return np.clip(s_ / 3.0, 0, 1)
+    return np.clip(s_ / 9.0, 0, 1)
 e, m = malha(D.objects['corpo'], dg); V = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get('co', V); N = np.empty_like(V); m.vertex_normals.foreach_get('vector', N); W = np.array(e.matrix_world); sc = sombra_cabelo(V.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3], N.reshape(-1, 3) @ np.linalg.inv(W[:3, :3]))[MAPA['corpo']].astype(np.float32); e.to_mesh_clear(); info[0]['os'] = pos; bruto.append(sc.tobytes()); pos += sc.nbytes
 open(sai + '/ator.bin', 'wb').write(b''.join(bruto)); arm = D.objects['esqueleto']; fb, fi, p0 = [], [], 0
+def fio(nm, pula, np_, cab):
+    o = D.objects[nm]; c = o.data; P = np.empty(len(c.points) * 3, np.float32); c.attributes['position'].data.foreach_get('vector', P); R = np.empty(len(c.points), np.float32); c.attributes['radius'].data.foreach_get('value', R); k = len(c.points) // len(c.curves); P = P.reshape(-1, k, 3)[::pula]; R = R.reshape(-1, k)[::pula]
+    M = np.linalg.inv(cab) @ np.array(o.evaluated_get(dg).matrix_world); w = np.linspace(0, k - 1, np_); i0 = np.floor(w).astype(int).clip(0, k - 2); g = (w - i0)[None, :, None]; Q = P[:, i0] * (1 - g) + P[:, i0 + 1] * g; Rq = R[:, i0] * (1 - g[..., 0]) + R[:, i0 + 1] * g[..., 0]; Q = Q @ M[:3, :3].T + M[:3, 3]
+    return np.concatenate([Q, Rq[..., None]], 2).astype(np.float32)
 cab0 = np.array(arm.matrix_world @ arm.pose.bones['head'].matrix)
 for nm, (pula, np_) in FIOS.items():
-    o = D.objects[nm]; c = o.data; P = np.empty(len(c.points) * 3, np.float32); c.attributes['position'].data.foreach_get('vector', P); R = np.empty(len(c.points), np.float32); c.attributes['radius'].data.foreach_get('value', R); k = len(c.points) // len(c.curves); P = P.reshape(-1, k, 3)[::pula]; R = R.reshape(-1, k)[::pula]
-    M = np.linalg.inv(cab0) @ np.array(o.evaluated_get(dg).matrix_world); w = np.linspace(0, k - 1, np_); i0 = np.floor(w).astype(int).clip(0, k - 2); g = (w - i0)[None, :, None]; Q = P[:, i0] * (1 - g) + P[:, i0 + 1] * g; Rq = R[:, i0] * (1 - g[..., 0]) + R[:, i0 + 1] * g[..., 0]; Q = Q @ M[:3, :3].T + M[:3, 3]
-    A = np.concatenate([Q, Rq[..., None]], 2).astype(np.float32); fb.append(A.tobytes()); fi.append(dict(nome=nm, fios=A.shape[0], pontos=np_, o=p0)); p0 += A.nbytes
+    A = fio(nm, pula, np_, cab0); fb.append(A.tobytes()); fi.append(dict(nome=nm, fios=A.shape[0], pontos=np_, o=p0)); p0 += A.nbytes
 open(sai + '/fios.bin', 'wb').write(b''.join(fb)); mov = {}; ant = {}; OBJ = [o for o in D.objects if o.type == 'MESH' and o.name not in ATOR]
 for q in range(de, ate + 1, passo):
     s.frame_set(q); dg = bpy.context.evaluated_depsgraph_get(); E.expoe(s, q); b = []
     for nm in MALHAS:
         o = D.objects[nm]; e, m = malha(o, dg); V = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get('co', V); N = np.empty(len(m.vertices) * 3, np.float32); m.vertex_normals.foreach_get('vector', N); W = np.array(e.matrix_world); V = V.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]; N = N.reshape(-1, 3) @ np.linalg.inv(W[:3, :3]); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; k = MAPA[nm]; b += [V[k].astype(np.float32).tobytes(), np.concatenate([N[k] * 127, np.zeros((len(k), 1))], 1).round().astype(np.int8).tobytes()]; e.to_mesh_clear()
+    cq = np.array(arm.matrix_world @ arm.pose.bones['head'].matrix); b += [fio(nm, *FIOS[nm], cq).tobytes() for nm in ('sobrancelha', 'cilio')]           # acompanham a piscada e a testa
     open(f'{sai}/q{q:05d}.bin', 'wb').write(b''.join(b)); cm = s.camera; r = dict(cam=[list(l) for l in cm.matrix_world], lente=cm.data.lens, sensor=cm.data.sensor_width, foco=cm.data.dof.focus_distance, f=cm.data.dof.aperture_fstop, expo=s.view_settings.exposure, cabeca=[list(l) for l in arm.matrix_world @ arm.pose.bones['head'].matrix], cansaco=D.objects['corpo'].get('cansaco', 0), luz={}, obj={}, led={}, some=[])
     for o in D.objects:
         if o.type == 'LIGHT' and not o.hide_render: r['luz'][o.name] = dict(t=o.data.type, w=o.data.energy, cor=list(o.data.color), m=[list(l) for l in o.matrix_world], a=getattr(o.data, 'size', 0), b=getattr(o.data, 'size_y', 0))
