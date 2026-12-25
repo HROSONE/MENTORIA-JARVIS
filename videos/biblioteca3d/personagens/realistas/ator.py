@@ -33,7 +33,8 @@ def mat_fio(nome, mel, verm, rug=0.30, radial=0.40, aleat=0.35, coat=0.0):
 def contorno_curto(E, OM, kk, Ch):
     """altura mínima da raiz (kk acima dos olhos) por azimute: testa -> têmpora -> fim reto na altura dos olhos (sem costeleta pontuda) -> rente à orelha -> nuca"""
     az = lambda p: np.arctan2(np.abs(p[:, 0] - Ch[0]), p[:, 2] - Ch[2]); e = np.vstack(E); a = az(e); y = (e[:, 1] - OM[1]) / kk; aF, aB, yT, yB = a.min(), a.max(), y.max(), y.min(); m = yB + (yT - yB) * 0.50; da = aB - aF
-    xs = [0, 0.35, 0.62, 0.84, aF - 0.40, aF - 0.30, aF - 0.20, aF - 0.08, aF + 0.02, aF + 0.22 * da, aF + 0.60 * da, aF + 0.86 * da, aB + 0.02, aB + 0.10, aB + 0.26, aB + 0.55, np.pi]; ys = [0.55, 0.55, 0.53, 0.38, 0.22, 0.10, 0.04, 0.03, yT - 0.08, yT + 0.015, yT + 0.020, yT - 0.02, m + 0.08, yB + 0.02, yB - 0.14, yB - 0.24, yB - 0.27]
+    # atrás da orelha o cabelo começa na raiz dela (não na borda, que fica solta para trás) e desce em diagonal até a nuca, sem faixa raspada
+    xs = [0, 0.35, 0.62, 0.84, aF - 0.40, aF - 0.30, aF - 0.20, aF - 0.08, aF + 0.03, aF + 0.16 * da, aF + 0.34 * da, aF + 0.50 * da, aF + 0.64 * da, aF + 0.80 * da, aF + 0.95 * da, aB + 0.12, aB + 0.30, aB + 0.55, np.pi]; ys = [0.55, 0.55, 0.53, 0.38, 0.22, 0.10, 0.04, 0.02, 0.04, yT - 0.09, yT - 0.01, yT - 0.05, m + 0.10, m - 0.06, yB + 0.05, yB - 0.05, yB - 0.15, yB - 0.23, yB - 0.27]
     return lambda p: np.interp(az(p), xs, ys)
 
 def cabelo(V, F, G, gr, dados, OM, kk, Ch, orelhas, N, rng, bagunca=0.0):
@@ -56,18 +57,21 @@ def cabelo(V, F, G, gr, dados, OM, kk, Ch, orelhas, N, rng, bagunca=0.0):
         u = p - Ch; r = np.linalg.norm(u, axis=-1); th = np.arccos(np.clip(u[..., 1] / r, -1, 1)) / math.pi * nT; ph = (np.arctan2(u[..., 0], u[..., 2]) + math.pi) / (2 * math.pi) * nP; a, b = np.clip(th.astype(int), 0, nT - 1), np.clip(ph.astype(int), 0, nP - 1); fa, fb = th - a, ph - b
         return (R_[a, b] * (1 - fa) + R_[a + 1, b] * fa) * (1 - fb) + (R_[a, b + 1] * (1 - fa) + R_[a + 1, b + 1] * fa) * fb, r, u / r[..., None]
     T_ = np.array([(vs[0], vs[a], vs[a + 1]) for vs in fc_s for a in range(1, len(vs) - 1)]); a_, b_, c_ = V[T_[:, 0]], V[T_[:, 1]], V[T_[:, 2]]; nf = np.cross(b_ - a_, c_ - a_); ar = np.linalg.norm(nf, axis=1); nf /= ar[:, None] + 1e-12
-    R0, Nn = np.zeros((0, 3)), np.zeros((0, 3))
+    R0, Nn = np.zeros((0, 3)), np.zeros((0, 3)); oz = np.vstack(EV)[:, 2].mean(); W = Ch + np.array([-0.10, 0.84, -0.56]) * kk
     while len(R0) < N:
         t = rng.choice(len(T_), N * 2, p=ar / ar.sum()); u, v = rng.random(N * 2), rng.random(N * 2); q = u + v > 1; u[q], v[q] = 1 - u[q], 1 - v[q]; p = a_[t] + u[:, None] * (b_[t] - a_[t]) + v[:, None] * (c_[t] - a_[t]); n = nf[t] * np.sign((nf[t] * (p - Ch)).sum(1))[:, None]
-        fo = (p[:, 1] - OM[1]) / kk - contorno(p); ok = (fo > np.abs(rng.normal(0.0, 0.045, len(p)))) & ~((p[:, 2] > Ch[2] - 0.45 * kk) & (p[:, 1] < OM[1] - 0.25 * kk) & (np.abs(p[:, 0]) < 0.5 * kk)); ok[ok] = longe(p[ok]) > rng.normal(0.060, 0.010, int(ok.sum())); R0 = np.vstack([R0, p[ok]]); Nn = np.vstack([Nn, n[ok]])
-    R0, Nn = R0[:N], Nn[:N]; C_ = (R0 - Ch) / kk; az = np.arctan2(np.abs(R0[:, 0] - Ch[0]), R0[:, 2] - Ch[2]); borda = np.clip(((R0[:, 1] - OM[1]) / kk - contorno(R0)) / 0.22, 0, 1)
+        fo = (p[:, 1] - OM[1]) / kk - contorno(p); ok = (fo > np.abs(rng.normal(0.0, 0.045, len(p)))) & ~((p[:, 2] > Ch[2] + 0.05 * kk) & (p[:, 1] < OM[1] - 0.25 * kk) & (np.abs(p[:, 0]) < 0.5 * kk)); ok[ok] = longe(p[ok]) > np.where(p[ok][:, 2] < oz, rng.normal(0.034, 0.008, int(ok.sum())), rng.normal(0.050, 0.010, int(ok.sum()))); R0 = np.vstack([R0, p[ok]]); Nn = np.vstack([Nn, n[ok]])
+    # onde o penteado aponta para fora da cabeça os fios se abrem e aparece o couro: um punhado a mais nasce logo acima e cai por cima dali
+    ab = Nn @ np.array([-0.79, 0.0, -0.61]) + .25 * ((R0[:, 1] - OM[1]) / kk > .30); ac = R0[ab.argmax()] + np.array([0, .10, 0]) * kk; pw = np.linalg.norm(R0 - ac, axis=1) < 0.36 * kk; X_ = np.where(pw)[0]; print('ABERTO', ac.round(2), len(X_)); nx = int(N * .05); ex = rng.choice(X_, nx); cobre = np.r_[np.zeros(N - nx, bool), np.ones(nx, bool)]; R0, Nn = np.vstack([R0[:N - nx], R0[ex] + rng.normal(0, .012 * kk, (nx, 3))]), np.vstack([Nn[:N - nx], Nn[ex]]); C_ = (R0 - Ch) / kk; az = np.arctan2(np.abs(R0[:, 0] - Ch[0]), R0[:, 2] - Ch[2]); borda = np.clip(((R0[:, 1] - OM[1]) / kk - contorno(R0)) / 0.22, 0, 1)
     alto = suave(((R0[:, 1] - OM[1]) / kk - 0.40) / 0.34); frente = np.clip(C_[:, 2] / 0.62, -1, 1); fr1 = np.clip(frente, 0, 1); nuca = suave((-frente - 0.1) / 0.6)
     def ruido(p, se, e): r = np.random.default_rng(se); w = r.normal(0, e, (6, 3)); f = r.uniform(0, 6.28, 6); return np.sin(p @ w.T + f).mean(1)
     # direção: topo varrido para a esquerda dele e para a frente, com a raiz em pé do lado direito (é o que dá volume); perto do redemoinho sai em leque; lados descem
-    dx = np.clip(C_[:, 0] / 0.62, -1, 1); W = Ch + np.array([-0.10, 0.84, -0.56]) * kk; fl = R0 - W; fl -= Nn * (fl * Nn).sum(1)[:, None]; fl /= np.linalg.norm(fl, axis=1)[:, None] + 1e-9; giro = np.cross(Nn, fl); perto = np.exp(-(np.linalg.norm(R0 - W, axis=1) / (0.42 * kk)) ** 2)[:, None]
+    dx = np.clip(C_[:, 0] / 0.62, -1, 1); fl = R0 - W; fl -= Nn * (fl * Nn).sum(1)[:, None]; fl /= np.linalg.norm(fl, axis=1)[:, None] + 1e-9; giro = np.cross(Nn, fl); perto = np.exp(-(np.linalg.norm(R0 - W, axis=1) / (0.42 * kk)) ** 2)[:, None]; perto[cobre] *= .3
     topo = np.array([0.80, 0, 0.62]) + np.stack([0.10 * dx, 0 * dx, 0.35 * fr1], 1); di = topo * (1 - perto) + (fl + 0.8 * giro) * perto; bx = np.stack([0 * az, 0 * az - 1.0, 0.45 * np.cos(az) + 0.12], 1); di = di * alto[:, None] + bx * (1 - alto)[:, None]
     di += (0.42 + 0.75 * bagunca) * np.stack([ruido(R0 / kk, 20 + i, 7.5) for i in range(3)], 1) * (0.25 + 0.75 * alto)[:, None]; di -= Nn * (di * Nn).sum(1)[:, None]; di /= np.linalg.norm(di, axis=1)[:, None]
+    q_c = np.array([-.15, -.75, .55]) - Nn * (Nn @ np.array([-.15, -.75, .55]))[:, None]; q_c /= np.linalg.norm(q_c, axis=1)[:, None] + 1e-9; di = np.where(cobre[:, None], q_c + .25 * di, di); di /= np.linalg.norm(di, axis=1)[:, None]
     comp = (0.14 + 0.15 * (1 - nuca) * (0.35 + 0.65 * borda) * (1 - alto) + alto * (0.35 + 0.10 * fr1 + 0.20 * fr1 * np.exp(-((dx - 0.42) / 0.30) ** 2))) * (1 + 0.26 * ruido(R0 / kk, 40, 9)) * rng.uniform(0.70, 1.06, N) * np.where(rng.random(N) < 0.28, 0.62, 1) * (0.62 + 0.38 * borda)
+    comp = np.where(cobre, np.maximum(comp, .34 * rng.uniform(.8, 1.1, N)), comp)
     ergue = 0.14 + 0.20 * (1 - nuca) * (1 - alto) * (1 + 0.8 * ruido(R0 / kk, 51, 7)) + alto * (0.60 - 0.22 * dx + 0.22 * ruido(R0 / kk, 50, 6)) + 0.35 * bagunca * alto * (ruido(R0 / kk, 60, 5) > 0.15); ergue = np.clip(ergue, 0.08, 0.95); K = 14; Pt = np.zeros((N, K, 3)); Pt[:, 0] = R0 - Nn * 0.012; p = R0.copy(); d = Nn * ergue[:, None] + di * (1 - 0.70 * ergue)[:, None]; d /= np.linalg.norm(d, axis=1)[:, None]; cacho = np.stack([ruido(R0 / kk, 70 + i, 10.0) for i in range(3)], 1)
     alt0 = 0.012 + 0.020 * rng.random(N) + 0.085 * (1 - nuca) * (1 - alto) * borda * rng.random(N) ** 0.7
     for i in range(1, K):

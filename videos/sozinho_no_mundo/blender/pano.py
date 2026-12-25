@@ -43,10 +43,10 @@ def cos_justo(A):
 
 
 def forro(A):
-    """barriga de pano roxo por baixo do moletom: fecha o vão entre a barra e o cós quando ele dobra o corpo"""
+    """camisa do pijama por baixo do moletom: fecha o vão entre a barra e o cós quando ele dobra o corpo"""
     import bmesh
     col, arm = A.O['colisor'], A.arm; W = col.matrix_world; quad = (arm.matrix_world @ arm.data.bones['thigh_l'].head_local).z; f = col.copy(); f.data = col.data.copy(); f.name = 'forro'; bpy.context.scene.collection.objects.link(f); f.hide_render = f.hide_viewport = False; bm = bmesh.new(); bm.from_mesh(f.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not (quad + .015 < (W @ v.co).z < quad + .26) or abs(v.co.x) > .15 or v.co.y > -.02], context='VERTS'); bm.to_mesh(f.data); bm.free(); m = D.materials.get('forro_moletom') or D.materials.new('forro_moletom'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.085, .028, .235, 1); b.inputs['Roughness'].default_value = .95; f.data.materials.clear(); f.data.materials.append(m); [setattr(q, 'use_smooth', True) for q in f.data.polygons]; [setattr(q, 'material_index', 0) for q in f.data.polygons]
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not (quad + .015 < (W @ v.co).z < quad + .26) or abs(v.co.x) > .15 or v.co.y > -.02], context='VERTS'); bm.to_mesh(f.data); bm.free(); m = D.materials.get('forro_moletom') or D.materials.new('forro_moletom'); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (.50, .66, .69, 1); b.inputs['Roughness'].default_value = .95; f.data.materials.clear(); f.data.materials.append(m); [setattr(q, 'use_smooth', True) for q in f.data.polygons]; [setattr(q, 'material_index', 0) for q in f.data.polygons]
     if not f.data.uv_layers: f.data.uv_layers.new()
     f['viva'] = 1; return f
 
