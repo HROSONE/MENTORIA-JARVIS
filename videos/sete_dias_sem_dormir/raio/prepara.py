@@ -51,7 +51,7 @@ with open(d + '/cena.raio', 'wb') as f:
     for (W, H), s, by in tex: w(W, H, int(s)); f.write(by)
     f.write(np.array(mats, np.float32).tobytes())
     for nm, m, M, V, N, U, I in objs: f.write(nm.encode()[:47].ljust(48, b'\0')); w(m, len(V), len(I)); f.write(M.astype(np.float32).tobytes() + V.tobytes() + N.tobytes() + U.tobytes() + I.tobytes())
-    for m in mv['malhas']: f.write(m['nome'].encode().ljust(48, b'\0')); w(MA[m['nome']], m['v'], m['i'] // 3, m['oi'], m['ou'])
+    for m in mv['malhas']: f.write(m['nome'].encode().ljust(48, b'\0')); w(MA[m['nome']], m['v'], m['i'] // 3, m['oi'], m['ou'], m.get('os', -1))
     for m in mv['fios']: f.write(m['nome'].encode().ljust(48, b'\0')); w(m['fios'], m['pontos'], m['o'])
 nomes = {}; [nomes.setdefault(o[0], []).append(i) for i, o in enumerate(objs)]; vivo = {}
 with open(d + '/mov.raio', 'wb') as f:
