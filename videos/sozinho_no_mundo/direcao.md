@@ -23,9 +23,9 @@ As falas de "vida real" foram comparadas com as fontes do roteiro. Uma precisa d
 - `CENAS=<pasta>` diz ao `estudio.py` onde estão as cenas deste vídeo.
 - **Bichos** (`faz_bichos.py` prepara, `bichos.py` anima): `Galinha(pontos, andado)` e `Onca(pontos, andado)` seguem um caminho com o pé plantado; gestos em `.K` (bica, vira, inclina, asas / abaixa, cabeca, orelha, chicote). Provas: cenas `gb` e `gc`.
 
-### Situação em 25/12/2026
-- **Cenas montadas (prévia conferida):** avenida e mercado (`cenas_cidade.py`, `cenas_mercado.py`), pátio da escola (`cenas_escola.py`: f5 f6 g7 h1 h2), onça (`cenas_onca.py`: i1 i2 i3 i6 a i10), telhado (`cenas_telhado.py`: h6 h7 n5 f9 f10 l7 a l12) e biblioteca (`cenas_bib.py`: f7a f7b h4 h5 j1 j3 j4 j6 j7 l4).
-- **Acertos pequenos a fazer:** f7b, sorriso não aparece ("casa nova" pede alegria); h4, a calça fura a barra do moletom no quadril e o corpo parece flutuar 2 cm.
-- **Próximo:** cozinha da escola (g1 g3 g4 g8 g9), corredor da escola (h3), caixa-d'água (g5 g6), g10 e f8; depois hospital, casas, rua à noite e o final.
+### Situação em 25/12/2026 (noite)
+- **Todas as 153 cenas montadas** e na fila final (`ordem_final.txt`: cena e número de quadros). a1 e a6 voltam no fim da fila por causa do acerto no canto do olho.
+- **Prontos:** `edita.py`, `som.py`, `miniatura.py` (duas opções), `descricao_youtube.md` (falta só o link do vídeo anterior).
+- **Falta:** terminar o render, olhar cada cena pronta, `edita.py filme`, juntar com o som e conferir o arquivo inteiro.
 - `interior.py` = biblioteca (`biblioteca(hora, mapa, colchonete, regras)`, `no_mapa(lon, lat)` dá o ponto do mapa no chão). Texturas: `tex_interior.py <pasta com uf.json (malha do IBGE) e paises.json (Natural Earth)>`.
 - Gestos novos em `cenas_bib.py`: `dedo` (ponta do indicador exata num ponto), `risco` (traço de caneta que cresce), `tomba` (cai de costas), `livro_aberto`.

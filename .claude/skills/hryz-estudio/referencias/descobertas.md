@@ -284,3 +284,11 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Mão em algo grosso** (garrafa, r = 3,3 cm): `agarra(..., raio=.034)` usa a pose `GARRAFA`, medida com os ossos dele.
 - **Pés na escada:** o tornozelo vai 4 cm atrás do meio do degrau, senão o bico do calçado entra no degrau de cima.
 - **Cenas de filmes diferentes com o mesmo nome:** vence a pasta em `CENAS`. O pano do pijama é guardado com o nome + um resumo da pose, então mudar a pose recalcula sozinho.
+
+## Filme longo com história: "Sozinho no mundo" (dezembro de 2026, 153 cenas, 15min56)
+- **Vão preto no canto do olho:** só aparece em close de lado. A pálpebra do modelo tem 4 mm de fundura e o globo não chega até ela. `biblioteca3d/personagens/realistas/canto_olho.py` põe um fundo de esclera parado atrás das pálpebras (`olhoD_f`, `olhoE_f`). Para achar que peça está atrás de uma mancha, lançar raios da câmera com `scene.ray_cast` e imprimir o nome do objeto.
+- **Todo ator nasce olhando para `giro`:** para mudar de costas para de frente, criar outra cena; pose não vira o corpo inteiro.
+- **Fila final em dois processos:** um exporta (Blender) e outro calcula a luz (RAIO), com no máximo 10 cenas de folga; apaga a exportação quando a cena fecha e continua de onde parou. Antes de soltar a fila, ampliar um quadro pronto de CADA tipo de plano, principalmente os closes.
+- **Edição e som em dois scripts:** `edita.py` (imagem, títulos, selo VIDA REAL com fonte, contador de dia) e `som.py` (ambientes, efeitos, música por emoção). Os dois acham o instante pela palavra falada (`palavras.json`), nunca por tempo escrito à mão.
+- **Som de verdade:** BigSoundBank (`https://bigsoundbank.com/search?q=…`), FSD50K/Freesound para voz humana (licença por arquivo) e Scott Buckley para música de cinema (CC BY 4.0, crédito obrigatório). Silêncio antes do susto vale mais que volume. Voz -16 LUFS, efeitos perto de -31, música perto de -37.
+- **Miniatura:** `blender/cenas_miniatura.py` (duas fotos) + `miniatura.py` (acabamento e título). Conferir reduzida a 246 px e deixar livre o canto de baixo à direita.

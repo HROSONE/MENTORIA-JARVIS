@@ -193,3 +193,78 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 0039 | Opening and closing a window | 5 s | sete_dias: reserva (janela que abre) |
 | 2842, 2841 | Typewriter key / slow typing | 2 s | sete_dias: reserva (máquina de escrever) |
 | 1225 | Notebook page torn and crumpled | | sete_dias: reserva (caderno) |
+| 0004 | Match | 46 s | sozinho_no_mundo |
+| 0028 | Bell bike 1 | 5 s | sozinho_no_mundo |
+| 0104 | Rooster | 6 s | sozinho_no_mundo |
+| 0116 | ? | 1 s | sozinho_no_mundo |
+| 0135 | Church bell | 18 s | sozinho_no_mundo |
+| 0140 | Bicycle rear wheel | 59 s | sozinho_no_mundo |
+| 0164 | Turned page | 1 s | sozinho_no_mundo |
+| 0230 | Sparkling water | 14 s | sozinho_no_mundo |
+| 0247 | Tin can 2 | 2 s | sozinho_no_mundo |
+| 0248 | Tin can 3 | 2 s | sozinho_no_mundo |
+| 0249 | Tin can 4 | 1 s | sozinho_no_mundo |
+| 0282 | Henhouse | 18 s | sozinho_no_mundo |
+| 0303 | Grinding metal gate 1 | 1 s | sozinho_no_mundo |
+| 0304 | Grinding metal gate 2 | 1 s | sozinho_no_mundo |
+| 0344 | Old squeaky stroller 2 | 8 s | sozinho_no_mundo |
+| 0360 | Medium chain 1 | 2 s | sozinho_no_mundo |
+| 0399 | Tent or curtain shower | 26 s | sozinho_no_mundo |
+| 0446 | Freezer closure | 5 s | sozinho_no_mundo |
+| 0453 | Annoyed hen | 3 s | sozinho_no_mundo |
+| 0456 | 67 hz electrocardiogram | 9 s | sozinho_no_mundo |
+| 0462 | Bubble wrap breakouts | 7 s | sozinho_no_mundo |
+| 0480 | Atmosphere bar 2 | 94 s | sozinho_no_mundo |
+| 0543 | Metal bucket | 20 s | sozinho_no_mundo |
+| 0621 | Night after rain | 67 s | sozinho_no_mundo |
+| 0654 | Woman cough | 6 s | sozinho_no_mundo |
+| 0659 | Wind in a tree | 115 s | sozinho_no_mundo |
+| 0761 | Generator attempts to start | 9 s | sozinho_no_mundo |
+| 0775 | Plastic bottle crushed 1 | 3 s | sozinho_no_mundo |
+| 0776 | Plastic bottle crushed 2 | 4 s | sozinho_no_mundo |
+| 0785 | Paper | 30 s | sozinho_no_mundo |
+| 0822 | Many flies | 72 s | sozinho_no_mundo |
+| 0956 | Crows 2 | 4 s | sozinho_no_mundo |
+| 0967 | Big diesel engine | 50 s | sozinho_no_mundo |
+| 0975 | Hen lays 1 | 42 s | sozinho_no_mundo |
+| 0978 | Hens lays | 23 s | sozinho_no_mundo |
+| 1015 | Swallows 1 | 38 s | sozinho_no_mundo |
+| 1019 | Summer rain on terrace | 157 s | sozinho_no_mundo |
+| 1029 | Gurgling sink 4 | 5 s | sozinho_no_mundo |
+| 1039 | Hens worried | 27 s | sozinho_no_mundo |
+| 1087 | Bike brake 1 | 2 s | sozinho_no_mundo |
+| 1156 | Cold water in mug | 7 s | sozinho_no_mundo |
+| 1250 | News paper pages | 26 s | sozinho_no_mundo |
+| 1266 | Metal trash can | 10 s | sozinho_no_mundo |
+| 1271 | Match 2 | 10 s | sozinho_no_mundo |
+| 1282 | Bike on a road mtb | 54 s | sozinho_no_mundo |
+| 1287 | Trash can rolling on a road 1 | 18 s | sozinho_no_mundo |
+| 1351 | Whistling kettle 1 | 68 s | sozinho_no_mundo |
+| 1372 | Tic tac mechanical alarm clock | 43 s | sozinho_no_mundo |
+| 1382 | Drops metal pan | 27 s | sozinho_no_mundo |
+| 1384 | Drops of water 1 | 20 s | sozinho_no_mundo |
+| 1404 | Sigh by the nose | 7 s | sozinho_no_mundo |
+| 1405 | Sigh by the mouth | 5 s | sozinho_no_mundo |
+| 1406 | Yawn 1 | 5 s | sozinho_no_mundo |
+| 1410 | Closed book 1 | 1 s | sozinho_no_mundo |
+| 1411 | Closed book 2 | 1 s | sozinho_no_mundo |
+| 1426 | Felt coloring | 29 s | sozinho_no_mundo |
+| 1674 | Winder 1 | 10 s | sozinho_no_mundo |
+| 1764 | Tawny owl 2 | 8 s | sozinho_no_mundo |
+| 1804 | Automatic hatch closing | 26 s | sozinho_no_mundo |
+| 1836 | Jumping on concrete 2 | 1 s | sozinho_no_mundo |
+| 2119 | Neon or transformer 2 | 10 s | sozinho_no_mundo |
+| 2355 | Grinding metal barrier opening 1 | 3 s | sozinho_no_mundo |
+| 2549 | 5 year old child crying 2 | 10 s | sozinho_no_mundo |
+| 2657 | Mechanical alarm clock ring 1 | 5 s | sozinho_no_mundo |
+| 2814 | Mechanical alarm clock ringtone 11 | 15 s | sozinho_no_mundo |
+| 3022 | Old camera trigger | 2 s | sozinho_no_mundo |
+| 3235 | Pencil 4 | 10 s | sozinho_no_mundo |
+| 3247 | Drink from the gourd 1 | 11 s | sozinho_no_mundo |
+| 3255 | Whisper 1 | 29 s | sozinho_no_mundo |
+| 3314 | Cold water in a mug 2 | 5 s | sozinho_no_mundo |
+| 3574 | Barn swallows in the city 3 | 204 s | sozinho_no_mundo |
+| 3575 | Birds in the city 1 | 87 s | sozinho_no_mundo |
+| 3576 | Birds in the city 2 | 240 s | sozinho_no_mundo |
+| 3589 | Anvil 1 | 33 s | sozinho_no_mundo |
+| 3590 | Anvil 2 | 22 s | sozinho_no_mundo |
