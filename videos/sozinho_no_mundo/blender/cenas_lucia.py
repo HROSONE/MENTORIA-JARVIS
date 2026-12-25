@@ -22,7 +22,7 @@ def na_mesa(A, L, t, so=None, frente=13, baixa=24, **k):
     r = sentado_t(A, L, t, frente=frente, baixa=baixa, resp=1.1, ritmo=3.4, **k)
     for l, e in LADOS:
         if so and l != so: continue
-        A.braco(l, L(.335 + .01 * e, e * .205, MESA + .041), un(L.E * e * .9 - Z * .5 - L.F * .2), un(L.F * .55 - L.E * e * .75), -Z, pose='mesa', ombro=6 + r)
+        A.braco(l, L(.335 + .01 * e, e * (.27 if e > 0 else .205), MESA + .041), un(L.E * e * .9 - Z * .5 - L.F * .2), un(L.F * .55 - L.E * e * .75), -Z, pose='mesa', ombro=6 + r)
     return r
 def abre_caderno(loc, giro, N, t0, t1, folha=0):
     """a capa se abre: até lá só existe a metade da direita"""
