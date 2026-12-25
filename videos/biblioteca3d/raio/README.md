@@ -44,3 +44,5 @@ Medido na cena a7, 1280x720, `MF=3`, processador livre: 2,3 s -> 1,9 s por quadr
 - **Metade dos fios de cabelo, mais grossos** (simplificação da Pixar): não ganhou tempo. O raio já acha o fio depressa; o custo está nas amostras, não na quantidade de fios.
 - **ReSTIR** (reaproveitar luz entre pontos vizinhos): feito para placa de vídeo e cenas com muitas luzes; aqui são poucas lâmpadas. Não vale o trabalho.
 - **Nunca rodar outro teste junto com a fila**: dobra o tempo dos dois. Para medir, pausar a fila.
+
+**Cena ao ar livre:** ponha `1` como 8º número do `ajuste` (`E.AJUSTE[:] = [cubinho, 0, neblina, r, g, b, .55, 1]`): o motor passa a guardar a luz do céu que rebate entre paredes. Sem isso a sombra da rua fica quase preta.

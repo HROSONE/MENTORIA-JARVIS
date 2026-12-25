@@ -142,3 +142,18 @@ A fonte exata de cada `_lod` (leve ou 1k) não ficou registrada: ao refazer, use
 
 **Não usar `pine_tree_01` (17 milhões de triângulos, 950 MB) nem `fir_tree_01` (480 MB):** travam o render. Para árvore, usar `plantas()` de `cinco_casos/js/epoca.js`, que lê `cenarios/floresta/floresta_plantas.glb`.
 - `lythwood_room_2k.hdr`, `hotel_room_2k.hdr` (HDRI, quarto e hotel, CC0): luz e fundo do retrato do Davi. Baixar de dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/.
+
+textura asphalt_02 1k
+textura concrete_pavers 1k
+textura concrete_wall_006 1k
+textura painted_concrete_02 1k
+textura plastered_wall_04 1k
+textura yellow_plaster 1k
+textura red_brick 1k
+textura floor_tiles_06 1k
+textura terrazzo_tiles 1k
+textura concrete_floor_worn_001 1k
+textura brown_floor_tiles 1k
+textura grey_plaster_02 1k
+modelo jacaranda_tree 1k
+hdri kloofendal_48d_partly_cloudy_puresky 2k
