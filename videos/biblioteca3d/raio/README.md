@@ -59,3 +59,19 @@ Medido na cena a7, 1280x720, `MF=3`, processador livre: 2,3 s -> 1,9 s por quadr
 | Embree usa AVX-512 aqui? | sim (`rtcNewDevice("verbose=1")`); o Embree que vem no Blender não | ficar com o do pacote `embreex` |
 
 **Lição:** antes de trocar de biblioteca, medir o que o nosso próprio código refaz à toa. O ganho grande estava ali. Cuidado: resultado parado pode sair idêntico e a SEQUÊNCIA mudar; comparar quadros seguidos também.
+
+## Três frentes de velocidade (25/12): o que entrou e onde está o teto
+Medido na pista de 6 quadros em 1280x720, contra o motor de antes, com a mesma estabilidade entre quadros:
+
+| Cena | Antes | Agora | Ganho |
+|---|---|---|---|
+| lanterna na mão (luz que anda) | 40,3 s | 14,7 s | 2,75x |
+| rua | 22,0 s | 15,9 s | 1,4x |
+| quarto (na mesma hora) | 8,6 s | 5,2 s | 1,65x |
+| close do rosto (na mesma hora) | 11,9 s | 8,8 s | 1,35x |
+
+- **Luz rebatida (`enche`, `guardada`)**: a célula começa com 8 caminhos e só ganha mais (até 64) se for muito usada; da 2ª rebatida em diante aproveita a célula vizinha; lâmpada que anda refaz só a parte dela. O céu tem limite também dentro das células (sem isso, o sol da imagem acendia células ao acaso).
+- **Limpeza própria (`limpa.h`)**: a mesma rede do OIDN rodando em AMX num núcleo só. `limpa_rapida.tza` tem de ficar ao lado do binário (o registro diz `limpeza AMX`); sem ele ou sem AMX volta ao OIDN.
+- **Acabamento em paralelo (`acaba.h`)**: limpar, somar com o quadro anterior e gravar acontecem enquanto o próximo já é traçado.
+- **Não valeu**: tinybvh, pacotes de raios em luz espalhada, Embree com outras opções, pano com menos qualidade (a roupa atravessou o corpo). O custo por raio está perto do teto; ainda há espaço em traçar menos raios.
+- **Fila**: `nice` não separa comandos nesta máquina (sched_autogroup); usar `echo 19 > /proc/$$/autogroup`. O pano usa um núcleo só: rodar 2 a 3 preparadores ao mesmo tempo, com trava por cena.
