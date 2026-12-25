@@ -238,3 +238,20 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - Cabelo: fio opaco com largura mínima em pixels. `alphaToCoverage` com o mesmo alfa em todos os fios dá a mesma máscara e o cabelo fica transparente. Fio fino (cílio, sobrancelha): sortear quais aparecem em vez de alfa.
 - A sombra do cabelo na testa vem pronta por vértice (contagem de fios em cubinhos de 4 mm): o mapa de sombra não tem resolução para isso.
 - glTF: usar `export_current_frame=True`, senão a porta animada sai fechada. Metade do tempo do quadro é mapa de sombra: usar poucos focos.
+
+## 25/12: motor RAIO, luz por raios no processador, sem placa de vídeo ("7 dias sem dormir")
+Guia de uso em `videos/sete_dias_sem_dormir/raio/README.md`. Imagem quase igual à do Cycles (erro médio de cor 7 em 255) em uns 4 a 5 s por quadro Full HD aqui, contra 26 s na L4.
+- **Memória entre quadros:** guardar o quadro limpo e buscar cada ponto onde ele estava no quadro anterior (a posição vem da própria malha, não de fluxo óptico). Oscila menos que o Cycles com 192 amostras. **Limpar antes de somar**; somar antes deixa grão que a limpeza toma por textura.
+- **Amostra onde precisa:** um raio de reconhecimento por ponto; fio, olho e contorno ganham 3 a 12 vezes mais amostras.
+- **Luz rebatida guardada por lâmpada** (cubos de 8 cm): abajur pode falhar sem refazer a conta. Só refazer quando algo grande anda.
+- **Relevo na pele:** a luz que atravessa a pele também precisa receber o relevo da superfície, senão poros e rugas somem.
+
+## 25/12: rosto que aguenta close (`personagens/realistas/rosto_fino.py`)
+Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/cenas_rosto.py` (8 emoções, frente e lado).
+- **Vala entre a maçã do rosto e a orelha** (embaixo da costeleta) dá cara de magro. Preencher com a superfície mais lisa entre as duas (bilaplaciano com a borda presa).
+- **Pálpebra tem duas beiradas.** Os alvos do MakeHuman só movem a de fora; cílio e borda úmida presos na de dentro ficam parados na piscada. Copiar o movimento de fora para dentro.
+- **Cílio gira com a pálpebra em volta do olho**, não com o triângulo.
+- **Alvos de sobrancelha do MakeHuman mexem só uns 30 a 50 pontos.** Trocar por campos largos (testa, sobrancelha e bochecha juntas).
+- **Sorriso levanta a bochecha**; dobras da pele ficam num mapa de 4 canais e acendem com a expressão (`blender/rugas.py`).
+- **Rosto parado não existe:** `Ator.vida` põe movimento mínimo e um lado diferente do outro.
+- Sobrancelha cheia não é dobrar os fios (vira borrão pintado): é tirar as falhas, escolhendo mais fio onde há menos.

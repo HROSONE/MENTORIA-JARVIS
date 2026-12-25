@@ -1,0 +1,3 @@
+# mapa das dobras da pele, passo 1 (Blender): posição de repouso de cada canto de triângulo + uv -> npz
+import bpy, sys, numpy as np
+o = bpy.data.objects['corpo']; m = o.data; m.calc_loop_triangles(); W = np.array(o.matrix_world); P = np.empty(len(m.vertices) * 3, np.float32); m.shape_keys.key_blocks[0].data.foreach_get('co', P); P = P.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]; t = np.empty(len(m.loop_triangles) * 3, np.int32); m.loop_triangles.foreach_get('loops', t); v = np.empty(len(m.loops), np.int32); m.loops.foreach_get('vertex_index', v); uv = np.empty(len(m.loops) * 2, np.float32); m.uv_layers.active.data.foreach_get('uv', uv); np.savez(sys.argv[-1], P=P[v[t]].reshape(-1, 3, 3), U=uv.reshape(-1, 2)[t].reshape(-1, 3, 2))

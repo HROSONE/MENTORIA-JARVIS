@@ -59,7 +59,9 @@ for q in range(de, ate + 1, passo):
     if s.world and s.world.node_tree:                                                          # céu: imagem, força, cor e giro (quarto.ceu)
         nt = s.world.node_tree; mt = next((x for x in nt.nodes if x.type == 'MATH'), None); mx = next((x for x in nt.nodes if x.type == 'MIX'), None); mp = next((x for x in nt.nodes if x.type == 'MAPPING'), None); im = next((x.image for x in nt.nodes if x.type == 'TEX_ENVIRONMENT' and x.image), None)
         if mt and mx and mp: r['ceu'] = dict(forca=mt.inputs[2].default_value, cor=list(mx.inputs[7].default_value)[:3], giro=mp.inputs['Rotation'].default_value[2] * 57.29578, img=bpy.path.abspath(im.filepath) if im else '')
-    fo = D.materials.get('led') and D.materials['led'].node_tree.nodes.get('forca'); r['led_forca'] = fo.inputs[1].default_value if fo else 2.4
+    fo = D.materials.get('led') and D.materials['led'].node_tree.nodes.get('forca'); kb = {k.name: k.value for k in D.objects['corpo'].data.shape_keys.key_blocks}; v = lambda *n: sum(kb.get(x, 0) for x in n) / len(n); sobe, desce = max(v('eyebrows-left-up', 'eyebrows-right-up'), .85 * v('eyebrows-left-inner-up', 'eyebrows-right-inner-up')), v('eyebrows-left-down', 'eyebrows-right-down')
+    r['rugas'] = [min(1.2, sobe + .25 * kb.get('dia3', 0) + .2 * kb.get('dia7', 0)), min(1.2, desce + .45 * v('eyebrows-left-inner-up', 'eyebrows-right-inner-up') + .8 * kb.get('nariz-franze', 0)), min(1.2, .9 * kb.get('bochecha', 0) + .6 * v('eye-left-slit', 'eye-right-slit') + .5 * kb.get('mouth-corner-puller', 0) + .35 * kb.get('dia1', 0)), min(1.2, .9 * kb.get('mouth-corner-puller', 0) + .7 * kb.get('dia1', 0) + .4 * kb.get('bochecha', 0) + .7 * kb.get('nariz-franze', 0) + .3 * kb.get('dia7', 0))]      # testa, entre as sobrancelhas, canto do olho, lado da boca
+    r['led_forca'] = fo.inputs[1].default_value if fo else 2.4
     mov[q] = r
 json.dump(dict(cena=nome, fps=E.FPS, malhas=info, fios=fi, quadros=mov), open(sai + '/mov.json', 'w')); print('QUADROS', len(mov), round(time.time() - T0, 1), 's', [(i['nome'], i['v']) for i in info], flush=True)
 s.frame_set(de)

@@ -180,12 +180,23 @@ class Ator:
         for n in ('sobrancelha', 'cilio', 'penugem'):
             I, W3, P0 = s.D[n + '_i'], s.D[n + '_w'], s.D[n + '_p']
             def quadro(V): a, b, c = V[I[:, 0]], V[I[:, 1]], V[I[:, 2]]; o = (V[I] * W3[..., None]).sum(1); x = b - a; x /= np.linalg.norm(x, axis=1)[:, None]; z = np.cross(x, c - a); z /= np.linalg.norm(z, axis=1)[:, None]; return o, np.stack([x, np.cross(z, x), z], 2)
-            o0, R0 = quadro(B); o1, R1 = quadro(N); P = np.einsum('nij,nkj->nki', R1 @ R0.transpose(0, 2, 1), P0 - o0[:, None]) + o1[:, None]; cv = s.O[n].data; cv.position_data.foreach_set('vector', P.astype(np.float32).ravel()); cv.update_tag()
+            o0, R0 = quadro(B); o1, R1 = quadro(N); Rg = R1 @ R0.transpose(0, 2, 1)
+            if n == 'cilio':                                                                    # o cílio gira com a pálpebra em volta do olho
+                c = np.where(o0[:, :1] > 0, s.D['mucosa_c'][0], s.D['mucosa_c'][1]); a0, a1 = o0 - c, o1 - c; g = np.arctan2(a1[:, 2], -a1[:, 1]) - np.arctan2(a0[:, 2], -a0[:, 1]); g *= 1.25; Rg = np.zeros((len(g), 3, 3)); Rg[:, 0, 0] = 1; Rg[:, 1, 1] = Rg[:, 2, 2] = np.cos(g); Rg[:, 1, 2], Rg[:, 2, 1] = np.sin(g), -np.sin(g)
+            P = np.einsum('nij,nkj->nki', Rg, P0 - o0[:, None]) + o1[:, None]; cv = s.O[n].data; cv.position_data.foreach_set('vector', P.astype(np.float32).ravel()); cv.update_tag()
         # mucosa: a borda anda com a pálpebra e o anel de dentro escorrega no globo
-        I, W3, L0 = s.D['mucosa_i'], s.D['mucosa_w'], s.D['mucosa_l']; L = (N[I] * W3[..., None]).sum(1) - (B[I] * W3[..., None]).sum(1) + L0; n = len(L) // 2; V = s.D['mucosa_v'].copy(); q = 0
+        I, W3, L0 = s.D['mucosa_i'], s.D['mucosa_w'], s.D['mucosa_l']; L = (N[I] * W3[..., None]).sum(1) - (B[I] * W3[..., None]).sum(1) + L0; n = len(L) // 2; V = s.D['mucosa_v'].copy(); q = 0; M_ = (L - L0).reshape(2, n, 3); L = L0 + (sum(np.roll(M_, k_, 1) for k_ in range(-4, 5)) / 9).reshape(-1, 3)
         for e in range(2): l, l0 = L[e * n:(e + 1) * n], L0[e * n:(e + 1) * n]; c, r = s.D['mucosa_c'][e], s.D['mucosa_r'][e]; d = l - c; d /= np.linalg.norm(d, axis=1)[:, None]; V[q:q + n] += l - l0; V[q + n:q + 2 * n] += l - l0; V[q + 2 * n:q + 3 * n] = c + d * r * 1.002; q += 3 * n
         me = s.O['mucosa'].data; me.vertices.foreach_set('co', V.astype(np.float32).ravel()); me.update()
-    def ligar(s): s._h = lambda *a: s.pelos(); bpy.app.handlers.frame_change_post.append(s._h); s.pelos(); s.O['colisor'].hide_render = True; return s
+    def vida(s, f0, f1, forca=1.0):
+        """rosto nunca parado: a testa, a sobrancelha e a bochecha tremem de leve, e um lado nunca faz igual ao outro"""
+        kb = s.cp.data.shape_keys.key_blocks; ac = s.cp.data.shape_keys.animation_data and s.cp.data.shape_keys.animation_data.action; r = np.random.default_rng(11)
+        for n, a in (('eyebrows-left-inner-up', .10), ('eyebrows-right-inner-up', .08), ('eyebrows-left-down', .07), ('eyebrows-right-down', .09), ('eyebrows-left-up', .06), ('eyebrows-right-up', .05), ('bochecha', .08), ('nariz-franze', .06), ('queixo', .10), ('eye-left-slit', .06), ('eye-right-slit', .05)):
+            if n not in kb: continue
+            fc = ac and ac.fcurves.find(f'key_blocks["{n}"].value'); base = [fc.evaluate(f) if fc else kb[n].value for f in range(f0, f1 + 1)]; w = r.uniform(.25, 1.1, 3); p = r.uniform(0, 6.28, 3); lado = 1 if 'left' in n else r.uniform(.82, .95)
+            for f, b in zip(range(f0, f1 + 1), base): t = f / 24; kb[n].value = max(0, b * lado + forca * a * (.35 + .5 * sum(np.sin(6.283 * t * w + p)) / 3)); kb[n].keyframe_insert('value', frame=f)
+    def ligar(s):
+        c_ = bpy.context.scene; s.vida(c_.frame_start, c_.frame_end, s.O['corpo'].get('vida', 1.0)); s._h = lambda *a: s.pelos(); bpy.app.handlers.frame_change_post.append(s._h); s.pelos(); s.O['colisor'].hide_render = True; return s
 
 def piscadas(A, f0, f1, semente=1, media=3.2, cansado=0.0, base=0.0):
     """pisca em tempos irregulares: fecha em 3 quadros, abre em 5 (mais lento e mais fundo quando cansado)"""

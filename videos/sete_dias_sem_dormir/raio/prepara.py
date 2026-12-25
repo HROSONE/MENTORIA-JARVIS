@@ -44,10 +44,10 @@ def anda(i, P):
     for c in n.get('children', []): anda(c, G)
 for r in J['scenes'][J.get('scene', 0)]['nodes']: anda(r, np.eye(4))
 # ---- ator
-t = lambda f, s=True: poe(f, Image.open(TA + f), s); PELE = mat(tc=t('pele0.webp'), tc2=t('pele1.webp'), tn=t('pele_n.webp', False), asp=.50, espec=.4, vern=.07, vasp=.24, tipo=1); CAM = mat(tc=t('camiseta.webp'), asp=.86, espec=.22, vel=.16); CAL = mat(tc=t('roupa.webp'), tn=t('male_casualsuit04_normal.webp', False), asp=.92, espec=.2, vel=.08); SAP = mat(tc=t('sapatos.webp'), asp=.6); GLO = mat(tc=t('olho_descansado.webp'), tc2=t('olho_cansado.webp'), asp=.35, espec=.15, tipo=2); COR_ = mat(cor=(0, 0, 0), asp=.01, tipo=3); DEN = mat(cor=(.8, .755, .66), asp=.16); LIN = mat(cor=(.62, .3, .3), asp=.4); MUC = mat(cor=(.62, .25, .22), asp=.12)
+t = lambda f, s=True: poe(f, Image.open(TA + f), s); PELE = mat(tc=t('pele0.webp'), tc2=t('pele1.webp'), tn=t('pele_n.webp', False), asp=.50, espec=.4, vern=.07, vasp=.24, tipo=1, forca_n=.45); CAM = mat(tc=t('camiseta.webp'), asp=.86, espec=.22, vel=.16); CAL = mat(tc=t('roupa.webp'), tn=t('male_casualsuit04_normal.webp', False), asp=.92, espec=.2, vel=.08); SAP = mat(tc=t('sapatos.webp'), asp=.6); GLO = mat(tc=t('olho_descansado.webp'), tc2=t('olho_cansado.webp'), asp=.35, espec=.15, tipo=2); COR_ = mat(cor=(0, 0, 0), asp=.01, tipo=3); DEN = mat(cor=(.8, .755, .66), asp=.16); LIN = mat(cor=(.62, .3, .3), asp=.4); RUG = poe('rugas', Image.open(TA + 'rugas.webp'), False); MUC = mat(cor=(.60, .33, .28), asp=.12)
 MA = dict(corpo=PELE, camiseta=CAM, calca=CAL, sapatos=SAP, dentes=DEN, lingua=LIN, mucosa=MUC, olhoD_g=GLO, olhoE_g=GLO, olhoD_c=COR_, olhoE_c=COR_); mv = json.load(open(d + '/mov.json'))
 with open(d + '/cena.raio', 'wb') as f:
-    w = lambda *a: f.write(struct.pack('<' + 'i' * len(a), *a)); w(len(tex), len(mats), len(objs), len(mv['malhas']), len(mv['fios']))
+    w = lambda *a: f.write(struct.pack('<' + 'i' * len(a), *a)); w(len(tex), len(mats), len(objs), len(mv['malhas']), len(mv['fios']), RUG)
     for (W, H), s, by in tex: w(W, H, int(s)); f.write(by)
     f.write(np.array(mats, np.float32).tobytes())
     for nm, m, M, V, N, U, I in objs: f.write(nm.encode()[:47].ljust(48, b'\0')); w(m, len(V), len(I)); f.write(M.astype(np.float32).tobytes() + V.tobytes() + N.tobytes() + U.tobytes() + I.tobytes())
@@ -57,7 +57,7 @@ nomes = {}; [nomes.setdefault(o[0], []).append(i) for i, o in enumerate(objs)]; 
 with open(d + '/mov.raio', 'wb') as f:
     Q = sorted(mv['quadros'], key=int); f.write(struct.pack('<i', len(Q)))
     for q in Q:
-        r = mv['quadros'][q]; vivo.update(r['obj']); c = r.get('ceu', dict(forca=.1, cor=[.28, .45, 1], giro=40)); L = [(i, l) for i, l in enumerate(sorted(r['luz'].items())) if l[1]['w'] > 0]; x = [*sum(r['cam'], []), r['lente'], r['sensor'], r['foco'], r['f'], r['expo'], r['cansaco'], *sum(r['cabeca'], []), c['forca'], *c['cor'], math.radians(c['giro']), r.get('led_forca', 2.4)]
+        r = mv['quadros'][q]; vivo.update(r['obj']); c = r.get('ceu', dict(forca=.1, cor=[.28, .45, 1], giro=40)); L = [(i, l) for i, l in enumerate(sorted(r['luz'].items())) if l[1]['w'] > 0]; x = [*sum(r['cam'], []), r['lente'], r['sensor'], r['foco'], r['f'], r['expo'], r['cansaco'], *sum(r['cabeca'], []), c['forca'], *c['cor'], math.radians(c['giro']), r.get('led_forca', 2.4), *r.get('rugas', [0, 0, 0, 0])]
         lz = []
         for i, (nm, l) in L: lz += [i, dict(AREA=0, SPOT=1, POINT=2, SUN=3)[l['t']], l['w'], *l['cor'], *sum(l['m'], []), l['a'], l['b'] or l['a'], l.get('raio', .026), l.get('cone', math.radians(150)), l.get('borda', .6), l.get('reflete', 0 if nm == 'luz_janela' else 1)]
         mo = [(i, M) for nm, M in vivo.items() for i in nomes.get(nm, [])]; so = [i for nm in r['some'] for i in nomes.get(nm, [])]; le = [(i, v) for nm, v in r['led'].items() for i in nomes.get(nm, [])]
