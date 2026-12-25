@@ -180,3 +180,9 @@ Complementa o `ESTILO.md`. Ler antes de começar qualquer vídeo novo.
 - **Escolha do dono (24/12/2026, vídeo de investigação):** misturar **manchete de jornal** (abertura de cada caso e desfecho), **máquina de escrever** (pessoas e provas) e **documentário** (bichos e explicações). Prontos em `cinco_casos/js/titulos.js`, fontes em `biblioteca3d/fontes/`.
 - **Não usar** a fonte padrão com contorno preto e brilho neon: ele achou com "cara de IA". Para outro tema, mandar 5 ou 6 ideias em cima das cenas reais e deixar escolher.
 - Título não repete o nome que a ficha já mostra, não cobre gráfico com texto e sai junto com a cena dele.
+
+## Qual motor usar (decisão do dono, 25/12)
+- **Próximos vídeos: Three.js com llvmpipe, com os modelos feitos no Blender** (GLB com esqueleto). O Blender só cria e deixa leve o modelo; a cena, a luz e o render são no Three.js. Não exportar cena por cena do Blender.
+- Base pronta: `videos/avenida_tres/` (motor próprio com sombra guardada, luz rebatida, foco e sem ondas) e `videos/cinco_casos/js/gente.js` (pessoas em GLB com movimento gravado).
+- **Combinar primeiro o tempo de render** com o dono e medir uma cena de teste em movimento antes de criar as outras. Meta: 0,4 a 0,8 s por quadro.
+- RAIO (`videos/biblioteca3d/raio/`) só se o dono pedir o máximo de realismo: é mais lento por causa da simulação de roupa e da luz calculada.
