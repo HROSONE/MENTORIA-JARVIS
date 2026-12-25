@@ -1,6 +1,7 @@
 """BIBLIOTECA: a casa nova (f7), a voz volta (h4), o ovo (h5), o mapa (j1, j3, j4, j6), o bilhete (j7) e o livro de montanha (l4)"""
 import bpy, math, numpy as np
 from mathutils import Vector, Matrix
+import pano
 import estudio as E, quarto as q, cenarios as K, cidade3d as C, interior as I, bichos as B, atuar
 from cenas_cidade import voo, qs, chave
 from cenas_mercado import caras, suave, cadeira, na_mao
@@ -151,7 +152,7 @@ def h4(cache):
         a, b_ = g1(t), g2(t); tr = .02 * math.sin(t * 9.0) * a; r = no_chao(A, L, t, frente=4 + 6 * b_, baixa=8 - 14 * b_, alt=.016, joelho=.43, abre=.19, resp=1.2, torce=6 * math.sin(t * 1.6) * a, vira=4 * math.sin(t * 1.1), inclina=5 * math.sin(t * 1.4))
         for l, e in LADOS:                                                      # conta a história com as mãos perto do peito, cotovelo dobrado, uma mão puxando a outra
             f_ = .5 + .5 * math.sin(t * 2.3 + (0 if l == 'l' else 1.1)); A.braco(l, L(.27 + .05 * f_ * a + .02 * b_, e * (.13 + .05 * a * f_ + .15 * b_), .37 + .07 * a * f_ + .13 * b_ + tr * e), un(L.E * e * 1.0 - Z * .9 - L.F * .45), un(L.F * (.62 - .2 * b_) + Z * (.30 + .30 * b_) - L.E * e * (.25 - .45 * b_)), un(-L.E * e * (.55 - .35 * b_) + Z * (.55 + .2 * b_) + L.F * .1), pose=ABERTA, ombro=3 + 3 * b_)
-    A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0); A.olhar(0, V(.75, .55, .3)); fala = [(i * .19, .10 + .32 * abs(math.sin(i * 1.9)) * (.35 if 24 < i < 28 else 1)) for i in range(int(T / .19) + 1)]; caras(A, boca=fala, sorriso=[(0, .25), (3, .15), (5.4, .7)], sobe=[(0, .2), (3.6, .9), (5, .3)]); fecha_(A, N, 6)
+    A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0); pano.veste(A, 'h4', N - 1); A.olhar(0, V(.75, .55, .3)); fala = [(i * .19, .10 + .32 * abs(math.sin(i * 1.9)) * (.35 if 24 < i < 28 else 1)) for i in range(int(T / .19) + 1)]; caras(A, boca=fala, sorriso=[(0, .25), (3, .15), (5.4, .7)], sobe=[(0, .2), (3.6, .9), (5, .3)]); fecha_(A, N, 6)
     g = B.Galinha([(.78, .55)], giro=-90); g.K.update(inclina=[(0, 0), (1.5, 0), (1.62, 24), (2.7, 24), (2.82, 0), (3.8, 0), (3.92, -22), (5.0, -22), (5.1, 0), (6.0, 0), (6.15, 20)], olha=[(0, -16), (3.7, -24), (5.2, -14)], vira=[(0, 0), (2.9, 0), (3.0, 18), (3.6, 18), (3.7, 0)])
     voo(N, [(0, (.55, 2.95, .66)), (T, (.38, 2.55, .60))], [(0, (.16, .5, .42)), (T, (.16, .5, .42))], [(0, 35), (T, 36)], 4, lambda t: V(-.1, .55, .7))
 @E.cena('h5', qs('h5'))

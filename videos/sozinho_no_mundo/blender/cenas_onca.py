@@ -103,24 +103,28 @@ def i8(cache):
         if f < c: k = sv(f / c); p, al, l = V(.55 - .15 * k, -3.75 + .55 * k, .42 + .05 * k), V(0, -1.3, 1.02 + .10 * k), 27
         else: k = (f - c) / (N - c); p, al, l = V(1.0, .55 + .25 * k, 1.62), V(.6 + 1.2 * k, -6.8, .75), 27
         E.cam(f, p, al, l, (al - p).length, 4)
-def no_chao(A, L, t, alt=.088, frente=-6, joelho=.40, abre=.11, **kw):
+import pano
+def no_chao(A, L, t, alt=.088, frente=-6, joelho=.40, abre=.11, recosta=20, **kw):
     r = corpo(A, L, t, alt, frente=frente, **kw)
+    if recosta: pano.bacia(A, L, recosta)
     for l, e in LADOS: A.perna(l, L(joelho + e * .015, e * abre, .057), un(Z + L.F * .25 + L.E * e * .10), L.F + L.E * e * .15)
     return r
-def chora(A, L, t, ri, cho):
+def chora(A, L, t, ri, cho, alt=.018, recosta=20):
     """ri e cho de 0 a 1: ombros pulando, cabeça para trás; depois a testa vai para os joelhos e os braços abraçam as pernas"""
-    s_ = math.sin(t * 2 * math.pi * 3.4) * ri * (.6 + .4 * math.sin(t * 1.3)) + .8 * math.sin(t * 2 * math.pi * 1.55) * cho; no_chao(A, L, t, alt=.050, frente=-8 + 26 * cho + 1.6 * s_, baixa=-16 * ri + 40 * cho + 2.4 * s_, joelho=.36, resp=1.2, ritmo=2.4, lado=1.5 * math.sin(t * 1.2) * ri)
+    s_ = math.sin(t * 2 * math.pi * 3.4) * ri * (.6 + .4 * math.sin(t * 1.3)) + .8 * math.sin(t * 2 * math.pi * 1.55) * cho; no_chao(A, L, t, alt=alt, recosta=recosta, frente=-8 + 26 * cho + 1.6 * s_, baixa=-16 * ri + 40 * cho + 2.4 * s_, joelho=.36, resp=1.2, ritmo=2.4, lado=1.5 * math.sin(t * 1.2) * ri)
     for l, e in LADOS: A.braco(l, L(.40, e * (.115 - .075 * cho), .50 - .07 * cho + .006 * s_), un(L.E * e * (1.0 - .2 * cho) - Z * .45 - L.F * .15), un(-L.E * e * (.55 + .35 * cho) + L.F * (.65 - .5 * cho) - Z * .30), un(-L.F * (.1 + .8 * cho) - Z * (.9 - .7 * cho)), pose='mesa' if cho < .5 else 'solta', ombro=5 + 5 * s_ * .6 + 5 * cho)
 @E.cena('i9', qs('i9'))
 def i9(cache):
     """tranca, escorrega até o chão, ri, e o riso vira choro; a Diretora encosta nele"""
-    N = qs('i9'); T = N / 24; c = int(3.0 * 24); X = portao('noite', N=N); A, L = garoto((.0, .30), 180, chao=[(3.0, 0), (4.3, 1)]); lua((0, .5, .6), 325, 1.5); K.luz('chao_l', 'area', (1.4, 2.4, 1.6), 20, (1, .86, .66), (0, .3, .5), .8, reflete=False); fe = K.cor('ferrolho', (176, 178, 180), .3, 1); [q.caixa('fer', (x, .055, 1.16), (.05, .035, .06), fe) for x in (-.16, -.05, .10)]; b0 = q.tubo('trinco_b', [(-.13, .062, 1.16), (.06, .062, 1.16), (.06, .11, 1.16)], .009, fe); mv = suave([(.7, -.10), (1.35, 0)]); [(setattr(b0.location, 'x', mv(f / 24)), b0.keyframe_insert('location', frame=f)) for f in range(N)]
+    N = qs('i9'); T = N / 24; c = int(3.0 * 24); X = portao('noite', N=N); A, L = garoto((.0, .30), 180, chao=True); lua((0, .5, .6), 325, 1.5); K.luz('chao_l', 'area', (1.4, 2.4, 1.6), 20, (1, .86, .66), (0, .3, .5), .8, reflete=False); fe = K.cor('ferrolho', (176, 178, 180), .3, 1); [q.caixa('fer', (x, .055, 1.16), (.05, .035, .06), fe) for x in (-.16, -.05, .10)]; b0 = q.tubo('trinco_b', [(-.13, .062, 1.16), (.06, .062, 1.16), (.06, .11, 1.16)], .009, fe); mv = suave([(.7, -.10), (1.35, 0)]); [(setattr(b0.location, 'x', mv(f / 24)), b0.keyframe_insert('location', frame=f)) for f in range(N)]
     LF = Lugar((.0, .62), 0); ri = suave([(4.6, 0), (5.4, 1), (7.8, 1), (9.0, 0)]); ch = suave([(7.9, 0), (9.6, 1)]); des = suave([(3.0, 0), (4.4, 1)])
     def pose(A, t):
         if t < 3.0: A.zera(); de_pe(A, LF, t, frente=8, baixa=12, resp=1.6, ritmo=1.8); w = float(chave([(1.6, 1), (2.3, 0)], t)); p = np3((.06 + mv(t), .115, 1.16)); pinca(A, LF, 'r', p, un(LF.F * .8 + LF.E * .4), un(-LF.F), w=1, cot=.5, eixo=Z) if w > 0 else None; M = A.M.copy(); A.solto('r', abre=8, dobra=20, afasta=4); A.M = mistura(A, A.M, M, w); A.solto('l', abre=10, frente=6, dobra=24, afasta=5)
-        else: k = des(t); chora(A, L, t, ri(t), ch(t)); a = A.M.copy(); de_pe(A, L, t, frente=-3, baixa=8); [A.solto(l, abre=9, frente=4, dobra=18, afasta=4) for l, _ in LADOS]; A.anda('pelvis', (0, 0, 0)); A.M = mistura(A, A.M, a, k)
+        else:                                                                   # pés firmes, as costas escorregam no portão até sentar
+            k = des(t); chora(A, L, t, ri(t), ch(t), alt=.58 + (.018 - .58) * k, recosta=20 * k)
+            if k < 1: M = A.M.copy(); [A.solto(l, abre=16, frente=10, dobra=26, afasta=7) for l, _ in LADOS]; A.M = mistura(A, A.M, M, max(0., (k - .72) / .28))
     from captura import mistura
-    A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0); caras(A, sorriso=[(4.4, 0), (5.3, .95), (7.8, .8), (9.0, 0)], boca=[(3, .15), (4.6, .15), (5.4, .55), (6.2, .35), (7, .55), (8.6, .2), (9.6, .3)], sobe=[(7.8, .2), (9.2, .9)], pisca=[(4.6, 0), (5.6, .5), (8, .4), (9.4, .9)]); chaves(A, 'mouth-depression', [(8.2, 0), (9.2, .9)]); A.olhar(0, V(0, 6, 1)); A.ligar(); E.CORTES.append(c)
+    A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0); pano.veste(A, 'i9', N - 1, de=c); caras(A, sorriso=[(4.4, 0), (5.3, .95), (7.8, .8), (9.0, 0)], boca=[(3, .15), (4.6, .15), (5.4, .55), (6.2, .35), (7, .55), (8.6, .2), (9.6, .3)], sobe=[(7.8, .2), (9.2, .9)], pisca=[(4.6, 0), (5.6, .5), (8, .4), (9.4, .9)]); chaves(A, 'mouth-depression', [(8.2, 0), (9.2, .9)]); A.olhar(0, V(0, 6, 1)); A.ligar(); E.CORTES.append(c)
     Lanterna(N, lambda t: V(.95, 1.15, .026), lambda t: V(-.30, .20, .30), suave([(3.0, 0), (3.05, 1)]), 60, 70)
     g = B.Galinha([(-2.4, 4.2), (-1.0, 2.0), (-.42, .85)], [(0, 0), (6.2, 0), (9.6, 3.4), (10.4, 3.95), (T, 3.97)]); g.K.update(vira=[(0, 0), (6.6, 20), (7, 0), (10.6, 0), (10.9, -35)], agacha=[(10.6, 0), (11.4, .05)], bica=[(8.2, 0), (8.4, .5), (8.6, 0)])
     for f in range(N):
