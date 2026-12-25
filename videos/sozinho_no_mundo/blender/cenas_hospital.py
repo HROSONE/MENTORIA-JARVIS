@@ -94,7 +94,17 @@ def acesso(A, pose, N):
     """curativo branco com a agulha no dorso da mão direita, seguindo a mão"""
     b = K.cor('esparadrapo', (240, 240, 236), .8); o = q.caixa('curativo', (0, 0, 0), (.030, .042, .003), b, bisel=.001)
     for f in range(N): A.zera(); pose(A, f / 24); c, d, n, la = palma(A, 'r'); prende(o, Vector(c - n * .0145 - d * .012), d, -n, f)
-def leito(A, cache, nome): pano(A, cache, nome, [(o, .004) for o in D.objects if o.type == 'MESH' and o.name.startswith('NurbsCurve') and any(m and m.name.split('.')[1] in ('005', '006', '008') for m in o.data.materials if m and '.' in m.name)])
+def leito(A, cache, nome):
+    """a camisa encosta numa cópia simples e invisível da cama (a malha do modelo é pesada demais para simular)"""
+    Dg = bpy.context.evaluated_depsgraph_get(); C = [o for o in D.objects if o.type == 'MESH' and o.name.startswith('NurbsCurve') and any(m and m.name.startswith(('Material.005', 'Material.006', 'Material.008')) for m in o.data.materials)]; nx, ny = 44, 26; V, F = [], []
+    from mathutils.bvhtree import BVHTree
+    B = []
+    for o in C: e = o.evaluated_get(Dg); m = e.to_mesh(); M = o.matrix_world; m.calc_loop_triangles(); B.append(BVHTree.FromPolygons([M @ v.co for v in m.vertices], [tuple(t.vertices) for t in m.loop_triangles])); e.to_mesh_clear()
+    for i in range(nx):
+        for j in range(ny): x, y = .30 + 1.80 * i / (nx - 1), -.56 + 1.12 * j / (ny - 1); z = [h[0].z for b in B for h in [b.ray_cast(Vector((x, y, 1.5)), Vector((0, 0, -1)))] if h[0]]; V.append((x, y, max(z) if z else .5))
+    for i in range(nx - 1):
+        for j in range(ny - 1): a = i * ny + j; F.append((a, a + ny, a + ny + 1, a + 1))
+    me = D.meshes.new('cama_col'); me.from_pydata(V, [], F); o = D.objects.new('cama_col', me); q.colecao('ajuda').objects.link(o); o.hide_render = True; pano(A, cache, nome, [(o, .004)])
 @E.cena('a6', 96)
 def a6(cache):
     """'Se não tem mais ninguém nesse prédio... quem é que trocou o soro dele?' Ele olha a bolsa e depois a porta entreaberta."""
