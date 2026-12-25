@@ -17,3 +17,4 @@
 - Jacarandá: "Jacaranda Tree", Poly Haven (CC0), simplificado e com flores em `blender/arvore.blend`.
 - Asfalto, reboco, tijolo, concreto e céu: Poly Haven (CC0).
 - Prédios, calçada paulista, cortinas, portas de enrolar, placas, postes e fios: feitos por nós (`blender/cidade3d.py`, `blender/tex_cidade.py`).
+- Mochila: "Old Soviet Backpack", TwilightFox (Sketchfab, CC BY 4.0), com alças e lanterna feitas por nós.

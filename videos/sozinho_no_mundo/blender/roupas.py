@@ -8,3 +8,63 @@ def moletom(A, pos, giro):
     o = para.objects[0]; o.name = 'camiseta'; bpy.context.scene.collection.objects.link(o); o.matrix_world = Matrix.Translation(Vector(pos)) @ Matrix.Rotation(math.radians(giro), 4, 'Z'); next(m for m in o.modifiers if m.type == 'ARMATURE').object = A.arm; o['camisa'] = AQ + '/tex/moletom.png'; A.O['camiseta'] = o
     for x in [x for x in D.objects if x.type == 'ARMATURE' and x != A.arm]: D.objects.remove(x, do_unlink=True)
     return o
+def no_osso(A, os_, osso, M=None):
+    """peças rígidas presas a um osso; M = de onde o ator foi criado (se não foi na origem). Sem parentesco: o exportador grava a matriz de cada quadro"""
+    bpy.context.view_layer.update(); arm = A.arm; base = (arm.matrix_world @ arm.data.bones[osso].matrix_local).inverted(); R = [(o, base @ (M or Matrix()) @ o.matrix_world.copy()) for o in os_]
+    def h(sc, dg=None):
+        e = arm.evaluated_get(bpy.context.evaluated_depsgraph_get()); m = e.matrix_world @ e.pose.bones[osso].matrix
+        for o, r in R: o.matrix_world = m @ r
+    bpy.app.handlers.frame_change_post.append(h); return os_
+def _traz(nome):
+    v = set(D.objects); bpy.ops.import_scene.gltf(filepath=AQ + f'/glb/{nome}.glb'); bpy.context.view_layer.update(); N = [o for o in D.objects if o not in v]; M = [o for o in N if o.type == 'MESH']
+    for o in M: w = o.matrix_world.copy(); o.parent = None; o.data.transform(w); o.matrix_world = Matrix(); [setattr(p, 'use_smooth', True) for p in o.data.polygons]
+    [D.objects.remove(o) for o in N if o.type != 'MESH']; return M
+def capacete(A):
+    """capacete azul preso na cabeça; o cabelo é abaixado para caber dentro dele"""
+    import numpy as np
+    P = _traz('capacete')
+    for o in P:
+        f = 'Object_4' in o.name or 'Object_6' in o.name or 'Object_7' in o.name; o.data.transform(Matrix.Translation((0, -.082, 1.362)) @ Matrix.Diagonal((.0665, .0515, .053 if f else .047, 1))); o.name = 'capacete_' + o.name[-3:]
+        if len(o.data.polygons) > 20000: d = o.modifiers.new('d', 'DECIMATE'); d.ratio = .4; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='d')
+    c = D.objects['cabelo'].data; n = len(c.points); v = np.empty(n * 3, np.float32); a = c.attributes['position'].data; a.foreach_get('vector', v); v = v.reshape(-1, 3); ce = np.array([0, -.062, 1.325]); ra = np.array([.101, .119, .121]); d = (v - ce) / ra; l = np.linalg.norm(d, axis=1); k = np.clip((v[:, 2] - 1.318) / .03, 0, 1); f = np.where(l > 1, 1 / l, 1); f = 1 + (f - 1) * k; v = ce + (v - ce) * f[:, None]; a.foreach_set('vector', v.astype(np.float32).ravel()); c.update_tag(); return no_osso(A, P, 'head')
+def gruda(o, roupa):
+    """malha que acompanha a roupa: cada ponto fica preso ao triângulo mais perto do pano (posição e altura sobre ele)"""
+    import numpy as np
+    from mathutils.bvhtree import BVHTree
+    V0 = np.array([roupa.matrix_world @ v.co for v in roupa.data.vertices]); roupa.data.calc_loop_triangles(); T = np.array([t.vertices for t in roupa.data.loop_triangles]); bv = BVHTree.FromPolygons([Vector(v) for v in V0], T.tolist()); P = np.array([v.co for v in o.data.vertices]); I, B = [], []
+    def base(V, I): a, b, c = V[T[I, 0]], V[T[I, 1]], V[T[I, 2]]; n = np.cross(b - a, c - a); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12; return a, b - a, c - a, n
+    I = np.array([bv.find_nearest(Vector(p))[2] for p in P]); a, u, v, n = base(V0, I); M = np.stack([u, v, n], 2); K_ = np.linalg.solve(M, (P - a)[..., None])[..., 0]; o['viva'] = 1
+    def h(sc, dg=None):
+        e = roupa.evaluated_get(bpy.context.evaluated_depsgraph_get()); m = e.to_mesh(); V = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get('co', V); W = np.array(e.matrix_world); V = V.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]; e.to_mesh_clear(); a, u, v, n = base(V, I); o.data.vertices.foreach_set('co', (a + u * K_[:, :1] + v * K_[:, 1:2] + n * K_[:, 2:]).astype(np.float32).ravel()); o.data.update()
+    bpy.app.handlers.frame_change_post.append(h); return o
+def alca(roupa, lado, mat):
+    """alça da mochila: sai de trás do ombro, desce pelo peito e volta por baixo do braço, encostada no pano"""
+    import numpy as np
+    from mathutils.bvhtree import BVHTree
+    bv = BVHTree.FromPolygons([roupa.matrix_world @ v.co for v in roupa.data.vertices], [tuple(p.vertices) for p in roupa.data.polygons]); e = lado; Q = []
+    for x, y, z in ((.090, .30, 1.06), (.095, .30, 1.13), (.098, .16, 1.30), (.100, .02, 1.40), (.104, -.12, 1.34), (.110, -.26, 1.20), (.118, -.30, 1.08), (.126, -.30, .99), (.150, -.28, .925), (.26, -.16, .895), (.32, -.02, .885), (.26, .12, .880), (.15, .26, .875), (.085, .30, .872)):
+        o = Vector((e * min(x, .11) * .8, -.02, min(z, 1.06) if z > .95 else z)); d = (Vector((e * x, y, z)) - o).normalized(); h = bv.ray_cast(o, d, .5); Q.append(np.array(h[0] + d * .004) if h[0] else None)
+    Q = [p for p in Q if p is not None]; C = []
+    G = np.concatenate([[2 * Q[0] - Q[1]], Q, [2 * Q[-1] - Q[-2]]])
+    for i in range(1, len(G) - 2):
+        for u in np.linspace(0, 1, 9, endpoint=False): a, b, c, d = G[i - 1:i + 3]; C.append(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3))
+    C = np.array(C + [G[-2]]); N = []
+    for i, p in enumerate(C): r = bv.find_nearest(Vector(p)); n = np.array(p - np.array([0, -.02, p[2] if p[2] < 1.06 else 1.0])); n /= np.linalg.norm(n); C[i] = np.array(r[0]) + n * .0035; N.append(n)
+    for _ in range(4): C[1:-1] = (C[:-2] + 2 * C[1:-1] + C[2:]) / 4
+    T = np.gradient(C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; V, F, U = [], [], []; w, g = .0145, .0045; dist = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
+    for p, t, n in zip(C, T, N): l = np.cross(t, n); l /= np.linalg.norm(l); n = np.cross(l, t); V += [p - l * w, p - l * w * .9 + n * g, p + l * w * .9 + n * g, p + l * w]
+    for i in range(len(C) - 1):
+        for j in range(3): F.append((4 * i + j, 4 * i + j + 1, 4 * i + j + 5, 4 * i + j + 4)); U += [(j / 3, dist[i] * 20), ((j + 1) / 3, dist[i] * 20), ((j + 1) / 3, dist[i + 1] * 20), (j / 3, dist[i + 1] * 20)]
+    me = D.meshes.new('alca'); me.from_pydata([tuple(v) for v in V], [], F); uv = me.uv_layers.new(name='UV'); [setattr(uv.data[i], 'uv', x) for i, x in enumerate(U)]; me.materials.append(mat); o = D.objects.new('alca', me); bpy.context.scene.collection.objects.link(o)
+    import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); return o
+def mochila(A, osso='spine_03', lanterna=True):
+    """mochila verde de lona; as alças são nossas e acompanham o moletom"""
+    import bmesh, quarto as q, cenarios as K
+    P = _traz('mochila'); roupa = A.O['camiseta']
+    for o in P:
+        bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > 1.30], context='VERTS'); bm.to_mesh(o.data); bm.free(); o.data.transform(Matrix.Translation((0, .158, .985)) @ Matrix.Rotation(math.radians(5), 4, 'X') @ Matrix.Rotation(math.pi, 4, 'Z') @ Matrix.Diagonal((.074, .080, .074, 1)) @ Matrix.Translation((0, 0, -.55))); o.name = 'mochila'
+    m = K.cor('lona_alca', (74, 66, 34), .85)
+    for e in (1, -1): gruda(alca(roupa, e, m), roupa)
+    if lanterna:
+        L = [q.tubo('lanterna', [(-.122, .172, .96), (-.122, .172, 1.03)], .0155, K.cor('lant_c', (26, 27, 30), .4)), q.tubo('lanterna', [(-.122, .172, .935), (-.122, .172, .965)], .021, K.cor('lant_b', (40, 42, 46), .35)), q.tubo('lanterna', [(-.122, .172, 1.03), (-.108, .172, 1.075), (-.088, .166, 1.09)], .003, m)]; P += L
+    return no_osso(A, P, osso)
