@@ -1,0 +1,1166 @@
+{
+"fim": 1197.9,
+"estimado": true,
+"cenas": [
+{
+"id": "a1",
+"fala": 2.07,
+"extra": 3.0,
+"t0": 0.0,
+"t1": 5.07,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "a2",
+"fala": 5.38,
+"extra": 0,
+"t0": 5.07,
+"t1": 10.45,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "a3",
+"fala": 4.97,
+"extra": 0,
+"t0": 10.45,
+"t1": 15.41,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "a4",
+"fala": 4.97,
+"extra": 1.0,
+"t0": 15.41,
+"t1": 21.38,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "a5",
+"fala": 0.83,
+"extra": 1.5,
+"t0": 21.38,
+"t1": 23.71,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "a6",
+"fala": 4.55,
+"extra": 3.0,
+"t0": 23.71,
+"t1": 31.26,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "a7",
+"fala": 6.62,
+"extra": 0,
+"t0": 31.26,
+"t1": 37.88,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "a8",
+"fala": 8.69,
+"extra": 0,
+"t0": 37.88,
+"t1": 46.57,
+"lugar": "Rua do bairro, dia"
+},
+{
+"id": "a9",
+"fala": 6.21,
+"extra": 0,
+"t0": 46.57,
+"t1": 52.78,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "a10",
+"fala": 12.41,
+"extra": 1.0,
+"t0": 52.78,
+"t1": 66.19,
+"lugar": "Computação gráfica"
+},
+{
+"id": "b1",
+"fala": 4.14,
+"extra": 2.0,
+"t0": 66.19,
+"t1": 72.33,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "b2",
+"fala": 2.07,
+"extra": 0,
+"t0": 72.33,
+"t1": 74.4,
+"lugar": "Corredor do hospital"
+},
+{
+"id": "b3",
+"fala": 11.59,
+"extra": 0,
+"t0": 74.4,
+"t1": 85.98,
+"lugar": "Computação gráfica"
+},
+{
+"id": "b4",
+"fala": 4.97,
+"extra": 0,
+"t0": 85.98,
+"t1": 90.95,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "b5",
+"fala": 0.41,
+"extra": 2.5,
+"t0": 90.95,
+"t1": 93.86,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "b6",
+"fala": 12.41,
+"extra": 0,
+"t0": 93.86,
+"t1": 106.28,
+"lugar": "Computação gráfica"
+},
+{
+"id": "b7",
+"fala": 18.21,
+"extra": 0,
+"t0": 106.28,
+"t1": 124.48,
+"lugar": "Computação gráfica"
+},
+{
+"id": "b8",
+"fala": 5.79,
+"extra": 0,
+"t0": 124.48,
+"t1": 130.28,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "b9",
+"fala": 3.31,
+"extra": 1.0,
+"t0": 130.28,
+"t1": 134.59,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "b10",
+"fala": 8.28,
+"extra": 0,
+"t0": 134.59,
+"t1": 142.86,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "b11",
+"fala": 5.79,
+"extra": 0,
+"t0": 142.86,
+"t1": 148.66,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "b12",
+"fala": 6.62,
+"extra": 2.0,
+"t0": 148.66,
+"t1": 157.28,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "b13",
+"fala": 5.38,
+"extra": 0,
+"t0": 157.28,
+"t1": 162.66,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "b14",
+"fala": 3.72,
+"extra": 2.5,
+"t0": 162.66,
+"t1": 168.88,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "b15",
+"fala": 5.79,
+"extra": 0,
+"t0": 168.88,
+"t1": 174.67,
+"lugar": "Corredor do hospital"
+},
+{
+"id": "b16",
+"fala": 7.86,
+"extra": 0,
+"t0": 174.67,
+"t1": 182.53,
+"lugar": "Escada do hospital"
+},
+{
+"id": "b17",
+"fala": 4.14,
+"extra": 3.0,
+"t0": 182.53,
+"t1": 189.67,
+"lugar": "Escada do hospital"
+},
+{
+"id": "c1",
+"fala": 4.14,
+"extra": 2.0,
+"t0": 189.67,
+"t1": 195.81,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "c2",
+"fala": 5.79,
+"extra": 0,
+"t0": 195.81,
+"t1": 201.6,
+"lugar": "Casa e rede elétrica"
+},
+{
+"id": "c3",
+"fala": 8.28,
+"extra": 0,
+"t0": 201.6,
+"t1": 209.88,
+"lugar": "Computação gráfica"
+},
+{
+"id": "c4",
+"fala": 5.79,
+"extra": 0,
+"t0": 209.88,
+"t1": 215.67,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "c5",
+"fala": 9.93,
+"extra": 0,
+"t0": 215.67,
+"t1": 225.6,
+"lugar": "Casa do gerador"
+},
+{
+"id": "c6",
+"fala": 10.76,
+"extra": 0,
+"t0": 225.6,
+"t1": 236.36,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "c7",
+"fala": 4.14,
+"extra": 0,
+"t0": 236.36,
+"t1": 240.5,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "c8",
+"fala": 8.28,
+"extra": 0,
+"t0": 240.5,
+"t1": 248.78,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "c9",
+"fala": 7.03,
+"extra": 3.0,
+"t0": 248.78,
+"t1": 258.81,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "c10",
+"fala": 3.72,
+"extra": 0,
+"t0": 258.81,
+"t1": 262.53,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "c11",
+"fala": 2.48,
+"extra": 0,
+"t0": 262.53,
+"t1": 265.02,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "c12",
+"fala": 7.45,
+"extra": 2.0,
+"t0": 265.02,
+"t1": 274.47,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "d1",
+"fala": 15.31,
+"extra": 0,
+"t0": 274.47,
+"t1": 289.78,
+"lugar": "Computação gráfica"
+},
+{
+"id": "d2",
+"fala": 4.14,
+"extra": 0,
+"t0": 289.78,
+"t1": 293.91,
+"lugar": "Quartel vazio"
+},
+{
+"id": "d3",
+"fala": 5.38,
+"extra": 1.0,
+"t0": 293.91,
+"t1": 300.29,
+"lugar": "Vista da janela"
+},
+{
+"id": "d4",
+"fala": 7.03,
+"extra": 0,
+"t0": 300.29,
+"t1": 307.33,
+"lugar": "Escada do hospital"
+},
+{
+"id": "d5",
+"fala": 12.0,
+"extra": 3.0,
+"t0": 307.33,
+"t1": 322.33,
+"lugar": "Escada do hospital"
+},
+{
+"id": "d6",
+"fala": 7.45,
+"extra": 4.0,
+"t0": 322.33,
+"t1": 333.78,
+"lugar": "Escada do hospital"
+},
+{
+"id": "d7",
+"fala": 7.03,
+"extra": 2.0,
+"t0": 333.78,
+"t1": 342.81,
+"lugar": "Entrada do hospital"
+},
+{
+"id": "e1",
+"fala": 2.07,
+"extra": 3.0,
+"t0": 342.81,
+"t1": 347.88,
+"lugar": "Avenida"
+},
+{
+"id": "e2",
+"fala": 8.28,
+"extra": 0,
+"t0": 347.88,
+"t1": 356.16,
+"lugar": "Avenida"
+},
+{
+"id": "e3",
+"fala": 6.21,
+"extra": 1.5,
+"t0": 356.16,
+"t1": 363.86,
+"lugar": "Avenida"
+},
+{
+"id": "e4",
+"fala": 7.86,
+"extra": 0,
+"t0": 363.86,
+"t1": 371.72,
+"lugar": "Mercado"
+},
+{
+"id": "e5",
+"fala": 2.9,
+"extra": 2.0,
+"t0": 371.72,
+"t1": 376.62,
+"lugar": "Mercado"
+},
+{
+"id": "e6",
+"fala": 9.93,
+"extra": 0,
+"t0": 376.62,
+"t1": 386.55,
+"lugar": "Mercado"
+},
+{
+"id": "e7",
+"fala": 6.62,
+"extra": 2.0,
+"t0": 386.55,
+"t1": 395.17,
+"lugar": "Mercado"
+},
+{
+"id": "e8",
+"fala": 6.62,
+"extra": 0,
+"t0": 395.17,
+"t1": 401.79,
+"lugar": "Rua à noite, uma semana antes"
+},
+{
+"id": "e9",
+"fala": 14.07,
+"extra": 2.0,
+"t0": 401.79,
+"t1": 417.86,
+"lugar": "Rua à noite, uma semana antes"
+},
+{
+"id": "e10",
+"fala": 2.48,
+"extra": 0,
+"t0": 417.86,
+"t1": 420.34,
+"lugar": "Mercado"
+},
+{
+"id": "e11",
+"fala": 7.45,
+"extra": 1.5,
+"t0": 420.34,
+"t1": 429.29,
+"lugar": "Mercado"
+},
+{
+"id": "f1",
+"fala": 8.69,
+"extra": 0,
+"t0": 429.29,
+"t1": 437.98,
+"lugar": "Avenida"
+},
+{
+"id": "f2",
+"fala": 5.79,
+"extra": 0,
+"t0": 437.98,
+"t1": 443.78,
+"lugar": "Rua de casas"
+},
+{
+"id": "f3",
+"fala": 2.07,
+"extra": 0,
+"t0": 443.78,
+"t1": 445.84,
+"lugar": "Entrada do shopping"
+},
+{
+"id": "f4",
+"fala": 7.03,
+"extra": 0,
+"t0": 445.84,
+"t1": 452.88,
+"lugar": "Mercado"
+},
+{
+"id": "f5",
+"fala": 4.14,
+"extra": 2.0,
+"t0": 452.88,
+"t1": 459.02,
+"lugar": "Portão da escola"
+},
+{
+"id": "f6",
+"fala": 16.97,
+"extra": 0,
+"t0": 459.02,
+"t1": 475.98,
+"lugar": "Pátio da escola"
+},
+{
+"id": "f7",
+"fala": 4.97,
+"extra": 1.0,
+"t0": 475.98,
+"t1": 481.95,
+"lugar": "Biblioteca da escola"
+},
+{
+"id": "f8",
+"fala": 6.21,
+"extra": 0,
+"t0": 481.95,
+"t1": 488.16,
+"lugar": "Escada do telhado"
+},
+{
+"id": "f9",
+"fala": 6.62,
+"extra": 5.0,
+"t0": 488.16,
+"t1": 499.78,
+"lugar": "Telhado da escola"
+},
+{
+"id": "f10",
+"fala": 7.86,
+"extra": 0,
+"t0": 499.78,
+"t1": 507.64,
+"lugar": "Telhado da escola"
+},
+{
+"id": "g1",
+"fala": 4.55,
+"extra": 1.5,
+"t0": 507.64,
+"t1": 513.69,
+"lugar": "Cozinha da escola"
+},
+{
+"id": "g2",
+"fala": 10.34,
+"extra": 0,
+"t0": 513.69,
+"t1": 524.03,
+"lugar": "Computação gráfica"
+},
+{
+"id": "g3",
+"fala": 6.21,
+"extra": 0,
+"t0": 524.03,
+"t1": 530.24,
+"lugar": "Cozinha da escola"
+},
+{
+"id": "g4",
+"fala": 10.34,
+"extra": 0,
+"t0": 530.24,
+"t1": 540.59,
+"lugar": "Cozinha da escola"
+},
+{
+"id": "g5",
+"fala": 13.66,
+"extra": 2.0,
+"t0": 540.59,
+"t1": 556.24,
+"lugar": "Caixa d’água"
+},
+{
+"id": "g6",
+"fala": 4.14,
+"extra": 1.0,
+"t0": 556.24,
+"t1": 561.38,
+"lugar": "Caixa d’água"
+},
+{
+"id": "g7",
+"fala": 6.21,
+"extra": 6.0,
+"t0": 561.38,
+"t1": 573.59,
+"lugar": "Pátio da escola"
+},
+{
+"id": "g8",
+"fala": 15.31,
+"extra": 0,
+"t0": 573.59,
+"t1": 588.9,
+"lugar": "Cozinha da escola"
+},
+{
+"id": "g9",
+"fala": 7.03,
+"extra": 0,
+"t0": 588.9,
+"t1": 595.93,
+"lugar": "Cozinha da escola"
+},
+{
+"id": "g10",
+"fala": 9.52,
+"extra": 1.0,
+"t0": 595.93,
+"t1": 606.45,
+"lugar": "Vista do telhado"
+},
+{
+"id": "h1",
+"fala": 9.52,
+"extra": 0,
+"t0": 606.45,
+"t1": 615.97,
+"lugar": "Pátio da escola"
+},
+{
+"id": "h2",
+"fala": 5.38,
+"extra": 3.5,
+"t0": 615.97,
+"t1": 624.84,
+"lugar": "Pátio da escola"
+},
+{
+"id": "h3",
+"fala": 12.0,
+"extra": 0,
+"t0": 624.84,
+"t1": 636.84,
+"lugar": "Corredor da escola"
+},
+{
+"id": "h4",
+"fala": 7.86,
+"extra": 0,
+"t0": 636.84,
+"t1": 644.71,
+"lugar": "Biblioteca da escola"
+},
+{
+"id": "h5",
+"fala": 4.55,
+"extra": 1.0,
+"t0": 644.71,
+"t1": 650.26,
+"lugar": "Biblioteca da escola"
+},
+{
+"id": "h6",
+"fala": 9.1,
+"extra": 3.0,
+"t0": 650.26,
+"t1": 662.36,
+"lugar": "Pátio da escola"
+},
+{
+"id": "h7",
+"fala": 5.38,
+"extra": 1.5,
+"t0": 662.36,
+"t1": 669.24,
+"lugar": "Pátio da escola"
+},
+{
+"id": "i1",
+"fala": 3.72,
+"extra": 2.5,
+"t0": 669.24,
+"t1": 675.47,
+"lugar": "Portão da escola"
+},
+{
+"id": "i2",
+"fala": 2.9,
+"extra": 0,
+"t0": 675.47,
+"t1": 678.36,
+"lugar": "Portão da escola"
+},
+{
+"id": "i3",
+"fala": 1.66,
+"extra": 2.0,
+"t0": 678.36,
+"t1": 682.02,
+"lugar": "Portão da escola"
+},
+{
+"id": "i4",
+"fala": 20.28,
+"extra": 0,
+"t0": 682.02,
+"t1": 702.29,
+"lugar": "Computação gráfica"
+},
+{
+"id": "i5",
+"fala": 2.48,
+"extra": 0,
+"t0": 702.29,
+"t1": 704.78,
+"lugar": "Avenida"
+},
+{
+"id": "i6",
+"fala": 5.38,
+"extra": 0,
+"t0": 704.78,
+"t1": 710.16,
+"lugar": "Portão da escola"
+},
+{
+"id": "i7",
+"fala": 9.52,
+"extra": 0,
+"t0": 710.16,
+"t1": 719.67,
+"lugar": "Portão da escola"
+},
+{
+"id": "i8",
+"fala": 9.93,
+"extra": 4.0,
+"t0": 719.67,
+"t1": 733.6,
+"lugar": "Portão da escola"
+},
+{
+"id": "i9",
+"fala": 7.86,
+"extra": 4.0,
+"t0": 733.6,
+"t1": 745.47,
+"lugar": "Portão da escola"
+},
+{
+"id": "i10",
+"fala": 10.34,
+"extra": 2.0,
+"t0": 745.47,
+"t1": 757.81,
+"lugar": "Portão da escola"
+},
+{
+"id": "j1",
+"fala": 6.62,
+"extra": 0,
+"t0": 757.81,
+"t1": 764.43,
+"lugar": "Biblioteca da escola"
+},
+{
+"id": "j2",
+"fala": 11.17,
+"extra": 0,
+"t0": 764.43,
+"t1": 775.6,
+"lugar": "Avenida"
+},
+{
+"id": "j3",
+"fala": 7.45,
+"extra": 0,
+"t0": 775.6,
+"t1": 783.05,
+"lugar": "Biblioteca da escola"
+},
+{
+"id": "j4",
+"fala": 5.79,
+"extra": 0,
+"t0": 783.05,
+"t1": 788.84,
+"lugar": "Biblioteca da escola"
+},
+{
+"id": "j5",
+"fala": 24.41,
+"extra": 0,
+"t0": 788.84,
+"t1": 813.26,
+"lugar": "Usina de Angra vista do mar"
+},
+{
+"id": "j6",
+"fala": 6.21,
+"extra": 1.0,
+"t0": 813.26,
+"t1": 820.47,
+"lugar": "Biblioteca da escola"
+},
+{
+"id": "j7",
+"fala": 8.28,
+"extra": 2.0,
+"t0": 820.47,
+"t1": 830.74,
+"lugar": "Biblioteca da escola"
+},
+{
+"id": "k1",
+"fala": 4.97,
+"extra": 3.0,
+"t0": 830.74,
+"t1": 838.71,
+"lugar": "Avenida"
+},
+{
+"id": "k2",
+"fala": 4.97,
+"extra": 0,
+"t0": 838.71,
+"t1": 843.67,
+"lugar": "Frente do hospital"
+},
+{
+"id": "k3",
+"fala": 5.79,
+"extra": 0,
+"t0": 843.67,
+"t1": 849.47,
+"lugar": "Corredor do hospital"
+},
+{
+"id": "k4",
+"fala": 1.66,
+"extra": 2.0,
+"t0": 849.47,
+"t1": 853.12,
+"lugar": "Escada do hospital"
+},
+{
+"id": "k5",
+"fala": 7.45,
+"extra": 2.0,
+"t0": 853.12,
+"t1": 862.57,
+"lugar": "Sala dos despertadores"
+},
+{
+"id": "k6",
+"fala": 2.9,
+"extra": 1.5,
+"t0": 862.57,
+"t1": 866.97,
+"lugar": "Sala dos despertadores"
+},
+{
+"id": "k7",
+"fala": 4.97,
+"extra": 0,
+"t0": 866.97,
+"t1": 871.93,
+"lugar": "Sala dos despertadores"
+},
+{
+"id": "k8",
+"fala": 6.62,
+"extra": 0,
+"t0": 871.93,
+"t1": 878.55,
+"lugar": "Corredor do hospital"
+},
+{
+"id": "k9",
+"fala": 8.28,
+"extra": 0,
+"t0": 878.55,
+"t1": 886.83,
+"lugar": "Enfermaria"
+},
+{
+"id": "k10",
+"fala": 14.07,
+"extra": 0,
+"t0": 886.83,
+"t1": 900.9,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "k11",
+"fala": 8.69,
+"extra": 0,
+"t0": 900.9,
+"t1": 909.59,
+"lugar": "Sala dos despertadores"
+},
+{
+"id": "k12",
+"fala": 4.55,
+"extra": 1.5,
+"t0": 909.59,
+"t1": 915.64,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "k13",
+"fala": 9.93,
+"extra": 3.0,
+"t0": 915.64,
+"t1": 928.57,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "k14",
+"fala": 1.66,
+"extra": 2.0,
+"t0": 928.57,
+"t1": 932.22,
+"lugar": "Sala dos despertadores"
+},
+{
+"id": "k15",
+"fala": 9.1,
+"extra": 0,
+"t0": 932.22,
+"t1": 941.33,
+"lugar": "Sala dos despertadores"
+},
+{
+"id": "k16",
+"fala": 8.69,
+"extra": 0,
+"t0": 941.33,
+"t1": 950.02,
+"lugar": "Corredor do hospital"
+},
+{
+"id": "k17",
+"fala": 11.17,
+"extra": 4.0,
+"t0": 950.02,
+"t1": 965.19,
+"lugar": "Corredor do hospital"
+},
+{
+"id": "l1",
+"fala": 3.72,
+"extra": 1.0,
+"t0": 965.19,
+"t1": 969.91,
+"lugar": "Escada do hospital"
+},
+{
+"id": "l2",
+"fala": 9.1,
+"extra": 0,
+"t0": 969.91,
+"t1": 979.02,
+"lugar": "Escada do hospital"
+},
+{
+"id": "l3",
+"fala": 7.03,
+"extra": 2.0,
+"t0": 979.02,
+"t1": 988.05,
+"lugar": "Avenida"
+},
+{
+"id": "l4",
+"fala": 3.31,
+"extra": 0,
+"t0": 988.05,
+"t1": 991.36,
+"lugar": "Biblioteca da escola"
+},
+{
+"id": "l5",
+"fala": 15.72,
+"extra": 0,
+"t0": 991.36,
+"t1": 1007.09,
+"lugar": "Montanha à noite"
+},
+{
+"id": "l6",
+"fala": 4.14,
+"extra": 1.0,
+"t0": 1007.09,
+"t1": 1012.22,
+"lugar": "Montanha à noite"
+},
+{
+"id": "l7",
+"fala": 6.62,
+"extra": 2.0,
+"t0": 1012.22,
+"t1": 1020.84,
+"lugar": "Telhado da escola"
+},
+{
+"id": "l8",
+"fala": 7.03,
+"extra": 4.0,
+"t0": 1020.84,
+"t1": 1031.88,
+"lugar": "Telhado da escola"
+},
+{
+"id": "l9",
+"fala": 5.79,
+"extra": 1.0,
+"t0": 1031.88,
+"t1": 1038.67,
+"lugar": "Telhado da escola"
+},
+{
+"id": "l10",
+"fala": 7.86,
+"extra": 1.0,
+"t0": 1038.67,
+"t1": 1047.53,
+"lugar": "Telhado da escola"
+},
+{
+"id": "l11",
+"fala": 1.24,
+"extra": 2.5,
+"t0": 1047.53,
+"t1": 1051.28,
+"lugar": "Telhado da escola"
+},
+{
+"id": "l12",
+"fala": 1.24,
+"extra": 4.0,
+"t0": 1051.28,
+"t1": 1056.52,
+"lugar": "Telhado da escola"
+},
+{
+"id": "m1",
+"fala": 5.79,
+"extra": 3.0,
+"t0": 1056.52,
+"t1": 1065.31,
+"lugar": "Avenida"
+},
+{
+"id": "m2",
+"fala": 9.52,
+"extra": 3.0,
+"t0": 1065.31,
+"t1": 1077.83,
+"lugar": "Outro hospital"
+},
+{
+"id": "m3",
+"fala": 5.38,
+"extra": 0,
+"t0": 1077.83,
+"t1": 1083.21,
+"lugar": "Outro hospital"
+},
+{
+"id": "m4",
+"fala": 5.79,
+"extra": 0,
+"t0": 1083.21,
+"t1": 1089.0,
+"lugar": "Outro hospital"
+},
+{
+"id": "m5",
+"fala": 3.31,
+"extra": 3.0,
+"t0": 1089.0,
+"t1": 1095.31,
+"lugar": "Outro hospital"
+},
+{
+"id": "m6",
+"fala": 13.66,
+"extra": 0,
+"t0": 1095.31,
+"t1": 1108.97,
+"lugar": "Outro hospital, lembrança"
+},
+{
+"id": "m7",
+"fala": 14.9,
+"extra": 0,
+"t0": 1108.97,
+"t1": 1123.86,
+"lugar": "Quarto do hospital"
+},
+{
+"id": "m8",
+"fala": 5.38,
+"extra": 2.0,
+"t0": 1123.86,
+"t1": 1131.24,
+"lugar": "Telhado da escola"
+},
+{
+"id": "m9",
+"fala": 1.66,
+"extra": 9.0,
+"t0": 1131.24,
+"t1": 1141.9,
+"lugar": "Telhado da escola"
+},
+{
+"id": "n1",
+"fala": 1.24,
+"extra": 1.0,
+"t0": 1141.9,
+"t1": 1144.14,
+"lugar": "Computação gráfica"
+},
+{
+"id": "n2",
+"fala": 13.66,
+"extra": 0,
+"t0": 1144.14,
+"t1": 1157.79,
+"lugar": "Quarto do Henrizinho"
+},
+{
+"id": "n3",
+"fala": 13.24,
+"extra": 2.0,
+"t0": 1157.79,
+"t1": 1173.03,
+"lugar": "Hospital de verdade, à noite"
+},
+{
+"id": "n4",
+"fala": 4.14,
+"extra": 0,
+"t0": 1173.03,
+"t1": 1177.17,
+"lugar": "Hospital de verdade, à noite"
+},
+{
+"id": "n5",
+"fala": 12.83,
+"extra": 0,
+"t0": 1177.17,
+"t1": 1190.0,
+"lugar": "Pátio da escola"
+},
+{
+"id": "n6",
+"fala": 2.9,
+"extra": 5.0,
+"t0": 1190.0,
+"t1": 1197.9,
+"lugar": "Telhado da escola"
+}
+]
+}
