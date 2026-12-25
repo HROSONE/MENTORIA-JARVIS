@@ -84,5 +84,52 @@ def tv_desenho():
 def fotos_velhas():
     for f in glob.glob(T + 'fonte_foto_*.png'):
         im = Image.open(f).convert('L'); g = np.asarray(im, np.float32); g = 26 + g * .84; g += np.random.default_rng(1).normal(0, 7, g.shape); A = np.stack([g * 1.03, g * .97, g * .84], 2).clip(0, 255); Image.fromarray(A.astype(np.uint8)).filter(ImageFilter.GaussianBlur(.6)).save(f.replace('fonte_foto_', 'foto_').replace('.png', '.jpg'), quality=93)
+@desenha
+def trilha():
+    """vista reta tirada do panorama rainforest_trail (Poly Haven, CC0): o caminho no meio da floresta. Precisa de OpenCV"""
+    import cv2
+    h = cv2.imread(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../biblioteca3d/polyhaven/hdri/rainforest_trail_4k.hdr'), cv2.IMREAD_ANYDEPTH | cv2.IMREAD_COLOR); H, W = h.shape[:2]; w, a = 2048, 1365; f = w / 2 / math.tan(math.radians(43)); X, Y = np.meshgrid(np.arange(w) - w / 2, np.arange(a) - a / 2); ab = math.radians(9); d = np.stack([X / f, -Y / f, np.ones_like(X, float)], -1); d /= np.linalg.norm(d, axis=-1, keepdims=True); y = d[..., 1] * math.cos(ab) - d[..., 2] * math.sin(ab); z = d[..., 1] * math.sin(ab) + d[..., 2] * math.cos(ab)
+    u = (.865 + np.arctan2(d[..., 0], z) / (2 * math.pi)) % 1; v = .5 - np.arcsin(y.clip(-1, 1)) / math.pi; r = cv2.remap(h, (u * W).astype(np.float32), (v * H).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_WRAP); r = r / np.percentile(r, 72) * .40; r = r * (1 + r / 9) / (1 + r); r = 1.28 * r ** 1.22 * np.array([.80, 1.04, .98]); cv2.imwrite(T + 'trilha.jpg', (255 * r.clip(0, 1) ** (1 / 2.2)).astype(np.uint8), [1, 92])
+@desenha
+def placa_hryz():
+    im = Image.new('RGB', (420, 90), (20, 21, 23)); d = ImageDraw.Draw(im); d.text((210, 45), 'HRYZ', font=fonte(62, 'sansb'), fill=(214, 216, 214), anchor='mm'); im.save(T + 'placa_hryz.png')
+def _ruido(h, w, esc, seed):
+    g = np.random.default_rng(seed).random((max(2, h // esc), max(2, w // esc))).astype(np.float32); g = np.pad(g, ((0, 1), (0, 1)), 'wrap'); return np.asarray(Image.fromarray(g).resize((w, h), Image.BICUBIC))
+@desenha
+def asfalto():
+    n = 1024; r = np.random.default_rng(3); g = 58 + 26 * (_ruido(n, n, 128, 1) - .5) + 20 * (_ruido(n, n, 24, 2) - .5) + r.normal(0, 11, (n, n)) + 60 * (r.random((n, n)) > .992); im = np.stack([g, g * 1.01, g * 1.05], 2).clip(8, 200).astype(np.uint8); im = Image.fromarray(im).filter(ImageFilter.GaussianBlur(.7)); im.save(T + 'asfalto.jpg', quality=92)
+@desenha
+def calcada():
+    n = 1024; r = np.random.default_rng(8); g = 142 + 30 * (_ruido(n, n, 90, 4) - .5) + 18 * (_ruido(n, n, 12, 5) - .5) + r.normal(0, 6, (n, n)); im = Image.fromarray(np.stack([g, g * .985, g * .95], 2).clip(0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); [d.line(l, fill=(74, 72, 70), width=9) for l in ((0, 4, n, 4), (4, 0, 4, n))]; d.line([(610, 0), (640, 210), (590, 380), (660, 600), (630, 800), (690, 1023)], fill=(92, 90, 86), width=3); im.filter(ImageFilter.GaussianBlur(.8)).save(T + 'calcada.jpg', quality=92)
+@desenha
+def tijolo():
+    n = 1024; r = np.random.default_rng(12); im = Image.new('RGB', (n, n), (120, 112, 102)); d = ImageDraw.Draw(im)
+    for j in range(16):
+        for i in range(-1, 5): c = r.normal(0, 12); x = i * 256 + (128 if j % 2 else 0); d.rounded_rectangle((x + 5, j * 64 + 5, x + 251, j * 64 + 59), 5, fill=tuple(int(max(0, min(255, v + c + r.normal(0, 4)))) for v in (142, 84, 68)))
+    A = np.asarray(im, np.float32) * (.86 + .28 * _ruido(n, n, 16, 6))[..., None] + r.normal(0, 5, (n, n, 1)); Image.fromarray(A.clip(0, 255).astype(np.uint8)).save(T + 'tijolo.jpg', quality=92)
+@desenha
+def torcida():
+    """arquibancada cheia à noite: milhares de cabecinhas e camisas, com flashes"""
+    w, h = 4096, 1024; r = np.random.default_rng(7); im = Image.new('RGB', (w, h), (10, 12, 18)); d = ImageDraw.Draw(im); C = [(214, 176, 34), (226, 196, 60), (40, 120, 60), (210, 210, 206), (60, 90, 160), (170, 50, 46), (90, 84, 80)]
+    for l in range(15):
+        y = 40 + l * 66; e = .62 + .38 * l / 14
+        for x in range(0, w, 58):
+            if r.random() < .05: continue
+            q = x + r.uniform(-14, 14); z = y + r.uniform(-12, 12); k = e * r.uniform(.6, 1.05); c = C[r.choice(7, p=[.32, .20, .16, .14, .06, .05, .07])]; f = lambda v: tuple(int(a * k) for a in v); pe = f((190, 142, 110) if r.random() < .55 else (112, 76, 56))
+            if r.random() < .28: d.line((q - 20, z + 34, q - 30, z - 26), fill=pe, width=9); d.line((q + 20, z + 34, q + 30, z - 26), fill=pe, width=9)
+            d.rounded_rectangle((q - 27, z + 18, q + 27, z + 92), 14, fill=f(c)); d.ellipse((q - 14, z - 18, q + 14, z + 20), fill=pe); d.chord((q - 15, z - 21, q + 15, z + 13), 180, 360, fill=f((44, 32, 26)))
+    for _ in range(26): x, y = r.uniform(0, w), r.uniform(40, h - 60); d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(255, 255, 255))
+    im.save(T + 'torcida.jpg', quality=92)
+@desenha
+def gramado():
+    n = 1024; r = np.random.default_rng(9); g = .72 + .3 * _ruido(n, n, 60, 1) + .5 * (_ruido(n, n, 5, 2) - .5) + r.normal(0, .10, (n, n)); fx = np.where((np.arange(n) // 512) % 2 == 0, 1.10, .84)[None, :]; A = np.array([58, 122, 44], np.float32) * (g * fx)[..., None]; Image.fromarray(A.clip(0, 255).astype(np.uint8)).save(T + 'gramado.jpg', quality=92)
+@desenha
+def camisa10():
+    """a camiseta dele pintada de amarelo com gola e barras verdes e o 10 nas costas (frente à esquerda da textura, costas à direita)"""
+    A = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../three/ator/camiseta.webp')).convert('RGB'), np.float32); lum = A[..., 0] / 176; bra = (A[..., 1] > 90)[..., None]; lum = np.where(bra[..., 0], 1, lum).clip(0, 1.25); fora = A.sum(2) < 30; n = A.shape[0]; e = n / 700; lum[int(255 * e):int(306 * e), int(134 * e):int(216 * e)] = 1; am, ve = np.array([238, 188, 22], np.float32), np.array([22, 110, 58], np.float32); m = Image.new('L', (n, n), 0); d = ImageDraw.Draw(m)
+    for ox in (0, 350): d.polygon([(int((ox + x) * e), int(y * e)) for x, y in ((-6, 352), (48, 430), (56, 414), (6, 338))], fill=255); d.polygon([(int((ox + x) * e), int(y * e)) for x, y in ((356, 352), (302, 430), (294, 414), (344, 338))], fill=255)
+    d.arc([int(v * e) for v in (131, 60, 219, 178)], 0, 180, fill=255, width=int(13 * e)); d.rectangle([int(v * e) for v in (480, 80, 575, 113)], fill=255)
+    def letras(t, f, cx, cy, sx): q = Image.new('L', (1400, 900), 0); ImageDraw.Draw(q).text((700, 450), t, font=fonte(f, 'sansb'), fill=255, anchor='mm'); q = q.crop(q.getbbox()); q = q.resize((max(1, int(q.width * sx * e)), max(1, int(q.height * e)))); m.paste(255, (int(cx * e - q.width / 2), int(cy * e - q.height / 2)), q)
+    letras('HRYZ', 46, 175, 281, .62); letras('10', 190, 525, 300, .66); k = np.asarray(m.filter(ImageFilter.GaussianBlur(1.2)), np.float32)[..., None] / 255; O = (am * (1 - k) + ve * k) * lum[..., None]; O[fora] = am * .8; Image.fromarray(O.clip(0, 255).astype(np.uint8)).save(T + 'camisa10.png')
 if __name__ == '__main__':
     for n in (sys.argv[1:] or F): F[n](); print(n)
