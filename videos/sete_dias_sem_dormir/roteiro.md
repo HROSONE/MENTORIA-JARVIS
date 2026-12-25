@@ -317,3 +317,8 @@ Se inscreve no canal, e hoje, vai dormir cedo.
 | Depois | Ratos que morreram ou estavam morrendo entre 11 e 32 dias | [Estudo de 1989](https://pubmed.ncbi.nlm.nih.gov/2928622/) |
 | Notas | O Randy no pinball | [Psychiatric Times](https://psychiatrictimes.com/view/sleep-deprivation-psychosis-and-mental-efficiency) |
 | Notas | Sem psicose no caso do Randy | [Resumo do estudo da equipe, 1965](https://ntrl.ntis.gov/NTRL/dashboard/searchResults/titleDetail/AD645678.xhtml) |
+
+## Como o corpo aparenta (para a atuação)
+- **Rosto depois de 31 horas:** pálpebra caída, olho vermelho e inchado, olheira, pele pálida, canto da boca para baixo e cara de triste, segundo quem avaliou as fotos ([Sundelin, 2013](https://pubmed.ncbi.nlm.nih.gov/23997369/)). Um estudo posterior mediu os rostos e não achou diferença física clara, então não exagerar.
+- **Rosto menos expressivo**, principalmente para coisa boa: sorri menos ([estudo com filmes](https://pmc.ncbi.nlm.nih.gov/articles/PMC2831427)).
+- **O que ele vê:** quarto parecendo maior, objeto parado que se mexe, chão escurecendo, quina que perde o ângulo, bicho ou pessoa pela metade ([Waters, 2018](https://www.frontiersin.org/articles/10.3389/fpsyt.2018.00303/full)).

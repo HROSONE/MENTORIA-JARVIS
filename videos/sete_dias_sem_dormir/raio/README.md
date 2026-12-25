@@ -33,3 +33,10 @@ Precisa de g++, dos cabeçalhos do Embree 4.4 e do OIDN 2.3 (`<trabalho>/inc`), 
 1. Uma amostra por ponto, e mais só onde há fio, olho ou contorno.
 2. Limpeza (OIDN) guiada pela cor e pelo relevo da cena.
 3. Memória entre quadros: cada ponto do rosto volta exatamente para onde estava no quadro anterior (o movimento vem da própria malha). **Primeiro limpa, depois soma**: ao contrário, o grão vira textura.
+
+## Eficiência: o que foi pesquisado e medido (25/12)
+Medido na cena a7, 1280x720, `MF=3`, processador livre: 2,3 s -> 1,9 s por quadro.
+- **Limpeza no modo rápido** (`OIDN_QUALITY_FAST`): de 0,55 para 0,28 s, imagem quase igual (diferença média 1,3 em 255) porque a memória entre quadros já estabiliza. É o padrão; `FINO=1` volta ao modo caprichado. O modo equilibrado não ganhou nada.
+- **Metade dos fios de cabelo, mais grossos** (simplificação da Pixar): não ganhou tempo. O raio já acha o fio depressa; o custo está nas amostras, não na quantidade de fios.
+- **ReSTIR** (reaproveitar luz entre pontos vizinhos): feito para placa de vídeo e cenas com muitas luzes; aqui são poucas lâmpadas. Não vale o trabalho.
+- **Nunca rodar outro teste junto com a fila**: dobra o tempo dos dois. Para medir, pausar a fila.
