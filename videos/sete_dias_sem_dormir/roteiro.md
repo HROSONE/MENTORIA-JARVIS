@@ -320,5 +320,5 @@ Se inscreve no canal, e hoje, vai dormir cedo.
 
 ## Como o corpo aparenta (para a atuação)
 - **Rosto depois de 31 horas:** pálpebra caída, olho vermelho e inchado, olheira, pele pálida, canto da boca para baixo e cara de triste, segundo quem avaliou as fotos ([Sundelin, 2013](https://pubmed.ncbi.nlm.nih.gov/23997369/)). Um estudo posterior mediu os rostos e não achou diferença física clara, então não exagerar.
-- **Rosto menos expressivo**, principalmente para coisa boa: sorri menos ([estudo com filmes](https://pmc.ncbi.nlm.nih.gov/articles/PMC2831427)).
+- **Rosto menos expressivo**, principalmente para coisa boa: sorri menos ([estudo com filmes](https://pmc.ncbi.nlm.nih.gov/articles/PMC4007272/)).
 - **O que ele vê:** quarto parecendo maior, objeto parado que se mexe, chão escurecendo, quina que perde o ângulo, bicho ou pessoa pela metade ([Waters, 2018](https://www.frontiersin.org/articles/10.3389/fpsyt.2018.00303/full)).
