@@ -104,16 +104,16 @@ def leito(A, cache, nome):
         for j in range(ny): x, y = .30 + 1.80 * i / (nx - 1), -.56 + 1.12 * j / (ny - 1); z = [h[0].z for b in B for h in [b.ray_cast(Vector((x, y, 1.5)), Vector((0, 0, -1)))] if h[0]]; V.append((x, y, max(z) if z else .5))
     for i in range(nx - 1):
         for j in range(ny - 1): a = i * ny + j; F.append((a, a + ny, a + ny + 1, a + 1))
-    me = D.meshes.new('cama_col'); me.from_pydata(V, [], F); o = D.objects.new('cama_col', me); q.colecao('ajuda').objects.link(o); o.hide_render = True; pano(A, cache, nome, [(o, .004)])
+    me = D.meshes.new('cama_col'); me.from_pydata(V, [], F); o = D.objects.new('cama_col', me); q.colecao('ajuda').objects.link(o); o.hide_render = True; pano(A, cache, nome, [(o, .004)]); D.objects.remove(o, do_unlink=True)
 @E.cena('a6', 96)
 def a6(cache):
     """'Se não tem mais ninguém nesse prédio... quem é que trocou o soro dele?' Ele olha a bolsa e depois a porta entreaberta."""
-    N = 96; s = hospital(); s.frame_start, s.frame_end = 0, N - 1; s['expo'] = .55; L = LEITO; A = E.ator((*L.pos, 0), L.giro); pijama()
+    N = 96; s = hospital(); s.frame_start, s.frame_end = 0, N - 1; s['expo'] = .15; L = LEITO; A = E.ator((*L.pos, 0), L.giro); pijama()
     pose = lambda A, t: recostado(A, L, t, .0, baixa=curva(t, [(0, -6), (1.4, -4), (2.1, 2), (4, 4)]), vira=curva(t, [(0, -34), (1.3, -30), (2.1, 34), (4, 38)]), inclina=curva(t, [(0, -4), (2.1, 5), (4, 4)]))
     A.gravar(0, N - 1, lambda t: pose(A, t)); chaves(A, 'pisca', [(0, .12), (1.42, .15), (1.54, 1), (1.70, .12), (4, .08)]); chaves(A, 'boca', [(0, .10), (1.8, .06), (2.5, .20), (4, .16)])
     for n in ('eyebrows-left-inner-up', 'eyebrows-right-inner-up'): chaves(A, n, [(0, .1), (1.9, .2), (2.6, .7), (4, .6)])
     A.olhar(0, BOLSA - Vector((0, 0, .15))); A.olhar(32, BOLSA - Vector((0, 0, .15))); A.olhar(40, Vector((-1.4, -2.0, 1.35))); A.estado(0, .55, .1); leito(A, cache, 'a6')
-    acesso(A, pose, N); filma(A, L, pose, N, lambda k, r, R: (Vector((.02 + .22 * k, -.62 + .06 * k, 1.42)), R[0] + Vector((.02, .10, .02)), 46, 2.6, 0))
+    acesso(A, pose, N); filma(A, L, pose, N, lambda k, r, R: (Vector((.36 + .16 * k, -.66 + .05 * k, 1.17 + .02 * k)), R[0] + Vector((-.02, .13 - .05 * k, -.005)), 50, 2.4, 0))
 @E.cena('ht', 4)
 def ht(cache):
     """prova do pijama: 0 perto, 1 de cima, 2 de lado, 3 dos pés"""

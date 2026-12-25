@@ -14,3 +14,10 @@
 As falas de "vida real" foram comparadas com as fontes do roteiro. Uma precisa de ajuste:
 - **c3:** a fonte da luz que apaga em um dia (The Straight Dope) é uma coluna de jornal respondida por um colaborador, que chama o número de "meu palpite". Não é um estudo. Trocar "Um estudo feito pros Estados Unidos calculou" por **"Uma conta feita pros Estados Unidos mostrou"**.
 - Duas páginas não abriram aqui (resgate da Croácia e o artigo sobre coma). As duas informações foram confirmadas em outras fontes: o código de seis e três luzes em https://en.wikipedia.org/wiki/Alpine_distress_signal, e a diferença entre coma e sono em https://frontiersin.org/articles/10.3389/fnhum.2015.00105/pdf.
+
+## Estado da produção
+- **Prontos:** quarto do hospital (`cenas_hospital.py`), corredor e escada (`cenas_predio.py`), pijama com pantufa, moletom roxo (`faz_moletom.py`, `roupas.moletom(A, pos, giro)`).
+- **Cena atuada pronta para receber a voz:** a6 (olha a bolsa, depois a porta).
+- O moletom segue o esqueleto, sem simular pano: economiza uns 3 minutos por cena. O pijama ainda é simulado (`leito()` usa uma cópia leve da cama).
+- Luz perto dele sempre com `reflete=False`: com reflexo ligado o cabelo castanho vira cobre.
+- `CENAS=<pasta>` diz ao `estudio.py` onde estão as cenas deste vídeo.

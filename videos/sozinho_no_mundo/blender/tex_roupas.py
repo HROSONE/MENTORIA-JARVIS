@@ -21,3 +21,12 @@ def calca():
 def pantufa():
     r = np.random.default_rng(2); n = 512; m = np.asarray(Image.fromarray((r.random((128, 128)) * 255).astype(np.uint8)).resize((n, n), Image.BICUBIC), np.float32)[..., None] / 255; Image.fromarray((np.array([112, 158, 190], np.float32) * (.88 + .2 * m)).clip(0, 255).astype(np.uint8)).save(S + 'pantufa.png')
 camisa(); calca(); pantufa(); print('ok', os.listdir(S))
+def moletom():
+    """malha roxa mesclada com HRYZ no peito (frente na metade esquerda da imagem, costas na direita)"""
+    from PIL import ImageFont
+    import glob
+    n = 2048; r = np.random.default_rng(5); b = lambda k, s: np.asarray(Image.fromarray((np.random.default_rng(s).random((k, k)) * 255).astype(np.uint8)).resize((n, n), Image.BICUBIC), np.float32) / 255
+    lum = .90 + .16 * b(24, 1) + .10 * (b(400, 2) - .5) + .16 * (r.random((n, n)) - .5); lum *= 1 + .05 * np.sin(np.arange(n) * 2 * np.pi / 7)[None, :]; o = np.array([92, 52, 138], np.float32) * lum[..., None]; im = Image.fromarray(o.clip(0, 255).astype(np.uint8)); m = Image.new('L', (n, n), 0)
+    f = sorted(glob.glob('/usr/share/fonts/**/DejaVuSans-Bold.ttf', recursive=True))[0]; q = Image.new('L', (1200, 400), 0); ImageDraw.Draw(q).text((600, 200), 'HRYZ', font=ImageFont.truetype(f, 260), fill=255, anchor='mm'); q = q.crop(q.getbbox()); z0, z1 = np.load(A + '/moletom.npz')['z']; w = int(.135 * .55 * n); h = int(.042 / (z1 - z0) * n); cy = int((1 - (.992 - z0) / (z1 - z0)) * n); m.paste(q.resize((w, h), Image.LANCZOS), (int(.25 * n - w / 2), cy - h // 2))
+    k = np.asarray(m, np.float32)[..., None] / 255 * .94; o = np.asarray(im, np.float32) * (1 - k) + np.array([236, 232, 240], np.float32) * k; Image.fromarray(o.clip(0, 255).astype(np.uint8)).save(S + 'moletom.png')
+moletom()
