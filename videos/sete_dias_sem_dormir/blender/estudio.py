@@ -119,7 +119,7 @@ def carrega():
         try: importlib.import_module(os.path.basename(f)[:-3])
         except Exception as e: print('AVISO: não abri', os.path.basename(f), repr(e)[:160], flush=True)
 def principal(A):
-    a = {A[i][2:]: A[i + 1] for i in range(0, len(A), 2)}; carrega(); E = sys.modules.get('estudio') or sys.modules['__main__']; f, n = E.CENAS[a['cena']]; cache = os.path.abspath(a.get('cache', AQUI + '/cache')); os.makedirs(cache, exist_ok=True); t = time.time(); f(cache); print('CENA MONTADA', round(time.time() - t, 1), 's', flush=True)
+    a = {A[i][2:]: A[i + 1] for i in range(0, len(A), 2)}; carrega(); E = sys.modules.get('estudio') or sys.modules['__main__']; f, n = E.CENAS[a['cena']]; cache = os.path.abspath(a.get('cache', AQUI + '/cache')); os.makedirs(cache, exist_ok=True); atuar.PANOS = AQUI + '/panos'; t = time.time(); f(cache); print('CENA MONTADA', round(time.time() - t, 1), 's', flush=True)
     if a.get('salvar'): bpy.ops.wm.save_as_mainfile(filepath=a['salvar'], compress=True)
     if a.get('saida'): render(a, a['cena'], n, cache)
 if __name__ == '__main__': sys.modules['estudio'] = sys.modules['__main__']; principal(sys.argv[sys.argv.index('--') + 1:])

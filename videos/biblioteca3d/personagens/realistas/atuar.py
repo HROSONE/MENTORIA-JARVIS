@@ -21,6 +21,7 @@ def curva(t, pontos):
     for (a, va), (b, vb) in zip(pontos, pontos[1:]):
         if t <= b: k = suave((t - a) / max(1e-6, b - a)); return np.asarray(va, float) * (1 - k) + np.asarray(vb, float) * k
     return np.asarray(pontos[-1][1], float)
+PANOS = None                                                                     # pasta com as camisetas já simuladas (.pano); o estudio.py preenche
 class Vivo:
     """ruído lento e contínuo (corpo nunca fica 100% parado): soma de senos sem período comum"""
     def __init__(s, semente): r = np.random.default_rng(semente); s.f = r.uniform(.11, .75, (12, 5)); s.p = r.uniform(0, 6.28, (12, 5))
@@ -143,9 +144,17 @@ class Ator:
         d = np.array([(Vector(p) - q[0]).dot(q[1]) for p in v.tolist() for q in [bv.find_nearest(Vector(p))]]); x = np.empty(len(v), np.float32); s.O['camiseta'].data.attributes['barra_d'].data.foreach_get('value', x); H = []
         for l in 'lr': a0, a1 = [np.array(s.arm.matrix_world @ s.arm.pose.bones[k + l].head) for k in ('upperarm_', 'lowerarm_')]; L = np.linalg.norm(a1 - a0); H.append((v[(s._bracos[l] > .6) & (x < .012)] - a0) @ (a1 - a0) / L / L)
         ok = ~s._axila; R.append((f, int((d[ok] < -.001).sum()), float(d[ok].min() * 1000), float(np.concatenate(H).min()), float(np.concatenate(H).max())))
+    def _combina(s, arquivo, passo=12):
+        from mathutils.bvhtree import BVHTree
+        b = open(arquivo, 'rb').read(); n, _, _, q = struct.unpack('<iffi', b[16:32]); X = np.frombuffer(b, '<f4', offset=32).reshape(q, n, 3); col = s.O['colisor']; s._pinos(); R = []
+        if q != s.f1 - s.f0 + 1 or n != len(s.O['camiseta'].data.vertices): return False
+        for f in range(s.f0, s.f1 + 1, passo): s.cena.frame_set(f); dg = bpy.context.evaluated_depsgraph_get(); ec = col.evaluated_get(dg); mc = ec.to_mesh(); u = np.empty(len(mc.vertices) * 3, np.float32); mc.vertices.foreach_get('co', u); W = np.array(col.matrix_world); s._confere(X[f - s.f0], BVHTree.FromPolygons((u.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]).tolist(), [p.vertices[:] for p in mc.polygons]), f, R); ec.to_mesh_clear()
+        return max(r[1] for r in R) <= 12 and min(r[3] for r in R) > .38 and max(r[4] for r in R) < 1.02
     def vestir(s, arquivo, extras=(), qualidade=10):
         """simula a camiseta de f0 - pre até f1 e grava em .pc2 (com a cache pronta, só liga)"""
-        cs = s.O['camiseta']; f0, f1 = s.f0, s.f1; arquivo = os.path.abspath(arquivo)
+        cs = s.O['camiseta']; f0, f1 = s.f0, s.f1; arquivo = os.path.abspath(arquivo); leve = os.path.join(PANOS or '', os.path.basename(arquivo)[:-4] + '.pano')
+        if PANOS and not os.path.exists(arquivo) and os.path.exists(leve):       # já veio simulada junto com o projeto: abre e confere se combina com este movimento
+            import pano_leve; pano_leve.solta(leve, arquivo); r = s._combina(arquivo); print('ROUPA', 'OK (veio pronta)' if r else 'pronta não combina com o movimento: simulando de novo', flush=True); r or os.remove(arquivo)
         if not os.path.exists(arquivo):
             from mathutils.bvhtree import BVHTree
             col = s.O['colisor']; s._pinos(); R = []
@@ -183,7 +192,7 @@ def piscadas(A, f0, f1, semente=1, media=3.2, cansado=0.0, base=0.0):
     r = np.random.default_rng(semente); fps = A.cena.render.fps; f = f0 + r.uniform(.4, 1.6) * fps; A.cara(f0, pisca=base); k = 1 + 1.4 * cansado
     while f < f1 - 8: A.cara(int(f), pisca=base); A.cara(int(f + 3 * k), pisca=1.0); A.cara(int(f + 3 * k + 1 + 2 * cansado), pisca=1.0); A.cara(int(f + 8 * k + 2 * cansado), pisca=base); f += max(.7, r.normal(media, media * .35)) * fps
 def render(cena, larg, alt, amostras, placa=False, threads=0, desfoque=True, ruido=.02):
-    r = cena.render; r.engine = 'CYCLES'; cy = cena.cycles; cy.samples = amostras; cy.use_adaptive_sampling = True; cy.adaptive_threshold = ruido; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; cy.denoising_prefilter = 'ACCURATE'; r.resolution_x, r.resolution_y, r.resolution_percentage = larg, alt, 100; cy.transparent_max_bounces = 16; cy.sample_clamp_indirect = 6; r.use_motion_blur = desfoque; r.motion_blur_shutter = .45; r.motion_blur_position = 'START'; r.use_persistent_data = True; r.image_settings.file_format = 'PNG'
+    r = cena.render; r.engine = 'CYCLES'; cy = cena.cycles; cy.samples = amostras; cy.seed = int(os.environ.get('SEMENTE_FIXA', '0')); cy.use_animated_seed = 'SEMENTE_FIXA' not in os.environ; cy.use_adaptive_sampling = True; cy.adaptive_threshold = ruido; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; cy.denoising_prefilter = 'ACCURATE'; r.resolution_x, r.resolution_y, r.resolution_percentage = larg, alt, 100; cy.transparent_max_bounces = 16; cy.sample_clamp_indirect = 6; r.use_motion_blur = desfoque; r.motion_blur_shutter = .45; r.motion_blur_position = 'START'; r.use_persistent_data = True; r.image_settings.file_format = 'PNG'
     if placa:
         pf = bpy.context.preferences.addons['cycles'].preferences
         for t in (os.environ.get('CYCLES_PLACA') or 'OPTIX,CUDA').split(','):
