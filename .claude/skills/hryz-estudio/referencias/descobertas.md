@@ -221,6 +221,10 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Som do terror:** o zumbido do aparelho ligado no fundo e, na hora, ele morre (`desce` em `som/teste.py`). Porta rangendo a 0,42x vira osso torcendo. Respiração a 0,5x, com eco de corredor, vira bicho.
 - **Memória:** os meus comandos têm 13,4 GB no total e cada Blender com o quarto e o ator usa de 4 a 5 GB. Máximo de DOIS ao mesmo tempo; o terceiro derruba um deles sem avisar (`dmesg | grep Killed`). Foto de teste durante um render só com `echo 1000 > /proc/self/oom_score_adj` antes, e mesmo assim pode levar outro junto.
 - **Testar o caderno do Colab numa cópia limpa** (mesmo `git clone` do caderno, pasta vazia). Pegou um defeito invisível aqui: a pasta das gravações de som não existia lá e o vídeo sairia mudo.
+- **Render que "treme" ou "pisca" (o dono viu na prévia do dia 3):** não é o boneco. A limpeza de ruído do Blender trabalha quadro por quadro; com 8 raios ela inventa a pele, o cabelo e a parede um pouco diferentes a cada vez. Medido no rosto, já descontado o movimento: 8 raios = 1,92; 64 raios = 1,14; 192 raios = 0,94; 64 raios + `videos/core/estabiliza.py` = 0,71. **Prévia que vai para o dono passa SEMPRE pelo `estabiliza.py`** (`--vizinhos 6 --forca 2.4 --passes 2` para rascunho de 8 raios; `--vizinhos 4 --forca 1.6` no final). O `roda.py` do Colab já faz isso sozinho.
+- **`estabiliza.py`:** alinha os quadros vizinhos por fluxo óptico e soma só o que casa. O `estudio.py` grava `planos_<cena>.json` com os cortes e os trechos de luz que falha, que não podem ser misturados. OpenCV com `fork` trava: usar `spawn`.
+- **Desfoque de movimento + corte de câmera:** o primeiro quadro do plano novo saía com fantasma do plano velho. `motion_blur_position = 'START'` resolve.
+- **Movimento de gente de verdade:** `mocap/bvh2npz.py` converte captura da CMU em `mocap/giro/*.npz` e `captura.py` aplica no ator (`tronco` menor que 1 tira a inclinação exagerada, mantendo o giro).
 - **Clone enxuto para o Colab:** `--filter=blob:none --no-checkout` + `sparse-checkout` só com as pastas da cena: 5 segundos.
 
 ## Narração: cortar de ouvido fechado (5 casos e 7 dias)

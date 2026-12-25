@@ -6,7 +6,7 @@ import numpy as np
 from mathutils import Vector, Matrix, Euler, noise
 AQUI = os.path.dirname(os.path.abspath(__file__)); PERS = os.path.abspath(AQUI + '/../../biblioteca3d/personagens/realistas'); sys.path[:0] = [AQUI, PERS]
 import atuar, quarto as q
-FPS = 24; CENAS = {}; EXPO = []; D = bpy.data; HDRI = q.BIB + '/polyhaven/hdri/suburban_garden_2k.hdr'
+FPS = 24; CENAS = {}; EXPO = []; CORTES, PISCAS = [], []; D = bpy.data; HDRI = q.BIB + '/polyhaven/hdri/suburban_garden_2k.hdr'
 def cena(nome, n):
     def r(f): CENAS[nome] = (f, n); return f
     return r
@@ -67,6 +67,7 @@ def cam(f, pos, alvo, lente, foco, abertura=2.8, inclina=0.0):
     c.data.keyframe_insert('lens', frame=f); c.data.dof.keyframe_insert('focus_distance', frame=f); c.data.dof.keyframe_insert('aperture_fstop', frame=f); return c
 def corta(*fs):
     """corte seco da câmera entre f-1 e f (pode passar vários): sem desfoque atravessando o corte (chaves em degrau)"""
+    CORTES[:] = sorted(set(CORTES) | set(fs))
     for a in (D.objects['cam'].animation_data.action, D.cameras['cam'].animation_data.action):
         for fc in a.fcurves:
             for k in fc.keyframe_points: k.interpolation = 'CONSTANT' if any(abs(k.co[0] - (f - 1)) < .1 for f in fs) else 'LINEAR'
@@ -80,7 +81,7 @@ def porta(chaves):
     for f, g in chaves: o.rotation_euler.z = -math.radians(g); o.keyframe_insert('rotation_euler', frame=f)
 def falha(nome, chaves):
     """abajur que pisca e morre: watts em degrau"""
-    nt = D.materials['lampada_' + nome].node_tree
+    nt = D.materials['lampada_' + nome].node_tree; m = [f for f, _ in chaves if f > 0]; m and PISCAS.append((min(m) - 1, max(m) + 2))
     for f, w in chaves: q.acende(nome, w); D.lights['luz_' + nome].keyframe_insert('energy', frame=f); nt.nodes['Principled BSDF'].inputs['Emission Strength'].keyframe_insert('default_value', frame=f)
     _degrau(D.lights['luz_' + nome]); _degrau(nt)
 def vermelho(chaves):
@@ -104,14 +105,21 @@ def na_mao(A, o, l, p0, eixo, f):
 def render(a, nome, n, cache):
     s = bpy.context.scene; larg, alt, am = int(a.get('larg', 1920)), int(a.get('alt', 1080)), int(a.get('am', 192)); de, ate, passo = int(a.get('de', 0)), int(a.get('ate', n - 1)), int(a.get('passo', 1)); placa = a.get('placa') == '1'
     atuar.render(s, larg, alt, am, placa=placa, threads=int(a.get('threads', 0)), desfoque=a.get('desfoque', '1') == '1', ruido=float(a.get('ruido', .02)))
+    if a.get('corte'): r = s.render; r.use_border = r.use_crop_to_border = True; r.border_min_x, r.border_min_y, r.border_max_x, r.border_max_y = (float(x) for x in a['corte'].split(','))      # só um pedaço da imagem (testes)
     s.render.use_persistent_data = True; s.cycles.max_bounces = 8; s.cycles.diffuse_bounces = 4; s.cycles.glossy_bounces = 3; s.cycles.sample_clamp_indirect = 6; s.cycles.caustics_reflective = s.cycles.caustics_refractive = False; s.cycles.use_light_tree = True
     s.render.image_settings.file_format = a.get('tipo', 'JPEG'); s.render.image_settings.quality = 96; ext = 'jpg' if s.render.image_settings.file_format == 'JPEG' else 'png'; os.makedirs(a['saida'], exist_ok=True); T = []
+    json.dump(dict(cortes=CORTES, sem=PISCAS), open(f'{a["saida"]}/planos_{nome}.json', 'w'))      # o estabilizador nunca mistura planos nem a luz que falha
     fila = [f for f in range(de, ate + 1, passo) if not os.path.exists(f'{a["saida"]}/{nome}_{f:04d}.{ext}')]; print(f'FILA {nome}: {len(fila)} quadros', flush=True)
     for f in fila:
         t = time.time(); s.frame_set(f); expoe(s, f); p = f'{a["saida"]}/{nome}_{f:04d}.{ext}'; s.render.filepath = p[:-4] + '_parte.' + ext; bpy.ops.render.render(write_still=True); os.replace(s.render.filepath, p); T.append(time.time() - t); print(f'QUADRO {nome} {f} {T[-1]:.1f} s', flush=True)
     if T: json.dump(dict(cena=nome, quadros=len(T), primeiro=round(T[0], 1), media=round(float(np.mean(T[1:] or T)), 2), larg=larg, amostras=am, placa=placa), open(f'{a["saida"]}/tempo_{nome}.json', 'w')); print('MEDIA', round(float(np.mean(T[1:] or T)), 2), 's por quadro', flush=True)
+def carrega():
+    """registra as cenas; se um arquivo de cena não abrir (faltou alguma peça), avisa e segue com os outros"""
+    for f in sorted(glob.glob(AQUI + '/cenas_*.py')):
+        try: importlib.import_module(os.path.basename(f)[:-3])
+        except Exception as e: print('AVISO: não abri', os.path.basename(f), repr(e)[:160], flush=True)
 def principal(A):
-    a = {A[i][2:]: A[i + 1] for i in range(0, len(A), 2)}; [importlib.import_module(os.path.basename(f)[:-3]) for f in glob.glob(AQUI + '/cenas_*.py')]; E = sys.modules.get('estudio') or sys.modules['__main__']; f, n = E.CENAS[a['cena']]; cache = os.path.abspath(a.get('cache', AQUI + '/cache')); os.makedirs(cache, exist_ok=True); t = time.time(); f(cache); print('CENA MONTADA', round(time.time() - t, 1), 's', flush=True)
+    a = {A[i][2:]: A[i + 1] for i in range(0, len(A), 2)}; carrega(); E = sys.modules.get('estudio') or sys.modules['__main__']; f, n = E.CENAS[a['cena']]; cache = os.path.abspath(a.get('cache', AQUI + '/cache')); os.makedirs(cache, exist_ok=True); t = time.time(); f(cache); print('CENA MONTADA', round(time.time() - t, 1), 's', flush=True)
     if a.get('salvar'): bpy.ops.wm.save_as_mainfile(filepath=a['salvar'], compress=True)
     if a.get('saida'): render(a, a['cena'], n, cache)
 if __name__ == '__main__': sys.modules['estudio'] = sys.modules['__main__']; principal(sys.argv[sys.argv.index('--') + 1:])

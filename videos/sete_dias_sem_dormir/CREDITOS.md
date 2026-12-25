@@ -14,3 +14,4 @@ Os modelos **CC BY 4.0** exigem o crédito na descrição do vídeo. Os da Poly 
 | céu e jardim da janela | Suburban Garden | Poly Haven | CC0 | https://polyhaven.com/a/suburban_garden |
 | madeira, piso e tecidos | Wood Floor, Stained Pine, Coated Pine, Coated Pine 02, Laminate Floor 03, Rough Linen, Cotton Jersey | Poly Haven | CC0 | https://polyhaven.com |
 | sons das cenas | gravações do BigSoundBank (o número de cada uma está em `som/*.py`) | Joseph Sardin, BigSoundBank | uso livre | https://bigsoundbank.com/licenses.html |
+| movimentos do Henrizinho (aceno, espreguiçar, andar, danças, risada) | capturas de pessoas reais do CMU Graphics Lab Motion Capture Database | Carnegie Mellon University | uso livre, inclusive comercial | http://mocap.cs.cmu.edu |

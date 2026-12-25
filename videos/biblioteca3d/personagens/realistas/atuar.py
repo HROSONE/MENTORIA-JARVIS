@@ -96,6 +96,7 @@ class Ator:
         md = s.dirc('middle_01_' + l, 'middle_02_' + l)
         for k in ('index', 'ring', 'pinky'): a = s.dirc(f'{k}_01_{l}', f'{k}_02_{l}'); s.rumo(f'{k}_01_{l}', f'{k}_02_{l}', a * .45 + md * .55)
         for k in ('index', 'middle', 'ring', 'pinky'):
+            if P.get('leque'): s.gira(f'{k}_01_{l}', rot(palma, P['leque'] * dict(index=-1.0, middle=-.15, ring=.75, pinky=1.7)[k] * (1 if l == 'l' else -1)))      # dedos abertos em leque
             for q, g in zip('123', P[k]): s.gira(f'{k}_0{q}_{l}', rot(ex, g))
         t = P['polegar']; s.rumo('thumb_01_' + l, 'thumb_02_' + l, m_ * (.80 - .15 * t) + lado * (.52 - .45 * t) + palma * (.18 + .75 * t), .85); s.rumo('thumb_02_' + l, 'thumb_03_' + l, m_ * .95 + lado * (.22 - .55 * t) + palma * (.10 + .55 * t), .8)
     # ---- gravação

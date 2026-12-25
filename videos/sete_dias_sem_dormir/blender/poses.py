@@ -3,6 +3,11 @@ Regras do dono: braço nunca colado no corpo nem atravessando; nada parado de ve
 import math, numpy as np
 from atuar import curva, rot, un
 Z = np.array([0, 0, 1.])
+_D = lambda i, m, r, p, t, leque=0: dict(index=i, middle=m, ring=r, pinky=p, polegar=t, leque=leque); _R, _F, _G = (-15, -8, -7), (72, 88, 50), (75, 90, 52)      # em repouso os dedos já têm uns 40 graus de curva: reto = negativo
+APONTA, ABERTA, DOIS = _D(_R, _F, _G, _G, .95), _D((-14, -8, -7), (-16, -7, -4), (-15, -6, -5), (-13, -8, -1), -.10, 7), _D(_R, (-16, -7, -4), _G, _G, .95, 9)
+CONVERSA = _D((-4, 2, 0), (0, 6, 4), (4, 9, 5), (6, 10, 6), .05, 4)                # mão de quem está explicando: aberta, mole
+PINCA = _D((34, 40, 18), (46, 48, 24), (56, 56, 30), (60, 58, 32), .72)                         # polegar e indicador segurando um fio, uma chave
+CONTROLE = _D((22, 40, 24), (48, 58, 34), (54, 62, 36), (56, 62, 36), .80)                       # em volta da pega do controle, polegares em cima
 class Lugar:
     def __init__(s, pos, giro): g = math.radians(giro); s.pos, s.giro = pos, giro; s.o = np.array([pos[0], pos[1], 0.]); s.F = np.array([math.sin(g), -math.cos(g), 0]); s.E = np.array([math.cos(g), math.sin(g), 0])
     def __call__(s, f, e, z): return s.o + s.F * f + s.E * e + Z * z
@@ -20,10 +25,10 @@ def na_beirada(A, L, topo, r=0, t=0, abre=.275, frente=.05, ombro=6, so=None, ap
     for l, s in LADOS:
         if so and l != so: continue
         A.braco(l, L(frente + .003 * A.vivo(6 + s, t), s * abre, topo + .040), L.E * s - L.F * .75, L.F * .80 - Z * .52 + L.E * s * .22, -Z * .85 - L.F * .45, pose='segura', ombro=ombro + 1.2 * r + aperta)
-def nas_coxas(A, L, alt, r=0, t=0, frente=.215, abre=.150, ombro=2, so=None, pose='mesa'):
+def nas_coxas(A, L, alt, r=0, t=0, frente=.215, abre=.135, ombro=2, so=None, pose='mesa', cot=.55):
     for l, s in LADOS:
         if so and l != so: continue
-        A.braco(l, L(frente + .003 * A.vivo(6 + s, t), s * abre, alt + .062), L.E * s - L.F * .30 - Z * .2, L.F * .95 - L.E * s * .22 - Z * .22, -Z - L.E * s * .12, pose=pose, ombro=ombro + 1.2 * r)
+        A.braco(l, L(frente + .003 * A.vivo(6 + s, t), s * abre, alt + .062), L.E * s * cot - L.F * .60 - Z * .2, L.F * .95 - L.E * s * .22 - Z * .22, -Z - L.E * s * .12, pose=pose, ombro=ombro + 1.2 * r)
 def olhos(A, L, pose, t):
     """ponto do mundo entre os dois olhos no segundo t (para a câmera e o foco seguirem o rosto de verdade)"""
     A.zera(); pose(A, t); i = A.ix['head']; p0 = np.append(L.o + rot(Z, L.giro) @ np.asarray(A.D['olho'], float), 1.0); return (A.M[i] @ np.linalg.inv(A.R0[i]) @ p0)[:3]
@@ -39,3 +44,8 @@ def prende(o, p, x, z, f):
     z = un(z); x = un(np.asarray(x, float) - z * (np.asarray(x, float) @ z)); y = np.cross(z, x); o.rotation_mode = 'QUATERNION'; qt = Mx(np.stack([x, y, z], 1).tolist()).to_quaternion()
     if o.get('_f') is not None and o.rotation_quaternion.dot(qt) < 0: qt.negate()
     o['_f'] = f; o.location = p; o.rotation_quaternion = qt; o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_quaternion', frame=f)
+def mao_alta(A, L, l, p, dd, pa, pose, w=1.0, cot=.42, ombro=1):
+    """leva a mão até p (frente, esquerda, altura) misturando com a pose que já estava; cotovelo para baixo e um pouco para fora, longe da costela"""
+    from captura import mistura
+    if w <= 0: return
+    s = 1 if l == 'l' else -1; Ma = A.M.copy(); A.braco(l, L(*p), L.E * s * cot - Z - L.F * .30, dd, pa, pose=pose, ombro=ombro); A.M = mistura(A, Ma, A.M, w)

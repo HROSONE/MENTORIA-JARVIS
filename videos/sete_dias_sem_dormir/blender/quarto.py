@@ -319,11 +319,12 @@ def relogio(txt, f=None):
     h, mi = txt.split(':'); h = h.rjust(3); d = h + mi
     for i, c in enumerate(d):
         for s in 'abcdefg':
-            o = D.objects[f'led_{i}{s}']; o['on'] = 1.0 if s in SEG[c] else 0.0
+            o = D.objects[f'led_{i}{s}']; v = 1.0 if s in SEG[c] else 0.0
+            if f is not None and o.animation_data and o['on'] == v: continue                       # só grava quando o traço muda (rápido mesmo com o relógio correndo)
+            o['on'] = v
             if f is not None:
                 o.keyframe_insert('["on"]', frame=f)
-                for fc in o.animation_data.action.fcurves:
-                    for kp in fc.keyframe_points: kp.interpolation = 'CONSTANT'
+                for fc in o.animation_data.action.fcurves: fc.keyframe_points[-1].interpolation = 'CONSTANT'
     for o in D.objects:
         if o.name.startswith('led_'): o.update_tag()
 # luz do dia, da noite e do quase escuro

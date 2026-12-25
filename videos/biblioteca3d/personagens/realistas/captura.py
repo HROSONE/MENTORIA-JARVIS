@@ -54,11 +54,15 @@ class Captura:
                     else: k += 1
             s.pes[l] = (pz + _alisa(of, .8), R, trava)
         s.fps = fps; s.fecha = fecha; return s
-    def aplica(s, A, t, dedos='solta', extra=None, bracos=True, pernas=True, cabeca=1.0):
-        """monta A.M no segundo t. extra(A, t) = acertos por cima do corpo antes de braços e pernas (ex.: curvar mais)"""
+    def aplica(s, A, t, dedos='solta', extra=None, bracos=True, pernas=True, cabeca=1.0, tronco=1.0):
+        """monta A.M no segundo t. extra(A, t) = acertos por cima do corpo antes de braços e pernas (ex.: curvar mais); tronco < 1 endireita o corpo (a pessoa capturada pendia para um lado)"""
         i = s.i; A.zera(); G = s.G; g = lambda n: G @ _orto(s._em(s.R[:, i(n)], t)) @ s.gir; h = s.mundo((s._em(s.P[:, i('LeftUpLeg')], t) + s._em(s.P[:, i('RightUpLeg')], t)) / 2)
         def poe(n, R): c = A.M[A.ix[n]][:3, :3] @ np.linalg.inv(A.R0[A.ix[n]][:3, :3]); A.gira(n, R @ np.linalg.inv(c))
-        Rb, Rp = g('Hips'), g('Spine1'); poe('pelvis', Rb); A.anda('pelvis', h - (A.P('thigh_l') + A.P('thigh_r')) / 2); qa, qb = Matrix(Rb.tolist()).to_quaternion(), Matrix(Rp.tolist()).to_quaternion()
+        Rb, Rp = g('Hips'), g('Spine1')
+        if tronco < 1:                                                          # tira só a inclinação, o giro em volta de si fica
+            def reto(R): f = R @ np.array([0, -1., 0]); yaw = math.degrees(math.atan2(f[0], -f[1])); a = Matrix(rot([0, 0, 1], yaw).tolist()).to_quaternion(); return np.array(a.slerp(Matrix(R.tolist()).to_quaternion(), tronco).to_matrix())
+            Rb, Rp = reto(Rb), reto(Rp)
+        poe('pelvis', Rb); A.anda('pelvis', h - (A.P('thigh_l') + A.P('thigh_r')) / 2); qa, qb = Matrix(Rb.tolist()).to_quaternion(), Matrix(Rp.tolist()).to_quaternion()
         for n, w in (('spine_01', .30), ('spine_02', .66), ('spine_03', 1.0)): poe(n, np.array(qa.slerp(qb, w).to_matrix()))
         Rc = Matrix(g('Head').tolist()).to_quaternion(); Rc = qb.slerp(Rc, cabeca); poe('neck_01', np.array(qb.slerp(Rc, .45).to_matrix())); poe('head', np.array(Rc.to_matrix()))
         if extra: extra(A, t)
