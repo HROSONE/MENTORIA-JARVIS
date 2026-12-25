@@ -159,7 +159,7 @@ def por_cima(im, c, k, t):
         for a, b, x, y in ((.7, 85 / 24, 1360, 760), (4.1, 151 / 24, 480, 820), (6.7, 192 / 24, 520, 560)):
             if a < s < b: grande(im, s - a, b - a, '???', x, y, 190)
     if i == 'c8':
-        for q, x, tt in ((4.4, 1108, 'DORMIU'), (7.5, 1452, '35 H SEM DORMIR')):
+        for q, x, tt in ((4.4, 1230, 'DORMIU'), (7.5, 1577, '35 H SEM DORMIR')):
             if s > q: nota(im, s - q, 99, tt, x, 1022, 34, centro=True)
         if s > 7.9: nota(im, s - 7.9, 99, 'Universidade de Berkeley, 2007', 118, 1022, 30, CINZA)
     if i == 'i4' and s > 2.3: e = suave((s - 2.3) / 2.2) * 885; d = c['f1'] - c['f0']; titulo(im, s - 2.3, d / FPS - 2.3, 'bd', f'{int(e // 60)} H {int(e % 60):02d}', 'de sono seguido', 190)
