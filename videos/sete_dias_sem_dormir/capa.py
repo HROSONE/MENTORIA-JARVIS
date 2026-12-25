@@ -6,14 +6,18 @@ W, H = 1920, 1080; FT = os.path.dirname(os.path.abspath(__file__)) + '/../biblio
 im = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(np.float32) / 255; Y, X = np.mgrid[0:H, 0:W].astype(np.float32); passo = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 def luz(cx, cy, r, cor, f, mole=1.0):                                                      # soma de luz redonda
     d = np.hypot(X - cx, Y - cy) / r; im[:] = 1 - (1 - np.clip(im, 0, 1)) * (1 - np.exp(-(d ** 2) * mole)[..., None] * np.array(cor, np.float32) * f)
-rosto = np.exp(-(((X - 360) / 420) ** 2 + ((Y - 560) / 560) ** 2) ** 2)[..., None]; im = im * (1 + .16 * rosto); g = im.mean(2, keepdims=True); im = g + (im - g) * 1.16      # pele e camiseta mais vivas
-vao = (passo(938, 950, X) * (1 - passo(1640, 1652, X)))[..., None]; parede = passo(690, 940, X)[..., None] * (1 - vao); im = im * (1 - parede * .52) * (1 - .45 * passo(1640, 1920, X)[..., None])   # paredes mais escuras
-halo = np.exp(-(((X - 1330) / 330) ** 2 + ((Y - 210) / 300) ** 2))[..., None]; im = im * (1 + vao * (.25 + 1.15 * halo))                                                          # a luz fria cresce em volta da cabeça dele
+gris = lambda a, r: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(r))).astype(np.float32) / 255
+vao = passo(938, 950, X) * (1 - passo(1640, 1652, X)); corpo = vao * (1 - passo(.035, .085, gris(im[..., 0], 1.2))); corpo[900:, 1085:1400] = 1.0                 # máscara da silhueta: preta contra a parede vermelha
+rosto = np.exp(-(((X - 360) / 420) ** 2 + ((Y - 560) / 560) ** 2) ** 2)[..., None]; im = im * (1 + .22 * rosto); g = im.mean(2, keepdims=True); im = g + (im - g) * 1.14
+parede = passo(690, 940, X)[..., None] * (1 - vao[..., None]); im = im * (1 - .30 * (1 - rosto)) * (1 - parede * .55) * (1 - .5 * passo(1640, 1920, X)[..., None])   # quarto escuro, rosto legível
+aura = gris(corpo, 9) * .55 + gris(corpo, 34) * .80 + gris(corpo, 85) * .62                                  # brilho vermelho que nasce no contorno e morre no preto
+fora = (vao * (1 - corpo))[..., None]; im = im * (1 - fora) + fora * np.clip(im * .22 + aura[..., None] ** 1.5 * np.array([1.05, .085, .04], np.float32), 0, 1)
+fio = np.clip(gris(vao * (1 - corpo), 7) - .06, 0, 1) * corpo * vao; im = im + (fio ** 1.3)[..., None] * np.array([1.0, .10, .05], np.float32) * .75 # um fio de luz já dentro da borda
 dente = (np.exp(-(((X - 443) / 72) ** 2 + ((Y - 777) / 17) ** 2) ** 3) * np.clip((im[..., 2] - im[..., 0]) * 9 + .5, 0, 1))[..., None]; c = im.max(2, keepdims=True); im = im * (1 - dente) + dente * c * np.array([1.0, .94, .87], np.float32)            # dentes sem o azul do quarto
-for x, y in ((361, 498), (581, 513)): luz(x, y, 7.5, (1, .97, .92), 1.0, 1.4)                                                                                                # brilho nos olhos do menino
+for x, y in ((375, 501), (588, 514)): luz(x, y, 4.6, (1, .97, .92), 1.0, 1.6)                                                                                                # brilho nos olhos do menino
 CX, OY, SEP, R = 1375, 288, 54, 15                                                                                                                                          # os olhos na silhueta
 for k in (-1, 1):
-    cx, cy = CX - 6 + k * SEP, OY; luz(cx, cy, 58, (1, .34, .04), .38); luz(cx, cy, 28, (1, .50, .10), .55); d = np.hypot(X - cx, (Y - cy) * 1.15); m = (1 - passo(R - 3, R + 3, d))[..., None]; im = im * (1 - m) + m * (np.array([1, .72, .20]) + (1 - np.clip(d / R, 0, 1))[..., None] ** .8 * np.array([0, .24, .45]))
+    cx, cy = CX - 6 + k * SEP, OY; luz(cx, cy, 58, (1, .20, .02), .34); luz(cx, cy, 28, (1, .50, .10), .55); d = np.hypot(X - cx, (Y - cy) * 1.15); m = (1 - passo(R - 3, R + 3, d))[..., None]; im = im * (1 - m) + m * (np.array([1, .72, .20]) + (1 - np.clip(d / R, 0, 1))[..., None] ** .8 * np.array([0, .24, .45]))
 o = Image.fromarray((np.clip(im, 0, 1) ** .94 * 255).astype('uint8'))
 VERM, CREME, AMAR = (226, 26, 22), (250, 244, 228), (255, 205, 40); LARG = 790; X0, X1 = CX - LARG // 2, CX + LARG // 2                                                        # tudo entre X0 e X1, centrado no gorila
 def linha(o, t, y, cor):
