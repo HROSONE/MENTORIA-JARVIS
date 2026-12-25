@@ -31,6 +31,9 @@ def f7a(cache):
             for l, e in LADOS: A.braco(l, L(.36, e * .27, .775), un(L.E * e * .9 - L.F * .55 - Z * .1), un(L.F * .85 - L.E * e * .35 - Z * .30), un(-Z - L.E * e * .2), pose='segura', ombro=4 + 5 * pux)
         v.mao.append(m)
     A, v = cadeira(pts, tr, N, prep, K=dict(olha=[(0, 0), (.9, -28), (1.5, 0), (2.4, 22)], baixa=[(0, 12), (.9, 2), (1.5, 14), (3, 8)], frente=[(0, 10), (.5, -6), (1.1, 8), (1.7, -6), (2.3, 8), (2.9, -4)])); caras(A, sorriso=[(0, .1), (2.6, .5)], boca=[(0, .15), (.6, .05), (1.2, .2)]); A.ligar()
+    for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.data.vertices and o.name.split('.')[0] not in ('colchao',)]:   # móveis entre a câmera e ele
+        B_ = [o.matrix_world @ V(*b) for b in o.bound_box]; x0, x1, y0, y1, z1 = min(b.x for b in B_), max(b.x for b in B_), min(b.y for b in B_), max(b.y for b in B_), max(b.z for b in B_)
+        if y1 < -.62 and y0 > -3.2 and x1 > -1.5 and x0 < 5.2 and .05 < z1 < 1.3 and x1 - x0 < 3: print('TIRA', o.name, round(x0, 1), round(y0, 1)); o.hide_render = True; o.hide_viewport = True; bpy.data.objects.remove(o, do_unlink=True)
     tt = np.linspace(0, N / 24, 18); p = lambda t: v.onde(t)[1]; voo(N, [(t, (p(t)[0] + 1.55, -2.55, 1.02)) for t in tt], [(t, (p(t)[0] + .55, p(t)[1], .72)) for t in tt], 27, 4, lambda t: V(*p(t), .9))
 @E.cena('f7b', 84)
 def f7b(cache):

@@ -38,10 +38,10 @@ for nm, h, y in (('plt', 'tarde', 0), ('pln', 'noite', 0)):
         s, M, _ = avenida(h, perto=-20, cruz=60); quadros(s, 1); s['expo'] = dict(tarde=.35, noite=1.0)[h]; E.cam(0, V(3.4, -84, 25), V(1.0, 40, 16.5), 26, 90, 11)
 def _c1(cache, hora):
     """em silhueta na janela: o sol some e a cidade não acende (tarde e noite saem em duas fitas e a edição funde uma na outra)"""
-    N = qs('c1'); T = N / 24; s = quarto_noite(N, 'cidade_tarde' if hora else 'cidade_noite'); s['expo'] = .5 if hora else .75; pos = (-.42, 1.18); A, L = garoto(pos, 180) if False else (None, None); A = E.ator((*pos, 0), 180); L = Lugar(pos, 180); __import__('cenas_hospital').pijama()
+    N = qs('c1'); T = N / 24; s = quarto_noite(N, 'cidade_tarde' if hora else 'cidade_noite'); s['expo'] = 1.0 if hora else 1.9; pos = (-.42, 1.18); A, L = garoto(pos, 180) if False else (None, None); A = E.ator((*pos, 0), 180); L = Lugar(pos, 180); __import__('cenas_hospital').pijama()
     def pose(A, t): corpo(A, L, t, .735, frente=4, baixa=-2, vira=curva(t, [(0, 10), (2.0, 14), (4.0, -14), (T, -4)]), resp=1.3, ritmo=3.4); pes_em_pe(A, L); [A.braco(l, np.array([pos[0] - e * .20, 1.90, 1.02]), un(-L.E * -e * .5 - Z), un(L.F * .9 + Z * .05), -Z, pose='mesa', ombro=3) for l, e in LADOS]
     A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0); A.olhar(0, V(1, 12, 3)); A.ligar()
-    K.luz('contra', 'area', (-.2, 2.7, 1.9), 34 if hora else 3.2, (1, .62, .34) if hora else (.42, .58, 1), (-.4, 0, 1.0), 1.9, 1.2, reflete=False)
+    K.luz('contra', 'area', (-.2, 2.7, 1.9), 34 if hora else 7.5, (1, .62, .34) if hora else (.42, .58, 1), (-.4, 0, 1.0), 1.9, 1.2, reflete=False)
     for f in range(N): k = f / N; E.cam(f, V(.30 - .10 * k, -1.45 + .12 * k, 1.50), V(-.12, 2.0, 1.52), 27, 2.6, 5)
 @E.cena('c1t', qs('c1'))
 def c1t(cache): _c1(cache, 1)

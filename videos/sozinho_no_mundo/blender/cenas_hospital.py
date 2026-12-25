@@ -121,10 +121,10 @@ def leito(A, cache, nome):
     for i in range(nx - 1):
         for j in range(ny - 1): a = i * ny + j; F.append((a, a + ny, a + ny + 1, a + 1))
     me = D.meshes.new('cama_col'); me.from_pydata(V, [], F); o = D.objects.new('cama_col', me); q.colecao('ajuda').objects.link(o); o.hide_render = True; __import__('cenas_chao').pano(A, cache, nome, [(o, .004)]); D.objects.remove(o, do_unlink=True)
-@E.cena('a6', 96)
+@E.cena('a6', 162)
 def a6(cache):
     """'Se não tem mais ninguém nesse prédio... quem é que trocou o soro dele?' Ele olha a bolsa e depois a porta entreaberta."""
-    N = 96; s = hospital(); s.frame_start, s.frame_end = 0, N - 1; s['expo'] = .15; L = LEITO; A = E.ator((*L.pos, 0), L.giro); pijama()
+    N = 162; s = hospital(); s.frame_start, s.frame_end = 0, N - 1; s['expo'] = .15; L = LEITO; A = E.ator((*L.pos, 0), L.giro); pijama()
     pose = lambda A, t: recostado(A, L, t, .0, baixa=curva(t, [(0, -6), (1.4, -4), (2.1, 2), (4, 4)]), vira=curva(t, [(0, -34), (1.3, -30), (2.1, 34), (4, 38)]), inclina=curva(t, [(0, -4), (2.1, 5), (4, 4)]))
     A.gravar(0, N - 1, lambda t: pose(A, t)); chaves(A, 'pisca', [(0, .12), (1.42, .15), (1.54, 1), (1.70, .12), (4, .08)]); chaves(A, 'boca', [(0, .10), (1.8, .06), (2.5, .20), (4, .16)])
     for n in ('eyebrows-left-inner-up', 'eyebrows-right-inner-up'): chaves(A, n, [(0, .1), (1.9, .2), (2.6, .7), (4, .6)])

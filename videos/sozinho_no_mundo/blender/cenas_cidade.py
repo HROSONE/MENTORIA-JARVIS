@@ -144,7 +144,7 @@ def l3(cache):
 @E.cena('m1', qs('m1'))
 def m1(cache):
     """de madrugada, os dois atravessam a cidade: a Diretora na cestinha, com o vento nas penas"""
-    N = qs('m1'); s, M, _ = avenida('madrugada', perto=-14, abandono=.55); s.frame_start, s.frame_end = 0, N - 1; T = N / 24
+    N = qs('m1'); s, M, _ = avenida('madrugada', perto=-14, abandono=.55); s.frame_start, s.frame_end = 0, N - 1; T = N / 24; s['expo'] = .8
     tr = [(-.8, -48), (-.2, -30), (.3, -12), (0, 8)]; an = [(0, 1), (T, 1 + T * 3.7)]
     A, v = menino('Bicicleta', tr, an, N, capacete=True, mochila=True, K=dict(olha=[(3.2, 0), (4.2, 0), (5.0, 14), (6.4, 0)], baixa=[(3.4, 0), (4.4, 16), (6.0, 16), (7.0, 0)])); mira(A, v, N, [(0, None), (3.8, None)]); A.ligar(); W.passageira(v, N)
     o = lambda t: v.onde(t)[1]; tt = np.linspace(0, T, 40); voo(N, [(t, (o(t)[0] + 1.9 - 1.1 * t / T, o(t)[1] + 3.3 - .4 * t / T, 1.05 + .2 * t / T)) for t in tt], [(t, (o(t)[0], o(t)[1] + .15, 1.0)) for t in tt], 34, 4, lambda t: V(*o(t), 1.1) + V(0, .3, 0))
