@@ -51,7 +51,7 @@ def anda(i, P):
 for r in J['scenes'][J.get('scene', 0)]['nodes']: anda(r, np.eye(4))
 # ---- ator
 mv = json.load(open(d + '/mov.json')); TA = mv['ator_tex'] + '/' if mv.get('ator_tex') else TA; MENINO = any(m['nome'] == 'corpo' for m in mv['malhas']); t = lambda f, s=True: -1 if not MENINO else poe(f, Image.open(os.path.join(TA, f)), s); PELE = mat(tc=t('pele0.webp'), tc2=t('pele1.webp'), tn=t('pele_n.webp', False), asp=.50, espec=.4, vern=.07, vasp=.24, tipo=1, forca_n=.45); CAM = mat(tc=t(os.path.join(TA, mv.get('camisa') or 'camiseta.webp')), asp=.86, espec=.22, vel=.16); CAL = mat(tc=t(os.path.join(TA, mv.get('calca') or 'roupa.webp')), tn=t('male_casualsuit04_normal.webp', False), asp=.92, espec=.2, vel=.08); SAP = mat(tc=t(os.path.join(TA, mv.get('sapatos') or 'sapatos.webp')), asp=.6); GLO = mat(tc=t('olho_descansado.webp'), tc2=t('olho_cansado.webp'), asp=.35, espec=.15, tipo=2); COR_ = mat(cor=(0, 0, 0), asp=.01, tipo=3); DEN = mat(cor=(.8, .755, .66), asp=.16); LIN = mat(cor=(.62, .3, .3), asp=.4); RUG = poe('rugas', Image.open(TA + 'rugas.webp'), False) if MENINO else -1; MUC = mat(cor=(.60, .33, .28), asp=.12)
-MA = dict(corpo=PELE, camiseta=CAM, calca=CAL, sapatos=SAP, dentes=DEN, lingua=LIN, mucosa=MUC, olhoD_g=GLO, olhoE_g=GLO, olhoD_c=COR_, olhoE_c=COR_)
+MA = dict(corpo=PELE, camiseta=CAM, calca=CAL, sapatos=SAP, dentes=DEN, lingua=LIN, mucosa=MUC, olhoD_g=GLO, olhoE_g=GLO, olhoD_f=GLO, olhoE_f=GLO, olhoD_c=COR_, olhoE_c=COR_)
 # ---- gente e bicho (malha viva): material do .glb de origem, com a transparência do cabelo; sem origem, o do quarto.glb
 FO = {}
 def fonte(f):
