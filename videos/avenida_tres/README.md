@@ -17,3 +17,10 @@ Um plano de 10 s só em Three.js: o Henrizinho (`davi.glb`, com esqueleto e anda
 
 ## Usar
 `node prova.js pasta 0,2.5,5 1920 1080 "crono=1"` (quadros soltos com tempo por etapa) · `node render.js --saida pasta` · `python3 som.py som.wav`. `avenida.glb` e `luz.bin` ficam fora do GitHub (66 MB); refazer com `avenida_leve.py` a partir da avenida de `sozinho_no_mundo`.
+
+## Ondas que vibram (moiré): causa e correção
+- **Sombra**: afastar o ponto pela normal antes de consultar o mapa e usar média contínua de 4x4 pontos. Sorteio fixo na tela vira trama.
+- **Desfoque**: mesmo desenho de amostras em todos os pontos e um segundo passe curto.
+- **Detalhe menor que um ponto da tela** (asfalto, portas de enrolar): `motor.js` junta os quadros em sequência, alinhados pela profundidade; o ator usa o deslocamento dele e a história é descartada onde havia algo na frente (sem isso aparece um pé fantasma).
+- Por causa disso, renderizar com `tira.js` (quadros em sequência; ao pular o tempo, a página aquece 8 quadros). `?junta=0` desliga.
+- Conferir sempre em movimento: quadro do meio contra a média dos vizinhos alinhados. Quadro parado não mostra esse defeito.
