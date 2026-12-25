@@ -4,7 +4,7 @@ import math, numpy as np
 import estudio as E, atuar
 from mathutils import Vector
 def _x(sobe=0, dentro=0, desce=0, fecha=0, abre=0, aperta=0, **o): return {**{f'eyebrows_{l}_up': sobe for l in ('left', 'right')}, **{f'eyebrows_{l}_inner_up': dentro for l in ('left', 'right')}, **{f'eyebrows_{l}_down': desce for l in ('left', 'right')}, 'pisca': fecha, **{f'eye_{l}_opened_up': abre for l in ('left', 'right')}, **{f'eye_{l}_slit': aperta for l in ('left', 'right')}, **o}
-EXPR = [_x(), _x(dia1=1, bochecha=.5, aperta=.25), _x(dentro=1.1, sobe=.35, abre=.9, boca=.16, dia3=.3), _x(sobe=1.2, abre=1, boca=.42), _x(desce=1.2, aperta=.55, nariz_franze=.8, mouth_compression=.4), _x(dentro=1.2, desce=.45, aperta=.5, bochecha=.6, queixo=1, mouth_depression=.6), _x(fecha=1), _x(dia7=1, dentro=.6, fecha=.35)]          # neutro, sorriso, medo, susto, raiva, choro, sono, exausto
+EXPR = [_x(), _x(dia1=1, bochecha=.5, aperta=.25), _x(dentro=1.1, sobe=.35, abre=.9, boca=.16, dia3=.3), _x(sobe=1.0, dentro=.35, abre=.85, boca=.30, mouth_pursing=.25), _x(desce=1.5, aperta=.7, nariz_franze=1.3, mouth_compression=.8, mouth_depression=.35, fecha=.10, queixo=.4), _x(dentro=1.2, desce=.45, aperta=.5, bochecha=.6, queixo=1, mouth_depression=.6), _x(fecha=1), _x(dia7=1, dentro=.6, fecha=.35)]          # neutro, sorriso, medo, susto, raiva, choro, sono, exausto
 @E.cena('rosto', 2 * len(EXPR))
 def rosto(cache):
     s = E.abre_quarto(); s['expo'] = E.luz('dia') - .45; A = E.ator((1.35, 1.75, 0), 60); s.frame_start, s.frame_end = 0, 2 * len(EXPR) - 1; nomes = sorted({k for e in EXPR for k in e})

@@ -28,7 +28,7 @@ class Vivo:
     def __call__(s, i, t): return float(np.sin(t * 6.283 * s.f[i] + s.p[i]).sum() / 3.2)
 
 DEDOS = {'solta': dict(index=(12, 18, 10), middle=(16, 22, 13), ring=(20, 25, 15), pinky=(24, 27, 16), polegar=.35), 'plana': dict(index=(2, 4, 2), middle=(3, 4, 2), ring=(4, 5, 3), pinky=(6, 6, 4), polegar=.15),
-         'mesa': dict(index=(14, 16, 8), middle=(16, 18, 9), ring=(19, 20, 10), pinky=(22, 22, 12), polegar=.3), 'punho': dict(index=(70, 85, 50), middle=(75, 88, 52), ring=(78, 90, 54), pinky=(80, 90, 55), polegar=1), 'segura': dict(index=(38, 42, 24), middle=(42, 46, 26), ring=(46, 48, 28), pinky=(50, 50, 30), polegar=.75)}
+         'mesa': dict(index=(14, 16, 8), middle=(16, 18, 9), ring=(19, 20, 10), pinky=(22, 22, 12), polegar=.3), 'punho': dict(index=(60, 92, 16), middle=(64, 92, 16), ring=(65, 93, 18), pinky=(65, 93, 20), polegar=1, pol=[(.70, .20, .62), (.48, -.80, .30), (.12, -.98, -.18)], junta=dict(ring=4, pinky=13)), 'segura': dict(index=(38, 42, 24), middle=(42, 46, 26), ring=(46, 48, 28), pinky=(50, 50, 30), polegar=.75)}
 
 class Ator:
     def __init__(s, blend, pos=(0, 0, 0), giro=0):
@@ -98,7 +98,12 @@ class Ator:
         for k in ('index', 'ring', 'pinky'): a = s.dirc(f'{k}_01_{l}', f'{k}_02_{l}'); s.rumo(f'{k}_01_{l}', f'{k}_02_{l}', a * .45 + md * .55)
         for k in ('index', 'middle', 'ring', 'pinky'):
             if P.get('leque'): s.gira(f'{k}_01_{l}', rot(palma, P['leque'] * dict(index=-1.0, middle=-.15, ring=.75, pinky=1.7)[k] * (1 if l == 'l' else -1)))      # dedos abertos em leque
+            if P.get('junta', {}).get(k): s.gira(f'{k}_01_{l}', rot(palma, P['junta'][k] * (1 if l == 'l' else -1)))      # junta: graus por dedo (negativo = encosta no médio)
             for q, g in zip('123', P[k]): s.gira(f'{k}_0{q}_{l}', rot(ex, g))
+        if P.get('pol'):                                                                       # polegar por direção: (dedos, lado do indicador, palma) de cada osso; é o que fecha a mão de verdade
+            for q, (a, b, c) in zip('123', P['pol']):
+                n = f'thumb_0{q}_{l}'; d0, d1 = un(s.M[s.ix[n]][:3, 1]), un(m_ * a + lado * b + palma * c); e = np.cross(d0, d1); g = math.degrees(math.atan2(np.linalg.norm(e), d0 @ d1)); g > .01 and s.gira(n, rot(un(e), g))
+            return
         t = P['polegar']; s.rumo('thumb_01_' + l, 'thumb_02_' + l, m_ * (.80 - .15 * t) + lado * (.52 - .45 * t) + palma * (.18 + .75 * t), .85); s.rumo('thumb_02_' + l, 'thumb_03_' + l, m_ * .95 + lado * (.22 - .55 * t) + palma * (.10 + .55 * t), .8)
     # ---- gravação
     def grava(s, f):

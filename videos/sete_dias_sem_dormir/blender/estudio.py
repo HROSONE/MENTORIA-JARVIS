@@ -22,7 +22,7 @@ def caderno_dia(n): D.materials['caderno'].node_tree.nodes[[k.name for k in D.ma
 # ---- luz: cada hora do dia é um conjunto pronto (o dono não quer cena escura: a noite também tem que dar para ver)
 # força do céu e do sol, cor, direção do sol, luz da janela e exposição de cada hora
 HORAS = dict(dia=dict(forca=9, cor=(1, 1, 1), sol=16, sol_cor=(1, .86, .68), sol_dir=(-1, .55, -.62), janela=420, janela_cor=(.86, .93, 1), e=0),
-             manha=dict(forca=6, cor=(1, .86, .7), sol=13, sol_cor=(1, .74, .5), sol_dir=(-1, .42, -.40), janela=300, janela_cor=(1, .93, .86), e=.1),
+             manha=dict(forca=6, cor=(1, .86, .7), sol=13, sol_cor=(1, .74, .5), sol_dir=(-1, .42, -.40), janela=300, janela_cor=(1, .93, .86), e=.6),
              tarde=dict(forca=4.5, cor=(1, .70, .46), sol=13, sol_cor=(1, .50, .24), sol_dir=(-1, -.22, -.30), janela=240, janela_cor=(1, .80, .62), e=.3),
              frio=dict(forca=5, cor=(.7, .84, 1), sol=0, sol_cor=(1, .86, .68), sol_dir=(-1, .55, -.62), janela=190, janela_cor=(.72, .84, 1), e=.5),
              anoitecer=dict(forca=1.1, cor=(.60, .56, 1), sol=0, sol_cor=(1, .5, .3), sol_dir=(-1, -.3, -.2), janela=135, janela_cor=(.62, .64, 1), e=1.0),

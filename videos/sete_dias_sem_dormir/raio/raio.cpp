@@ -95,7 +95,7 @@ static bool pele(Bate &b, Rng &g, float raioc) { float dd = raioc * .55f, x = g.
 static int MF = 4; // ---------------- memória entre quadros: cada ponto volta para onde estava no quadro anterior (movimento exato, tirado da própria malha)
 static V3 antes(const Bate &b) { const Geo &g = *b.g; if (g.VP.empty()) return b.p; const float *v = g.VP.data(); if (g.P) { int f = b.pr / (g.P - 1), j = b.pr % (g.P - 1); const float *a = v + (f * g.P + j) * 4; return V3(a[0], a[1], a[2]) * (1 - b.bu) + V3(a[4], a[5], a[6]) * b.bu; } const U *t = &g.I[b.pr * 3]; const V3 *p = (const V3 *)v; return p[t[0]] * (1 - b.bu - b.bv) + p[t[1]] * b.bu + p[t[2]] * b.bv; }
 struct Mem { vector<V3> c, a, n, p; vector<float> k; M4 cam; float tn = 0; string luz; int q = -99; };
-static float ELUZ = 1, JCAB = .02f;                                                       // JCAB: quanto da luz grande da janela pega direto no fio (no Blender é zero; um pouco dá volume)
+static float ELUZ = 1, JCAB = .18f;                                                       // JCAB: quanto da luz grande da janela pega direto no fio (no Blender é zero; .18 dá brilho e volume de dia)
 struct Px { V3 c, a, n; bool fio = false; };
 static Px pixel(V3 o, V3 d, Rng &g, float cone) {
   Px s; V3 thr(1); Bate b; float t0 = .02f; for (int v = 0; v < 4; v++) { if (!acha(o, d, t0, b, M_VE | M_LUZ, cone)) { s.c += ceu(d); s.n = -d; return s; } if (b.m && b.m->tipo == 3) { float f = .04f + .96f * fres(fabsf(dot(b.n, d))); V3 n = dot(b.n, d) > 0 ? -b.n : b.n, r = d - n * (2 * dot(d, n)); s.c += olha(b.p + n * 2e-4f, r, g, cone * 4, true) * f * .8f; thr *= 1 - f; t0 = b.t + 1e-5f; continue; } break; }

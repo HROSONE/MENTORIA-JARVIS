@@ -48,12 +48,12 @@ for rep, esc in ((0, .0012),):                                                  
 G['sobrancelha_p'], G['sobrancelha_i'], G['sobrancelha_w'] = np.concatenate(novos).astype(np.float32), np.concatenate(I).astype(np.int32), np.concatenate(Wb).astype(np.float32); troca('sobrancelha', G['sobrancelha_p'], .000030, .10)
 # ---- 3. expressões
 QK = {k.name: k for k in K}; ax, y, z = np.abs(P2[:, 0]), P2[:, 1], P2[:, 2]; fr = sm(-.085, -.115, y); pal = sm(R + .0045, R + .0165, dE); novo = {}
-gx = lambda c, s: np.exp(-((ax - c) / s) ** 2); gz = lambda c, cima, baixo: np.exp(-((z - c) / np.where(z > c, cima, baixo)) ** 2); lado = {'left': sm(-.005, .005, P2[:, 0]), 'right': sm(.005, -.005, P2[:, 0])}; sx = np.sign(P2[:, 0])
+gx = lambda c, s: np.exp(-((ax - c) / s) ** 2); gz = lambda c, cima, baixo: np.exp(-((z - c) / np.where(z > c, cima, baixo)) ** 2); gp = lambda c, meio, cima, baixo: np.exp(-(np.maximum(np.abs(z - c) - meio, 0) / np.where(z > c, cima, baixo)) ** 2); lado = {'left': sm(-.005, .005, P2[:, 0]), 'right': sm(.005, -.005, P2[:, 0])}; sx = np.sign(P2[:, 0])
 for l, m in lado.items():
     v = lambda dx, dy, dz: np.stack([sx * dx, dy, dz], 1) * (m * fr * pal)[:, None]
-    p = gx(.012, .015) * gz(1.339, .024, .014); novo[f'eyebrows-{l}-inner-up'] = v(-.0011 * p, -.0004 * p, .0066 * p - .0011 * gx(.044, .014) * gz(1.334, .018, .014))
-    p = gx(.015, .017) * gz(1.337, .021, .017); q = gx(.004, .010) * gz(1.330, .016, .012); novo[f'eyebrows-{l}-down'] = v(-.0032 * p, -.0011 * q, -.0062 * p - .0022 * gx(.040, .016) * gz(1.336, .018, .014))
-    p = gx(.034, .022) * gz(1.340, .024, .014); novo[f'eyebrows-{l}-up'] = v(0 * p, -.0003 * p, .0066 * p)
+    p = gx(.012, .015) * gp(1.339, .008, .018, .008); novo[f'eyebrows-{l}-inner-up'] = v(-.0011 * p, -.0004 * p, .0066 * p - .0011 * gx(.044, .014) * gz(1.334, .018, .014))
+    p = gx(.015, .019) * gp(1.338, .008, .016, .010); q = gx(.004, .010) * gz(1.330, .016, .012); novo[f'eyebrows-{l}-down'] = v(-.0040 * p, -.0016 * q, -.0072 * p - .0022 * gx(.040, .016) * gz(1.336, .018, .014))
+    p = gx(.034, .022) * gp(1.340, .008, .018, .008); novo[f'eyebrows-{l}-up'] = v(0 * p, -.0003 * p, .0066 * p)
 p = gx(.040, .017) * gz(1.281, .015, .016); q = np.exp(-(((dE - R - .006) / .006) ** 2)) * (z < E[0, 2] - .004) * gx(.034, .018); boch = np.stack([sx * .0014 * p, -.0024 * p, .0042 * p * pal + .0011 * q], 1) * fr[:, None]; novo['bochecha'] = boch
 p = gx(.0125, .009) * gz(1.290, .016, .012); novo['nariz-franze'] = np.stack([0 * p, -.0008 * p, .0028 * p], 1) * (fr * pal)[:, None]
 p = gx(0, .015) * np.exp(-((z - 1.205) / .011) ** 2); novo['queixo'] = np.stack([0 * p, -.0012 * p, .0022 * p], 1) * fr[:, None]

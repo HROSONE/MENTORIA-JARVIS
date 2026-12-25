@@ -255,3 +255,8 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Sorriso levanta a bochecha**; dobras da pele ficam num mapa de 4 canais e acendem com a expressão (`blender/rugas.py`).
 - **Rosto parado não existe:** `Ator.vida` põe movimento mínimo e um lado diferente do outro.
 - Sobrancelha cheia não é dobrar os fios (vira borrão pintado): é tirar as falhas, escolhendo mais fio onde há menos.
+
+## 25/12: mãos e pele que não abre
+- **Mão fechada:** dobrar 64/92/16 graus (base, meio, ponta). Dobrar demais a ponta (50) enterra o dedo na palma e ele vira toco. O polegar vai por direção (`pol`), deitado por cima dos dedos, e o mindinho precisa girar uns 13 graus para dentro (`junta`). Conferir com `blender/cenas_maos.py` (palma, costas e lado).
+- **Fenda no pulso:** modelo vindo de GLB repete pontos na emenda da textura e a suavização abre a pele. Soldar a malha antes (`leva.py`), nunca pelo modificador Weld, que muda a quantidade de pontos quando o olho fecha.
+- **Ajuste leve do RAIO:** 1280x720 com `MF=3` e ampliado: 1,6 a 1,9 s por quadro, quase igual ao Full HD de 5 s.

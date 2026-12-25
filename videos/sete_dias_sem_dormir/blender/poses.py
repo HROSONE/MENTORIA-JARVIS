@@ -3,10 +3,13 @@ Regras do dono: braço nunca colado no corpo nem atravessando; nada parado de ve
 import math, numpy as np
 from atuar import curva, rot, un
 Z = np.array([0, 0, 1.])
-_D = lambda i, m, r, p, t, leque=0: dict(index=i, middle=m, ring=r, pinky=p, polegar=t, leque=leque); _R, _F, _G = (-15, -8, -7), (72, 88, 50), (75, 90, 52)      # em repouso os dedos já têm uns 40 graus de curva: reto = negativo
+_D = lambda i, m, r, p, t, leque=0: dict(index=i, middle=m, ring=r, pinky=p, polegar=t, leque=leque); _R, _F, _G = (-15, -8, -7), (64, 92, 16), (65, 93, 18)      # em repouso os dedos já têm uns 40 graus de curva: reto = negativo
 APONTA, ABERTA, DOIS = _D(_R, _F, _G, _G, .95), _D((-14, -8, -7), (-16, -7, -4), (-15, -6, -5), (-13, -8, -1), -.10, 7), _D(_R, (-16, -7, -4), _G, _G, .95, 9)
+_P = [(.70, .20, .62), (.48, -.80, .30), (.12, -.98, -.18)]                                   # polegar deitado por cima dos dedos dobrados
+for _k in (APONTA, DOIS): _k['pol'] = _P; _k is APONTA and _k.update(junta=dict(ring=4, pinky=13))
 CONVERSA = _D((-4, 2, 0), (0, 6, 4), (4, 9, 5), (6, 10, 6), .05, 4)                # mão de quem está explicando: aberta, mole
 PINCA = _D((34, 40, 18), (46, 48, 24), (56, 56, 30), (60, 58, 32), .72)                         # polegar e indicador segurando um fio, uma chave
+PINCA['pol'] = [(.45, .35, .82), (.75, -.10, .65), (.80, -.58, .10)]; PINCA['junta'] = dict(pinky=10)
 CONTROLE = _D((22, 40, 24), (48, 58, 34), (54, 62, 36), (56, 62, 36), .80)                       # em volta da pega do controle, polegares em cima
 class Lugar:
     def __init__(s, pos, giro): g = math.radians(giro); s.pos, s.giro = pos, giro; s.o = np.array([pos[0], pos[1], 0.]); s.F = np.array([math.sin(g), -math.cos(g), 0]); s.E = np.array([math.cos(g), math.sin(g), 0])

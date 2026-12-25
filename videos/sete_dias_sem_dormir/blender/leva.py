@@ -16,6 +16,7 @@ for m in MALHAS:
     for x in D.objects[m].modifiers:
         if x.type == 'SUBSURF': x.levels = 1 if m in ('corpo', 'calca', 'camiseta') else 0
         x.show_viewport = x.show_render
+import bmesh; bm_ = bmesh.new(); bm_.from_mesh(D.objects['corpo'].data); n_ = len(bm_.verts); bmesh.ops.remove_doubles(bm_, verts=bm_.verts[:], dist=1e-6); print('SOLDA', n_, '->', len(bm_.verts)); bm_.to_mesh(D.objects['corpo'].data); bm_.free()          # a pele tem pontos repetidos na emenda da textura: sem soldar, a suavização abre fenda (pulso). Soldar na malha, não por modificador: o modificador solda pontos diferentes quando o olho fecha
 def malha(o, dg):
     e = o.evaluated_get(dg); m = e.to_mesh(); m.calc_loop_triangles(); return e, m
 def pega(m, k, n, t=np.float32): v = np.empty(n, t); return v
