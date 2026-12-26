@@ -12,7 +12,7 @@ Pedido do dono: um modo no gênero do Arena of Valor (heróis contra heróis, to
 - **Top, Mid e Bot**, com **2 torres por caminho em cada lado** (12 no total). Torre: 5.000 de vida. Núcleo: 15.000 (3 vezes).
 - Lago em diagonal, cortado pelo caminho do meio, com duas cachoeiras e uma plataforma em cada metade. Selva com pedras, moitas para se esconder e o **monstro do lado escuro da Lua** (pedido do dono): seis pequenos nos acampamentos e dois gigantes nas plataformas do lago. A cor dos olhos e do anel diz o prêmio. Modelo leve em `videos/biblioteca3d/personagens/arena/monstro_arena.glb` (feito por `enxugar_monstro.py`: ~11,7 mil triângulos, 3 desenhos, 6 animações), com as vozes aprovadas de `jogo/sons/monstro/`. Base metálica com a marca HRYZ ANIMATION.
 - Torre de trás só recebe dano depois da da frente; o núcleo, só depois de um caminho inteiro. Torre atira primeiro nos robôs; se você bater num herói perto dela, ela vira para você.
-- Morreu: espera e volta na base. Voltar à base: 6 s parado. Cura: 28% da vida, a cada 60 s.
+- Morreu: espera e volta na base. Voltar à base: 7 s parado, com barra na tela (andar, atacar ou levar dano cancela). Purificar: devolve 25% da vida e tira lentidão e atordoamento, a cada 45 s.
 - Ouro e nível: robôs, monstros, torres e heróis. A habilidade dourada abre no nível 4. O ouro melhora o herói sozinho.
 - Guardiões do lago: um dá força ao time e às tropas, o outro dá ouro.
 
@@ -24,13 +24,13 @@ Infantaria (lâmina e escudo), Atirador (duas armas), Canhão de cerco (80% mais
 |---|---|---|---|---|
 | Guerreiro HRYZ | Guerreiro | Investida que atordoa | Escudo de plasma | Impacto orbital |
 | Kael | Abençoado | Rajada rubra em linha | Pulo celeste | Rocha do destino |
-| Velocista | Ataque rápido | Corte relâmpago | Vulto | Supersônico |
+| Velocista | Ataque rápido | Corte relâmpago (11 m na direção escolhida; deixa uma marca por 4,5 s, apertar de novo volta até ela) | Saraivada (2 s de socos, 10 por segundo) | Ciclone (gira 2,6 s, suga e bate) |
 
 **Herói novo = uma ficha** em `arena_herois.js` (vida, ataque, velocidade e 3 habilidades montadas de blocos: avanço, linha, salto, pedra, escudo, rápido…), o modelo leve em `videos/biblioteca3d/personagens/arena/` (feito com `enxugar.py`: até 18 mil triângulos, uma textura só), os gestos em `GESTOS` (`arena_atores.js`) e 3 ícones em `ICONE` (`arena.js`). Faltam o arqueiro, o atirador e os outros que o dono vai mandar.
 
 ## Controles
-- Celular: direcional à esquerda; à direita, ataque (mira sozinho; **tocar num inimigo, torre ou núcleo escolhe o alvo**), 3 habilidades (toque = mira automática; arrastar = mirar), curar e voltar à base.
-- Computador: WASD ou botão direito anda, clique ou J ataca (vale o alvo sob o mouse), Q/E/R habilidades com mira no mouse, F cura, B base.
+- Celular: direcional à esquerda; à direita, ataque (mira sozinho; **tocar num inimigo, torre ou núcleo escolhe o alvo**), 3 habilidades (toque = mira automática; arrastar = mirar), purificar e voltar à base. **Arrastar a metade direita da tela olha em volta** e tocar ou arrastar no minimapa mostra o lugar; ao soltar, a câmera espera 1,3 s e volta para o herói (na hora, se ele andar).
+- Computador: WASD ou botão direito anda, clique ou J ataca (vale o alvo sob o mouse), Q/E/R habilidades com mira no mouse, F purifica, B base. Botão do meio do mouse arrasta a câmera; no minimapa, clique mostra e botão direito manda o herói andar até lá.
 
 ## Técnica
 - `arena_regras.js`: a partida inteira sem desenho, 30 passos por segundo, movida a comandos (um dia dá para ligar jogadores pela internet; precisa de servidor). Testes: `node jogo/testes/arena.test.mjs`.

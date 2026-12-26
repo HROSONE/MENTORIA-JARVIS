@@ -51,6 +51,8 @@ export const ROBOS = {
   tita: { nome: 'Titã de vanguarda', vida: 1900, atq: 95, def: 45, alcance: 3, cad: .75, r: 1, vel: 4, area: 1.8, ouro: 70, xp: 70 },
 };
 export const nivelRobo = t => t < 150 ? 1 : t < 300 ? 2 : 3;
+/** segundos: voltar à base parado, e espera do botão Purificar */
+export const VOLTA = 7, PURIFICA = 45;
 export class Partida {
   constructor({ times, semente = 1, humano = null }) {
     this.t = 0; this.unidades = []; this.tiros = []; this.adiados = []; this.eventos = []; this.fim = null; this.placar = [0, 0]; this.torresCaidas = [0, 0]; this._s = semente >>> 0 || 1; this._id = 0; this.proxOnda = 8; this.onda = 0; this.forcaChefe = [0, 0];
@@ -88,6 +90,8 @@ export class Partida {
     this.ev('dano', { de: de?.id, em: u.id, v: Math.round(d), hab }); if (u.vida <= 0) this._morre(u, de); return d;
   }
   _efeitos(de, u, b) { if (u.tipo === 'torre' || u.tipo === 'nucleo' || !u.vivo) return; const forte = u.tipo === 'chefe' ? .3 : 1; if (b.atordoa) { u.atordoado = Math.max(u.atordoado, this.t + b.atordoa * forte); u.volta = 0; this.ev('atordoa', { em: u.id, s: b.atordoa }); } if (b.lento) { u.lento = this.t + b.lento.tempo; u.kLento = b.lento.k; } if (b.puxa) { const d = dist(de, u) || 1; const k = Math.min(b.puxa, d - .8) / d; u.x += (de.x - u.x) * k; u.z += (de.z - u.z) * k; } }
+  /** volta voando até a marca deixada pelo avanço, batendo em quem estiver no caminho */
+  _retorna(h) { const m = h.marca, L = dist(h, m) || .01, b = m.b, T = lim(L / 46, .08, .34); h.marca = null; h.retorno = { x0: h.x, z0: h.z, x1: m.x, z1: m.z, t0: this.t, tempo: T, b, bateu: new Set() }; h.rx = (m.x - h.x) / L; h.rz = (m.z - h.z) / L; h.preso = h.livre = this.t + T; h.volta = 0; this.ev('retorna', { de: h.id, x: h.x, z: h.z }); return true; }
   _dano(h, b) { return b.base * (1 + .11 * (h.nivel - 1)) + (b.porAtq || 0) * h.atq; }
   _morre(u, de) {
     u.vivo = false; u.vida = 0; this.ev('morre', { em: u.id, de: de?.id }); const time = de ? de.time : -1, perto = this.herois.filter(h => h.vivo && h.time !== u.time && dist(h, u) < 13);
@@ -106,9 +110,12 @@ export class Partida {
   }
   /** usa a habilidade i mirando em (dx, dz): direção e distância */
   usar(h, i, dx, dz) {
+    if (h.marca?.i === i && h.marca.ate > this.t && h.vivo && !(h.atordoado > this.t) && !(h.preso > this.t)) return this._retorna(h);
     const H = h.ficha.habs[i]; if (!H || !h.vivo || h.atordoado > this.t || h.habs[i] > this.t || h.preso > this.t || (H.suprema && h.nivel < 4)) return false; let L = Math.hypot(dx, dz); if (L < .01) { dx = h.rx; dz = h.rz; L = 1; } const ux = dx / L, uz = dz / L, D = Math.min(L, H.alcance); h.habs[i] = this.t + H.espera * (1 - .022 * (h.nivel - 1)); if (H.mira !== 'eu') { h.rx = ux; h.rz = uz; } h.volta = 0; h.vistoAte = this.t + 1; this.ev('hab', { de: h.id, i, x: h.x, z: h.z, ux, uz, D });
     for (const b of H.blocos) {
-      if (b.b === 'avanco') { h.mov = { ux, uz, resta: b.dist, vel: b.vel, b, bateu: new Set() }; h.preso = this.t + b.dist / b.vel; }
+      if (b.b === 'avanco') { h.mov = { ux, uz, resta: b.dist, vel: b.vel, b, bateu: new Set() }; h.preso = this.t + b.dist / b.vel; if (b.marca) h.marca = { i, x: h.x, z: h.z, b, rx: ux, rz: uz, t0: this.t, ate: this.t + b.marca, dura: b.marca }; }
+      else if (b.b === 'rajada') h.rajada = { ate: this.t + b.tempo, prox: this.t, b, n: 0 };
+      else if (b.b === 'ciclone') { h.ciclone = { ate: this.t + b.tempo, prox: this.t + .15, t0: this.t, b }; h.livre = this.t + b.tempo; }
       else if (b.b === 'salto') { h.pulo = { x0: h.x, z0: h.z, x1: h.x + ux * D, z1: h.z + uz * D, t0: this.t, tempo: b.tempo, b }; h.preso = this.t + b.tempo; h.livre = this.t + b.tempo * .8; }
       else if (b.b === 'linha') this.tiros.push({ id: ++this._id, de: h, time: h.time, x: h.x, z: h.z, ux, uz, resta: b.alcance, vel: b.vel, b, bateu: new Set(), hab: i });
       else if (b.b === 'lanca') { const x = h.x + ux * D, z = h.z + uz * D; h.preso = this.t + .35; this.adiados.push({ t: this.t + b.tempo, f: () => this._explode(h, x, z, b) }); this.ev('lanca', { de: h.id, x0: h.x, z0: h.z, x, z, tempo: b.tempo, raio: b.raio }); }
@@ -120,7 +127,7 @@ export class Partida {
     return true;
   }
   _explode(h, x, z, b) { this.ev('explode', { de: h.id, x, z, raio: b.raio }); for (const u of this.perto({ x, z }, b.raio, u => u.time !== h.time)) if (this.bater(h, u, this._dano(h, b) * (u.tipo === 'robo' || u.tipo === 'monstro' ? 1.1 : 1), true)) this._efeitos(h, u, b); }
-  _atacar(a, u) { a.recarga = this.t + 1 / a.cad; const extra = a.forte || 0; a.forte = 0; const d = a.atq + extra; if (a.tipo === 'heroi') { const L = dist(a, u) || 1; a.rx = (u.x - a.x) / L; a.rz = (u.z - a.z) / L; } this.ev('ataca', { de: a.id, em: u.id, longe: !!a.tiro }); if (a.tiro) this.tiros.push({ id: ++this._id, de: a, time: a.time, x: a.x, z: a.z, alvo: u, vel: a.tiro.vel, dano: d }); else this.adiados.push({ t: this.t + .16, f: () => { if (!a.vivo || !u.vivo) return; this.bater(a, u, d); if (a.area) for (const v of this.perto(u, a.area, v => v !== u && v.time !== a.time && v.tipo !== 'torre' && v.tipo !== 'nucleo')) this.bater(a, v, d * .5); } }); }
+  _atacar(a, u) { a.recarga = this.t + 1 / a.cad; const extra = a.forte || 0; a.forte = 0; const d = a.atq + extra; if (a.tipo === 'heroi') { const L = dist(a, u) || 1; a.rx = (u.x - a.x) / L; a.rz = (u.z - a.z) / L; } this.ev('ataca', { de: a.id, em: u.id, longe: !!a.tiro }); if (a.tiro) this.tiros.push({ id: ++this._id, de: a, time: a.time, x: a.x, z: a.z, alvo: u, vel: a.tiro.vel, dano: d }); else this.adiados.push({ t: this.t + (a.ficha?.golpe || .16), f: () => { if (!a.vivo || !u.vivo) return; this.bater(a, u, d); if (a.area) for (const v of this.perto(u, a.area, v => v !== u && v.time !== a.time && v.tipo !== 'torre' && v.tipo !== 'nucleo')) this.bater(a, v, d * .5); } }); }
   /** alvo automático do ataque: herói mais fraco ao alcance, depois robozinho quase morto, monstro, torre */
   mirar(h, folga = 0) { let m = null, n = 1e9; for (const u of this.unidades) { if (!this.podeBater(h, u)) continue; const d = dist(h, u) - u.r; if (d > h.alcance + folga) continue; const p = (u.tipo === 'heroi' ? 0 : u.tipo === 'robo' ? 10 : u.tipo === 'monstro' || u.tipo === 'chefe' ? 20 : 30) + u.vida / u.vidaMax * 5 + d * .3; if (p < n) { n = p; m = u; } } return m; }
   _anda(u, dx, dz, dt, k = 1) { const L = Math.hypot(dx, dz); u.andando = L > .05; if (!u.andando) return; const v = u.vel * (u.lento > this.t ? u.kLento : 1) * (u.rapido > this.t ? u.kRapido : 1) * k * Math.min(1, L) * dt; u.x += dx / L * v; u.z += dz / L * v; u.rx = dx / L; u.rz = dz / L; }
@@ -138,14 +145,19 @@ export class Partida {
     this._separa(vivos); this._tiros(dt); if (this.unidades.length > 90 || Math.floor(t) !== Math.floor(t - dt)) this.unidades = this.unidades.filter(u => u.vivo || u.tipo === 'heroi' || (u.nasceEm && !u.some));
   }
   _heroi(h, dt) {
-    const t = this.t, n = MAPA.nucleos[h.time]; if (!h.vivo) { if (t >= h.renasce) { Object.assign(h, this._casa(h.time, h.vaga), { vivo: true, vida: h.vidaMax, mov: null, pulo: null, atordoado: 0, lento: 0, preso: 0, livre: t + 1.5 }); this.ev('renasce', { em: h.id }); } return; }
+    const t = this.t, n = MAPA.nucleos[h.time]; if (!h.vivo) { if (t >= h.renasce) { Object.assign(h, this._casa(h.time, h.vaga), { vivo: true, vida: h.vidaMax, mov: null, pulo: null, retorno: null, rajada: null, ciclone: null, marca: null, atordoado: 0, lento: 0, preso: 0, livre: t + 1.5 }); this.ev('renasce', { em: h.id }); } return; }
     this._cresce(h); h.xp += 2.2 * dt; h.ouro += 2.4 * dt; if (dist(h, n) < 8) h.vida = Math.min(h.vidaMax, h.vida + h.vidaMax * .14 * dt); else if (t - h.ultimoDano > 6) h.vida = Math.min(h.vidaMax, h.vida + h.vidaMax * .006 * dt); if (h.escudoAte <= t) h.escudo = 0;
     if (h.pulo) { const p = h.pulo, k = Math.min(1, (t - p.t0) / p.tempo); h.x = p.x0 + (p.x1 - p.x0) * k; h.z = p.z0 + (p.z1 - p.z0) * k; h.alto = Math.sin(k * Math.PI) * 4; if (k >= 1) { h.pulo = null; h.alto = 0; this._bate(h); this._explode(h, h.x, h.z, p.b); } return; }
     if (h.mov) { const m = h.mov, v = Math.min(m.resta, m.vel * dt); h.x += m.ux * v; h.z += m.uz * v; m.resta -= v; this._bate(h); for (const u of this.perto(h, m.b.raio, u => u.time !== h.time && !m.bateu.has(u.id))) { m.bateu.add(u.id); if (this.bater(h, u, this._dano(h, m.b), true)) this._efeitos(h, u, m.b); if (m.b.para && u.tipo === 'heroi') m.resta = 0; } if (m.resta <= .001) h.mov = null; return; }
-    if (h.atordoado > t) { h.andando = false; return; } const c = h.cmd;
+    if (h.retorno) { const r = h.retorno, k = Math.min(1, (t - r.t0) / r.tempo); h.x = r.x0 + (r.x1 - r.x0) * k; h.z = r.z0 + (r.z1 - r.z0) * k; for (const u of this.perto(h, r.b.raio, u => u.time !== h.time && !r.bateu.has(u.id))) { r.bateu.add(u.id); this.bater(h, u, this._dano(h, r.b) * .6, true); } if (k >= 1) { h.retorno = null; this._bate(h); } return; }
+    if (h.marca && h.marca.ate <= t) h.marca = null; const c = h.cmd;
+    if (c.curar) { c.curar = false; if (t >= h.curaEm) { h.curaEm = t + PURIFICA; h.vida = Math.min(h.vidaMax, h.vida + h.vidaMax * .25); h.atordoado = h.lento = 0; this.ev('cura', { em: h.id, purifica: true }); } }   // purificar: cura e tira atordoamento e lentidão (vale até atordoado)
+    if (h.atordoado > t) { h.andando = false; h.rajada = null; return; }
+    if (h.ciclone) { const q = h.ciclone, b = q.b, I = this.perto(h, b.raio, u => u.time !== h.time && u.tipo !== 'torre' && u.tipo !== 'nucleo'); for (const u of I) { if (u.pulo || u.mov || u.retorno || u.livre > t) continue; const d = dist(u, h), v = b.suga * (u.tipo === 'chefe' ? .15 : u.classe === 'tita' ? .5 : 1) * dt; if (d > 1.2) { const k = Math.min(v, d - 1.2) / d; u.x += (h.x - u.x) * k; u.z += (h.z - u.z) * k; this._bate(u); } u.lento = t + .3; u.kLento = .4; u.volta = 0; } if (t >= q.prox) { q.prox += b.cada; this.ev('giro', { de: h.id, raio: b.raio }); for (const u of this.perto(h, b.raio, u => u.time !== h.time)) this.bater(h, u, this._dano(h, b), true); } if (t >= q.ate) h.ciclone = null; c.hab = null; this._anda(h, c.mx || 0, c.mz || 0, dt, .6); this._bate(h); return; }
     if (c.hab != null) { const i = c.hab; c.hab = null; if (this.usar(h, i, c.dx || 0, c.dz || 0)) return; } if (h.preso > t) return;
-    if (c.curar) { c.curar = false; if (t >= h.curaEm) { h.curaEm = t + 60; h.vida = Math.min(h.vidaMax, h.vida + h.vidaMax * .28); this.ev('cura', { em: h.id }); } }
-    if (c.base && !h.volta) { h.volta = t + 6; this.ev('voltando', { em: h.id }); } c.base = false; const mexe = Math.hypot(c.mx || 0, c.mz || 0) > .05; if (h.volta) { if (mexe || c.atacar) h.volta = 0; else { h.andando = false; if (t >= h.volta) { h.volta = 0; Object.assign(h, this._casa(h.time, h.vaga)); this.ev('chegou', { em: h.id }); } return; } }
+    if (h.rajada) { const q = h.rajada, b = q.b; if (t >= q.ate) h.rajada = null; else { this._anda(h, c.mx || 0, c.mz || 0, dt, .7); this._bate(h); const A = c.alvo?.vivo && dist(h, c.alvo) - c.alvo.r < b.alcance && this.podeBater(h, c.alvo) ? c.alvo : this.unidades.filter(u => this.podeBater(h, u) && dist(h, u) - u.r < b.alcance).sort((x, y) => (x.tipo === 'heroi' ? 0 : 4) + dist(x, h) - (y.tipo === 'heroi' ? 0 : 4) - dist(y, h))[0]; if (A) { const L = dist(A, h) || 1; h.rx = (A.x - h.x) / L; h.rz = (A.z - h.z) / L; }
+      if (t >= q.prox) { q.prox += b.cada; this.ev('soco', { de: h.id, n: q.n++ }); for (const u of this.perto(h, b.alcance, u => u.time !== h.time)) { const L = dist(u, h) || 1; if (L > 1 + u.r && ((u.x - h.x) * h.rx + (u.z - h.z) * h.rz) / L < .45) continue; if (this.bater(h, u, this._dano(h, b), true)) this._efeitos(h, u, b); } } return; } }
+    if (c.base && !h.volta) { h.volta = t + VOLTA; this.ev('voltando', { em: h.id }); } c.base = false; const mexe = Math.hypot(c.mx || 0, c.mz || 0) > .05; if (h.volta) { if (mexe || c.atacar) h.volta = 0; else { h.andando = false; if (t >= h.volta) { h.volta = 0; Object.assign(h, this._casa(h.time, h.vaga)); this.ev('chegou', { em: h.id }); } return; } }
     this._anda(h, c.mx || 0, c.mz || 0, dt); this._bate(h);
     if (c.atacar && t >= h.recarga) { let u = c.alvo && this.podeBater(h, c.alvo) && dist(h, c.alvo) - c.alvo.r <= h.alcance ? c.alvo : this.mirar(h); if (u) this._atacar(h, u); else if (!mexe) { u = this.mirar(h, 2.5); if (u) { this._anda(h, u.x - h.x, u.z - h.z, dt); this._bate(h); } } }
   }
