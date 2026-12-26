@@ -141,6 +141,7 @@ def efeito(im, c, k):
     i, s, n = c['id'], k / FPS, c['f1'] - c['f0']; fim = n / FPS
     if i == 'a1': a = float(np.interp(s, [0, .45, .85, 1.1, 1.3, 1.65, 1.8, 2.15], [0, 0, .34, .05, .07, .78, .62, 1])); im = palpebras(im, a, (1 - cl((s - .7) / 1.4)) * (s < 2.4))
     if i == 'c1': im = cv2.addWeighted(im, 1 - suave((s - 1.2) / 2.2), quadro('c1n', min(k, int(ORD['c1n']) - 1)), suave((s - 1.2) / 2.2), 0)
+    if i == 'm6' and 192 <= k < 211: im = cv2.addWeighted(quadro('m6', min(k, 197)), 1 - suave((k - 191) / 20), quadro('m6', max(k, 211)), suave((k - 191) / 20), 0)      # a enfermeira some numa fusão: passou o tempo
     if i == 'c9':
         h = [('3', quando(i, 'três')), ('4', quando(i, 'quatro')), ('5', quando(i, 'cinco'))]; m = [x for x in h if s >= x[1]]
         if s > fim - 1.75: return np.zeros_like(im)
