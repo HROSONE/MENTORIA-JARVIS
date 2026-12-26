@@ -319,3 +319,11 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **O que mais mudou a cara:** reflexo de verdade no asfalto (segunda câmera embaixo do chão, borrada na vertical), janela que decide sozinha se está acesa, brilho em 6 níveis, curva ACES e fogo com tufos calculados em volume (`jogo/esquina/gerar_tufos.py`). Com sombra só em volta do herói.
 - A matriz ACES no GLSL é `mat3(...) * x`; ao contrário a imagem fica verde e rosa. `pow` de número negativo vira ponto preto: usar `max(0.0, ...)`.
 - Teste rápido sem carregar a cidade: página só com a `Esquina` (modelo em `t_esq.js`: T, par, posição e câmera por argumento).
+
+## Filme longo misto: montagem e revisão (Marte, 26/12/2026)
+- **Montar em blocos** (`marte_volta/monta.js`): 45 blocos de 12 s, cada um só começa quando os quadros das cenas dele existem. Corrigir uma cena = apagar só os blocos dela (12 s cada, não o filme inteiro).
+- **Conferir o tamanho das cenas antes** (`planos.py` avisa `CURTA`): cena com menos quadros do que o plano pede deixa o bloco esperando para sempre, sem erro na tela.
+- **Fila que espera outra com `pgrep -f nome` pode achar a si mesma** e nunca começar: esperar por arquivo de marca (`.luz`), não por nome de processo. O mesmo vale para `pkill -f`, que mata o próprio comando.
+- **Revisar com uma folha do filme inteiro (1 quadro a cada 1,5 s com o tempo escrito):** foi ela que mostrou o canto preto de uma foto, a Terra na janela na chegada a Marte e duas naves sobrepostas.
+- **Tremida de lançamento:** gerar a cena tremendo pouco. Se passou do ponto, `estabiliza` por tomada tira o excesso sem renderizar de novo.
+- **Mão perto da câmera:** se o antebraço aponta para a lente, a mão parece colada no cotovelo. Melhor deixar o braço solto ou virar o antebraço de lado. Mudou o gesto, recalcular a camisa (apagar o `.pc2`).
