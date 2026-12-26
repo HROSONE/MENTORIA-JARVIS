@@ -90,6 +90,16 @@ def descansa(A, L, t, so=None, **k):
             sobe -= .8 * (f - .002)
         descansa.folga = getattr(descansa, 'folga', {}); descansa.folga[l] = (round(fb * 100, 1), round(fm * 100, 1), round(sobe * 100, 1), round(float(np.linalg.norm(W - (j + L.F * .085 + L.E * e * .010 + Z * sobe))) * 100, 1))
     return r
+def na_coxa(A, L, l, e, t, onde=.66):
+    """sentado: a palma pousa na coxa; a mão desce até a polpa dos dedos encostar na calça"""
+    q_, j, t_ = A.P('thigh_' + l), A.P('calf_' + l), A.P('foot_' + l); d = un(j - q_); up = un(Z - d * (Z @ d)); M0, sobe = A.M.copy(), .105
+    for _ in range(8):
+        A.M = M0.copy(); A.braco(l, q_ + (j - q_) * onde - d * .085 + up * (sobe + .0015 * A.vivo(6 + e, t)), un(L.E * e * .7 - L.F * .6), un(d * .97 - L.E * e * .16), un(-up - L.E * e * .10), pose=COXA, ombro=2)
+        f = min(folga_ponto(p, q_, j, t_, rq=.074) for p in pontos_mao(A, l))
+        if -.001 < f < .004: break
+        sobe -= .85 * (f - .001)
+    na_coxa.folga = getattr(na_coxa, 'folga', {}); na_coxa.folga[l] = (round(f * 100, 2), round(sobe * 100, 1))
+COXA = dict(index=(5, 9, 6), middle=(6, 10, 7), ring=(8, 11, 8), pinky=(10, 12, 8), polegar=.3)
 # ---------------------------------------------------------------- b4 e b5: pisa, faz força e cai
 BE = Lugar((1.02, -.66), 0)
 def beira(A, L, t, desce, forca=0.0, bal=0.0):
