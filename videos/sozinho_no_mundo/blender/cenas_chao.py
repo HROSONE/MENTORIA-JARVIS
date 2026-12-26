@@ -56,8 +56,18 @@ def solta_soro():
     for o in [o for o in D.objects if o.name.startswith('tubinho')]: D.objects.remove(o)
     b = BOLSA - V(0, 0, .30); q.tubo('tubinho_s', [b, (1.62, 1.01, 1.0), (1.60, .99, .55), (1.57, .95, .18), (1.50, .88, .02), (1.38, .84, .006), (1.24, .90, .006)], .0026, D.materials['bolsa_soro'])
 def curativo(A, pose, N):
-    o = q.caixa('curativo', (0, 0, 0), (.030, .042, .003), K.cor('esparadrapo', (240, 240, 236), .8), bisel=.001)
-    for f in range(N): A.zera(); pose(A, f / 24); c, d, n, la = palma(A, 'r'); prende(o, Vector(c - n * .0112 - d * .012), d, -n, f)
+    """gaze colada no dorso da mão direita: nasce chapada e assenta na pele do primeiro quadro, então acompanha a curva da mão"""
+    from mathutils.bvhtree import BVHTree
+    o = q.obj('curativo', D.meshes.new('curativo')); o.data.materials.append(K.cor('esparadrapo', (240, 240, 236), .8)); fica = []
+    for f in range(N):
+        A.zera(); pose(A, f / 24); c, d, n, la = palma(A, 'r'); prende(o, Vector(c - n * .0112 + d * .003), d, -n, f)
+    sc = bpy.context.scene; sc.frame_set(0); dg = bpy.context.evaluated_depsgraph_get(); e = D.objects['corpo'].evaluated_get(dg); m = e.to_mesh(); W_ = e.matrix_world; bv = BVHTree.FromPolygons([W_ @ v.co for v in m.vertices], [x.vertices for x in m.polygons]); e.to_mesh_clear(); M = o.evaluated_get(dg).matrix_world.copy(); I = M.inverted(); ux, uy, uz = [M.to_3x3().col[k].normalized() for k in range(3)]; V_, F = [], []; a, b = 11, 13
+    for i in range(a):
+        for j in range(b):
+            x, y = (i / (a - 1) - .5) * 2, (j / (b - 1) - .5) * 2; k = math.sqrt(max(0, 1 - (abs(x * y)) ** 6 * .12)); p = M.translation + ux * (x * k * .014) + uy * (y * k * .018); h = bv.ray_cast(p + uz * .03, -uz, .07)[0]; borda = i in (0, a - 1) or j in (0, b - 1); V_.append(I @ ((h if h is not None else p) + uz * (-.0006 if borda else .0013)))
+    for i in range(a - 1):
+        for j in range(b - 1): F.append((i * b + j, (i + 1) * b + j, (i + 1) * b + j + 1, i * b + j + 1))
+    o.data.from_pydata(V_, [], F); o.data.polygons.foreach_set('use_smooth', [True] * len(F)); o.data.update(); z = [v.z for v in V_]; print('CURATIVO altura', round(min(z), 4), round(max(z), 4))
 def cena_chao(N, expo=.62, hora='tarde', coisas=True, tira=None, **k):
     s = hospital(hora, **k); s.frame_start, s.frame_end = 0, N - 1; s['expo'] = expo; solta_soro(); r = nota(); balanca(r, N); risquinhos()
     if coisas: copos(); garrafas(tira)
