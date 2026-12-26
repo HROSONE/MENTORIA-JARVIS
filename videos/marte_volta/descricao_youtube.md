@@ -5,20 +5,20 @@ O Henrizinho foi descobrir. A viagem leva de 6 a 9 meses só de ida, o pouso dá
 ⏱️ CAPÍTULOS
 00:00 Se você fosse pra Marte hoje
 00:24 O dia de sair
-01:42 As gêmeas que saíram antes da hora
-02:19 A decolagem
-02:49 De 6 a 9 meses dentro da nave
-03:33 O homem que ficou mais de um ano no espaço
-03:50 O áudio da mãe demora
-04:20 7 minutos pra parar
-05:17 O primeiro passo em Marte
-05:39 A estrela que não é estrela
-06:06 O botão de voltar
-06:37 O dia em que o sinal some
-07:02 O robô que cantou parabéns sozinho
-07:38 Voltar pra casa
-08:13 O pontinho laranja no céu
-08:23 A viagem de volta
+01:38 As gêmeas que saíram antes da hora
+02:15 A decolagem
+02:45 De 6 a 9 meses dentro da nave
+03:28 O homem que ficou mais de um ano no espaço
+03:44 O áudio da mãe demora
+04:14 7 minutos pra parar
+05:09 O primeiro passo em Marte
+05:31 A estrela que não é estrela
+05:58 O botão de voltar
+06:25 O dia em que o sinal some
+06:50 O robô que cantou parabéns sozinho
+07:25 Voltar pra casa
+07:59 O pontinho laranja no céu
+08:09 A viagem de volta
 
 💬 Se você fosse pra Marte, o que ia levar na mala? Escreve nos comentários!
 

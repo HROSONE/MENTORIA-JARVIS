@@ -327,3 +327,5 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Revisar com uma folha do filme inteiro (1 quadro a cada 1,5 s com o tempo escrito):** foi ela que mostrou o canto preto de uma foto, a Terra na janela na chegada a Marte e duas naves sobrepostas.
 - **Tremida de lançamento:** gerar a cena tremendo pouco. Se passou do ponto, `estabiliza` por tomada tira o excesso sem renderizar de novo.
 - **Mão perto da câmera:** se o antebraço aponta para a lente, a mão parece colada no cotovelo. Melhor deixar o braço solto ou virar o antebraço de lado. Mudou o gesto, recalcular a camisa (apagar o `.pc2`).
+- **Repetição na voz: nunca confiar só no Whisper.** Ele apaga gaguejo e frase dobrada do texto ("a Terra... a Terra corre..." sai uma vez só). Conferir a voz FINAL com o wav2vec2 literal (`tempo.py`), que escreve cada palavra dita. No vídeo de Marte isso achou 12 repetições já entregues ao dono.
+- **Corrigir a voz com o filme pronto** (`marte_volta/cortes2.py` + `refaz.js` + `junta2.py`): corte seco na voz em número inteiro de quadros e a imagem do desenho/foto acelera de leve para alcançar. Só 940 de 12.525 quadros foram refeitos.

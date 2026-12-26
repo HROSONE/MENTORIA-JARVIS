@@ -6,6 +6,14 @@ AQ = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQ + '/../bibli
 from mesa import Mesa, ler, filtro, SR
 import som_espaco, som_quarto, som_cabine
 L = json.load(open(AQ + '/linha.json')); FIM = L['fim']; PL = L['planos']; J = json.load(open(AQ + '/palavras.json')); W = J['P']
+import cortes2 as C2                                                       # segundo corte: efeitos seguem a imagem nova, a trilha segue a voz nova
+class MesaNova(Mesa):
+    livre = False
+    def por(self, som, t, db=0.0, **k):
+        if not self.livre:
+            if k.get('ate') is not None: k['ate'] = C2.novo(k['ate'])
+            t = C2.novo(t)
+        super().por(som, t, db, **k)
 FX = lambda n: AQ + f'/midia/som/fx/{n}.mp3'; CA = lambda n: AQ + f'/midia/som/casa/{n}.mp3'; FI = lambda n: AQ + f'/midia/som/film/{n}.wav'; MU = lambda n: AQ + f'/midia/som/mus/{n}.mp3'
 rms = lambda a: 20 * np.log10(np.sqrt((a ** 2).mean()) + 1e-9); amp = lambda d: 10 ** (d / 20)
 VOZ, MUS, SOBE = -18.5, -38.0, 8.0                                         # média da voz; trilha por baixo da voz; quanto ela sobe onde não há fala
@@ -13,16 +21,20 @@ VOZ, MUS, SOBE = -18.5, -38.0, 8.0                                         # mé
 TRILHA = [(0, 24.85, 'epical_drums_01', 0, 1.5), (24.85, 62.66, 'curiosity', 4.5, 0), (62.66, 101.86, 'digital_clouds', 0, -1), (101.86, 123.9, 'what_it_takes', 5, 0), (127.0, 139.35, 'our_journey', 9.9, 1), (139.35, 146.65, 'epical_drums_01', 11, 2),
           (149.0, 183.14, 'staring_at_the_night_sky', 0, 0), (183.14, 210.52, 'smile', 5, 0), (210.52, 230.92, 'feedback_dreams', 2, 0), (230.92, 260.62, 'our_journey', 40, 0), (260.62, 283.75, 'sci_fi_score', 5, 0), (283.75, 313.68, 'epical_drums_01', 0, 2),
           (317.4, 339.6, 'infinity', 48, 0), (339.6, 366.72, 'life_s_a_movie', 2, 1), (366.72, 397.05, 'digital_clouds', 40, -1), (397.05, 422.28, 'vastness', 0, 2), (422.28, 458.78, 'curiosity', 10, 0), (458.78, FIM, 'better_times_are_coming', 151.2, 1)]
-def presenca():                                                            # 1 onde o dono fala, 0 nos respiros; rampas de 0,45 s
+def presenca(W=W):                                                            # 1 onde o dono fala, 0 nos respiros; rampas de 0,45 s
     v = np.zeros(int(FIM * 100) + 1, np.float32); q = 0
     for i, (w, a, b) in enumerate(W): v[int(a * 100):int(b * 100) + 1] = 1; (i and 0 < a - W[i - 1][2] < 1.1) and v.__setitem__(slice(int(W[i - 1][2] * 100), int(a * 100) + 1), 1)
     k = np.hanning(91); return np.convolve(v, k / k.sum(), 'same')
+def falada(voz):                                                           # trechos com voz, medidos no próprio áudio (não depende da transcrição)
+    x = ler(voz).mean(1); h = SR // 100; e = np.sqrt((x[:len(x) // h * h].reshape(-1, h) ** 2).mean(1)); s = np.flatnonzero(20 * np.log10(np.convolve(e, np.ones(5) / 5, 'same') + 1e-7) > -45); q = np.split(s, np.flatnonzero(np.diff(s) > 12) + 1); return [['', i[0] / 100, i[-1] / 100] for i in q if len(i) > 5]
 def trilha(m, PR):
+    m.livre = True
     g = np.interp(np.arange(len(m.mix)) / SR, np.arange(len(PR)) / 100, SOBE * (1 - PR)).astype(np.float32)
     for a, b, n, ini, aj in TRILHA:
-        d = b - a; x = ler(MU(n), ini, d + 1.2); j = SR * 3; env = np.array([rms(x[max(0, i - j):i + j]) for i in range(0, len(x), SR // 2)]); alvo = MUS + aj
-        ganho = np.clip(alvo - env, -60, 34) * .75 + .25 * (alvo - rms(x)); ganho = np.interp(np.arange(len(x)) / SR, np.arange(len(env)) / 2, ganho) if a < 455 else np.full(len(x), alvo + 3 - rms(x))   # nivela os trechos; no fim a música cresce como foi gravada
-        i0 = int(a * SR); y = (x * (10 ** (ganho / 20))[:, None]).astype(np.float32); y = y[:len(m.mix) - i0] * (10 ** (g[i0:i0 + len(y)] / 20))[:, None]; m.por(y, a, 0, ataque=.05 if a in (0, 139.35, 283.75) else 1.0, soltura=.06 if b in (146.65, 313.68) else 1.2)
+        a0, b0 = a, b; a, b = C2.novo(a), C2.novo(b); ini += (b0 - a0) - (b - a) if n == 'better_times_are_coming' else 0; d = b - a; x = ler(MU(n), ini, d + 1.2); j = SR * 3; env = np.array([rms(x[max(0, i - j):i + j]) for i in range(0, len(x), SR // 2)]); alvo = MUS + aj
+        ganho = np.clip(alvo - env, -60, 34) * .75 + .25 * (alvo - rms(x)); ganho = np.interp(np.arange(len(x)) / SR, np.arange(len(env)) / 2, ganho) if a0 < 455 else np.full(len(x), alvo + 3 - rms(x))   # nivela os trechos; no fim a música cresce como foi gravada
+        i0 = int(a * SR); y = (x * (10 ** (ganho / 20))[:, None]).astype(np.float32); y = y[:len(m.mix) - i0] * (10 ** (g[i0:i0 + len(y)] / 20))[:, None]; m.por(y, a, 0, ataque=.05 if a0 in (0, 139.35, 283.75) else 1.0, soltura=.06 if b0 in (146.65, 313.68) else 1.2)
+    m.livre = False
 def aprovadas(m, PR):                                                      # efeitos das cenas já aprovadas, no tempo do corte
     G = {}
     for s, mod, tot, f in (('esp', som_espaco, 15.7, 30), ('qua', som_quarto, 14.4, 24), ('cab', som_cabine, 15.0, 24)):
@@ -108,11 +120,11 @@ def parabens(m, t0):                                                       # o S
         f = 392 * 2 ** ((n - 5) / 12); v = f / base; L_ = int(d * b * .92 * SR); i = (np.arange(L_) * v) % (len(s) - 1); y = np.interp(i, np.arange(len(s)), s); T = np.arange(L_) / SR; y = y / (np.abs(y).max() + 1e-9) * .35 + .5 * np.sign(np.sin(2 * np.pi * f * T)) * .5 * (1 + .3 * np.sin(2 * np.pi * 27 * T)); y = filtro(np.stack([y, y], 1).astype(np.float32), lp=2600, hp=180)
         m.por(y, t, -17 - 20 * np.log10(np.abs(y).max() + 1e-9), ataque=.02, soltura=.05, espaco='vale'); t += d * b
 if __name__ == '__main__':
-    voz, sai = sys.argv[1:3]; m = Mesa(FIM); PR = presenca(); so = os.environ.get('SO', 'tevm'); n = len(m.mix)
-    if 't' in so: trilha(m, PR)
+    voz, sai = sys.argv[1:3]; m = MesaNova(FIM); PR = presenca(); PRV = presenca(falada(voz)); so = os.environ.get('SO', 'tevm'); n = len(m.mix)
+    if 't' in so: trilha(m, PRV)
     if 'e' in so: aprovadas(m, PR); efeitos(m)
-    if 'v' in so: v = ler(voz); fala = np.interp(np.arange(len(v)) / SR, np.arange(len(PR)) / 100, PR) > .9; g = VOZ - rms(v[fala]); print('ganho da voz', round(g, 1)); v = v[:n]; m.mix[:len(v)] += v * amp(g)
-    f = int(2.0 * SR); a = int(FIM * SR); m.mix[a - f:a] *= np.linspace(1, 0, f)[:, None] ** 1.3; m.mix[a:] = 0; x = m.mix[:a]; lim = .60; q = np.abs(x); s = q > lim; x[s] = np.sign(x[s]) * (lim + (.97 - lim) * np.tanh((q[s] - lim) / (.97 - lim))); m.mix = m.mix
+    if 'v' in so: v = ler(voz); fala = np.interp(np.arange(len(v)) / SR, np.arange(len(PRV)) / 100, PRV) > .9; g = VOZ - rms(v[fala]); print('ganho da voz', round(g, 1)); v = v[:n]; m.mix[:len(v)] += v * amp(g)
+    f = int(2.0 * SR); a = int((FIM - C2.TIRA) * SR); m.mix[a - f:a] *= np.linspace(1, 0, f)[:, None] ** 1.3; m.mix[a:] = 0; x = m.mix[:a]; lim = .60; q = np.abs(x); s = q > lim; x[s] = np.sign(x[s]) * (lim + (.97 - lim) * np.tanh((q[s] - lim) / (.97 - lim))); m.mix = m.mix
     import wave
     with wave.open(sai, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes())
     print('SOM PRONTO', sai, 'média', round(rms(x), 1), 'eventos', len(m.eventos), 'pico', round(float(np.abs(x).max()), 2))

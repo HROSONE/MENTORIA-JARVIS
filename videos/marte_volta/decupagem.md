@@ -16,6 +16,9 @@ Roteiro do dono em `roteiro.md` (nenhuma palavra muda sem ele pedir). São 1.416
 
 > **Cena 3 (cabine, c2+c3): trilha APROVADA pelo dono em 26/12/2026** (“Ta boa sim”). Fazer todas as outras cenas sem esperar; perguntar só da trilha.
 
+
+> **Segundo corte (26/12):** o dono conferiu a lista de erros e mandou tirar só os itens 1 a 12 (repetições e sobras da voz), mantendo o vídeo acima de 8 minutos. Imagens repetidas e dúvidas ficam como estão. Recados soltos da gravação: conferidos, nenhum entrou. Tempos novos em `cortes2.py`; `linha.json` continua no tempo antigo.
+
 ## 1. Fatos conferidos (26/12/2026)
 
 | Frase do roteiro | Situação | Fonte |
