@@ -150,7 +150,7 @@ def j7(cache):
 def livro_aberto(nome='aberto', larg=.44, alt=.30):
     """livro aberto deitado: miolo com as duas páginas curvas e a capa por baixo; origem no meio da lombada"""
     import mercado as ME
-    n, k = 60, 8; u = np.linspace(-1, 1, n + 1); z = .020 * (1 - np.abs(u) ** 1.6) ** .8 * (1 - np.exp(-(np.abs(u) / .07) ** 1.2)) + .004; v = np.linspace(0, 1, k + 1); P = np.array([(a * larg / 2, (b - .5) * alt, c) for a, c in zip(u, z) for b in v]); i = np.arange((n + 1) * (k + 1)).reshape(n + 1, k + 1); F = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4); U = np.array([((a + 1) / 2, b) for a in u for b in v])[F]
+    n, k = 60, 8; u = np.linspace(-1, 1, n + 1); z = .020 * (1 - np.abs(u) ** 1.6) ** .8 * (1 - np.exp(-(np.abs(u) / .07) ** 1.2)) + .0115; v = np.linspace(0, 1, k + 1); P = np.array([(a * larg / 2, (b - .5) * alt, c) for a, c in zip(u, z) for b in v]); i = np.arange((n + 1) * (k + 1)).reshape(n + 1, k + 1); F = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4); U = np.array([((a + 1) / 2, b) for a in u for b in v])[F]
     r = q.vazio(nome); o = ME.malha('ab_f', P, F, U, K.foto('m_montanha', C.T + 'i_montanha.png', .7, .25)); c = q.caixa('ab_c', (0, 0, .002), (larg + .014, alt + .012, .004), K.cor('capa_mont', (40, 84, 96), .5)); m = q.caixa('ab_m', (0, 0, .007), (larg - .006, alt - .004, .007), K.cor('miolo', (214, 202, 174), .9))
     for x in (o, c, m): x.parent = r
     return r
@@ -165,7 +165,7 @@ def l4(cache):
             t = f / 24 - t0; u = min(1, max(0, t / td)); q2 = min(1, max(0, (t - td) / .16)); p = Vector(p0).lerp(Vector(p1), min(1, u * .90 + .10 * q2 * (2 - q2))); h = p0[2] + (z1 - p0[2]) * u * u + 4 * .035 * q2 * (1 - q2); p.z = max(h, z1); s_ = 1 - (1 - u) ** 1.5; o.location = p if t > 0 else Vector((0, 0, -9)); o.rotation_euler = (rola * (1 - u) + .10 * q2 * (1 - q2) * 4, .6 * (1 - s_), g0 + (g1 - g0) * s_); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
     for i, (k, t0, dx, dy) in enumerate(((3, .0, -.30, .12), (30, .22, .34, .18), (17, .45, -.05, -.22), (41, .66, .26, -.24), (12, .86, -.36, -.20))):
         o = I.livro_solto(k, .032 + .006 * (i % 3), .245, .175, f'livro_s{i}', capa=i); M_ = Matrix.Translation((.12, -.0875, 0)) @ Matrix.Rotation(math.radians(-90), 4, 'Y') @ Matrix.Translation((.016 + .003 * (i % 3), 0, 0)); o.data.transform(M_); cai(o, t0 - .2 * (i == 0), (c.x + dx + 1.1, c.y + dy - .8, 1.1), (c.x + dx, c.y + dy, 0), .0365 * (.5 if i < 2 else 1.0), R.uniform(-3, 3), -math.pi / 2 + R.uniform(-.55, .55), 2 * math.pi)
-    o = livro_aberto(); cai(o, 1.05, (c.x + .9, c.y - .9, 1.0), (c.x, c.y, 0), .062, 1.2, .06, 1.1); a = c + V(.105, .045, .085)
+    o = livro_aberto(); cai(o, 1.05, (c.x + .9, c.y - .9, 1.0), (c.x, c.y, 0), .082, 1.2, .06, 1.1); a = c + V(.105, .045, .105)
     voo(N, [(0, c + V(.02, -.55, 1.18)), (1.5, c + V(.02, -.46, 1.02)), (T, a + V(.0, -.16, .34))], [(0, c), (1.5, c + V(0, -.01, .03)), (T, a)], [(0, 32), (T, 40)], 5, lambda t: c + V(0, 0, .05) if t < 1.6 else a)
 def deitados(n, k0, sem=4):
     """n livros deitados, um em cima do outro: (altura do meio, giro, grossura, comprimento, fundura, capa)"""
