@@ -1,0 +1,36 @@
+// TESTE de 7,2 s em Marte (os 2,8 s antes são o pouso REAL): plano A, ele anda na areia da foto do robô; plano B, o rosto no capacete olhando em volta. ?w=1920&h=1080&t=segundo&plano=a|b
+import { THREE, renderer, scene, cam, V, clamp, lerp, olhar } from '../../cinco_casos/js/util3d.js';
+import { criarPos, marca, comecar, TEMPOS } from '../../avenida_tres/js/motor.js';
+import { ator, ATORES } from '../../cinco_casos/js/gente.js';
+import { fluir } from '../../biblioteca3d/animacoes/fluido.js';
+import { vestirTraje, criarOlhar } from './traje.js';
+import { marte, pegadas, poeira } from './marte.js';
+const Q = new URLSearchParams(location.search), PL = Q.get('plano') || 'a', POS = criarPos(renderer, scene, cam), DUR = PL === 'a' ? 3.8 : 3.4, e5 = u => { u = clamp(u); return u * u * u * (u * (6 * u - 15) + 10); };
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const MT = await marte(scene), D = await ator('davi', ['ParadoPro', 'AndarPro'], { nFios: 15000, corCabelo: 0x5a3520, compFio: .042, pente: 'curto' });
+scene.background = new THREE.Color(0xc8a47e); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(MT.eq).texture; scene.add(D.grupo);
+D.grupo.traverse(o => { const m = o.material; if (o.isMesh) { o.castShadow = !/cilios|sobrancelha|dentes|lingua/.test(m.name); o.receiveShadow = true; } if (!m) return; if (m.name === 'cabelo' || o === D.fios) { m.envMapIntensity = .12; m.sheen = 0; m.roughness = .52; if (m.name === 'cabelo') m.color.setRGB(2.1, 1.45, 1.05); } else if (m.name === 'olho') { m.envMapIntensity = .5; m.color.setRGB(.70, .67, .65); } else { m.envMapIntensity = .42; if (/pele/.test(m.name) && m.color) m.color.setRGB(.88, .97, 1.05); } });
+const TR = await vestirTraje(D, { reflexo: MT.ceu, sol: MT.sol });
+const OLHAR = criarOlhar(D), sac = (t, L) => { let a = L[0].slice(1); for (const [q, x, y] of L.slice(1)) { const u = clamp((t - q) / .07); a = [lerp(a[0], x, u), lerp(a[1], y, u)]; } return a; }; console.log('OLHOS', OLHAR(0, 0));
+const sol = new THREE.DirectionalLight(0xffe6c8, 3.4); sol.castShadow = true; Object.assign(sol.shadow.camera, { left: -1.15, right: 1.15, top: 1.15, bottom: -1.15, near: .1, far: 12 }); sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0006; sol.shadow.normalBias = .014; sol.shadow.radius = 3.5; scene.add(sol, sol.target);
+// luz devolvida pela areia no rosto dentro do capacete (o vidro deixa passar; o casco faria sombra demais)
+const dentro = new THREE.PointLight(0xfff0e2, PL === 'b' ? .17 : .22, .9, 1.6); scene.add(dentro);
+const A = PL === 'a' ? V(-1.15, 0, -7.1) : V(.35, 0, -3.6), B = PL === 'a' ? V(.72, 0, -4.35) : A, VEL = .86, dist = A.distanceTo(B), T1 = dist / VEL;
+const PIS = PL === 'a' ? [1.1, 2.9] : [.55, 2.35], pisca = t => Math.max(0, ...PIS.map(p => 1 - Math.abs(t - p) / .11)), Z = [0, 0, 1];
+function abre(k, b) { D.girar('thigh_l', Z, k).girar('thigh_r', Z, -k).girar('foot_l', Z, -k).girar('foot_r', Z, k); D.girar('upperarm_l', Z, b).girar('upperarm_r', Z, -b); D.grupo.updateMatrixWorld(true); }
+let quadro = t => {
+  if (PL === 'a') { const a = V().lerpVectors(A, B, -.5), b = V().lerpVectors(A, B, 1.5); D.andar(t, a, b, -.5 * T1, 1.5 * T1); abre(.075, .20); const o = e5((t - .9) / 1.3); D.girar('head', [0, 1, 0], -.34 * o); D.girar('neck_01', [0, 1, 0], -.12 * o); D.girar('head', [1, 0, 0], -.07 * o);
+    const g = D.grupo.position.clone(), u = t / DUR; olhar(V(lerp(1.75, 1.45, u), lerp(1.12, 1.30, u), lerp(-2.35, -1.75, u)), V(lerp(-.55, .42, u), lerp(.90, .86, u), lerp(-6.6, -4.6, u)), lerp(29, 34, u)); POS.lente({ foco: cam.position.distanceTo(g.setY(1.1)), abertura: .0035, brilho: .10, ao: .9, expo: 1.0 }); }
+  else { D.grupo.position.copy(A); D.grupo.rotation.set(0, .30, 0); D.emPe(t); abre(.06, .20); const o = e5((t - .7) / 1.2); D.girar('head', [0, 1, 0], lerp(-.38, .20, o)); D.girar('neck_01', [0, 1, 0], lerp(-.14, .08, o)); D.girar('head', [1, 0, 0], -.05 - .06 * o);
+    const h = D.pos('head'), u = t / DUR; olhar(V(h.x + lerp(.62, .40, e5(u)), h.y + .02, h.z + lerp(1.20, 1.02, e5(u))), V(h.x + .015, h.y + .035, h.z), 34); POS.lente({ foco: cam.position.distanceTo(h) - .09, abertura: .012, brilho: .12, ao: .6, expo: 1.0 }); }
+  OLHAR(...sac(t, PL === 'b' ? [[0, -.10, -.06], [.62, .20, -.10], [1.55, .06, -.10], [2.5, -.05, -.12]] : [[0, .02, -.12], [.85, -.20, -.10], [2.0, -.06, -.10]]));
+  const c = clamp(pisca(t)), s = PL === 'b' ? e5((t - 1.3) / 1.3) : .3; D.expressao({ 'eye-left-closure': c, 'eye-right-closure': c, 'eyebrows-left-inner-up': .12 + .10 * s, 'eyebrows-right-inner-up': .12 + .10 * s, 'eyebrows-left-up': .30 * s, 'eyebrows-right-up': .30 * s, 'mouth-open': -.12 + .16 * s, 'mouth-corner-puller': PL === 'b' ? .32 * s : .08, 'eye-left-slit': .16 * (1 - c), 'eye-right-slit': .16 * (1 - c) }); };
+quadro = fluir(ATORES, quadro, DUR);
+// passos: onde e quando cada pé encosta (mede a própria animação antes)
+const PAS = []; if (PL === 'a') { const alt = { l: [], r: [] }; for (let t = 0; t <= DUR; t += 1 / 60) { await quadro(t); D.grupo.updateMatrixWorld(true); for (const l of 'lr') alt[l].push([t, D.pos('ball_' + l)]); } for (const l of 'lr') { const y0 = Math.min(...alt[l].map(q => q[1].y)); let no = false; alt[l].forEach(([t, p], i) => { const pr = alt[l][Math.min(i + 6, alt[l].length - 1)][1], par = p.distanceTo(pr) < .035 && p.y < y0 + .03; if (par && !no) PAS.push({ t, p: V(pr.x, 0, pr.z).add(V(-Math.sin(D.grupo.rotation.y), 0, -Math.cos(D.grupo.rotation.y)).multiplyScalar(.055)), yaw: D.grupo.rotation.y, lado: l === 'l' ? 1 : -1 }); no = par; }); }
+  // o caminho de antes da cena também tem pegadas
+  const d = V().subVectors(B, A).normalize(), lt = V(d.z, 0, -d.x); PAS.sort((a, b) => a.t - b.t); const p0 = PAS[0], p1 = PAS[1]; if (p1) { const passo = p0.p.distanceTo(p1.p); for (let k = 1; k < 9; k++) { const ref = k % 2 ? p1 : p0; PAS.push({ t: -9, p: ref.p.clone().addScaledVector(d, -(k % 2 ? k + 1 : k) * Math.abs(V().subVectors(p1.p, p0.p).dot(d))), yaw: p0.yaw, lado: ref.lado }); } } console.log('PASSOS', PAS.length, PAS.slice(0, 5).map(q => q.t.toFixed(2) + ':' + q.p.toArray().map(x => x.toFixed(2))).join(' | ')); }
+const pg = PAS.length ? pegadas(scene, PAS, MT.sol) : () => 0, po = PAS.length ? poeira(scene, PAS.filter(p => p.t >= 0)) : () => 0;
+let ultimo = -9; async function pintar(t) { if (Math.abs(t - ultimo - 1 / 30) > .002 && Q.get('junta') !== '0') { POS.corte(); for (let k = 0; k < 8; k++) await um(t); } ultimo = t; await um(t); }
+async function um(t) { comecar(renderer); await quadro(t); scene.updateMatrixWorld(true); const g = D.grupo.position; sol.target.position.set(g.x, .72, g.z); sol.position.copy(MT.sol).multiplyScalar(6).add(sol.target.position); const h = D.pos('head'), f = D.grupo.getWorldDirection(V()); dentro.position.copy(h).addScaledVector(f, .22).add(V(.05, -.03, 0)); pg(t); po(t); marca('pose'); POS.ator(g); POS.desenhar(); if (Q.get('crono')) console.log('TEMPOS', t, TEMPOS.join(' | ')); }
+window.__quadro = quadro; window.__total = DUR; window.__setTime = t => pintar(+t); window.__frame = async (t, o = {}) => { await pintar(t); return renderer.domElement.toDataURL('image/jpeg', o.jpeg ?? .94); }; window.__ab = { renderer, scene, cam, D, TR, MT, THREE, POS }; await pintar(+(Q.get('t') || 0)); window.__ready = true;

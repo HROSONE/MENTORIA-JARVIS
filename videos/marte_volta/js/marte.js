@@ -1,0 +1,33 @@
+// Marte de verdade como cenário: a foto panorâmica do robô projetada, a partir do lugar da câmera dele, num chão plano + paredão ao longe. Perto da câmera cada ponto da foto vale 1 a 2 mm.
+import * as THREE from 'three';
+import { tex, canvasTex, sorteio } from '../../cinco_casos/js/util3d.js';
+export const ALT = 2.0, PPG = 64.625, HOR = 640;          // altura da câmera do robô (m), pontos por grau, linha do horizonte na imagem de 8192x4096
+export async function marte(scene, { ganho = 1.45, sol = new THREE.Vector3(.86, .80, -.66), raio = 70 } = {}) {
+  sol = sol.clone().normalize(); const [chao, ceu] = await Promise.all([tex('midia/marte_chao.jpg'), tex('midia/marte_ceu.jpg')]); chao.wrapS = chao.wrapT = THREE.ClampToEdgeWrapping; chao.anisotropy = 8; ceu.wrapS = THREE.RepeatWrapping;
+  // malha: chão em anéis até `raio`, depois parede vertical (morros) e cúpula do céu
+  const G = new THREE.BufferGeometry(), v = [], I = [], na = 96, R = []; for (let i = 0; i <= 60; i++) R.push([.05 + (raio - .05) * (i / 60) ** 2.4, 0]); for (let i = 1; i <= 24; i++) { const a = i / 24 * 1.5; R.push([raio * Math.cos(a * .9), raio * 1.2 * Math.sin(a) ]); }
+  R.forEach(([r, y]) => { for (let j = 0; j <= na; j++) { const a = (j / na - .5) * 2 * Math.PI; v.push(Math.sin(a) * r, y, -Math.cos(a) * r); } }); for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < na; j++) { const p = i * (na + 1) + j; I.push(p, p + 1, p + na + 1, p + 1, p + na + 2, p + na + 1); }
+  G.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); G.setIndex(I);
+  const u = { t: { value: chao }, ceu: { value: ceu }, ganho: { value: ganho } }, m = new THREE.Mesh(G, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: u, vertexShader: 'varying vec3 w; void main(){ w = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform sampler2D t, ceu; uniform float ganho; varying vec3 w; void main(){ vec3 d = w - vec3(0., ${ALT.toFixed(2)}, 0.); float az = degrees(atan(d.x, -d.z)), el = degrees(atan(d.y, length(d.xz))); vec2 q = vec2(.5 + az * ${PPG} / 8192., 1. - (${HOR}. - el * ${PPG}) / 4096.); vec2 dx = dFdx(q), dy = dFdy(q); vec3 c = textureGrad(t, min(q, vec2(1., .9985)), dx, dy).rgb;
+ vec3 alto = textureLod(ceu, vec2(.5, .80), 5.).rgb; c = mix(c, alto, smoothstep(6.2, 9.2, el)); float g = clamp((el - 6.) / 60., 0., 1.); c = mix(c, c * vec3(.80, .84, .92), g * step(6., el)); gl_FragColor = vec4(c * ganho, 1.); }` })); m.frustumCulled = false; scene.add(m);
+  // sombra do ator sobre a areia da foto (a cor da sombra foi medida nas pedras da própria foto)
+  const sb = new THREE.Mesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: 0x0f0502, opacity: .66, depthWrite: false })); sb.position.set(0, .004, -4.5); sb.receiveShadow = true; scene.add(sb);
+  // luz: ambiente vem da própria foto
+  const eq = ceu.clone(); eq.mapping = THREE.EquirectangularReflectionMapping; eq.needsUpdate = true; return { malha: m, sombra: sb, ceu, eq, sol, u };
+}
+/** pegadas: textura com relevo pintado pela direção do sol; `passos` = [{p, yaw, lado, t}] */
+export function pegadas(scene, passos, sol) {
+  const L = [-1, 1].map(lado => passos.filter(q => q.lado === lado).slice(0, 1).map(q => 0)), tx = yaw => canvasTex(256, 384, (x, W, H) => { const a = new Float32Array(W * H), R = sorteio(5); const den = (i, j) => { const X = (i / W - .5) * .20, Y = (j / H - .5) * .32; const f = Math.hypot(X / .060, (Y + .055) / .078), c = Math.hypot(X / .050, (Y - .082) / .062), k = Math.hypot(X / .044, (Y - .02) / .11), d = Math.min(f, c, k); return [d, Y]; };
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [d, Y] = den(i, j); let h = 0; if (d < 1) h = -.0085 + .0040 * (Math.sin(Y * 420) > .1 ? 1 : 0); h *= Math.min(1, (1 - d) * 9 + (d < 1 ? .25 : 0)); if (d >= 1) h = .0045 * Math.exp(-(((d - 1.10) / .10) ** 2)); a[j * W + i] = h + (R() - .5) * .0009; }
+    const s = sol.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), -yaw), im = x.createImageData(W, H), px = .20 / W; for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const q = j * W + i, gx = (a[q + 1] - a[q - 1]) / (2 * px), gy = (a[q + W] - a[q - W]) / (2 * px), n = 1 / Math.hypot(gx, 1, gy), l = Math.max(0, (-gx * s.x + s.y - gy * s.z) * n) / s.y, [d] = den(i, j), k = Math.max(0, 1 - Math.max(0, d - 1.05) / .32); const b = Math.min(1.5, l), o = q * 4; if (b < 1 || (d < 1 && b < 1.12)) { im.data[o] = 34; im.data[o + 1] = 14; im.data[o + 2] = 6; im.data[o + 3] = 255 * Math.min(.86, (1 - b) * 1.15 + (d < 1 ? .30 : 0)) * k; } else { im.data[o] = 235; im.data[o + 1] = 150; im.data[o + 2] = 92; im.data[o + 3] = 255 * Math.min(.45, (b - 1) * .9) * k; } } x.putImageData(im, 0, 0); });
+  const T = tx(passos[0]?.yaw || 0), O = passos.map((q, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.20, .32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: T, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.copy(q.p).setY(.0025 + i * 1e-5); m.rotation.y = q.yaw + Math.PI; m.renderOrder = 1; scene.add(m); return m; });
+  return t => O.forEach((m, i) => { m.visible = t >= passos[i].t; });
+}
+/** poeira que sobe a cada passo: cai em arco, com a gravidade de Marte (3,71) e sem redemoinho (o ar é ralo) */
+export function poeira(scene, passos, { n = 26 } = {}) {
+  const R = sorteio(9), P = []; for (const q of passos) for (let i = 0; i < n; i++) { const a = R() * 6.28, f = .10 + .34 * R(); P.push({ t0: q.t + .02 + .05 * R(), p: q.p, x: Math.sin(q.yaw) * .10 + Math.cos(a) * f * .7, z: Math.cos(q.yaw) * .10 + Math.sin(a) * f * .7, y: .16 + .42 * R(), s: .020 + .050 * R(), k: .5 + .5 * R() }); }
+  const tx = canvasTex(64, 64, x => { const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.75)'); r.addColorStop(.45, 'rgba(255,255,255,.28)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); });
+  const O = P.map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color: 0xb9713f, transparent: true, depthWrite: false, opacity: 0 })); s.renderOrder = 3; scene.add(s); return s; });
+  return t => P.forEach((q, i) => { const d = t - q.t0, s = O[i], vida = 2 * q.y / 3.71 + .35; if (d < 0 || d > vida) { s.visible = false; return; } s.visible = true; const y = Math.max(.005, .01 + q.y * d - .5 * 3.71 * d * d); s.position.set(q.p.x + q.x * d, y, q.p.z + q.z * d); s.scale.setScalar(q.s * (1 + 3.2 * d)); s.material.opacity = .34 * q.k * (1 - d / vida) ** 1.4; });
+}

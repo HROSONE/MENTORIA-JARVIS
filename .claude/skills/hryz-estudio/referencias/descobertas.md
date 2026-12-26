@@ -303,3 +303,7 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Caça ao quadro estragado:** comparar cada quadro com o anterior e o seguinte; valor alto pode ser movimento rápido de verdade (galinha bicando, página virando), então olhar antes de refazer.
 - **Título nunca em cima do que a pessoa precisa ler** (bilhete, relógio). Ver o filme montado inteiro em folhas de miniaturas pega isso rápido.
 - **Só um trabalho pesado extra por vez** ao lado da fila (4 núcleos, 16 GB).
+- **Foto panorâmica como cenário 3D (Marte, 26/12):** projetar o panorama a partir do ponto e da altura (2 m) da câmera do robô num chão plano, com parede e céu ao longe, dá chão real nítido (64 pontos por grau) por quase nada de render. A câmera virtual fica perto desse ponto e entre 1,1 e 1,5 m de altura: mais baixo que isso, as pedras da foto achatam. O sol do 3D segue a sombra das pedras da foto.
+- **ShadowMaterial tapa o que vem depois:** pôr `depthWrite: false`, senão pegadas e decalques logo acima do chão somem.
+- **Roupa grossa sem costurar:** soma lisa de cápsulas em volta dos ossos (campo de distância) + marching cubes dá traje fechado, com gomos nas juntas, em 10 s (`traje_espacial/malha.py`).
+- **Olho com branco embaixo parece susto:** baixar o olhar uns 0,1 rad com `criarOlhar` resolve; não usar `eye-opened-up` em close.
