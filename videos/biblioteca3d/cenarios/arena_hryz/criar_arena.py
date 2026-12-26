@@ -147,9 +147,15 @@ for mu in M['muros']:
         d,rz=rumo(F,i); x,z=F[i]; fim=i in (0,len(F)-1) or i+max(1,(len(F)-1)//2)>=len(F); h=2.9 if fim else 2.1; B.caixa(ME,P(x,z,h/2),(1.3,1.6,h),rz,.14); B.caixa(MC,P(x,z,h+.1),(1.5,1.8,.3),rz,.08); [B.caixa(t,P(x-d.y*s*.81,z+d.x*s*.81,h*.6),(.36,.05,h*.42),rz,0) for s in (-1,1)]
         if fim: B.cone(t,P(x,z,h+.25),.0,.3,.35,6,0); B.cone(t,P(x,z,h+.6),.3,.0,1.3,6,0); B.caixa(MO,P(x,z,h*.24),(1.42,1.72,.22),rz,.05)
 for s,t in ((1,LA),(-1,LV)):
-    for bx,bz in ((-49.5,22),(-32,22),(-32,35.5),(-49.5,35.5)):
+    for bx,bz in ((-49.5,22),(-32,22),(-32,35.5)):
         p=P(bx*s,bz*s); B.anel(ME,p,1.55,.5,.26,16); B.anel(MC,p,1.18,.16,.36,16); B.anel(t,p,1.36,.08,.30,24)
         for i in range(4): a=pi/2*i+pi/4; e=V((math.cos(a),math.sin(a),0)); B.caixa(ME,p+e*1.62+V((0,0,.28)),(.55,.8,.56),a,.1); B.caixa(t,p+e*1.62+V((0,0,.575)),(.3,.42,.03),a,0)
+    # plataforma dos heróis no canto atrás do núcleo (pedido do dono: larga, cabem 6): degrau, piso em gomos, seis lugares acesos e pilares com chama no fundo
+    c=P(-48.3*s,35.5*s); f0=(pi*1.25 if s>0 else pi*.25); B.cone(ME,c-V((0,0,.2)),4.95,4.85,.32,48,.04); B.cone(ME,c,4.72,4.60,.30,48,.04); B.anel(MC,c,4.42,.34,.38,48); B.anel(t,c,4.12,.12,.335,48); B.anel(t,c,1.05,.10,.335,32); B.cone(MC,c,.80,.74,.36,6,.04)
+    for i in range(6):
+        a=f0+pi/6+pi/3*i; e=V((math.cos(a),math.sin(a),0)); B.anel(MC,c+e*2.72,.92,.12,.345,24); B.anel(t,c+e*2.72,.74,.07,.335,24); a+=pi/6; e=V((math.cos(a),math.sin(a),0)); B.caixa(MC,c+e*2.75+V((0,0,.27)),(2.3,.16,.12),a,.02)
+    for d in (-1.05,-.36,.36,1.05): a=f0+d; e=V((math.cos(a),math.sin(a),0)); q=c+e*4.62; B.caixa(ME,q+V((0,0,.75)),(.66,.86,1.5),a,.12); B.caixa(MC,q+V((0,0,1.55)),(.80,1.0,.2),a,.06); B.caixa(t,q-e*.34+V((0,0,.85)),(.05,.34,.8),a,0); B.cone(t,q+V((0,0,1.62)),.0,.22,.28,6,0); B.cone(t,q+V((0,0,1.90)),.22,.0,1.0,6,0)
+    for d in (2.3,3.14159,-2.3): a=f0+d; e=V((math.cos(a),math.sin(a),0)); B.caixa(MO,c+e*4.86+V((0,0,.05)),(.42,1.5,.2),a,.05)
     c=P(-55.2*s,38.4*s); ang=pi*.25 if s>0 else pi*1.25                                       # portal de energia no canto da base
     for k in range(9): a=pi*k/8; e=V((math.cos(a)*1.9*math.cos(ang),math.cos(a)*1.9*math.sin(ang),math.sin(a)*2.5+.4)); B.caixa(ME if k%2 else MC,c+e,(.75,.95,.95),ang,.12,ry=-(a-pi/2) if True else 0)
 B.pronto()

@@ -53,7 +53,7 @@ def mao_alta(A, L, l, p, dd, pa, pose, w=1.0, cot=.42, ombro=1):
     if w <= 0: return
     s = 1 if l == 'l' else -1; Ma = A.M.copy(); A.braco(l, L(*p), L.E * s * cot - Z - L.F * .30, dd, pa, pose=pose, ombro=ombro); A.M = mistura(A, Ma, A.M, w)
 PAPEL = dict(PINCA, index=(42, 40, 10), middle=(44, 42, 14), ring=(46, 44, 16), pinky=(49, 46, 18))      # polegar de um lado e dedos quase juntos do outro: folha, barra, tampa
-def pinca(A, L, l, alvo, dd, pa, pose=None, w=1.0, cot=.5, ombro=2, voltas=5, diz=None, eixo=None):
+def pinca(A, L, l, alvo, dd, pa, pose=None, w=1.0, cot=.5, ombro=2, voltas=5, diz=None, eixo=None, fio=None):
     """a mão se ajeita até o MEIO entre a ponta do polegar e a do indicador cair em alvo (no espaço em que a pose está sendo feita): segura papel, barra, tampa sem furar nem boiar.
     eixo = direção do polegar para o indicador, atravessando a coisa segurada; com ele, dd é só a preferência de para onde os dedos apontam e pa é ignorado"""
     from captura import mistura
@@ -61,6 +61,8 @@ def pinca(A, L, l, alvo, dd, pa, pose=None, w=1.0, cot=.5, ombro=2, voltas=5, di
     pose = PINCA if pose is None else pose; s = 1 if l == 'l' else -1; M0 = A.M.copy(); alvo = np.asarray(alvo, float); pta = lambda n: A.P(n) + un(A.P(n) - A.P(n.replace('_03_', '_02_'))) * (.019 if 'thumb' in n else .016); base = lambda a, b: np.stack([un(a), un(np.cross(a, b)), np.cross(un(a), un(np.cross(a, b)))], 1)
     def faz(m, dd, pa): A.M = M0.copy(); A.braco(l, m, L.E * s * cot - Z - L.F * .30, dd, pa, pose=pose, ombro=ombro); return pta('thumb_03_' + l), pta('index_03_' + l)
     m = alvo - un(dd) * .10
+    if fio is not None:                                                                    # caneta, cabo, corda: dd e pa mandam, e a mão só gira o mínimo para a pinça ficar atravessada no fio
+        a, b = faz(m, dd, pa); x = un(b - a); h = un(np.asarray(fio, float)); y = un(x - h * (x @ h)); v_ = np.cross(x, y); c_ = float(x @ y); K_ = np.array([[0, -v_[2], v_[1]], [v_[2], 0, -v_[0]], [-v_[1], v_[0], 0]]); R = np.eye(3) + K_ + K_ @ K_ / (1 + c_); d1 = un(dd); p1 = un(np.asarray(pa, float) - d1 * (np.asarray(pa, float) @ d1)); dd, pa = R @ d1, R @ p1; m = alvo - dd * .10
     if eixo is not None:
         a, b = faz(m, dd, pa); d1 = un(dd); p1 = un(np.asarray(pa, float) - d1 * (np.asarray(pa, float) @ d1)); R = base(eixo, dd) @ base(b - a, d1).T; dd, pa = R @ d1, R @ p1; m = alvo - dd * .10
     for _ in range(voltas): a, b = faz(m, dd, pa); m = m + alvo - (a + b) / 2

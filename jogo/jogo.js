@@ -38,6 +38,7 @@ import { criarFaseLua, G_LUA } from './lua.js';
 import { criarTrex } from './trex.js';
 import { Armas } from './armas.js';
 import { Abertura } from './abertura.js';
+import { SalaPalco } from './sala_palco.js';
 import { Sala } from './sala.js';
 import { Missao, TORRE, CENA } from './missao.js';
 import { BalaCam } from './balacam.js';
@@ -3088,7 +3089,7 @@ export async function iniciarJogo() {
 
   // Giro de câmera com suporte a multi-touch (não interfere no joystick nem nos pedais!)
   renderer.domElement.addEventListener('pointerdown', e => {
-    if (e.target !== renderer.domElement || camPointerId !== null) return;
+    if (e.target !== renderer.domElement || camPointerId !== null || modo === 'sala') return;          // na sala, arrastar gira o modelo do palco
     camPointerId = e.pointerId;
     arrastando = true;
     ultimoX = e.clientX; ultimoY = e.clientY;
@@ -3727,6 +3728,21 @@ export async function iniciarJogo() {
   }
 
   let tokenSala = 0;
+  // palco 3D das abas Personagem e Veículo: o modelo escolhido rodando num pedestal (sala_palco.js); enquanto ele baixa, fica a arte
+  const palco = new SalaPalco(renderer.domElement); let escPronta = null;
+  // tamanho real do veículo (as partes opacas), sem a posição e o giro em que ele está estacionado: metade da diagonal, altura e centro
+  const medidasDe = o => {
+    const b = new THREE.Box3(), c = new THREE.Box3(), p = o.position.clone(), q = o.quaternion.clone(), z = new THREE.Vector3(), vis = o.visible; o.visible = true;       // longe do jogador ele está escondido
+    o.position.set(0, 0, 0); o.quaternion.identity(); o.updateMatrixWorld(true);
+    o.traverseVisible(m => { if (!m.isMesh || m.material?.transparent || m.material?.visible === false || !m.geometry?.attributes.position) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); b.union(c.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); });
+    o.position.copy(p); o.quaternion.copy(q); o.visible = vis; o.updateMatrixWorld(true); if (b.isEmpty()) return { larg: 2.4, alt: 1.5, meio: [0, 0] }; b.getSize(z); return { larg: Math.hypot(z.x, z.z) / 2, alt: Math.max(.6, Math.min(6, b.max.y)), meio: [(b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2] };
+  };
+  function palcoDaSala(esc, aba) {
+    if (!['pers', 'veic'].includes(aba) || !escPronta || escPronta.pers !== esc.pers || escPronta.veic !== esc.veic || !persAtual) { palco.esconder(); return false; }
+    const v = aba === 'veic' && esc.veic !== 'nenhum' ? veiculos.find(o => o.id === esc.veic && !o.apenasMarte) : null; if (aba === 'veic' && esc.veic !== 'nenhum' && !v) { palco.esconder(); return false; }
+    const cao = !v && ehCao(), m = sala.op.mapa.find(o => o.local === esc.local), l = sala.op.local.find(o => o.id === esc.local);
+    palco.mostrar(v ? { obj: v.obj, id: v.id, ...(v.medidas ??= medidasDe(v.obj)), frente: .68 } : { obj: persAtual.inst.obj, id: esc.pers, larg: cao ? .62 : .56, alt: cao ? .82 : 1.84, frente: cao ? .75 : -.3 }, m?.cor || '#38bdf8'); palco.fundo(l?.fundo || m?.fundo || `${FUNDO}/cidade.webp`); return true;
+  }
   async function aplicarEscolha(esc) {
     const token = ++tokenSala;
     sala.ocupado(true);
@@ -3738,7 +3754,7 @@ export async function iniciarJogo() {
     } catch (e) { console.warn('personagem não carregou', e); }
     if (token !== tokenSala) return;
     persAtual.inst.obj.visible = true;
-    posicionarEscolha(esc);
+    posicionarEscolha(esc); escPronta = { ...esc }; sala.ambiente();
     sala.ocupado(false);
   }
 
@@ -3810,6 +3826,7 @@ export async function iniciarJogo() {
     ],
   }, { pers: 'policial', veic: 'p71', local: 'delegacia' }, {
     aoMudar: esc => aplicarEscolha(esc),
+    em3D: palcoDaSala,
     aoJogar: async esc => {
       if (esc.mapa === 'pista') return abrirPista();
       if (esc.mapa === 'arena') return abrirArena();
@@ -3992,7 +4009,8 @@ export async function iniciarJogo() {
         arena = new Arena({
           renderer, armazem: guarda, ctxAudio: () => som.ctx, mudo: () => som.mudo, leve: () => qualAtual.id === 'leve',
           toque: () => document.body.classList.contains('modo-touch') || matchMedia('(pointer: coarse)').matches,
-          aoSair: () => { ceu.mesh.visible = true; entrarSala(); }, aoEstrela: i => { if (campanha.marcar('arena', i)) garagem.conferir(); },
+          economia: () => economia, nitidez: pr => { if (modo === 'arena') { prAtual = Math.min(devicePixelRatio, pr); renderer.setPixelRatio(prAtual); janelasRuins = 0; semAutoAte = performance.now() + 6000; } },
+          aoSair: () => { prAtual = Math.min(devicePixelRatio, qualAtual.pixelRatio); renderer.setPixelRatio(prAtual); ceu.mesh.visible = true; entrarSala(); }, aoEstrela: i => { if (campanha.marcar('arena', i)) garagem.conferir(); },
         });
       }
       if (sala.aberta) sala.fechar(); else entrarSalaSemAbrir(); modo = 'arena'; await arena.entrar();
@@ -4082,6 +4100,7 @@ export async function iniciarJogo() {
 
   function passo(dtFixo = null, semRender = false) {
     const dtReal = dtFixo ?? Math.min(relogio.getDelta(), 0.05);
+    const noPalco = modo === 'sala' && palco.ativo && sala.aberta; if (noPalco !== eraPalco) { eraPalco = noPalco; prAtual = Math.min(devicePixelRatio, noPalco ? NITIDEZ_PALCO : qualAtual.pixelRatio); renderer.setPixelRatio(prAtual); janelasRuins = boasSeguidas = 0; }      // antes da arena e da pista, para a nitidez do palco nunca vazar para elas
     if (arena?.ativa) {                                                          // Arena HRYZ: outra cena, outra câmera
       arena.atualizar(dtReal); musica.atualizar(dtReal, arena.estado === 'jogo' ? 'tensao' : null, som.mudo, arena.pausada);
       if (!semRender && arena.pronto) renderer.render(arena.scene, arena.camera); return;
@@ -4931,7 +4950,8 @@ export async function iniciarJogo() {
     // Parado, a cada 4 quadros basta.
     const rapido = (jogador.veiculo && Math.abs(jogador.veiculo.vel) > 3) || !jogador.noChao || lua.cineAtiva;
     const algoSeMexe = rapido || velAbs > 0.15 || jogador.rolando > 0 || jogador.golpeando > 0 || !!jogador.veiculo;
-    if (!semRender && !(modo === 'sala' && sala.cobre)) {                              // a arte do mapa cobre a tela: não desenha a cidade (poupa bateria)
+    if (noPalco) { palco.giro.atualizar(dtReal); if (!semRender) palco.desenhar(renderer, qualAtual.pbr ? obterAmbiente(false) : null); }
+    else if (!semRender && !(modo === 'sala' && sala.cobre)) {                              // a arte do mapa cobre a tela: não desenha a cidade (poupa bateria)
       if (qualAtual.sombras) {
         renderer.shadowMap.autoUpdate = false;
         if (emInterior) {
@@ -4956,28 +4976,30 @@ export async function iniciarJogo() {
   let quadroSombra = 0, janelaT = 0, janelaN = 0, boasSeguidas = 0;
   // Aparelho que não segura: depois de ~6 s abaixo de 38 qps JÁ no piso de resolução, o jogo desce uma qualidade sozinho (e no Leve passa a 30 qps fixos:
   // 30 estáveis são mais suaves e esquentam menos que 35 oscilando). Mexer na qualidade à mão dá 15 s de folga e volta aos 60 qps.
-  let janelasRuins = 0, semAutoAte = 0, proximoQuadro = 0;
+  let janelasRuins = 0, semAutoAte = 0, proximoQuadro = 0, eraPalco = false; const NITIDEZ_PALCO = 1.75;       // no palco da sala só há um modelo na tela: dá para desenhar bem nítido
   const PISO_PR = { leve: 0.6, medio: 0.75, alto: 0.85 };
   function loop(agora = performance.now()) {
     requestAnimationFrame(loop);
     if (pausado) return;
     // Ritmo firme: o próximo quadro tem hora marcada, então o intervalo não oscila (em tela de 60 Hz desenha 1 a cada 2; em 120 Hz, 1 a cada 4)
-    const falta = 1000 / limiteQps; if (agora < proximoQuadro - 4) return;
+    const naArena = modo === 'arena' && arena?.pronto ? arena.limites : null, alvoQps = naArena?.qps || limiteQps, falta = 1000 / alvoQps; if (agora < proximoQuadro - 4) return;
     proximoQuadro = agora - proximoQuadro > falta ? agora + falta : proximoQuadro + falta;
     const dtq = ultimoQuadro ? agora - ultimoQuadro : 16.7; ultimoQuadro = agora;
     passo();
     janelaT += dtq; janelaN++;
     if (janelaT > 2000) {
       const qps = janelaN * 1000 / janelaT; janelaT = 0; janelaN = 0;
-      const teto = Math.min(devicePixelRatio, qualAtual.pixelRatio), piso = Math.min(teto, PISO_PR[qualAtual.id] ?? 0.65);
+      const teto = Math.min(devicePixelRatio, naArena?.pr || (eraPalco ? NITIDEZ_PALCO : qualAtual.pixelRatio)), piso = Math.min(teto, naArena?.piso || (PISO_PR[qualAtual.id] ?? 0.65));
       let novo = prAtual;
-      boasSeguidas = qps > limiteQps * 0.965 ? boasSeguidas + 1 : 0;                   // sempre em relação ao limite: a 30 qps, 30 é ótimo e a imagem fica nítida
-      if (qps < limiteQps * 0.78 && prAtual > piso) { novo = Math.max(piso, prAtual - 0.12); boasSeguidas = -3; }    // depois de descer, espera ~12 s para tentar subir
+      boasSeguidas = qps > alvoQps * 0.965 ? boasSeguidas + 1 : 0;                   // sempre em relação ao limite: a 30 qps, 30 é ótimo e a imagem fica nítida
+      if (qps < alvoQps * 0.78 && prAtual > piso) { novo = Math.max(piso, prAtual - 0.12); boasSeguidas = -3; }    // depois de descer, espera ~12 s para tentar subir
       else if (boasSeguidas >= 3 && prAtual < teto) { novo = Math.min(teto, prAtual + 0.06); boasSeguidas = 0; }
       if (Math.abs(novo - prAtual) > 0.01) { prAtual = novo; renderer.setPixelRatio(prAtual); }
       const sofrendo = qps < limiteQps * 0.64 && prAtual <= piso + 0.01 && modo === 'jogo' && !abertura.ativa && !lua.cineAtiva && !balacam.ativa && missao.estado !== 'intro';
-      janelasRuins = sofrendo ? janelasRuins + 1 : 0;
-      if (janelasRuins >= 3 && agora > semAutoAte) {
+      const pesado = naArena && arena.estado === 'jogo' && !arena.pausada && qps < alvoQps * 0.72 && prAtual <= piso + 0.01;
+      janelasRuins = sofrendo || pesado ? janelasRuins + 1 : 0;
+      if (pesado && janelasRuins >= 3 && agora > semAutoAte) { janelasRuins = 0; semAutoAte = agora + 8000; const m = arena.aliviar(); if (m) arena.aviso('', m, 2.2); }
+      if (!naArena && janelasRuins >= 3 && agora > semAutoAte) {
         janelasRuins = 0; semAutoAte = agora + 8000;
         const i = ORDEM_QUAL.indexOf(qualAtual.id);
         if (i > 0) { aplicarQualidade(ORDEM_QUAL[i - 1], false); mostrarToast(`📱 Aparelho no limite: qualidade ${qualAtual.rotulo} (menos calor)`); }
@@ -4987,7 +5009,7 @@ export async function iniciarJogo() {
   }
   window.__jogo = {
     pausar: v => { pausado = v; },
-    persInst: () => persAtual?.inst, animar: (n, o) => tocarAcao(n, 0, { forcar: true, ...o }), listaVeiculos: () => veiculos, formaVeic: id => formaVeic(veiculos.find(v => v.id === id)), lodVeic: () => lodVeic,
+    palco: () => palco, entrarSala: () => entrarSala(), persInst: () => persAtual?.inst, animar: (n, o) => tocarAcao(n, 0, { forcar: true, ...o }), listaVeiculos: () => veiculos, formaVeic: id => formaVeic(veiculos.find(v => v.id === id)), lodVeic: () => lodVeic,
     vidaUrbana: () => vida2, pista: () => autodromo, arena: () => arena, abrirArena: () => abrirArena(), abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
     pers: async id => { const i = PERSONAGENS_DEF.findIndex(d => d.id === id); if (i >= 0) await carregarPersonagem(i); return persAtual.def.id; },
     poderes: () => ({ ativo: poderes.ativo, segurando: !!poderes.segurando, voando: poderes.voando.length, rombos: poderes.rombos.length, detritos: poderes.detritos.length, y: +jogador.y.toFixed(2), noChao: jogador.noChao, vida: vida.hp,

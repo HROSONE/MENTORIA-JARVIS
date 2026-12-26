@@ -41,6 +41,13 @@ export function rumo(p, q) { if (reto(p, q)) return q; const D = campo(q); let k
 const COMP = MAPA.rotas.map(P => { const c = [0]; for (let i = 1; i < P.length; i++) c.push(c[i - 1] + dist(P[i], P[i - 1])); return c; });
 export function naRota(r, s) { const P = MAPA.rotas[r], C = COMP[r]; s = lim(s, 0, C[C.length - 1]); let i = 1; while (i < C.length - 1 && C[i] < s) i++; const k = (s - C[i - 1]) / (C[i] - C[i - 1]); return { x: P[i - 1].x + (P[i].x - P[i - 1].x) * k, z: P[i - 1].z + (P[i].z - P[i - 1].z) * k }; }
 export function posNaRota(r, p) { const P = MAPA.rotas[r], C = COMP[r]; let m = 1e9, s = 0; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], dx = b.x - a.x, dz = b.z - a.z, k = lim(((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz), 0, 1), d = Math.hypot(a.x + dx * k - p.x, a.z + dz * k - p.z); if (d < m) { m = d; s = C[i - 1] + (C[i] - C[i - 1]) * k; } } return { s, d: m, total: C[C.length - 1] }; }
+// CRUZES DE CURA (ideia do dono): uma atrás de cada torre, do lado da base dela; qualquer herói machucado pega. SANTUÁRIOS: na brecha do meio dos caminhos de fora,
+// um monstro guarda uma base de cura; quem derruba se cura, ganha poder, e a base fica curando o time dele por um tempo.
+MAPA.cruzes = TORRES.map(t => { const q = posNaRota(t.rota, t), a = naRota(t.rota, q.s + (t.time ? 5.2 : -5.2)), b = naRota(t.rota, q.s), L = dist(t, b) || 1; return { x: a.x + (t.x - b.x) / L * 1.5, z: a.z + (t.z - b.z) / L * 1.5, time: t.time, rota: t.rota }; });
+/** a fonte de cada time: canto atrás do núcleo, onde os heróis nascem, voltam e se curam depressa (pedido do dono) */
+MAPA.fontes = [{ x: -48.3, z: 35.5, r: 4.8 }, { x: 48.3, z: -35.5, r: 4.8 }];   // plataforma larga, com seis lugares
+MAPA.santuarios = [-1, 1].map(s => { let d = 14; while (folga(s * (38.4 + d * .7071), s * (25.6 + d * .7071)) < 3.1) d -= .1; return { x: s * (38.4 + d * .7071), z: s * (25.6 + d * .7071), especie: 'cura', santo: true, rota: s < 0 ? 0 : 2 }; });
+export const CRUZ = { cura: .2, volta: 35, raio: 1.25 }, SANTO = { cura: .35, poder: 40, forca: 1.2, base: 18, raio: 3.4, volta: 70, em: 40 };
 export const naMoita = p => MAPA.moitas.findIndex(m => ((p.x - m.x) / m.rx) ** 2 + ((p.z - m.z) / m.rz) ** 2 < 1);
 
 // TROPAS (modelos do dono): a tropa muda com o tempo. Nível I até 2:30, II até 5:00, III daí em diante (mais vida, mais ataque e luz mais forte).
@@ -51,12 +58,14 @@ export const ROBOS = {
   tita: { nome: 'Titã de vanguarda', vida: 1900, atq: 95, def: 45, alcance: 3, cad: .75, r: 1, vel: 4, area: 1.8, ouro: 70, xp: 70 },
 };
 export const nivelRobo = t => t < 150 ? 1 : t < 300 ? 2 : 3;
+/** segundos: voltar à base parado, e espera do botão Purificar */
+export const VOLTA = 7, PURIFICA = 45;
 export class Partida {
   constructor({ times, semente = 1, humano = null }) {
     this.t = 0; this.unidades = []; this.tiros = []; this.adiados = []; this.eventos = []; this.fim = null; this.placar = [0, 0]; this.torresCaidas = [0, 0]; this._s = semente >>> 0 || 1; this._id = 0; this.proxOnda = 8; this.onda = 0; this.forcaChefe = [0, 0];
     MAPA.nucleos.forEach((p, time) => this._nova({ tipo: 'nucleo', time, ...p, r: 2.9, vida: 15000, atq: 210, def: 55, alcance: 8.5, cad: 1, tiro: { vel: 20 } }));
     for (const T of MAPA.torres) this._nova({ tipo: 'torre', ...T, r: 1.5, vida: 5000, atq: T.tras ? 215 : 180, def: 55, alcance: 8, cad: .95, tiro: { vel: 20 } });
-    MAPA.acampamentos.forEach((p, i) => this._monstro(p, i)); this.herois = [];
+    MAPA.acampamentos.forEach((p, i) => this._monstro(p, i)); this.herois = []; this.cruzes = MAPA.cruzes.map((c, i) => ({ i, x: c.x, z: c.z, em: 0 })); this.santos = MAPA.santuarios.map((c, i) => ({ i, x: c.x, z: c.z, time: -1, ate: 0, nasce: SANTO.em }));
     times.forEach((L, time) => L.forEach((id, i) => { const f = HEROIS[id], b = this._casa(time, i), h = this._nova({ tipo: 'heroi', time, heroi: id, ficha: f, ...b, r: .55, vida: f.vida, atq: f.atq, def: f.def, vel: f.vel, alcance: f.alcance, cad: f.cad, tiro: f.tiro, nivel: 1, xp: 0, ouro: 0, melhoras: 0, abates: 0, mortes: 0, ajudas: 0, dano: 0, habs: [0, 0, 0], curaEm: 0, volta: 0, renasce: 0, rx: time ? -1 : 1, rz: 0, cmd: {}, feriu: {}, vaga: i }); this.herois.push(h); }));
     this.humano = humano ? this.herois.find(h => h.time === humano.time && h.vaga === humano.vaga) : null;
   }
@@ -67,9 +76,9 @@ export class Partida {
     for (const time of [0, 1]) for (let r = 0; r < MAPA.rotas.length; r++) this._onda(time, r).forEach((classe, i) => { const R = ROBOS[classe], T = COMP[r][COMP[r].length - 1]; this._nova({ tipo: 'robo', classe, nivel: nv, time, rota: r, ...naRota(r, time ? T - 5 : 5), espera: t + i * .7, r: R.r, vida: R.vida * k, atq: R.atq * k, def: R.def, vel: R.vel, alcance: R.alcance, cad: R.cad, tiro: R.tiro || null, cerco: R.cerco, area: R.area, ouro: R.ouro, xpVale: R.xp, lado: R.r > .7 ? 0 : (i % 3 - 1) * .95 }); });
   }
   acaso() { let t = this._s += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
-  _casa(time, i) { const s = time ? -1 : 1, a = [[-49.5, 22], [-32, 22], [-32, 35.5], [-49.5, 35.5], [-37, 21]][i % 5]; return { x: a[0] * s, z: a[1] * s }; }
+  _casa(time, i) { const f = MAPA.fontes[time], a = Math.PI * (.75 + 1 / 6 + (i % 6) / 3) + Math.PI * (time ? 1 : 0); return { x: f.x + Math.cos(a) * 2.72, z: f.z + Math.sin(a) * 2.72 }; }
   _nova(o) { const u = { id: ++this._id, vivo: true, vidaMax: o.vida, recarga: 0, atordoado: 0, lento: 0, kLento: 1, rapido: 0, kRapido: 1, escudo: 0, escudoAte: 0, livre: 0, forte: 0, alvo: null, vistoAte: 0, ultimoDano: -99, andando: false, ...o }; this.unidades.push(u); return u; }
-  _monstro(p, i) { const k = 1 + this.t / 420; this._nova({ tipo: 'monstro', time: 2, x: p.x, z: p.z, especie: p.especie, casa: p, acamp: i, r: .9, vida: 780 * k, atq: 62 * k, def: 20, vel: 4.4, alcance: 2, cad: .8 }); }
+  _monstro(p, i) { const k = 1 + this.t / 420; if (p.santo) { this._nova({ tipo: 'monstro', time: 2, x: p.x, z: p.z, especie: 'cura', casa: p, acamp: i, r: 1.1, vida: 1250 * k, atq: 84 * k, def: 25, vel: 4.2, alcance: 2.3, cad: .8 }); this.ev('santoNasce', { i }); return; } this._nova({ tipo: 'monstro', time: 2, x: p.x, z: p.z, especie: p.especie, casa: p, acamp: i, r: .9, vida: 780 * k, atq: 62 * k, def: 20, vel: 4.4, alcance: 2, cad: .8 }); }
   ev(tipo, o = {}) { this.eventos.push({ tipo, t: this.t, ...o }); }
   comandar(h, c) { h.cmd = c; }
   /** pode ser visto pelo time? (moita esconde, a não ser que haja alguém do time perto ou que tenha acabado de bater) */
@@ -83,17 +92,21 @@ export class Partida {
     if (de?.tipo === 'heroi' && this.forcaChefe[de.time] > this.t) dano *= 1.18; if (de?.tipo === 'robo' && this.forcaChefe[de.time] > this.t) dano *= 1.35; if (de?.tipo === 'torre' && u.tipo === 'heroi') { de.serie = de.ultimo === u ? Math.min(3, (de.serie || 0) + 1) : 0; dano *= 1 + .3 * de.serie; } if (de?.tipo === 'torre') de.ultimo = u;
     if (de?.tipo === 'heroi' && u.tipo === 'heroi') dano *= 1.35;                                              // luta de heróis é decidida em poucos segundos
     if (estr && this.t > 480) dano *= 1 + (this.t - 480) / 150;                                                 // depois de 8 min as torres vão ficando fracas: a partida sempre acaba
+    if (de?.tipo === 'heroi' && de.poder > this.t) dano *= SANTO.forca;
     let d = dano * 100 / (100 + u.def); if (u.escudo > 0 && u.escudoAte > this.t) { const k = Math.min(u.escudo, d); u.escudo -= k; d -= k; }
     u.vida -= d; u.ultimoDano = this.t; u.volta = 0; if (de) { de.vistoAte = this.t + 1.2; if (de.tipo === 'heroi' && u.tipo === 'heroi') { u.feriu[de.id] = this.t; de.dano += d; de.bateuHeroi = this.t; } if (u.tipo === 'monstro' || u.tipo === 'chefe') u.alvo ||= de; }
     this.ev('dano', { de: de?.id, em: u.id, v: Math.round(d), hab }); if (u.vida <= 0) this._morre(u, de); return d;
   }
   _efeitos(de, u, b) { if (u.tipo === 'torre' || u.tipo === 'nucleo' || !u.vivo) return; const forte = u.tipo === 'chefe' ? .3 : 1; if (b.atordoa) { u.atordoado = Math.max(u.atordoado, this.t + b.atordoa * forte); u.volta = 0; this.ev('atordoa', { em: u.id, s: b.atordoa }); } if (b.lento) { u.lento = this.t + b.lento.tempo; u.kLento = b.lento.k; } if (b.puxa) { const d = dist(de, u) || 1; const k = Math.min(b.puxa, d - .8) / d; u.x += (de.x - u.x) * k; u.z += (de.z - u.z) * k; } }
+  /** volta voando até a marca deixada pelo avanço, batendo em quem estiver no caminho */
+  _retorna(h) { const m = h.marca, L = dist(h, m) || .01, b = m.b, T = lim(L / 46, .08, .34); h.marca = null; h.retorno = { x0: h.x, z0: h.z, x1: m.x, z1: m.z, t0: this.t, tempo: T, b, bateu: new Set() }; h.rx = (m.x - h.x) / L; h.rz = (m.z - h.z) / L; h.preso = h.livre = this.t + T; h.volta = 0; this.ev('retorna', { de: h.id, x: h.x, z: h.z }); return true; }
   _dano(h, b) { return b.base * (1 + .11 * (h.nivel - 1)) + (b.porAtq || 0) * h.atq; }
   _morre(u, de) {
     u.vivo = false; u.vida = 0; this.ev('morre', { em: u.id, de: de?.id }); const time = de ? de.time : -1, perto = this.herois.filter(h => h.vivo && h.time !== u.time && dist(h, u) < 13);
     const paga = (h, ouro, xp) => { h.ouro += ouro; h.xp += xp; }, todos = (ouro, xp) => this.herois.forEach(h => { if (h.time === time) paga(h, ouro, xp); });
     if (u.tipo === 'heroi') { const aj = this.herois.filter(h => h.time !== u.time && this.t - (u.feriu[h.id] ?? -99) < 8), m = de?.tipo === 'heroi' ? de : aj.sort((a, b) => u.feriu[b.id] - u.feriu[a.id])[0]; u.mortes++; this.placar[1 - u.time]++; u.renasce = this.t + 5 + u.nivel * 1.5 + Math.min(8, this.t / 60); u.feriu = {}; const atraso = this.media(u.time) > this.media(1 - u.time) ? 1.25 : 1; if (m) { m.abates++; paga(m, 170 * atraso, 70 + 22 * u.nivel); this.ev('abate', { de: m.id, em: u.id }); if (de && de.ficha) de.ficha.habs.forEach((H, i) => { if (H.recarrega) de.habs[i] = this.t; }); } for (const h of aj) if (h !== m) { h.ajudas++; paga(h, 80 * atraso, 40 + 14 * u.nivel); } return; }
     if (u.tipo === 'robo') { if (de?.tipo === 'heroi') de.ouro += u.ouro; perto.forEach(h => paga(h, u.ouro / 3, u.xpVale / Math.sqrt(perto.length))); }
+    else if (u.casa?.santo) { const s = this.santos[u.acamp]; s.nasce = this.t + SANTO.volta; if (time < 2 && time >= 0) { s.time = time; s.ate = this.t + SANTO.base; perto.forEach(h => { if (h.time !== time) return; paga(h, 70, 70); h.vida = Math.min(h.vidaMax, h.vida + h.vidaMax * SANTO.cura); h.poder = this.t + SANTO.poder; }); this.ev('santo', { i: s.i, time, de: de.id }); } }
     else if (u.tipo === 'monstro') { u.nasceEm = this.t + 55; if (de?.tipo === 'heroi') { paga(de, 62, 62); de.vida = Math.min(de.vidaMax, de.vida + de.vidaMax * .10); } }
     else if (u.tipo === 'chefe') { u.nasceEm = this.t + 150; if (time < 2) { if (u.poder === 'forca') { todos(80, 100); this.forcaChefe[time] = this.t + 80; } else todos(190, 150); this.ev('chefe', { time, poder: u.poder }); } }
     else if (u.tipo === 'torre') { if (time < 2) { todos(110, 60); } this.torresCaidas[u.time]++; this.ev('torre', { time: u.time, rota: u.rota }); }
@@ -106,9 +119,12 @@ export class Partida {
   }
   /** usa a habilidade i mirando em (dx, dz): direção e distância */
   usar(h, i, dx, dz) {
+    if (h.marca?.i === i && h.marca.ate > this.t && h.vivo && !(h.atordoado > this.t) && !(h.preso > this.t)) return this._retorna(h);
     const H = h.ficha.habs[i]; if (!H || !h.vivo || h.atordoado > this.t || h.habs[i] > this.t || h.preso > this.t || (H.suprema && h.nivel < 4)) return false; let L = Math.hypot(dx, dz); if (L < .01) { dx = h.rx; dz = h.rz; L = 1; } const ux = dx / L, uz = dz / L, D = Math.min(L, H.alcance); h.habs[i] = this.t + H.espera * (1 - .022 * (h.nivel - 1)); if (H.mira !== 'eu') { h.rx = ux; h.rz = uz; } h.volta = 0; h.vistoAte = this.t + 1; this.ev('hab', { de: h.id, i, x: h.x, z: h.z, ux, uz, D });
     for (const b of H.blocos) {
-      if (b.b === 'avanco') { h.mov = { ux, uz, resta: b.dist, vel: b.vel, b, bateu: new Set() }; h.preso = this.t + b.dist / b.vel; }
+      if (b.b === 'avanco') { h.mov = { ux, uz, resta: b.dist, vel: b.vel, b, bateu: new Set() }; h.preso = this.t + b.dist / b.vel; if (b.marca) h.marca = { i, x: h.x, z: h.z, b, rx: ux, rz: uz, t0: this.t, ate: this.t + b.marca, dura: b.marca }; }
+      else if (b.b === 'rajada') h.rajada = { ate: this.t + b.tempo, prox: this.t, b, n: 0 };
+      else if (b.b === 'ciclone') { h.ciclone = { ate: this.t + b.tempo, prox: this.t + .15, t0: this.t, b }; h.livre = this.t + b.tempo; }
       else if (b.b === 'salto') { h.pulo = { x0: h.x, z0: h.z, x1: h.x + ux * D, z1: h.z + uz * D, t0: this.t, tempo: b.tempo, b }; h.preso = this.t + b.tempo; h.livre = this.t + b.tempo * .8; }
       else if (b.b === 'linha') this.tiros.push({ id: ++this._id, de: h, time: h.time, x: h.x, z: h.z, ux, uz, resta: b.alcance, vel: b.vel, b, bateu: new Set(), hab: i });
       else if (b.b === 'lanca') { const x = h.x + ux * D, z = h.z + uz * D; h.preso = this.t + .35; this.adiados.push({ t: this.t + b.tempo, f: () => this._explode(h, x, z, b) }); this.ev('lanca', { de: h.id, x0: h.x, z0: h.z, x, z, tempo: b.tempo, raio: b.raio }); }
@@ -120,10 +136,10 @@ export class Partida {
     return true;
   }
   _explode(h, x, z, b) { this.ev('explode', { de: h.id, x, z, raio: b.raio }); for (const u of this.perto({ x, z }, b.raio, u => u.time !== h.time)) if (this.bater(h, u, this._dano(h, b) * (u.tipo === 'robo' || u.tipo === 'monstro' ? 1.1 : 1), true)) this._efeitos(h, u, b); }
-  _atacar(a, u) { a.recarga = this.t + 1 / a.cad; const extra = a.forte || 0; a.forte = 0; const d = a.atq + extra; if (a.tipo === 'heroi') { const L = dist(a, u) || 1; a.rx = (u.x - a.x) / L; a.rz = (u.z - a.z) / L; } this.ev('ataca', { de: a.id, em: u.id, longe: !!a.tiro }); if (a.tiro) this.tiros.push({ id: ++this._id, de: a, time: a.time, x: a.x, z: a.z, alvo: u, vel: a.tiro.vel, dano: d }); else this.adiados.push({ t: this.t + .16, f: () => { if (!a.vivo || !u.vivo) return; this.bater(a, u, d); if (a.area) for (const v of this.perto(u, a.area, v => v !== u && v.time !== a.time && v.tipo !== 'torre' && v.tipo !== 'nucleo')) this.bater(a, v, d * .5); } }); }
+  _atacar(a, u) { a.recarga = this.t + 1 / a.cad; const extra = a.forte || 0; a.forte = 0; const d = a.atq + extra; if (a.tipo === 'heroi') { const L = dist(a, u) || 1; a.rx = (u.x - a.x) / L; a.rz = (u.z - a.z) / L; } this.ev('ataca', { de: a.id, em: u.id, longe: !!a.tiro }); if (a.tiro) this.tiros.push({ id: ++this._id, de: a, time: a.time, x: a.x, z: a.z, alvo: u, vel: a.tiro.vel, dano: d }); else this.adiados.push({ t: this.t + (a.ficha?.golpe || .16), f: () => { if (!a.vivo || !u.vivo) return; this.bater(a, u, d); if (a.area) for (const v of this.perto(u, a.area, v => v !== u && v.time !== a.time && v.tipo !== 'torre' && v.tipo !== 'nucleo')) this.bater(a, v, d * .5); } }); }
   /** alvo automático do ataque: herói mais fraco ao alcance, depois robozinho quase morto, monstro, torre */
   mirar(h, folga = 0) { let m = null, n = 1e9; for (const u of this.unidades) { if (!this.podeBater(h, u)) continue; const d = dist(h, u) - u.r; if (d > h.alcance + folga) continue; const p = (u.tipo === 'heroi' ? 0 : u.tipo === 'robo' ? 10 : u.tipo === 'monstro' || u.tipo === 'chefe' ? 20 : 30) + u.vida / u.vidaMax * 5 + d * .3; if (p < n) { n = p; m = u; } } return m; }
-  _anda(u, dx, dz, dt, k = 1) { const L = Math.hypot(dx, dz); u.andando = L > .05; if (!u.andando) return; const v = u.vel * (u.lento > this.t ? u.kLento : 1) * (u.rapido > this.t ? u.kRapido : 1) * k * Math.min(1, L) * dt; u.x += dx / L * v; u.z += dz / L * v; u.rx = dx / L; u.rz = dz / L; }
+  _anda(u, dx, dz, dt, k = 1) { const L = Math.hypot(dx, dz); u.andando = L > .05; if (!u.andando) return; const v = u.vel * (u.lento > this.t ? u.kLento : 1) * (u.rapido > this.t ? u.kRapido : 1) * (u.poder > this.t ? 1.08 : 1) * k * Math.min(1, L) * dt; u.x += dx / L * v; u.z += dz / L * v; u.rx = dx / L; u.rz = dz / L; }
   _bate(u) { for (const w of PERTO[cel(u.x, u.z)]) { const dx = u.x - w.x, dz = u.z - w.z, d = Math.hypot(dx, dz), m = w.r + u.r; if (d < m) { const k = m / (d || 1); u.x = w.x + (dx || .01) * k; u.z = w.z + dz * k; } } for (const w of this.fixas) if (w.vivo && w !== u) { const dx = u.x - w.x, dz = u.z - w.z, d = Math.hypot(dx, dz), m = w.r + u.r; if (d < m) { const k = m / (d || 1); u.x = w.x + (dx || .01) * k; u.z = w.z + dz * k; } } prende(u); }
 
   passo(dt = PASSO) {
@@ -131,6 +147,8 @@ export class Partida {
     if (t >= this.proxOnda) this._soltaOnda();
     MAPA.chefes.forEach((c, i) => { if (t >= c.em && !(this.chefesFeitos ||= [])[i]) { this.chefesFeitos[i] = 1; const f = c.poder === 'forca'; this._nova({ tipo: 'chefe', time: 2, x: c.x, z: c.z, poder: c.poder, casa: c, r: 1.8, vida: f ? 5200 : 3600, atq: f ? 165 : 130, def: 45, vel: 4, alcance: 3.4, cad: .75 }); this.ev('chefeNasce', { poder: c.poder }); } });
     for (const u of this.unidades) if (!u.vivo && u.nasceEm && t >= u.nasceEm) { u.nasceEm = 0; if (u.tipo === 'monstro') { u.some = true; this._monstro(u.casa, u.acamp); } else { const k = 1.25; u.vivo = true; u.vidaMax *= k; u.vida = u.vidaMax; u.atq *= 1.15; u.x = u.casa.x; u.z = u.casa.z; u.alvo = null; this.ev('chefeNasce'); } }
+    for (const s of this.santos) { if (s.nasce && t >= s.nasce) { s.nasce = 0; this._monstro(MAPA.santuarios[s.i], s.i); } if (s.ate > t) for (const h of this.herois) if (h.vivo && h.time === s.time && dist(h, s) < SANTO.raio) h.vida = Math.min(h.vidaMax, h.vida + h.vidaMax * .07 * dt); }
+    for (const c of this.cruzes) if (t >= c.em) { const h = this.herois.filter(h => h.vivo && !h.pulo && h.vida < h.vidaMax * .97 && dist(h, c) < CRUZ.raio).sort((a, b) => dist(a, c) - dist(b, c))[0]; if (h) { c.em = t + CRUZ.volta; h.vida = Math.min(h.vidaMax, h.vida + h.vidaMax * CRUZ.cura); h.lento = 0; this.ev('cruz', { em: h.id, i: c.i }); } }
     for (let i = this.adiados.length - 1; i >= 0; i--) if (this.adiados[i].t <= t) { const a = this.adiados.splice(i, 1)[0]; a.f(); }
     const vivos = this.unidades.filter(u => u.vivo && !(u.espera > t));
     for (const h of this.herois) this._heroi(h, dt);
@@ -138,14 +156,19 @@ export class Partida {
     this._separa(vivos); this._tiros(dt); if (this.unidades.length > 90 || Math.floor(t) !== Math.floor(t - dt)) this.unidades = this.unidades.filter(u => u.vivo || u.tipo === 'heroi' || (u.nasceEm && !u.some));
   }
   _heroi(h, dt) {
-    const t = this.t, n = MAPA.nucleos[h.time]; if (!h.vivo) { if (t >= h.renasce) { Object.assign(h, this._casa(h.time, h.vaga), { vivo: true, vida: h.vidaMax, mov: null, pulo: null, atordoado: 0, lento: 0, preso: 0, livre: t + 1.5 }); this.ev('renasce', { em: h.id }); } return; }
-    this._cresce(h); h.xp += 2.2 * dt; h.ouro += 2.4 * dt; if (dist(h, n) < 8) h.vida = Math.min(h.vidaMax, h.vida + h.vidaMax * .14 * dt); else if (t - h.ultimoDano > 6) h.vida = Math.min(h.vidaMax, h.vida + h.vidaMax * .006 * dt); if (h.escudoAte <= t) h.escudo = 0;
+    const t = this.t, n = MAPA.nucleos[h.time]; if (!h.vivo) { if (t >= h.renasce) { Object.assign(h, this._casa(h.time, h.vaga), { vivo: true, vida: h.vidaMax, mov: null, pulo: null, retorno: null, rajada: null, ciclone: null, marca: null, poder: 0, atordoado: 0, lento: 0, preso: 0, livre: t + 1.5 }); this.ev('renasce', { em: h.id }); } return; }
+    this._cresce(h); h.xp += 2.2 * dt; h.ouro += 2.4 * dt; const fo = dist(h, MAPA.fontes[h.time]) < 5.4; if (fo || dist(h, n) < 8) h.vida = Math.min(h.vidaMax, h.vida + h.vidaMax * (fo ? .2 : .1) * dt); else if (t - h.ultimoDano > 6) h.vida = Math.min(h.vidaMax, h.vida + h.vidaMax * .006 * dt); if (h.escudoAte <= t) h.escudo = 0;
     if (h.pulo) { const p = h.pulo, k = Math.min(1, (t - p.t0) / p.tempo); h.x = p.x0 + (p.x1 - p.x0) * k; h.z = p.z0 + (p.z1 - p.z0) * k; h.alto = Math.sin(k * Math.PI) * 4; if (k >= 1) { h.pulo = null; h.alto = 0; this._bate(h); this._explode(h, h.x, h.z, p.b); } return; }
     if (h.mov) { const m = h.mov, v = Math.min(m.resta, m.vel * dt); h.x += m.ux * v; h.z += m.uz * v; m.resta -= v; this._bate(h); for (const u of this.perto(h, m.b.raio, u => u.time !== h.time && !m.bateu.has(u.id))) { m.bateu.add(u.id); if (this.bater(h, u, this._dano(h, m.b), true)) this._efeitos(h, u, m.b); if (m.b.para && u.tipo === 'heroi') m.resta = 0; } if (m.resta <= .001) h.mov = null; return; }
-    if (h.atordoado > t) { h.andando = false; return; } const c = h.cmd;
+    if (h.retorno) { const r = h.retorno, k = Math.min(1, (t - r.t0) / r.tempo); h.x = r.x0 + (r.x1 - r.x0) * k; h.z = r.z0 + (r.z1 - r.z0) * k; for (const u of this.perto(h, r.b.raio, u => u.time !== h.time && !r.bateu.has(u.id))) { r.bateu.add(u.id); this.bater(h, u, this._dano(h, r.b) * .6, true); } if (k >= 1) { h.retorno = null; this._bate(h); } return; }
+    if (h.marca && h.marca.ate <= t) h.marca = null; const c = h.cmd;
+    if (c.curar) { c.curar = false; if (t >= h.curaEm) { h.curaEm = t + PURIFICA; h.vida = Math.min(h.vidaMax, h.vida + h.vidaMax * .25); h.atordoado = h.lento = 0; this.ev('cura', { em: h.id, purifica: true }); } }   // purificar: cura e tira atordoamento e lentidão (vale até atordoado)
+    if (h.atordoado > t) { h.andando = false; h.rajada = null; return; }
+    if (h.ciclone) { const q = h.ciclone, b = q.b, I = this.perto(h, b.raio, u => u.time !== h.time && u.tipo !== 'torre' && u.tipo !== 'nucleo'); for (const u of I) { if (u.pulo || u.mov || u.retorno || u.livre > t) continue; const d = dist(u, h), v = b.suga * (u.tipo === 'chefe' ? .15 : u.classe === 'tita' ? .5 : 1) * dt; if (d > 1.2) { const k = Math.min(v, d - 1.2) / d; u.x += (h.x - u.x) * k; u.z += (h.z - u.z) * k; this._bate(u); } u.lento = t + .3; u.kLento = .4; u.volta = 0; } if (t >= q.prox) { q.prox += b.cada; this.ev('giro', { de: h.id, raio: b.raio }); for (const u of this.perto(h, b.raio, u => u.time !== h.time)) this.bater(h, u, this._dano(h, b), true); } if (t >= q.ate) h.ciclone = null; c.hab = null; this._anda(h, c.mx || 0, c.mz || 0, dt, .6); this._bate(h); return; }
     if (c.hab != null) { const i = c.hab; c.hab = null; if (this.usar(h, i, c.dx || 0, c.dz || 0)) return; } if (h.preso > t) return;
-    if (c.curar) { c.curar = false; if (t >= h.curaEm) { h.curaEm = t + 60; h.vida = Math.min(h.vidaMax, h.vida + h.vidaMax * .28); this.ev('cura', { em: h.id }); } }
-    if (c.base && !h.volta) { h.volta = t + 6; this.ev('voltando', { em: h.id }); } c.base = false; const mexe = Math.hypot(c.mx || 0, c.mz || 0) > .05; if (h.volta) { if (mexe || c.atacar) h.volta = 0; else { h.andando = false; if (t >= h.volta) { h.volta = 0; Object.assign(h, this._casa(h.time, h.vaga)); this.ev('chegou', { em: h.id }); } return; } }
+    if (h.rajada) { const q = h.rajada, b = q.b; if (t >= q.ate) h.rajada = null; else { this._anda(h, c.mx || 0, c.mz || 0, dt, .7); this._bate(h); const A = c.alvo?.vivo && dist(h, c.alvo) - c.alvo.r < b.alcance && this.podeBater(h, c.alvo) ? c.alvo : this.unidades.filter(u => this.podeBater(h, u) && dist(h, u) - u.r < b.alcance).sort((x, y) => (x.tipo === 'heroi' ? 0 : 4) + dist(x, h) - (y.tipo === 'heroi' ? 0 : 4) - dist(y, h))[0]; if (A) { const L = dist(A, h) || 1; h.rx = (A.x - h.x) / L; h.rz = (A.z - h.z) / L; }
+      if (t >= q.prox) { q.prox += b.cada; this.ev('soco', { de: h.id, n: q.n++ }); for (const u of this.perto(h, b.alcance, u => u.time !== h.time)) { const L = dist(u, h) || 1; if (L > 1 + u.r && ((u.x - h.x) * h.rx + (u.z - h.z) * h.rz) / L < .45) continue; if (this.bater(h, u, this._dano(h, b), true)) this._efeitos(h, u, b); } } return; } }
+    if (c.base && !h.volta) { h.volta = t + VOLTA; this.ev('voltando', { em: h.id }); } c.base = false; const mexe = Math.hypot(c.mx || 0, c.mz || 0) > .05; if (h.volta) { if (mexe || c.atacar) h.volta = 0; else { h.andando = false; if (t >= h.volta) { h.volta = 0; Object.assign(h, this._casa(h.time, h.vaga)); this.ev('chegou', { em: h.id }); } return; } }
     this._anda(h, c.mx || 0, c.mz || 0, dt); this._bate(h);
     if (c.atacar && t >= h.recarga) { let u = c.alvo && this.podeBater(h, c.alvo) && dist(h, c.alvo) - c.alvo.r <= h.alcance ? c.alvo : this.mirar(h); if (u) this._atacar(h, u); else if (!mexe) { u = this.mirar(h, 2.5); if (u) { this._anda(h, u.x - h.x, u.z - h.z, dt); this._bate(h); } } }
   }

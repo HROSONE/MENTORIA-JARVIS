@@ -1,5 +1,5 @@
 """BIBLIOTECA: a casa nova (f7), a voz volta (h4), o ovo (h5), o mapa (j1, j3, j4, j6), o bilhete (j7) e o livro de montanha (l4)"""
-import bpy, math, numpy as np
+import bpy, math, random, numpy as np
 from mathutils import Vector, Matrix
 import pano
 import estudio as E, quarto as q, cenarios as K, cidade3d as C, interior as I, bichos as B, atuar
@@ -100,9 +100,13 @@ def risco(P, larg, anda, m):
 @E.cena('j6', qs('j6'))
 def j6(cache):
     """um risco vermelho no litoral; a Diretora bica a tampa da caneta"""
-    N = qs('j6'); X, A, L, T = mapa_(N, ELE=(1.62, -.66)); m = I.no_mapa; pts = [(-40.6, -21.3), (-41.2, -22.2), (-42.2, -23.05), (-43.3, -23.10), (-44.4, -23.22), (-45.4, -23.75), (-46.4, -24.2), (-47.2, -24.7)]; anda = suave([(1.3, 0), (1.7, .10), (2.6, .55), (3.5, 1)]); ponta = risco(liso([m(*p, .0085) for p in pts]), .0042, anda, K.cor('tinta_v', (190, 24, 30), .45)); c = caneta(); ei = un(V(.42, -.40, .82)); sai = suave([(3.6, 0), (4.5, 1)]); ch = suave([(.2, 1), (1.2, 0)])
-    def alvo(t): return ponta(anda(t)) + Z * .001 + np.array([.20, -.36, .20]) * sai(t) + np.array([.05, -.06, .07]) * ch(t)
-    def pose(A, t): no_mapa_(A, L, t, frente=44 - 14 * sai(t), baixa=44, vira=6, desloca=(.08 - .06 * sai(t), 0)); apoio_(A, L, 'l', .32, .24, t); a = alvo(t) + ei * .040; pinca(A, L, 'r', a, un(V(-.55, .62, -.52)), un(V(-.45, -.10, -.88)), eixo=un(np.cross(ei, V(.6, .7, 0))), pose=PINCA, cot=.6, diz='caneta')
+    N = qs('j6'); X, A, L, T = mapa_(N, ELE=(1.62, -.66)); m = I.no_mapa; pts = [(-40.6, -21.3), (-41.2, -22.2), (-42.2, -23.05), (-43.3, -23.10), (-44.4, -23.22), (-45.4, -23.75), (-46.4, -24.2), (-47.2, -24.7)]; anda = suave([(1.3, 0), (1.7, .10), (2.6, .55), (3.5, 1)]); ponta = risco(liso([m(*p, .0085) for p in pts]), .0042, anda, K.cor('tinta_v', (190, 24, 30), .45)); c = caneta(); ei = un(V(.42, -.46, .78)); sai = suave([(3.6, 0), (4.5, 1)]); ch = suave([(.2, 1), (1.2, 0)])
+    def alvo(t): return ponta(anda(t)) + Z * .001 + np.array([.25, -.24, .22]) * sai(t) + np.array([.05, -.06, .07]) * ch(t)
+    def pose(A, t): no_mapa_(A, L, t, frente=44 - 14 * sai(t), baixa=44, vira=6, desloca=(.08 - .06 * sai(t), 0)); apoio_(A, L, 'l', .32, .24, t); a = alvo(t) + ei * PEGA; pinca(A, L, 'r', a, un(V(-.50, .78, -.38)), un(V(-.80, -.42, -.42)), pose=ESCREVE, cot=.45, voltas=7)
+    PEGA = .047
+    for _ in range(4):                                                                    # a mão escolhe a caneta: ela passa pela pinça e descansa na curva entre o polegar e o indicador
+        A.zera(); pose(A, 2.6); P = A.P; pt = lambda n: P(n) + un(P(n) - P(n.replace('_03_', '_02_'))) * (.019 if 'thumb' in n else .016); a_, b_ = pt('thumb_03_r'), pt('index_03_r'); w_ = P('index_01_r') + un(P('thumb_01_r') - P('index_01_r')) * .020 + Z * .008; ei = un(w_ - (a_ + b_) / 2)
+    print('CANETA', np.round(ei, 2), 'pinça', np.round((a_ + b_) / 2 - alvo(2.6), 3), 'mindinho', np.round(P('pinky_02_r'), 3), np.round(P('pinky_03_r'), 3), 'punho', np.round(P('hand_r'), 3))
     A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0)
     for f in range(N): prende(c, Vector(alvo(f / 24)), un(np.cross(V(0, 1, 0), ei)), ei, f)
     t0 = m(-37.4, -26.2, .012); tp = q.torno('tampa', [(0, 0), (.0070, 0), (.0072, .046), (.0060, .050), (0, .050)], D.materials['caneta_v'], 20); gp = suave([(4.95, 0), (5.15, 1)]); gq = suave([(5.55, 0), (5.8, 1)])
@@ -110,6 +114,21 @@ def j6(cache):
     g = B.Galinha([(t0.x - .45, t0.y + 1.14), (t0.x - .045, t0.y + .17)], [(0, 0), (2.6, 0), (4.4, 1.07), (T, 1.075)]); g.K.update(altura=[(0, .006)], bica=[(4.6, 0), (4.95, 1), (5.15, .3), (5.55, 1), (5.8, 0)], vira=[(0, 0), (6.1, 0), (6.25, 28)], inclina=[(6.0, 0), (6.2, 14)]); fecha_(A, N, 3); a = m(-43.2, -23.6)
     c1 = int(4.0 * 24); E.CORTES.append(c1); voo(N, [(0, a + V(-.24, -.16, .46)), (T, a + V(-.25, -.18, .42))], [(0, a + V(-.03, .0, .0)), (T, a + V(-.05, -.01, .01))], [(0, 38), (T, 38)], 6, lambda t: a)
     for f in range(c1, N): k = (f - c1) / (N - c1); p = V(*t0) + V(.74 - .05 * k, -.22, .27); al_ = V(*t0) + V(-.02, .085, .125); E.cam(f, p, al_, 44, (p - V(*t0)).length, 4)
+ESCREVE = dict(PINCA, index=(30, 38, 14), middle=(46, 52, 24), ring=(64, 62, 34), pinky=(70, 62, 34))                       # caneta: polegar e indicador na frente, médio por baixo, os outros dois recolhidos no papel
+def folga_perna(A, pose, N, raio=(.074, .052)):
+    """quanto sobra (m) entre mão/antebraço e coxa/canela em cada quadro; negativo = atravessou"""
+    def seg(p, a, b): u = b - a; k = np.clip((p - a) @ u / (u @ u), 0, 1); return k, np.linalg.norm(p - a - u * k)
+    pior = {}
+    for f in range(0, N, 3):
+        A.zera(); pose(f / 24)
+        for l in 'lr':
+            C_, M_ = A.P('lowerarm_' + l), A.P('hand_' + l); D_ = A.P('middle_02_' + l); pts = [(C_ * (1 - k) + M_ * k, .036 - .010 * k) for k in np.linspace(0, 1, 9)] + [(M_ * (1 - k) + D_ * k, .016) for k in np.linspace(.2, 1, 5)]
+            for c in 'lr':
+                q_, j_, t_ = A.P('thigh_' + c), A.P('calf_' + c), A.P('foot_' + c)
+                for p, r in pts:
+                    k1, d1 = seg(p, q_, j_); k2, d2 = seg(p, j_, t_); d = min(d1 - r - (raio[0] * (1 - k1) + raio[1] * k1), d2 - r - .048)
+                    if d < pior.get((l, c), (9, 0))[0]: pior[(l, c)] = (round(float(d), 3), f)
+    A.zera(); print('FOLGA PERNA', pior)
 def bilhete():
     r = q.vazio('bilhete'); a = K.quadro('bilhete_f', .150, .114, K.foto('m_bilhete', C.T + 'i_bilhete.png', .85, .2), (0, 0, 0), (0, 0, 0), .006, 10); b = K.quadro('bilhete_v', .150, .114, K.cor('papel_v', (232, 222, 192), .85), (0, .0009, 0), (0, 0, 0), .006, 10); a.parent = r; b.parent = r; return r
 @E.cena('j7', qs('j7'))
@@ -119,9 +138,10 @@ def j7(cache):
     B0, B1 = L(.150, -.035, .295), L(.35, 0, .545); up = un(Z * .72 + L.F * .52); no = un(L.F * .72 - Z * .52)
     def meio(t): k = tira(t); return B0 * (1 - k) + B1 * k + L.F * .10 * math.sin(math.pi * k) + Z * .02 * math.sin(math.pi * k)
     def pose(A, t):
-        k, w = tira(t), poe(t); no_chao(A, L, t, alt=alt, frente=-2 + 10 * w, baixa=6 + 24 * w, vira=-16 * (1 - w), joelho=.42, abre=.15); A.braco('l', L(.30, .19, .43), un(L.E * .9 - Z * .5), un(L.F * .75 - L.E * .30 - Z * .55), un(-Z * .85 - L.F * .3), pose='mesa', ombro=3); A.braco('r', L(.30, -.19, .43), un(-L.E * .9 - Z * .5), un(L.F * .75 + L.E * .30 - Z * .55), un(-Z * .85 - L.F * .3), pose='mesa', ombro=3)
-        p = meio(t) - L.E * .062 * k - up * .030 * k; pinca(A, L, 'r', p, un((L.E * .9 - Z * .25 + L.F * .1) * (1 - k) + (up * .8 + L.E * .55) * k), un(-L.F * (1 - k) + (L.E * .6 - no * .7) * k), pose=PAPEL, eixo=no * 1.0 if k > .5 else None, cot=.7, w=w, diz='bil_r')
+        k, w = tira(t), poe(t); no_chao(A, L, t, alt=alt, frente=-2 + 10 * w, baixa=6 + 24 * w, vira=-16 * (1 - w), joelho=.42, abre=.15); A.braco('l', L(.33, .185, .455), un(L.E * .55 - Z * .8 - L.F * .3), un(L.F * .80 - L.E * .10 - Z * .50), un(-Z * .80 - L.F * .5), pose='solta', ombro=3); A.perna('r', L(.70, -.20, .150), un(Z * .75 + L.F * .30 - L.E * .30), un(L.F * .35 + Z * .95 - L.E * .15)); A.braco('r', L(.235, -.165, .300), un(-L.E * .8 - Z * .35 - L.F * .5), un(L.F * .93 + L.E * .22 - Z * .12), un(-Z - L.F * .1), pose='solta', ombro=2)
+        p = meio(t) - L.E * .062 * k - up * .030 * k; pinca(A, L, 'r', p, un((L.E * .72 - Z * .62 + L.F * .10) * (1 - k) + (up * .8 + L.E * .55) * k + L.F * 1.2 * k * (1 - k)), un((L.E * .45 - L.F * .85) * (1 - k) + (L.E * .6 - no * .7) * k), pose=PAPEL, eixo=no * 1.0 if k > .5 else None, cot=.7 + .7 * (1 - k), w=w, diz='bil_r')
         if junta_(t) > 0: pinca(A, L, 'l', meio(t) + L.E * .062 - up * .030, un(up * .8 - L.E * .55), un(-L.E * .6 - no * .7), pose=PAPEL, eixo=no, cot=.7, w=junta_(t), diz='bil_l')
+    folga_perna(A, lambda t: pose(A, t), N)
     A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0)
     for f in range(N): t = f / 24; p = meio(t); prende(b, Vector(p) if t > 2.75 else Vector((0, 0, -9)), -L.E, up, f)
     A.olhar(0, V(1.4, .2, 0)); A.olhar(40, Vector(B0)); A.olhar(84, Vector(B1)); caras(A, sobe=[(0, .2), (4.5, .7)], junta=[(0, 0)], boca=[(5, .02), (6, .10)]); fecha_(A, N, 4); E.CORTES.append(c1); o = V(*olhos(A, L, pose, 5)); ce = V(*(B1 - L.E * .036 - up * .026)); io = o + (V(*B1) - o).normalized() * .055
@@ -130,7 +150,7 @@ def j7(cache):
 def livro_aberto(nome='aberto', larg=.44, alt=.30):
     """livro aberto deitado: miolo com as duas páginas curvas e a capa por baixo; origem no meio da lombada"""
     import mercado as ME
-    n, k = 60, 8; u = np.linspace(-1, 1, n + 1); z = .020 * (1 - np.abs(u) ** 1.6) ** .8 * (1 - np.exp(-(np.abs(u) / .07) ** 1.2)) + .004; v = np.linspace(0, 1, k + 1); P = np.array([(a * larg / 2, (b - .5) * alt, c) for a, c in zip(u, z) for b in v]); i = np.arange((n + 1) * (k + 1)).reshape(n + 1, k + 1); F = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4); U = np.array([((a + 1) / 2, b) for a in u for b in v])[F]
+    n, k = 60, 8; u = np.linspace(-1, 1, n + 1); z = .020 * (1 - np.abs(u) ** 1.6) ** .8 * (1 - np.exp(-(np.abs(u) / .07) ** 1.2)) + .0115; v = np.linspace(0, 1, k + 1); P = np.array([(a * larg / 2, (b - .5) * alt, c) for a, c in zip(u, z) for b in v]); i = np.arange((n + 1) * (k + 1)).reshape(n + 1, k + 1); F = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4); U = np.array([((a + 1) / 2, b) for a in u for b in v])[F]
     r = q.vazio(nome); o = ME.malha('ab_f', P, F, U, K.foto('m_montanha', C.T + 'i_montanha.png', .7, .25)); c = q.caixa('ab_c', (0, 0, .002), (larg + .014, alt + .012, .004), K.cor('capa_mont', (40, 84, 96), .5)); m = q.caixa('ab_m', (0, 0, .007), (larg - .006, alt - .004, .007), K.cor('miolo', (214, 202, 174), .9))
     for x in (o, c, m): x.parent = r
     return r
@@ -145,8 +165,16 @@ def l4(cache):
             t = f / 24 - t0; u = min(1, max(0, t / td)); q2 = min(1, max(0, (t - td) / .16)); p = Vector(p0).lerp(Vector(p1), min(1, u * .90 + .10 * q2 * (2 - q2))); h = p0[2] + (z1 - p0[2]) * u * u + 4 * .035 * q2 * (1 - q2); p.z = max(h, z1); s_ = 1 - (1 - u) ** 1.5; o.location = p if t > 0 else Vector((0, 0, -9)); o.rotation_euler = (rola * (1 - u) + .10 * q2 * (1 - q2) * 4, .6 * (1 - s_), g0 + (g1 - g0) * s_); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
     for i, (k, t0, dx, dy) in enumerate(((3, .0, -.30, .12), (30, .22, .34, .18), (17, .45, -.05, -.22), (41, .66, .26, -.24), (12, .86, -.36, -.20))):
         o = I.livro_solto(k, .032 + .006 * (i % 3), .245, .175, f'livro_s{i}', capa=i); M_ = Matrix.Translation((.12, -.0875, 0)) @ Matrix.Rotation(math.radians(-90), 4, 'Y') @ Matrix.Translation((.016 + .003 * (i % 3), 0, 0)); o.data.transform(M_); cai(o, t0 - .2 * (i == 0), (c.x + dx + 1.1, c.y + dy - .8, 1.1), (c.x + dx, c.y + dy, 0), .0365 * (.5 if i < 2 else 1.0), R.uniform(-3, 3), -math.pi / 2 + R.uniform(-.55, .55), 2 * math.pi)
-    o = livro_aberto(); cai(o, 1.05, (c.x + .9, c.y - .9, 1.0), (c.x, c.y, 0), .062, 1.2, .06, 1.1); a = c + V(.105, .045, .085)
+    o = livro_aberto(); cai(o, 1.05, (c.x + .9, c.y - .9, 1.0), (c.x, c.y, 0), .082, 1.2, .06, 1.1); a = c + V(.105, .045, .105)
     voo(N, [(0, c + V(.02, -.55, 1.18)), (1.5, c + V(.02, -.46, 1.02)), (T, a + V(.0, -.16, .34))], [(0, c), (1.5, c + V(0, -.01, .03)), (T, a)], [(0, 32), (T, 40)], 5, lambda t: c + V(0, 0, .05) if t < 1.6 else a)
+def deitados(n, k0, sem=4):
+    """n livros deitados, um em cima do outro: (altura do meio, giro, grossura, comprimento, fundura, capa)"""
+    r = random.Random(sem + k0); z = 0; o = []
+    for i in range(n): w = r.uniform(.030, .046); o.append((z + w / 2, r.uniform(-.16, .16), w, r.uniform(.235, .275) - .004 * i, r.uniform(.165, .19), k0 + i * 5)); z += w + .0008
+    return o
+def monte(x, y, z, giro):
+    """matriz de um livro deitado com a lombada virada para +y (a câmera) e o meio em (x, y)"""
+    c, s_ = math.cos(giro), math.sin(giro); G = np.array([[c, -s_, 0, x], [s_, c, 0, y], [0, 0, 1, z], [0, 0, 0, 1.]]); return G @ np.array([[0, 0, 1, -.125], [0, -1, 0, .09], [1, 0, 0, 0], [0, 0, 0, 1.]])
 @E.cena('h4', qs('h4'))
 def h4(cache):
     """ele conta uma história com as mãos; ela inclina a cabeça"""
@@ -156,6 +184,7 @@ def h4(cache):
         for l, e in LADOS:                                                      # conta a história com as mãos perto do peito, cotovelo dobrado, uma mão puxando a outra
             f_ = .5 + .5 * math.sin(t * 2.3 + (0 if l == 'l' else 1.1)); A.braco(l, L(.27 + .05 * f_ * a + .02 * b_, e * (.13 + .05 * a * f_ + .15 * b_), .37 + .07 * a * f_ + .13 * b_ + tr * e), un(L.E * e * 1.0 - Z * .9 - L.F * .45), un(L.F * (.62 - .2 * b_) + Z * (.30 + .30 * b_) - L.E * e * (.25 - .45 * b_)), un(-L.E * e * (.55 - .35 * b_) + Z * (.55 + .2 * b_) + L.F * .1), pose=ABERTA, ombro=3 + 3 * b_)
     A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0); pano.veste(A, 'h4', N - 1); A.olhar(0, V(.75, .55, .3)); fala = [(i * .19, .10 + .32 * abs(math.sin(i * 1.9)) * (.35 if 24 < i < 28 else 1)) for i in range(int(T / .19) + 1)]; caras(A, boca=fala, sorriso=[(0, .25), (3, .15), (5.4, .7)], sobe=[(0, .2), (3.6, .9), (5, .3)]); fecha_(A, N, 6)
+    pl = I.Livros(5); al_ = lambda x, y, n, k0: [pl.põe(monte(x, y, z_, gi_), w_, h_, d_, k_) for z_, gi_, w_, h_, d_, k_ in deitados(n, k0)]; al_(-.24, .99, 8, 3); al_(.02, 1.06, 3, 21); pl.cria('pilha_h4')     # os livros que ele já leu, empilhados ao lado
     g = B.Galinha([(.78, .55)], giro=-90); g.K.update(inclina=[(0, 0), (1.5, 0), (1.62, 24), (2.7, 24), (2.82, 0), (3.8, 0), (3.92, -22), (5.0, -22), (5.1, 0), (6.0, 0), (6.15, 20)], olha=[(0, -16), (3.7, -24), (5.2, -14)], vira=[(0, 0), (2.9, 0), (3.0, 18), (3.6, 18), (3.7, 0)])
     voo(N, [(0, (.55, 2.95, .66)), (T, (.38, 2.55, .60))], [(0, (.16, .5, .42)), (T, (.16, .5, .42))], [(0, 35), (T, 36)], 4, lambda t: V(-.1, .55, .7))
 @E.cena('h5', qs('h5'))

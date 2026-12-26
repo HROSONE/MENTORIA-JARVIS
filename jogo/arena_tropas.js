@@ -62,7 +62,7 @@ const ZERO = new THREE.Vector3(1e-5, 1e-5, 1e-5);
 
 /** Bichos da selva: o monstro do lado escuro da Lua (versão leve, `personagens/arena/enxugar_monstro.py`). Os pequenos guardam os acampamentos; os
  * dois gigantes guardam o lago. A cor dos olhos e do anel diz o prêmio. */
-const MONSTRO = './videos/biblioteca3d/personagens/arena/monstro_arena.glb', COR_BICHO = { azul: 0x3aa0ff, golem: 0x9be04a, fogo: 0xff7a24, forca: 0xb45cff, ouro: 0xffc23a };
+const MONSTRO = './videos/biblioteca3d/personagens/arena/monstro_arena.glb', COR_BICHO = { azul: 0x3aa0ff, golem: 0x9be04a, fogo: 0xff7a24, cura: 0x3dff86, forca: 0xb45cff, ouro: 0xffc23a };
 export class Bichos {
   constructor(cena, altura) { this.cena = cena; this.altura = altura; this.L = new Map(); }
   async carregar() {
@@ -74,7 +74,7 @@ export class Bichos {
   }
   cor(u) { return this.luz[u.especie || u.poder]; }
   _cria(u) {
-    const chefe = u.tipo === 'chefe', g = clone(this.molde), mx = new THREE.AnimationMixer(g), a = {}; g.scale.setScalar(chefe ? 1.85 : .82); g.traverse(o => { if (o.isMesh && o.material.name === 'Olhos') o.material = this.olhos[u.especie || u.poder]; }); for (const n in this.clipes) { a[n] = mx.clipAction(this.clipes[n]); if (n === 'Atacar' || n === 'Cair' || n === 'Rugir') { a[n].setLoop(THREE.LoopOnce, 1); a[n].clampWhenFinished = true; } }
+    const chefe = u.tipo === 'chefe', g = clone(this.molde), mx = new THREE.AnimationMixer(g), a = {}; g.scale.setScalar(chefe ? 1.85 : u.especie === 'cura' ? 1.12 : .82); g.traverse(o => { if (o.isMesh && o.material.name === 'Olhos') o.material = this.olhos[u.especie || u.poder]; }); for (const n in this.clipes) { a[n] = mx.clipAction(this.clipes[n]); if (n === 'Atacar' || n === 'Cair' || n === 'Rugir') { a[n].setLoop(THREE.LoopOnce, 1); a[n].clampWhenFinished = true; } }
     this.cena.add(g); const e = { g, mx, a, id: u.id, chefe, x: u.x, z: u.z, vel: 0, ry: Math.atan2(-u.x, -u.z), nome: '', ate: 0, morto: 0 }; this._toca(e, chefe ? 'Rugir' : 'Parado', 0); if (chefe) e.ate = this.clipes.Rugir.duration; else mx.update((u.id * .37) % 2); return e;
   }
   _toca(e, n, fade = .15, vel = 1) { const b = e.a[n]; b.timeScale = vel; if (e.nome === n) return; const v = e.a[e.nome]; b.reset(); b.play(); if (v && fade) v.crossFadeTo(b, fade, false); else v?.stop(); e.nome = n; }

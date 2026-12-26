@@ -423,7 +423,7 @@ Câmera: plano geral, luz da janela. Som: colchonete. **Sem voz: 1 s.**
 **f8 · 8:01 a 8:08** · Escada do telhado · *simulação*  
 > Naquela noite ele sobe até o telhado, sentado, degrau por degrau. E leva um susto.
 
-Sentado, degrau por degrau, até a porta de luz azul.  
+Sentado, degrau por degrau, até a porta de luz azul, com as duas mãos apoiadas no degrau de cima (a lanterna vai guardada).  
 Câmera: de costas.
 
 **f9 · 8:08 a 8:19** · Telhado da escola · *vida real*  

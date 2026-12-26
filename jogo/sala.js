@@ -24,7 +24,7 @@ export class Sala {
     this.elGrade = document.getElementById('sala-grade');
     this.elResumo = document.getElementById('sala-resumo');
     this.elJogar = document.getElementById('sala-jogar');
-    this.fundo = new SalaFundo(this.el);
+    this.fundo = new SalaFundo(this.el); { const d = document.createElement('div'); d.id = 'sala-dica'; d.textContent = 'Arraste para girar'; this.el.appendChild(d); }
     this.elGrade.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); this.elGrade.scrollLeft += e.deltaY; } }, { passive: false });
     this.elAbas.innerHTML = ABAS.map(a => `<button data-aba="${a.id}"><span>${a.icone}</span> ${a.rotulo}</button>`).join('');
     this.elAbas.addEventListener('click', e => { const b = e.target.closest('button[data-aba]'); if (b) this.mostrarAba(b.dataset.aba); });
@@ -91,8 +91,11 @@ export class Sala {
     this.el.style.setProperty('--cor', (this.aba === 'mapa' ? o : mapa(this.escolha.local))?.cor || '#38bdf8');
     this.el.dataset.arte = o?.fundo?.match(/\/(pers|veic|local)-/)?.[1] || 'mapa';      // retrato (pers, veic, local) mostra a arte inteira; mapa preenche a tela
     this.el.style.setProperty('--pos', o?.pos || this.op.mapa.find(m => m.fundo === o?.fundo)?.pos || '');
-    if (o?.fundo && this.aberta) this.fundo.mostrar(o.fundo, o.fundo, o.img, clima || 'cidade'); else this.fundo.esconder();
+    const em3D = this.aberta && !!this.g.em3D?.(this.escolha, this.aba); this.el.classList.toggle('em-3d', em3D);      // personagem e veículo: o modelo de verdade rodando no palco
+    if (em3D) this.fundo.esconder(); else if (o?.fundo && this.aberta) this.fundo.mostrar(o.fundo, o.fundo, o.img, clima || 'cidade'); else this.fundo.esconder();
   }
+
+  ambiente() { if (this.aberta) this._ambiente(); }
 
   /** a arte cobre tudo: o jogo não precisa desenhar o 3D */
   get cobre() { return this.aberta && this.fundo.cobre; }
