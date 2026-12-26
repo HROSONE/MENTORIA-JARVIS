@@ -19,16 +19,18 @@ def quando(cena, pal, n=0):
     if len(r) <= n: raise SystemExit(f'palavra "{pal}" não achada em {cena}: {[w for w, _ in C[cena]["pal"]]}')
     return r[n]
 # ------------------------------------------------------------------ quadros
+CORTE = json.load(open(AQ + 'cortes.json')); GAMA = {'f3': (1.5, .055, 1.5), 'g9': (.85, 0, 1)}               # (gama, preto, ganho): clareia ou escurece a cena inteira
 FALTAM = set(); PARTES = {'c1': ['c1t'], 'n1': ['n6'], 'n2b': ['n2']}
 for c in CENAS: PARTES.setdefault(c['id'], [c['id']] if c['id'] in ORD else sorted(k for k in ORD if re.fullmatch(c['id'] + '[a-e]', k)))
 @functools.lru_cache(8)
 def quadro(p, f):
+    if f in CORTE.get(p, ()): f += 1                                                  # o 1º quadro depois de um corte traz sombra do plano anterior
     a = f'{FILME}{p}/f{f:05d}.jpg'
     if not os.path.exists(a):
         g = [x for x in glob.glob(f'{FILME}{p}/f*.jpg') + glob.glob(f'{PREV}k_{p}/f0*.jpg') if re.search(r'f\d{5}\.jpg$', x)]; FALTAM.add(p)
         if not g: return np.zeros((H, W, 3), np.uint8)
         a = min(g, key=lambda x: abs(int(x[-9:-4]) - f))
-    im = cv2.resize(cv2.imread(a), (W, H), interpolation=cv2.INTER_LANCZOS4); b = cv2.GaussianBlur(im, (0, 0), 1.5); return cv2.addWeighted(im, 1.32, b, -.32, 0)
+    im = cv2.resize(cv2.imread(a), (W, H), interpolation=cv2.INTER_LANCZOS4); im = cv2.LUT(im, (255 * np.clip((np.arange(256) / 255 - GAMA[p][1]) * GAMA[p][2], 0, 1) ** (1 / GAMA[p][0])).astype(np.uint8)) if p in GAMA else im; b = cv2.GaussianBlur(im, (0, 0), 1.5); return cv2.addWeighted(im, 1.32, b, -.32, 0)
 def base(c, k):
     """quadro k da cena; se a cena foi atuada mais curta do que a fala, o tempo estica por igual"""
     P = PARTES[c['id']]; n = [int(ORD[p]) for p in P]; tem = sum(n); pre = c['f1'] - c['f0']
@@ -89,7 +91,7 @@ def bate(im, o, cx, cy, t, a=1.):
     k = sai(t / .16); z = 1.7 - .7 * k; z *= 1 + .03 * math.exp(-14 * max(0, t - .12)) * math.sin(t * 60); p = cv2.resize(o, None, fx=z, fy=z, interpolation=cv2.INTER_LINEAR) if abs(z - 1) > .004 else o; cola(im, p, cx - p.shape[1] / 2 + 26, cy - p.shape[0] / 2 + 26, a * k)
 # (cena, começo [segundo ou começo da palavra], duração, posição, linhas, linha de baixo, tamanho)
 T = [('a8', 'três', 2.4, 'be', '3 SEMANAS', 'em coma', 170), ('b2', 'voz', 1.5, 'be', 'SEM VOZ', '', 160), ('b3', 'rouco', 3.2, 'be', 'ROUQUIDÃO', 'melhora em poucos dias', 140), ('b6', 'músculos', 4.2, 'be', '-17,7%', 'do músculo da coxa em 10 dias de UTI', 210), ('b7', 'poucos', 4.6, 'te', 'AOS POUCOS', 'semanas ou meses de recuperação', 120),
- ('b12', 'acordar', 3.0, 'bd', 'NÃO DURMA', 'assinado: L.', 150), ('b13', 'esse', 2.0, 'bd', 'QUEM É L.?', '', 160), ('c4', 'bomba', 2.4, 'be', 'SEM LUZ,|SEM ÁGUA', '', 130), ('c5', 'vinte', 3.4, 'te', '24 HORAS', 'de combustível: a regra para hospital', 150), ('c6', 'poucos', 2.0, 'bd', 'POUCOS DIAS', 'é quanto se aguenta sem água', 130),
+ ('b12', 'acordar', 3.0, 'be', 'NÃO DURMA', 'assinado: L.', 150), ('b13', 'esse', 2.0, 'bd', 'QUEM É L.?', '', 160), ('c4', 'bomba', 2.4, 'be', 'SEM LUZ,|SEM ÁGUA', '', 130), ('c5', 'vinte', 3.4, 'te', '24 HORAS', 'de combustível: a regra para hospital', 150), ('c6', 'poucos', 2.0, 'bd', 'POUCOS DIAS', 'é quanto se aguenta sem água', 130),
  ('d1', 'diaze', 4.4, 'te', '19 POR DIA', 'incêndios em imóveis no estado, em 2024', 150), ('d3', 'quatro', 2.0, 'be', '4 QUARTEIRÕES', '', 140), ('d6', 'três', 3.6, 'be', '3 ANDARES', 'de bumbum', 150), ('e5', 'completamente', 2.6, 'be', 'CADÊ O CAFÉ?', '', 140), ('e7', 'não', 1.7, 'be', 'NÃO DURMAM', '', 170),
  ('f1', 'onde', 2.6, 'be', 'PARA ONDE|VOCÊ IRIA?', '', 140), ('g1', 'regra', 3.0, 'be', 'REGRA Nº 1', 'não abrir a geladeira', 160), ('g4', 'estufada', 4.0, 'be', 'VAI PRO LIXO', 'estufada, vazando ou muito amassada', 140), ('g5', 'água', 2.6, 'be', 'O PROBLEMA|É A ÁGUA', '', 140), ('g8', 'coar', 2.0, 'be', '1. COAR', 'com um pano limpo', 150), ('g8', 'cinco', 3.6, 'be', '2. FERVER 5 MIN', 'contados depois que borbulha', 140),
  ('h1', 'rápidos', 3.0, 'be', 'RABANETE', 'pronto em 25 a 30 dias', 150), ('h4', 'diretura', 2.4, 'be', 'DIRETORA', 'a primeira moradora', 160), ('i3', 'uma', 1.6, 'be', 'ONÇA-PARDA', '', 160), ('i6', 'essa', 2.0, 'be', 'NÃO CORRA', '', 170), ('i7', 'não', 2.6, 'be', 'SEM VIRAR|AS COSTAS', '', 130), ('i8', 'levanta', 2.4, 'be', 'FIQUE GRANDE|E GRITE', '', 130),
@@ -111,7 +113,8 @@ def painel(im, c, k):
     if i in CADERNO and t < 2.0: s = 1 - cl((t - 1.75) / .25); escurece(im, 'te', .45 * cl(t / .2) * s); nota(im, t, 2.0, f'caderno da Lúcia, {CADERNO[i]}º dia', 96, 84, 54)
     if i in FONTE:                                                                    # selo VIDA REAL: carimba no começo da cena e fica pequeno no canto
         t0 = .25 if i != 'n3' else quando(i, 'real') - .1; fim = (c['f1'] - c['f0']) / FPS
-        if t >= t0: a = 1 - cl((t - fim + .2) / .2); escurece(im, 'td', .55 * a * cl((t - t0) / .2)); bate(im, carimbo('VIDA REAL', VERM, 62), W - 250, 128, t - t0, a); FONTE[i] and t > t0 + .35 and cola(im, letra('fonte: ' + FONTE[i], 'SpecialElite', 28), W - 74 - larg('fonte: ' + FONTE[i], 'SpecialElite', 28), 212, a * cl((t - t0 - .35) / .2))
+        if t >= t0: a = 1 - cl((t - fim + .2) / .2); esq = i == 'g2'; escurece(im, 'te' if esq else 'td', .55 * a * cl((t - t0) / .2)); bate(im, carimbo('VIDA REAL', VERM, 62), 250 if esq else W - 250, 128, t - t0, a);   # na geladeira os relógios ficam à direita
+        FONTE[i] and t > t0 + .35 and cola(im, letra('fonte: ' + FONTE[i], 'SpecialElite', 28), 74 if esq else W - 74 - larg('fonte: ' + FONTE[i], 'SpecialElite', 28), 212, a * cl((t - t0 - .35) / .2))
 # ------------------------------------------------------------------ efeitos por cena
 def zoom(im, z, cx=.5, cy=.5): M = np.float32([[z, 0, W * cx * (1 - z)], [0, z, H * cy * (1 - z)]]); return cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
