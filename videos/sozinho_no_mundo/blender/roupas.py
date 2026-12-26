@@ -64,6 +64,21 @@ def capacete(A):
     for o in P:
         f = 'Object_4' in o.name or 'Object_6' in o.name or 'Object_7' in o.name; o.data.transform(Matrix.Translation((0, -.082, 1.362)) @ Matrix.Diagonal((.0665, .0515, .053 if f else .047, 1))); o.name = 'capacete_' + o.name[-3:]
         if len(o.data.polygons) > 20000: d = o.modifiers.new('d', 'DECIMATE'); d.ratio = .4; bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='d')
+    from mathutils.bvhtree import BVHTree                                        # a alça passa por baixo do queixo, sem entrar na pele: cada trecho sai o quanto precisa, e os vizinhos acompanham
+    pele = D.objects['corpo'].data; Mp = D.objects['corpo'].matrix_world; bv = BVHTree.FromPolygons([Mp @ x.co for x in pele.vertices], [x.vertices for x in pele.polygons]); PT, DS = [], []
+    AL = [o for o in P if all(m and m.name in ('black', 'plastic_3') for m in o.data.materials)]
+    for o in AL:
+        for x in o.data.vertices:
+            r = bv.find_nearest(x.co, .03)
+            if r[0] is None: continue
+            f = .006 + .005 * max(0, min(1, (1.24 - x.co.z) / .03)) - (x.co - r[0]).dot(r[1])
+            if 0 < f < .03: PT.append(tuple(x.co)); DS.append(tuple(r[1] * f))
+    if PT:
+        PT, DS = np.array(PT), np.array(DS); PT, DS = PT[::max(1, len(PT) // 1500)], DS[::max(1, len(DS) // 1500)]
+        for o in AL:
+            for x in o.data.vertices:
+                w = np.exp(-(((PT - np.array(x.co)) ** 2).sum(1)) / (2 * .009 ** 2)); t = w.sum()
+                if t > .02: m = w * np.linalg.norm(DS, axis=1); x.co += Vector((DS * m[:, None]).sum(0) / (m.sum() + 1e-9)) * min(1, t)
     c = D.objects['cabelo'].data; n = len(c.points); v = np.empty(n * 3, np.float32); a = c.attributes['position'].data; a.foreach_get('vector', v); v = v.reshape(-1, 3); ce = np.array([0, -.062, 1.325]); ra = np.array([.101, .119, .121]); d = (v - ce) / ra; l = np.linalg.norm(d, axis=1); k = np.clip((v[:, 2] - 1.318) / .03, 0, 1); f = np.where(l > 1, 1 / l, 1); f = 1 + (f - 1) * k; v = ce + (v - ce) * f[:, None]; a.foreach_set('vector', v.astype(np.float32).ravel()); c.update_tag(); return no_osso(A, P, 'head')
 def gruda(o, roupa):
     """malha que acompanha a roupa: cada ponto fica preso ao triângulo mais perto do pano (posição e altura sobre ele)"""

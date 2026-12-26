@@ -30,3 +30,8 @@
 ## Mapa do Brasil da biblioteca
 - Contornos dos estados: IBGE, API de malhas geográficas (https://servicodados.ibge.gov.br/api/docs/malhas).
 - Países vizinhos: Natural Earth (domínio público).
+
+## Movimento, pessoas e anatomia
+- Pessoas: MakeHuman (CC0), com rosto, cabelo e roupa refeitos por nós.
+- Caminhadas e gestos: base de captura de movimento da Carnegie Mellon University (http://mocap.cs.cmu.edu/).
+- Anatomia: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japão.

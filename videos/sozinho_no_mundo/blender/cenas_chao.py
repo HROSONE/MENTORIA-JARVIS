@@ -56,8 +56,18 @@ def solta_soro():
     for o in [o for o in D.objects if o.name.startswith('tubinho')]: D.objects.remove(o)
     b = BOLSA - V(0, 0, .30); q.tubo('tubinho_s', [b, (1.62, 1.01, 1.0), (1.60, .99, .55), (1.57, .95, .18), (1.50, .88, .02), (1.38, .84, .006), (1.24, .90, .006)], .0026, D.materials['bolsa_soro'])
 def curativo(A, pose, N):
-    o = q.caixa('curativo', (0, 0, 0), (.030, .042, .003), K.cor('esparadrapo', (240, 240, 236), .8), bisel=.001)
-    for f in range(N): A.zera(); pose(A, f / 24); c, d, n, la = palma(A, 'r'); prende(o, Vector(c - n * .0112 - d * .012), d, -n, f)
+    """gaze colada no dorso da mão direita: nasce chapada e assenta na pele do primeiro quadro, então acompanha a curva da mão"""
+    from mathutils.bvhtree import BVHTree
+    o = q.obj('curativo', D.meshes.new('curativo')); o.data.materials.append(K.cor('esparadrapo', (240, 240, 236), .8)); fica = []
+    for f in range(N):
+        A.zera(); pose(A, f / 24); c, d, n, la = palma(A, 'r'); prende(o, Vector(c - n * .0112 + d * .003), d, -n, f)
+    sc = bpy.context.scene; sc.frame_set(0); dg = bpy.context.evaluated_depsgraph_get(); e = D.objects['corpo'].evaluated_get(dg); m = e.to_mesh(); W_ = e.matrix_world; bv = BVHTree.FromPolygons([W_ @ v.co for v in m.vertices], [x.vertices for x in m.polygons]); e.to_mesh_clear(); M = o.evaluated_get(dg).matrix_world.copy(); I = M.inverted(); ux, uy, uz = [M.to_3x3().col[k].normalized() for k in range(3)]; V_, F = [], []; a, b = 11, 13
+    for i in range(a):
+        for j in range(b):
+            x, y = (i / (a - 1) - .5) * 2, (j / (b - 1) - .5) * 2; k = math.sqrt(max(0, 1 - (abs(x * y)) ** 6 * .12)); p = M.translation + ux * (x * k * .014) + uy * (y * k * .018); h = bv.ray_cast(p + uz * .03, -uz, .07)[0]; borda = i in (0, a - 1) or j in (0, b - 1); V_.append(I @ ((h if h is not None else p) + uz * (-.0006 if borda else .0013)))
+    for i in range(a - 1):
+        for j in range(b - 1): F.append((i * b + j, (i + 1) * b + j, (i + 1) * b + j + 1, i * b + j + 1))
+    o.data.from_pydata(V_, [], F); o.data.polygons.foreach_set('use_smooth', [True] * len(F)); o.data.update(); z = [v.z for v in V_]; print('CURATIVO altura', round(min(z), 4), round(max(z), 4))
 def cena_chao(N, expo=.62, hora='tarde', coisas=True, tira=None, **k):
     s = hospital(hora, **k); s.frame_start, s.frame_end = 0, N - 1; s['expo'] = expo; solta_soro(); r = nota(); balanca(r, N); risquinhos()
     if coisas: copos(); garrafas(tira)
@@ -90,13 +100,30 @@ def descansa(A, L, t, so=None, **k):
             sobe -= .8 * (f - .002)
         descansa.folga = getattr(descansa, 'folga', {}); descansa.folga[l] = (round(fb * 100, 1), round(fm * 100, 1), round(sobe * 100, 1), round(float(np.linalg.norm(W - (j + L.F * .085 + L.E * e * .010 + Z * sobe))) * 100, 1))
     return r
+def na_coxa(A, L, l, e, t, onde=.66):
+    """sentado: a palma pousa na coxa; a mão desce até a polpa dos dedos encostar na calça"""
+    q_, j, t_ = A.P('thigh_' + l), A.P('calf_' + l), A.P('foot_' + l); d = un(j - q_); up = un(Z - d * (Z @ d)); M0, sobe = A.M.copy(), .105
+    for _ in range(8):
+        A.M = M0.copy(); A.braco(l, q_ + (j - q_) * onde - d * .085 + up * (sobe + .0015 * A.vivo(6 + e, t)), un(L.E * e * .7 - L.F * .6), un(d * .97 - L.E * e * .16), un(-up - L.E * e * .10), pose=COXA, ombro=2)
+        f = min(folga_ponto(p, q_, j, t_, rq=.074) for p in pontos_mao(A, l))
+        if -.001 < f < .004: break
+        sobe -= .85 * (f - .001)
+    na_coxa.folga = getattr(na_coxa, 'folga', {}); na_coxa.folga[l] = (round(f * 100, 2), round(sobe * 100, 1))
+COXA = dict(index=(5, 9, 6), middle=(6, 10, 7), ring=(8, 11, 8), pinky=(10, 12, 8), polegar=.3)
 # ---------------------------------------------------------------- b4 e b5: pisa, faz força e cai
 BE = Lugar((1.02, -.66), 0)
+def colchao(x, y):
+    """altura medida do colchão do hospital na beirada da porta"""
+    Y = [-.70, -.62, -.58, -.54, -.50, -.46, -.42, -.35]; a, b = np.interp(y, Y, [.60, .656, .682, .705, .721, .733, .740, .742]), np.interp(y, Y, [.64, .700, .724, .744, .759, .768, .772, .780]); return a + (b - a) * min(1, max(0, (x - .75) / .54))
 def beira(A, L, t, desce, forca=0.0, bal=0.0):
     """na beirada; desce 0 = pés no ar, 1 = pés no chão com o peso ainda nas mãos"""
-    alt = .815 - .115 * desce; f = .20 * desce; tr = forca * .0035 * math.sin(t * 47); r = corpo(A, L, t, alt + tr, frente=8 + 16 * desce - 12 * forca, baixa=26, desloca=(f, bal), resp=1.4)
-    for l, e in LADOS: s_ = .03 * math.sin(t * 2.1 + e) * (1 - desce); A.perna(l, L((.40 + s_) * (1 - desce) + .34 * desce, e * .105, (.36 + .012 * e) * (1 - desce) + .057 * desce), un(L.F + Z * .4 + L.E * e * (.12 + .02 * math.sin(t * 40) * forca)), un(L.F + L.E * e * .16 - Z * .35 * (1 - desce)))
-    for l, e in LADOS: A.braco(l, L(.03 + .02 * desce, e * (.27 + .02 * desce), .79), L.E * e - L.F * .8, un(L.F * .75 - Z * .55 + L.E * e * .25), un(-Z * .85 - L.F * .45), pose='segura', ombro=8 + 6 * forca)
+    alt = .780 - .080 * desce; f = .20 * desce - .155 * (1 - desce); tr = forca * .0035 * math.sin(t * 47); r = corpo(A, L, t, alt + tr, frente=8 + 16 * desce - 12 * forca, baixa=26, desloca=(f, bal), resp=1.4)
+    for l, e in LADOS: s_ = .03 * math.sin(t * 2.1 + e) * (1 - desce); A.perna(l, L((.275 + s_) * (1 - desce) + .34 * desce, e * .105, (.36 + .012 * e) * (1 - desce) + .057 * desce), un(L.F + Z * .4 + L.E * e * (.12 + .02 * math.sin(t * 40) * forca)), un(L.F + L.E * e * .16 - Z * .35 * (1 - desce)))
+    for l, e in LADOS:                                                              # a palma desce até as pontas dos dedos encostarem no colchão
+        al = L(-.115 + .02 * desce, e * (.27 + .02 * desce), 0); topo = colchao(al[0], al[1]); M0, h = A.M.copy(), topo + .05
+        for _ in range(6):
+            A.M = M0.copy(); A.braco(l, np.array([al[0], al[1], h]), L.E * e - L.F * .8, un(L.F * .55 - Z * .20 + L.E * e * .75), un(-Z - L.F * .12), pose=dict(index=(4, 9, 6), middle=(5, 10, 7), ring=(7, 11, 8), pinky=(9, 12, 8), polegar=.35), ombro=8 + 6 * forca); g = min(p[2] - colchao(p[0], p[1]) for p in pontos_mao(A, l)); h -= .9 * (g + .010)
+        beira.folga = getattr(beira, 'folga', {}); beira.folga[l] = round(g * 100, 2)
     return r
 @E.cena('b4', qs('b4'))
 def b4(cache):

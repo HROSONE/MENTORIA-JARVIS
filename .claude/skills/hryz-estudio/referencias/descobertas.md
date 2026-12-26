@@ -292,3 +292,14 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Edição e som em dois scripts:** `edita.py` (imagem, títulos, selo VIDA REAL com fonte, contador de dia) e `som.py` (ambientes, efeitos, música por emoção). Os dois acham o instante pela palavra falada (`palavras.json`), nunca por tempo escrito à mão.
 - **Som de verdade:** BigSoundBank (`https://bigsoundbank.com/search?q=…`), FSD50K/Freesound para voz humana (licença por arquivo) e Scott Buckley para música de cinema (CC BY 4.0, crédito obrigatório). Silêncio antes do susto vale mais que volume. Voz -16 LUFS, efeitos perto de -31, música perto de -37.
 - **Miniatura:** `blender/cenas_miniatura.py` (duas fotos) + `miniatura.py` (acabamento e título). Conferir reduzida a 246 px e deixar livre o canto de baixo à direita.
+
+### Mãos, roupa e fila (lições do "Sozinho no mundo", 26/12)
+- **O contêiner para quando a resposta termina.** Render em segundo plano morre com ele. Enquanto houver fila, manter o trabalho andando na mesma vez; se cair, jogar fora os 2 últimos quadros da cena interrompida (o RAIO pula os que já existem) e soltar a fila de novo. Depois, apagar os `PRONTO` que sobraram em cenas já feitas: eles contam como folga e travam a exportação.
+- **Mão é o que mais dá errado, e o dono sempre vê.** Fazer uma folha só de recortes ampliados das mãos de TODO personagem em cena, antes da fila final. Defeitos que se repetiram: dedos dentro da calça (mão no joelho), punho dobrado demais segurando lanterna, mão solta no ar acima do apoio, mão que não chega ao objeto.
+- **Objeto fino (caneta):** é a mão que define o ângulo do objeto, não o contrário. **Lanterna:** só segura quem tem motivo; se atrapalha a ação, as duas mãos vão para o apoio.
+- **Capacete:** a alça vinha dentro do queixo. `roupas.capacete` empurra a alça para fora da pele. Atenção: o `corpo` tem a origem a 82 cm do chão, então medir distância até a pele exige `matrix_world`.
+- **Boca aberta de perto mostra dente picotado:** em close, `boca` até 0,08. Mais que isso, só em plano médio.
+- **Corte dentro da cena:** o primeiro quadro depois do corte sai misturado com o anterior. `cortes.json` lista esses quadros e `edita.py` troca pelo seguinte.
+- **Caça ao quadro estragado:** comparar cada quadro com o anterior e o seguinte; valor alto pode ser movimento rápido de verdade (galinha bicando, página virando), então olhar antes de refazer.
+- **Título nunca em cima do que a pessoa precisa ler** (bilhete, relógio). Ver o filme montado inteiro em folhas de miniaturas pega isso rápido.
+- **Só um trabalho pesado extra por vez** ao lado da fila (4 núcleos, 16 GB).

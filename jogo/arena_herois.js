@@ -15,11 +15,11 @@ const M = './videos/biblioteca3d/personagens/';
 export const HEROIS = {
   guerreiro_hryz: {
     nome: 'Guerreiro HRYZ', papel: 'guerreiro', cor: '#3aa6ff', modelo: M + 'hryz_trooper/hryz_trooper_jogo.glb', arena: M + 'arena/guerreiro_arena.glb', frase: 'Aguenta a frente e abre caminho para o time.',
-    vida: 1750, atq: 104, def: 46, vel: 5.7, alcance: 2.3, cad: 1.05, ganha: { vida: 175, atq: 8, def: 5 },
+    vida: 1620, atq: 88, def: 38, vel: 5.5, alcance: 2.3, cad: 1, ganha: { vida: 128, atq: 6, def: 2.6 },
     habs: [
-      { nome: 'Investida', texto: 'Corre para a frente e atordoa o primeiro herói que acertar.', espera: 9, mira: 'linha', alcance: 6.5, blocos: [{ b: 'avanco', dist: 6.5, vel: 20, base: 120, porAtq: .7, raio: 1.3, para: true, atordoa: .9 }] },
-      { nome: 'Escudo de plasma', texto: 'A armadura cria um escudo e solta uma onda que deixa lento.', espera: 12, mira: 'eu', alcance: 3.4, blocos: [{ b: 'escudo', valor: 260, porVida: .08, tempo: 4 }, { b: 'volta', raio: 3.4, base: 90, porAtq: .5, vezes: 1, lento: { k: .6, tempo: 1.6 } }] },
-      { nome: 'Impacto orbital', texto: 'Salta alto e cai no ponto escolhido, atordoando todos em volta.', espera: 42, suprema: true, mira: 'ponto', alcance: 7.5, area: 3.4, blocos: [{ b: 'salto', dist: 7.5, tempo: .75, base: 280, porAtq: 1.15, raio: 3.4, atordoa: 1 }] },
+      { nome: 'Investida', texto: 'Corre para a frente e atordoa o primeiro herói que acertar.', espera: 9, mira: 'linha', alcance: 6.5, blocos: [{ b: 'avanco', dist: 6.5, vel: 20, base: 105, porAtq: .6, raio: 1.3, para: true, atordoa: .7 }] },
+      { nome: 'Escudo de plasma', texto: 'A armadura cria um escudo e solta uma onda que deixa lento.', espera: 13, mira: 'eu', alcance: 3.4, blocos: [{ b: 'escudo', valor: 200, porVida: .05, tempo: 3.5 }, { b: 'volta', raio: 3.4, base: 90, porAtq: .5, vezes: 1, lento: { k: .6, tempo: 1.6 } }] },
+      { nome: 'Impacto orbital', texto: 'Salta alto e cai no ponto escolhido, atordoando todos em volta.', espera: 42, suprema: true, mira: 'ponto', alcance: 7.5, area: 3.4, blocos: [{ b: 'salto', dist: 7.5, tempo: .75, base: 240, porAtq: 1, raio: 3.4, atordoa: .8 }] },
     ],
   },
   kael: {

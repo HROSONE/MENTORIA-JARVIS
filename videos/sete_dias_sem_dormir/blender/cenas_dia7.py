@@ -105,11 +105,11 @@ def h11(cache):
     for f in range(N): k = suave(f / (N - 1)); c = Vector((-.50 + .06 * k, 2.86 - .04 * k, 1.66)); E.cam(f, c, (2.0, 3.34, 1.16), 21 + .8 * k, 3.0, 6)
     E.EXPO[:] = [(0, .6), (FL - 1, .6), (FL + 4, -.1), (N, -.1)]
 # ---------------------------------------------------------------- i7: boa noite: cai na cama e dorme na hora
-def deitado(A, L, t, T, aceno=1):
+def deitado(A, L, t, T, aceno=1, mao=None):
     """sentado na ponta da cama; em T cai de costas no colchão"""
     c = float(curva(t, [(T, 0), (T + .52, 1)])); q_ = c + (.035 * math.exp(-5 * (t - T - .52)) * math.sin((t - T - .52) * 14) if t > T + .52 else 0); fr = 9 * (1 - q_) - 5 * q_; r = corpo(A, L, t, .605 + .062 * c, frente=fr, lado=0, baixa=(curva(t, [(0, 0), (2, 4), (T - .5, 20), (T, 12)])) * (1 - c) + 9 * c, vira=curva(t, [(0, -20), (T - .7, -16), (T, 0), (T + .5, 0), (T + 1.0, -24)]), inclina=curva(t, [(0, 4), (3, -4), (T - .4, 9), (T, 0), (T + .8, 6)]), resp=.9 + .3 * c, vida=1 - .9 * c, ritmo=3.4 + 1.2 * c); A.gira('pelvis', rot(A._eixos()[0], -80 * q_)); pes_sentado(A, L, frente=.37 + .08 * c)
     for l, s in LADOS:
-        A.braco(l, L(.215, s * .15, TOPO + .115), L.E * s * .6 - L.F * .55 - Z * .2, un(L.F * .95 - L.E * s * .2 - Z * .2), -Z, pose='mesa', ombro=2); Ms = A.M.copy()
+        A.braco(l, L(.215, s * .15, TOPO + .115), L.E * s * .6 - L.F * .55 - Z * .2, un(L.F * .95 - L.E * s * .2 - Z * .2), -Z, pose='mesa', ombro=2) if mao is None else mao(A, L, l, s, t); Ms = A.M.copy()
         if s < 0 and aceno:
             w = float(curva(t, [(.05, 0), (.45, 1), (1.7, 1), (2.3, 0)]))
             if w > 0: b = math.sin(t * 9.5); A.braco('r', L(.20, -.30, 1.10), un(-L.E * .8 - Z), un(Z + L.E * (-.10 + .30 * b)), un(L.F - L.E * .5), pose=ABERTA, ombro=8); A.M = mistura(A, Ms, A.M, w); Ms = A.M.copy()
