@@ -1,5 +1,5 @@
 """BIBLIOTECA: a casa nova (f7), a voz volta (h4), o ovo (h5), o mapa (j1, j3, j4, j6), o bilhete (j7) e o livro de montanha (l4)"""
-import bpy, math, numpy as np
+import bpy, math, random, numpy as np
 from mathutils import Vector, Matrix
 import pano
 import estudio as E, quarto as q, cenarios as K, cidade3d as C, interior as I, bichos as B, atuar
@@ -147,6 +147,14 @@ def l4(cache):
         o = I.livro_solto(k, .032 + .006 * (i % 3), .245, .175, f'livro_s{i}', capa=i); M_ = Matrix.Translation((.12, -.0875, 0)) @ Matrix.Rotation(math.radians(-90), 4, 'Y') @ Matrix.Translation((.016 + .003 * (i % 3), 0, 0)); o.data.transform(M_); cai(o, t0 - .2 * (i == 0), (c.x + dx + 1.1, c.y + dy - .8, 1.1), (c.x + dx, c.y + dy, 0), .0365 * (.5 if i < 2 else 1.0), R.uniform(-3, 3), -math.pi / 2 + R.uniform(-.55, .55), 2 * math.pi)
     o = livro_aberto(); cai(o, 1.05, (c.x + .9, c.y - .9, 1.0), (c.x, c.y, 0), .062, 1.2, .06, 1.1); a = c + V(.105, .045, .085)
     voo(N, [(0, c + V(.02, -.55, 1.18)), (1.5, c + V(.02, -.46, 1.02)), (T, a + V(.0, -.16, .34))], [(0, c), (1.5, c + V(0, -.01, .03)), (T, a)], [(0, 32), (T, 40)], 5, lambda t: c + V(0, 0, .05) if t < 1.6 else a)
+def deitados(n, k0, sem=4):
+    """n livros deitados, um em cima do outro: (altura do meio, giro, grossura, comprimento, fundura, capa)"""
+    r = random.Random(sem + k0); z = 0; o = []
+    for i in range(n): w = r.uniform(.030, .046); o.append((z + w / 2, r.uniform(-.16, .16), w, r.uniform(.235, .275) - .004 * i, r.uniform(.165, .19), k0 + i * 5)); z += w + .0008
+    return o
+def monte(x, y, z, giro):
+    """matriz de um livro deitado com a lombada virada para +y (a câmera) e o meio em (x, y)"""
+    c, s_ = math.cos(giro), math.sin(giro); G = np.array([[c, -s_, 0, x], [s_, c, 0, y], [0, 0, 1, z], [0, 0, 0, 1.]]); return G @ np.array([[0, 0, 1, -.125], [0, -1, 0, .09], [1, 0, 0, 0], [0, 0, 0, 1.]])
 @E.cena('h4', qs('h4'))
 def h4(cache):
     """ele conta uma história com as mãos; ela inclina a cabeça"""
@@ -156,6 +164,7 @@ def h4(cache):
         for l, e in LADOS:                                                      # conta a história com as mãos perto do peito, cotovelo dobrado, uma mão puxando a outra
             f_ = .5 + .5 * math.sin(t * 2.3 + (0 if l == 'l' else 1.1)); A.braco(l, L(.27 + .05 * f_ * a + .02 * b_, e * (.13 + .05 * a * f_ + .15 * b_), .37 + .07 * a * f_ + .13 * b_ + tr * e), un(L.E * e * 1.0 - Z * .9 - L.F * .45), un(L.F * (.62 - .2 * b_) + Z * (.30 + .30 * b_) - L.E * e * (.25 - .45 * b_)), un(-L.E * e * (.55 - .35 * b_) + Z * (.55 + .2 * b_) + L.F * .1), pose=ABERTA, ombro=3 + 3 * b_)
     A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0); pano.veste(A, 'h4', N - 1); A.olhar(0, V(.75, .55, .3)); fala = [(i * .19, .10 + .32 * abs(math.sin(i * 1.9)) * (.35 if 24 < i < 28 else 1)) for i in range(int(T / .19) + 1)]; caras(A, boca=fala, sorriso=[(0, .25), (3, .15), (5.4, .7)], sobe=[(0, .2), (3.6, .9), (5, .3)]); fecha_(A, N, 6)
+    pl = I.Livros(5); al_ = lambda x, y, n, k0: [pl.põe(monte(x, y, z_, gi_), w_, h_, d_, k_) for z_, gi_, w_, h_, d_, k_ in deitados(n, k0)]; al_(-.24, .99, 8, 3); al_(.02, 1.06, 3, 21); pl.cria('pilha_h4')     # os livros que ele já leu, empilhados ao lado
     g = B.Galinha([(.78, .55)], giro=-90); g.K.update(inclina=[(0, 0), (1.5, 0), (1.62, 24), (2.7, 24), (2.82, 0), (3.8, 0), (3.92, -22), (5.0, -22), (5.1, 0), (6.0, 0), (6.15, 20)], olha=[(0, -16), (3.7, -24), (5.2, -14)], vira=[(0, 0), (2.9, 0), (3.0, 18), (3.6, 18), (3.7, 0)])
     voo(N, [(0, (.55, 2.95, .66)), (T, (.38, 2.55, .60))], [(0, (.16, .5, .42)), (T, (.16, .5, .42))], [(0, 35), (T, 36)], 4, lambda t: V(-.1, .55, .7))
 @E.cena('h5', qs('h5'))

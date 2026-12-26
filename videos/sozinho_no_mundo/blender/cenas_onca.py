@@ -67,7 +67,7 @@ def i2(cache):
 @E.cena('i3', qs('i3'))
 def i3(cache):
     """dois pontos verdes; o facho sobe e ela aparece inteira"""
-    N = qs('i3'); T = N / 24; X = portao('noite', (80, -80), N); al = suave([(0, -2.6), (1.0, -2.0), (1.8, 0), (T, 0)]); z = suave([(0, .05), (1.1, .12), (2.0, .62), (T, .60)]); lan = Lanterna(N, lambda t: V(.22, -.35, 1.05), lambda t: (al(t) + .02 * math.sin(t * 8), -7.6, z(t)), energia=1300, cone=19); g = B.Onca([(0, -8.0)], giro=180); g.K.update(cabeca=[(0, 10), (T, 6)], chicote=[(0, .2), (T, .5)], abaixa=[(0, .03)], orelha=[(0, .1)]); brilho(g, N, tam=.012); lua((0, -8, .5), 60, .45)
+    N = qs('i3'); T = N / 24; X = portao('noite', (80, -80), N); al = suave([(0, -2.6), (1.0, -2.0), (1.8, 0), (T, 0)]); z = suave([(0, .05), (1.1, .12), (2.0, .62), (T, .60)]); lan = Lanterna(N, lambda t: V(.22, -.35, 1.05), lambda t: (al(t) + .02 * math.sin(t * 8), -7.6, z(t)), energia=1300, cone=19); g = B.Onca([(0, -8.0)], giro=180); g.K.update(altura=[(0, -.02)], cabeca=[(0, 10), (T, 6)], chicote=[(0, .2), (T, .5)], abaixa=[(0, .03)], orelha=[(0, .1)]); brilho(g, N, tam=.012); lua((0, -8, .5), 60, .45)
     voo(N, [(0, (0, -.6, 1.12)), (T, (0, -1.25, 1.05))], [(0, (0, -8, .66)), (T, (0, -8, .60))], [(0, 66), (1.6, 66), (T, 58)], 3.2, lambda t: V(0, -7.4, .7))
 @E.cena('i6', qs('i6'))
 def i6(cache):
@@ -82,7 +82,7 @@ def i6(cache):
 def i7(cache):
     """os dois no quadro, de lado: ele recua devagar, ela avança um passo"""
     N = qs('i7'); T = N / 24; X = portao('noite', (80, -80), N); A, L = garoto((0, -1.9), 0); lua((0, -1.9, 1), 215); lua((0, -7.2, .5), 320, .8); pas = [(4.0, 4.9, 'r', -.26), (4.7, 5.5, 'l', -.26), (6.0, 6.9, 'r', -.26), (6.7, 7.5, 'l', -.26)]; av = lambda t: (marcha(pas, 'l', t, 0, L)[0] + marcha(pas, 'r', t, 0, L)[0]) / 2
-    g = B.Onca([(0, -7.6), (0, -6.4)], [(0, 0), (7.5, 0), (8.9, .52), (T, .54)]); g.K.update(cabeca=[(0, 8), (7.4, 8), (8.6, 16)], abaixa=[(0, .02), (7.4, .03), (8.8, .07)], chicote=[(0, .3), (T, .8)], orelha=[(7, .1), (8.6, .5)]); brilho(g, N, tam=.009)
+    g = B.Onca([(0, -7.6), (0, -6.4)], [(0, 0), (7.5, 0), (8.9, .52), (T, .54)]); g.K.update(altura=[(0, -.02)], cabeca=[(0, 8), (7.4, 8), (8.6, 16)], abaixa=[(0, .02), (7.4, .03), (8.8, .07)], chicote=[(0, .3), (T, .8)], orelha=[(7, .1), (8.6, .5)]); brilho(g, N, tam=.009)
     lan = Lanterna(N, lambda t: L(.36 + av(t), -.15, 1.0 + .003 * math.sin(t * 30)), lambda t: (0, g.trilho.em(g.trilho.d(t))[0][1] + .6, .60), energia=1000, cone=24)
     def pose(A, t): de_pe(A, L, t, pas, alt=.715, frente=4, baixa=3, resp=1.7, ritmo=2.6); lan.pega(A, L, t); A.solto('l', abre=13 + 3 * math.sin(t), frente=6, dobra=26, afasta=6)
     A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0); A.olhar(0, V(0, -7.5, .6)); caras(A, sobe=[(0, .6)], boca=[(0, .1)]); fecha_(A, N, 6)
@@ -91,7 +91,7 @@ def i7(cache):
 def i8(cache):
     """braços abertos, o maior que consegue, e grita; a onça vira e some"""
     N = qs('i8'); T = N / 24; c = int(8.6 * 24); X = portao('noite', (80, -80), N); A, L = garoto((0, -1.3), 0); lua((0, -1.3, 1), 215, 1.2); up = suave([(1.2, 0), (2.3, 1), (11.4, 1), (12.6, .15)]); gr = lambda t: max(0, min(1, (t - 3.0) / .25)) * (1 if t < 6.0 else max(0, 1 - (t - 6.0) / .5)) + (.0 if t < 6.7 else min(1, (t - 6.7) / .2) * max(0, min(1, (9.8 - t) / .5)))
-    g = B.Onca([(0, -7.2), (.15, -7.45), (1.3, -7.6), (3.8, -8.2), (9, -9.4), (20, -10)], [(0, 0), (9.0, 0), (9.8, .5), (10.8, 2.3), (12.2, 7), (T, 14)]); g.K.update(cabeca=[(0, 14), (3.0, 14), (3.4, 26), (9, 24), (10, 6)], abaixa=[(0, .06), (3.2, .10), (9, .10), (10, .02)], orelha=[(3, .3), (3.3, 1), (10, .8)], vira=[(9, 0), (9.4, 40), (10, 0)], chicote=[(0, .8)]); brilho(g, N, suave([(9.1, 1), (9.5, 0)]), tam=.009)
+    g = B.Onca([(0, -7.2), (.15, -7.45), (1.3, -7.6), (3.8, -8.2), (9, -9.4), (20, -10)], [(0, 0), (9.0, 0), (9.8, .5), (10.8, 2.3), (12.2, 7), (T, 14)]); g.K.update(altura=[(0, -.02)], cabeca=[(0, 14), (3.0, 14), (3.4, 26), (9, 24), (10, 6)], abaixa=[(0, .06), (3.2, .10), (9, .10), (10, .02)], orelha=[(3, .3), (3.3, 1), (10, .8)], vira=[(9, 0), (9.4, 40), (10, 0)], chicote=[(0, .8)]); brilho(g, N, suave([(9.1, 1), (9.5, 0)]), tam=.009)
     la = lambda t: np3(L(.36, -.15, 1.0)) * (1 - up(t)) + np3(L(.10, -.50, 1.42)) * up(t); lan = Lanterna(N, la, lambda t: (np3((0, -7.4, .6)) * (1 - up(t)) + np3((-1.2, -8, 2.2)) * up(t)) if t < 8.6 else (np3((-1.2, -8, 2.2)) * (1 - sv((t - 8.6) / 1.2)) + np3((min(9, 1.5 + (t - 9) * 2.2), -8.6, .6)) * sv((t - 8.6) / 1.2)), energia=1000, cone=26)
     def pose(A, t):
         k, h = up(t), gr(t); de_pe(A, L, t, abre=.095 + .05 * k, alt=.722 - .012 * k, frente=5 - 9 * k + 7 * h, baixa=2 - 14 * k + 6 * h, resp=1.6 - h, ritmo=1.8); tr_ = .012 * math.sin(t * 41) * h
