@@ -9,7 +9,7 @@ function carregar(r) { let e = cache.get(r); if (e) { cache.delete(r); cache.set
 const img = r => cache.get(r)?.img || null;
 /** quadro da sequência: ini + tempo × fps da fonte × vel; segura no último */
 function nSeq(pl, t) { const f = pl.ini + Math.max(0, t - pl.t0) * (pl.fps || FPS) * (pl.vel || 1) + 1e-3; return Math.min(Math.floor(f), pl.fim ?? 1e9); }
-const refs = (pl, t) => [...(pl.k === 'foto' ? [pl.f] : pl.k === 'seq' ? [`seq:${pl.src}:${nSeq(pl, t)}`] : []), ...(pl.f2 ? [pl.f2] : [])];
+const refs = (pl, t) => [...(pl.k === 'foto' ? [pl.f] : pl.k === 'seq' ? [`seq:${pl.src}:${nSeq(pl, t)}`] : []), ...(pl.f2 ? [pl.f2] : []), ...(pl.fs || [])];
 function camera(c, im, C0, C1, u) { const cx = lerp(C0[0], C1[0], u) * im.width, cy = lerp(C0[1], C1[1], u) * im.height, w = Math.exp(lerp(Math.log(C0[2]), Math.log(C1[2]), u)) * im.width, h = w * H / W; c.imageSmoothingQuality = 'high'; c.drawImage(im, clamp(cx - w / 2, 0, Math.max(0, im.width - w)), clamp(cy - h / 2, 0, Math.max(0, im.height - h)), w, h, 0, 0, W, H); }
 function vinheta(c, a = .42) { const v = c.createRadialGradient(W / 2, H / 2, H * .42, W / 2, H / 2, W * .70); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${a})`); c.fillStyle = v; c.fillRect(0, 0, W, H); }
 function desenhar(c, pl, t) {

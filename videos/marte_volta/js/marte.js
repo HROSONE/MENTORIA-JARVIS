@@ -2,17 +2,17 @@
 import * as THREE from 'three';
 import { tex, canvasTex, sorteio } from '../../cinco_casos/js/util3d.js';
 export const ALT = 2.0, PPG = 64.625, HOR = 640;          // altura da câmera do robô (m), pontos por grau, linha do horizonte na imagem de 8192x4096
-export async function marte(scene, { ganho = 1.45, sol = new THREE.Vector3(.86, .80, -.66), raio = 70 } = {}) {
+export async function marte(scene, { ganho = 1.45, sol = new THREE.Vector3(.86, .80, -.66), raio = 70, largSombra = 14 } = {}) {
   sol = sol.clone().normalize(); const [chao, ceu] = await Promise.all([tex('midia/marte_chao.jpg'), tex('midia/marte_ceu.jpg')]); chao.wrapS = chao.wrapT = THREE.ClampToEdgeWrapping; chao.anisotropy = 8; ceu.wrapS = THREE.RepeatWrapping;
   // malha: chão em anéis até `raio`, depois parede vertical (morros) e cúpula do céu
   const G = new THREE.BufferGeometry(), v = [], I = [], na = 96, R = []; for (let i = 0; i <= 60; i++) R.push([.05 + (raio - .05) * (i / 60) ** 2.4, 0]); for (let i = 1; i <= 24; i++) { const a = i / 24 * 1.5; R.push([raio * Math.cos(a * .9), raio * 1.2 * Math.sin(a) ]); }
   R.forEach(([r, y]) => { for (let j = 0; j <= na; j++) { const a = (j / na - .5) * 2 * Math.PI; v.push(Math.sin(a) * r, y, -Math.cos(a) * r); } }); for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < na; j++) { const p = i * (na + 1) + j; I.push(p, p + 1, p + na + 1, p + 1, p + na + 2, p + na + 1); }
   G.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); G.setIndex(I);
-  const u = { t: { value: chao }, ceu: { value: ceu }, ganho: { value: ganho } }, m = new THREE.Mesh(G, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: u, vertexShader: 'varying vec3 w; void main(){ w = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform sampler2D t, ceu; uniform float ganho; varying vec3 w; void main(){ vec3 d = w - vec3(0., ${ALT.toFixed(2)}, 0.); float az = degrees(atan(d.x, -d.z)), el = degrees(atan(d.y, length(d.xz))); vec2 q = vec2(.5 + az * ${PPG} / 8192., 1. - (${HOR}. - el * ${PPG}) / 4096.); vec2 dx = dFdx(q), dy = dFdy(q); vec3 c = textureGrad(t, min(q, vec2(1., .9985)), dx, dy).rgb;
- vec3 alto = textureLod(ceu, vec2(.5, .80), 5.).rgb; c = mix(c, alto, smoothstep(6.2, 9.2, el)); float g = clamp((el - 6.) / 60., 0., 1.); c = mix(c, c * vec3(.80, .84, .92), g * step(6., el)); gl_FragColor = vec4(c * ganho, 1.); }` })); m.frustumCulled = false; scene.add(m);
+  const u = { t: { value: chao }, ceu: { value: ceu }, ganho: { value: ganho }, cor: { value: new THREE.Color(1, 1, 1) } }, m = new THREE.Mesh(G, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: u, vertexShader: 'varying vec3 w; void main(){ w = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform sampler2D t, ceu; uniform float ganho; uniform vec3 cor; varying vec3 w; void main(){ vec3 d = w - vec3(0., ${ALT.toFixed(2)}, 0.); float az = degrees(atan(d.x, -d.z)), el = degrees(atan(d.y, length(d.xz))); vec2 q = vec2(.5 + az * ${PPG} / 8192., 1. - (${HOR}. - el * ${PPG}) / 4096.); vec2 dx = dFdx(q), dy = dFdy(q); vec3 c = textureGrad(t, min(q, vec2(1., .9985)), dx, dy).rgb;
+ vec3 alto = textureLod(ceu, vec2(.5, .80), 5.).rgb; c = mix(c, alto, smoothstep(6.2, 9.2, el)); float g = clamp((el - 6.) / 60., 0., 1.); c = mix(c, c * vec3(.80, .84, .92), g * step(6., el)); gl_FragColor = vec4(c * ganho * cor, 1.); }` })); m.frustumCulled = false; scene.add(m);
   // sombra do ator sobre a areia da foto (a cor da sombra foi medida nas pedras da própria foto)
-  const sb = new THREE.Mesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: 0x0f0502, opacity: .66, depthWrite: false })); sb.position.set(0, .004, -4.5); sb.receiveShadow = true; scene.add(sb);
+  const sb = new THREE.Mesh(new THREE.PlaneGeometry(largSombra, largSombra).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: 0x0f0502, opacity: .66, depthWrite: false })); sb.position.set(0, .004, -4.5); sb.receiveShadow = true; scene.add(sb);
   // luz: ambiente vem da própria foto
   const eq = ceu.clone(); eq.mapping = THREE.EquirectangularReflectionMapping; eq.needsUpdate = true; return { malha: m, sombra: sb, ceu, eq, sol, u };
 }

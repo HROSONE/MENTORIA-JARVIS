@@ -31,7 +31,7 @@ S(289.98, 'real_perto', vel=1.0); F(291.9, 'guindaste', [.44, .52, .92], [.44, .
 S(310.15, 'edl_fogo', 40, treme=6, aviso=AV); S(310.95, 'real_paraq', 60); S(311.75, 'edl_cai', 6, aviso=AV); S(312.2, 'edl_motor', 40, treme=5, aviso=AV); S(312.75, 'edl_poeira', 40, treme=4, aviso=AV); S(313.68, 'm_pousou', **CL)
 # ---- 4 a porta fechada
 S(317.62, 'm_pisa'); S(319.95, 'm_pulo'); S(323.95, 'm_tarde', **FU); S(327.0, 'm_terra_por', **C); S(330.72, 'm_azul', **C); T(332.7, 'PÔR DO SOL AZUL', 'foto de verdade do robô Curiosity', 3.2)
-F(339.6, 'terra_ceu', [.5, .62, .75], [.30, .42, .30]); S(346.4, 'm_mergulho', **FU); S(353.05, 'm_rosto', **FU); S(355.9, 'm_pedra'); S(359.6, 'm_entra'); S(360.45, 'n6')
+G(339.6, 'pontinho', fs=['terra_ceu']); G(346.4, 'mergulho', fs=['terra_ceu', 'seq:m_bici:36', 'seq:k1:40', 'seq:k3:60', 'seq:m_campo:72', 'seq:k2:150', 'seq:qua:200']); S(353.05, 'm_rosto', **FU); S(355.9, 'm_pedra'); S(359.6, 'm_volta', 10); S(360.45, 'n6')
 G(366.72, 'sumiu', **C); G(378.68, 'porta', modo='fechada', **FU); G(385.62, 'linhaT', **C); S(397.05, 'n5', **FU); G(408.02, 'solmeio', **C); S(417.9, 'm_so', **FU)
 # ---- fim
 F(422.28, 'rastro', [.18, .60, .44], [.60, .55, .44], reto=1, **FU); F(425.72, 'curiosity', [.64, .50, .30], [.60, .46, .84]); T(426.7, 'CURIOSITY', 'em Marte desde 2012', 3.2, estilo='manchete')
@@ -39,7 +39,7 @@ F(430.45, 'selfie1', [.5, .42, .98], [.42, .32, .66], **FU); T(431.2, '1 ANO EM 
 F(451.0, 'selfie3', [.62, .40, .50], [.60, .42, .62]); T(453.2, 'UMA VEZ SÓ', 'no primeiro ano', 1.8, estilo='manchete'); F(455.05, 'noite', [.42, .42, .98], [.48, .46, .66], sobre='bateria'); S(458.78, 'm_olha', **FU); G(460.32, 'solsai'); S(467.5, 'k1', **FU)
 F(475.45, 'postal', [.58, .55, .98], [.68, .62, .66], tr='preto'); F(479.9, 'roda', [.40, .45, .95], [.62, .42, .62]); T(480.6, 'FEITO PRA 2 ANOS', 'já passou de 14', 3.4); F(484.45, 'curiosity', [.63, .40, .36], [.60, .44, .60]); T(485.2, 'RECORDE', 'o que mais tempo trabalhou no chão de Marte', 2.8, estilo='manchete'); F(488.18, 'encosta', [.30, .50, .60], [.62, .42, .60], **FU); S(493.0, 'm_noite', **FU); F(499.3, 'postal', [.45, .40, .95], [.72, .60, .50], **FU)
 # ---- viagem de volta, sem voz
-S(503.0, 'm_volta', **FU); S(505.6, 'n7'); S(512.55, 'm_sobe', **CL); S(515.9, 'vol'); S(524.9, 'k2', **FU); T(533.2, 'HRYZ ANIMATION', '', 2.2)
+S(503.0, 'm_volta', **FU); S(505.6, 'n7'); S(512.55, 'm_sobe', **CL); S(515.9, 'vsai', 4, fps=30); G(519.1, 'volta', **FU); S(521.6, 'vche', 4, fps=30, **FU); S(524.9, 'k2', **FU); T(533.2, 'HRYZ ANIMATION', '', 2.2)
 P.sort(key=lambda p: p['t0']); [p.__setitem__('t1', q['t0']) for p, q in zip(P, P[1:] + [dict(t0=FIM)])]
 json.dump(dict(fim=FIM, planos=P, titulos=TT), open(A + '/linha.json', 'w'), ensure_ascii=False, indent=0)
 if __name__ == '__main__':
