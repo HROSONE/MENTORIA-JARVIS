@@ -1,29 +1,26 @@
-"""SOM das cenas do espaço (saída 0-5 s, trajetória 4,6-11,6 s, chegada 11,2-15,7 s). Só gravação real e música de compositor.
-Fontes em midia/som/ (fora do Git): titan.mp3 = "Titan", Scott Buckley (CC BY 4.0); rs25_a/b.wav = motor RS-25 ligando de verdade no teste (NASA/Stennis, SSC_2021-12-15 e SSC_2023-03-21);
-fs_376817 "Impact Cinematic" original_sound (CC BY 3.0); fs_336740 "Spaceship whoosh 1" steshystesh (CC BY 3.0); fs_209772 "Metal Boom" Johnnyfarmer (CC0); fs_77935 airlock, beerbelly38 (CC BY 3.0); números de 4 dígitos = BigSoundBank."""
+"""SOM das cenas do espaço (saída 0-5 s, trajetória 4,6-11,6 s, chegada 11,2-15,7 s). uso: python3 som_espaco.py saida.wav [trilha.mp3 início]
+Efeitos prontos do Mixkit (mixkit.co/free-sound-effects, licença livre para vídeo; não vão para o Git): midia/som/fx/<título em inglês>.mp3, em velocidade normal.
+Reprovados pelo dono: v1 (só zumbido e motor abafado) e v2 (orquestra "Titan" + gravações esticadas e filtradas). Lição: efeito nítido, reconhecível e no volume certo."""
 import os, sys, numpy as np
 AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ + '/../biblioteca3d/sons'); from mesa import Mesa, ler, filtro, SR
-F = AQ + '/midia/som/'; IMP, SOBE, METAL, AR = (F + f'fs_{n}.wav' for n in (376817, 336740, 209772, 77935))
-def curva(n, pts): return np.interp(np.arange(n) / SR, [p[0] for p in pts], [p[1] for p in pts]).astype(np.float32)[:, None]
-def sonoriza(sai, TOT=15.7, MARTE=11.35, LIGA=2.5, musica=3.0, media=-18.5):
-    m = Mesa(TOT)
-    # MÚSICA ("Titan" tem um golpe de orquestra a cada 12 s: 13,7 / 25,7 / 37,7 / 49,7). O 2º cai na ignição e o 3º, maior, no quadro em que Marte aparece; a emenda fica escondida na subida
-    E = MARTE - 2.5; a = ler(F + 'titan.mp3', 25.70 - LIGA, E + .9); a = a * 10 ** ((curva(len(a), [(0, 6), (2.2, 5), (LIGA - .05, 0), (LIGA + .6, 0), (5.5, 2), (20, 2)]) + musica) / 20); m.por(a, 0, 0, ataque=.8, soltura=.9)
-    b = ler(F + 'titan.mp3', 37.70 - 2.5, TOT - E); b = b * 10 ** ((musica + curva(len(b), [(0, 0), (2.4, 0), (2.5, 3.5), (9, 3.5)])) / 20); m.por(b, E, 0, ataque=.9, soltura=.6)
-    # 1. NAVE PERTO: metal enorme rangendo e a passada do painel pela câmera
-    m.por('0616', .15, -15, ini=3, vel=.32, ate=2.3, lp=900, ataque=.4, soltura=.5, pan=(-.6, .3), espaco='corredor')
-    m.por('1796', .55, -7, vel=.30, lp=1600, ataque=.2, soltura=.6, pan=(-.7, .8)); m.por(AR, 1.15, -16, ini=.0, dur=.9, lp=3500, ataque=.02, soltura=.3, pan=.35)
-    # 2. MOTORES: sucção, um instante de silêncio e o RS-25 de verdade; vai ficando longe com a câmera
-    m.riser(F + 'rs25_a.wav', 2.0, dur=1.0, db=-14, vel=1.2); r = ler(F + 'rs25_a.wav', 11.10, 4.2); q = ler(F + 'rs25_b.wav', 12.3, 4.2); n = min(len(r), len(q)); r = r[:n]; q = q[:n]
-    r = np.stack([r[:, 0] + .5 * q[:, 0], r[:, 1] + 1.1 * q[:, 1]], 1); g = filtro(r, lp=140); r = filtro(r, lp=7000, hp=30); lon = filtro(r, lp=900); k = curva(n, [(0, 0), (1.3, 0), (3.4, 1), (9, 1)]); r = r * (1 - k) + lon * k
-    r = (r * 2.0 + g * 2.6) * 10 ** (curva(n, [(0, 0), (.4, 0), (1.5, 3), (2.6, -5), (3.4, -18), (4.2, -40)]) / 20); m.por(r, LIGA - .45, 0, ataque=.02, soltura=.3)
-    m.por(IMP, LIGA - .48, -4, hp=25, soltura=.5); m.por(METAL, LIGA - .02, -9, ini=.17, vel=.55, lp=2500, soltura=.6)
-    # 3. TRAJETÓRIA: a câmera sobe para ver de cima; o contador marca os dias bem de leve; a câmera mergulha em Marte
-    m.por('1800', 4.55, -5, vel=.26, lp=2200, ataque=.35, soltura=.9, pan=(.6, -.5)); m.por('1023', 5.0, -13, vel=.6, lp=300, ataque=.3, soltura=1.5)
-    for i in range(9): m.por('2254', 6.0 + i * .5, -31 + i * .5, vel=.8, lp=5000, pan=-.55)
-    m.por(SOBE, MARTE - 5.0 / 1.35 - .05, -13, vel=1.35, ate=MARTE - .06, hp=60, ataque=1.6, soltura=.05); m.riser(IMP, MARTE - .04, dur=1.6, db=-6, vel=1.1)
-    # 4. MARTE: o golpe, e a nave passando devagar
-    m.por(IMP, MARTE - .48, 1, hp=25, soltura=.8); m.por(METAL, MARTE - .02, -11, ini=.17, vel=.4, lp=1500, soltura=1.0); m.por('1023', MARTE, -10, vel=.45, lp=220, ataque=.01, soltura=2)
-    m.por('1796', 12.6, -11, vel=.22, lp=1200, ataque=.4, soltura=1.2, pan=(-.8, .7))
-    n = int(TOT * SR); f = int(.7 * SR); m.mix[n - f:n] *= np.linspace(1, 0, f)[:, None] ** 1.5; m.mix[n:] = 0; m.finalizar(sai, media=media); return m
-if __name__ == '__main__': sonoriza(sys.argv[1])
+FX = lambda n: AQ + f'/midia/som/fx/{n}.mp3'
+def efeitos(m, LIGA=2.5, MARTE=11.35, TOT=15.7):
+    def p(n, pico, t, db, ini=0.0, **k):                                                          # põe o pico do efeito no instante t
+        t0 = t - pico + ini; corta = max(0.0, -t0); m.por(FX(n), t0 + corta, db, ini=ini + corta, **k)
+    m.por(FX('space_ship_hum'), 0, -17, ini=4, ate=LIGA + .3, ataque=.3, soltura=.4, hp=45)                                                                    # nave perto
+    p('cinematic_tunnel_reverb_woosh', .6, .75, -5, soltura=.5, pan=(-.6, .6)); p('futuristic_sweep_pass_by', .7, 1.35, -5, pan=(.7, -.5))                       # painel passa pela câmera
+    m.por(FX('futuristic_machine_starting'), 1.35, -13, dur=1.2, ataque=.25, soltura=.12)                                                                       # motores armando
+    p('movie_trailer_epic_impact', .9, LIGA + .02, -4, soltura=.4); m.por(FX('space_rocket_full_power_turbine'), LIGA - .03, -6, ate=5.0, ataque=.03, soltura=1.5); m.por(FX('space_shuttle_rocket_ignition_start'), LIGA, -5, ini=12, ate=5.2, ataque=.05, soltura=1.7)   # liga
+    p('fast_rocket_whoosh', 1.0, 4.85, -1, pan=(.6, -.6))                                                                                                        # sobe para ver de cima
+    p('spaceship_engine_whoosh_working', 4.2, 7.3, -7, ini=1.8, ate=10.2, ataque=.6, soltura=1.2, pan=(.5, -.5)); p('futuristic_zoom_move', .5, 5.7, -13)         # nave na trajetória
+    for i in range(3): m.por(FX('high_tech_bleep'), 7.05 + i * .16, -17, pan=(-.5, -.3, .1)[i])                                                                   # os nomes aparecem
+    p('slow_sweeping_swoosh', 2.1, 10.2, -8, pan=(.4, -.4)); m.por(FX('cinematic_drama_riser'), MARTE - 2.7, -9, ini=23.2, ate=MARTE - .05, ataque=1.2, soltura=.04)   # mergulha em Marte
+    p('big_cinematic_impact', 2.1, MARTE + .02, 0, ini=1.9, soltura=1.0); p('cinematic_whoosh_deep_impact', .5, MARTE, -3); p('space_rocket_passing_by', 3.8, 13.1, -4, ini=2.0, ate=TOT, ataque=.5, soltura=1.2, pan=(-.8, .8))   # Marte, e a nave passa
+    p('cinematic_whoosh_fast_transition', 1.0, .85, -6, pan=(-.7, .7)); p('cinematic_whoosh_fast_transition', 1.0, 4.85, -2, pan=(.7, -.7)); p('cinematic_whoosh_fast_transition', 1.0, MARTE - .02, -4); p('meteor_whoosh', .3, 12.9, -7, pan=(-.6, .8)); m.por(FX('rocket_ignition_flames'), LIGA, -5, ini=.3, ate=5.0, ataque=.02, soltura=1.4)
+    m.mix = filtro(m.mix, hp=38) * .62 + filtro(m.mix, hp=420, lp=9000) * 2.1                      # celular não toca abaixo de ~200 Hz: o corpo do efeito tem de estar nos médios
+def rms(a): return 20 * np.log10(np.sqrt((a ** 2).mean()) + 1e-9)
+def sonoriza(sai, TOT=15.7, MARTE=11.35, trilha=None, ini=0.0, musica=-13.5, media=-18.0):
+    m = Mesa(TOT); efeitos(m, MARTE=MARTE, TOT=TOT)
+    if trilha: a = ler(trilha, max(0, ini), TOT); m.por(a, max(0, -ini), musica - rms(a), ataque=.25, soltura=1.2)
+    n = int(TOT * SR); f = int(.6 * SR); m.mix[n - f:n] *= np.linspace(1, 0, f)[:, None] ** 1.5; m.mix[n:] = 0; m.finalizar(sai, media=media)
+if __name__ == '__main__': sonoriza(sys.argv[1], trilha=sys.argv[2] if len(sys.argv) > 2 else None, ini=float(sys.argv[3]) if len(sys.argv) > 3 else 0)
