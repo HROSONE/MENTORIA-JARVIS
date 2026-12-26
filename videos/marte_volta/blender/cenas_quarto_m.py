@@ -90,7 +90,8 @@ def pose_mae(g, t):
 def b14(cache):
     N = QB; T = N / 24; s, R, TP = quarto_mala(N, [(f, alca_tampa(f / 24)) for f in range(N)]); ML.arruma(R, camisa=False); q.PAI[0] = None; cam = ML.dobrada('rp_verm', .214, .29, .040, ML.VERM, 2, 3); pt = ML.pote(); aj = lambda f: (f / 24)
     for f in range(N):
-        p, g = camisa_em(f / 24); m = Matrix.Rotation(math.radians(g), 3, 'X'); cam.location = Vector(p) - m @ Vector((0, 0, .020)); cam.rotation_euler = (math.radians(g), 0, math.radians(1.5 * su([(3.2, 0), (4.05, 1)])(f / 24))); p, g = pote_em(f / 24); pt.location = p; pt.rotation_euler = (math.radians(.5 * g), 0, math.radians(122)); pt.scale = (1,) * 3 if f >= FC[2] else (.001,) * 3; f < FC[2] and setattr(pt, 'location', (MX, MY, TOPO - .4)); [o.keyframe_insert(c, frame=f) for o in (cam, pt) for c in ('location', 'rotation_euler', 'scale')]
+        p, g = camisa_em(f / 24); m = Matrix.Rotation(math.radians(g), 3, 'X'); cam.location = Vector(p) - m @ Vector((0, 0, .020)); cam.rotation_euler = (math.radians(g), 0, math.radians(1.5 * su([(3.2, 0), (4.05, 1)])(f / 24))); p, g = pote_em(f / 24); pt.location = p; pt.rotation_euler = (math.radians(.5 * g), 0, math.radians(122)); f < FC[2] and setattr(pt, 'location', (MX, MY, -3));   # escondido embaixo do chão, nunca encolhido: o motor mede a nitidez da textura no 1º quadro
+        [o.keyframe_insert(c, frame=f) for o in (cam, pt) for c in ('location', 'rotation_euler', 'scale')]
     ML.viva(('pt_', 'mt_', 'rp_verm'))
     M = K.Gente('mae_au', (*MAE.pos, 0), MAE.giro, altura=1.64, sem=('cabelo',)); M.gravar(0, N - 1, lambda t: pose_mae(M, t))
     for f in range(N):

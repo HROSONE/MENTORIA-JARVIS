@@ -23,6 +23,7 @@ Precisa de g++, dos cabeçalhos do Embree 4.4 e do OIDN 2.3 (`<trabalho>/inc`), 
 
 - `SEM_FUNDO=1`: o céu ilumina e reflete, mas não aparece. Com `LINEAR=1` sai a luz crua sobre preto, pronta para somar a um fundo feito em outro motor (exemplo: `marte_volta/nave_raio.py` + `espaco.js`, parâmetro `raio=`). O fundo precisa ter a silhueta do objeto recortada em preto, dos dois lados das faces.
 - `TEXMAX=4096` no `prepara.py`: textura grande sem reduzir (o padrão é 2048 e borra letra de perto).
+- **Nunca esconder um objeto com escala quase zero**: a densidade da textura é medida no primeiro quadro, e ela fica borrada o filme inteiro. Esconder longe (embaixo do chão) ou começar o render no corte em que ele aparece.
 - Objeto que se move inteiro: deixar parado e mover a câmera; a memória entre quadros fica perfeita.
 
 ## O que ele calcula
