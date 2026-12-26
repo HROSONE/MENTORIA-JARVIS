@@ -2,6 +2,7 @@
 // Cada classe de robô é UM desenho só para a tela, não importa quantos haja: as juntas de todos vão numa textura de matrizes e a placa de vídeo dobra braços e pernas.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TIME } from './arena_mapa.js';
 const R = './videos/biblioteca3d/personagens/robos_arena/', CLASSES = { infantaria: 'inf', atirador: 'ati', canhao: 'can', tita: 'tit' }, MAXR = 64, PI = Math.PI, lim = (v, a, b) => Math.max(a, Math.min(b, v)), suave = t => { t = lim(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -59,18 +60,33 @@ export class Tropas {
 }
 const ZERO = new THREE.Vector3(1e-5, 1e-5, 1e-5);
 
-/** Bichos da selva PROVISÓRIOS (os do dono entram depois, no lugar destes): golens de pedra com um cristal por dentro */
+/** Bichos da selva: o monstro do lado escuro da Lua (versão leve, `personagens/arena/enxugar_monstro.py`). Os pequenos guardam os acampamentos; os
+ * dois gigantes guardam o lago. A cor dos olhos e do anel diz o prêmio. */
+const MONSTRO = './videos/biblioteca3d/personagens/arena/monstro_arena.glb', COR_BICHO = { azul: 0x3aa0ff, golem: 0x9be04a, fogo: 0xff7a24, forca: 0xb45cff, ouro: 0xffc23a };
 export class Bichos {
-  constructor(cena, altura, mats) { this.cena = cena; this.altura = altura; this.L = new Map(); this.mats = mats; this.geo = this._molde(); this.COR = { azul: 0x3aa0ff, golem: 0x9be04a, fogo: 0xff7a24, forca: 0xb45cff, ouro: 0xffc23a }; }
-  _molde() {
-    const P = (x, y, z, r, sx = 1, sy = 1, sz = 1, s = 1) => { const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position, m = new Map(); for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join(); if (!m.has(k)) { s = (s * 16807) % 2147483647; m.set(k, .84 + .3 * (s / 2147483647)); } const f = m.get(k); p.setXYZ(i, p.getX(i) * f * sx + x, p.getY(i) * f * sy + y, p.getZ(i) * f * sz + z); } g.computeVertexNormals(); const uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + p.getZ(i)) * .5, p.getY(i) * .5); return g; };
-    return { corpo: mergeGeometries([P(0, .95, 0, .62, 1.1, .95, .85, 3), P(0, 1.55, .22, .34, 1, .9, 1, 9), P(-.24, .3, .02, .24, 1, 1.2, 1.1, 5), P(.24, .3, .02, .24, 1, 1.2, 1.1, 6)]), braco: mergeGeometries([P(0, -.1, 0, .27, 1, 1, 1, 7), P(.06, -.55, .1, .25, .9, 1.2, .9, 8), P(.06, -.88, .2, .3, 1, .9, 1.1, 11)]), luz: mergeGeometries([new THREE.OctahedronGeometry(.17).scale(1, 1.4, .8).translate(0, 1.05, .52).toNonIndexed(), new THREE.OctahedronGeometry(.055).translate(-.12, 1.6, .53).toNonIndexed(), new THREE.OctahedronGeometry(.055).translate(.12, 1.6, .53).toNonIndexed(), new THREE.OctahedronGeometry(.16).scale(.7, 2, .7).rotateZ(.4).translate(-.32, 1.6, -.3).toNonIndexed(), new THREE.OctahedronGeometry(.16).scale(.7, 2.3, .7).rotateZ(-.3).translate(.26, 1.7, -.3).toNonIndexed()]) };
+  constructor(cena, altura) { this.cena = cena; this.altura = altura; this.L = new Map(); }
+  async carregar() {
+    const g = await new GLTFLoader().loadAsync(MONSTRO); this.molde = g.scene; this.clipes = Object.fromEntries(g.animations.map(a => [a.name, a])); this.mats = {};
+    this.molde.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = o.receiveShadow = false; const m = o.material, n = m.name; this.mats[n] = m; if (n === 'Pelo') { m.transparent = false; m.alphaTest = .45; m.depthWrite = true; m.side = THREE.DoubleSide; } });
+    // o original vive no escuro da Lua: aqui o verde clareia e puxa um pouco para o amarelo, para não sumir no meio das moitas
+    this.mats.MonstroCorpo.color.setRGB(1.9, 1.6, 1.3); this.mats.Pelo.color.setRGB(5.2, 4.2, 3); this.mats.Pelo.roughness = 1; this.mats.MonstroCorpo.envMapIntensity = this.mats.Pelo.envMapIntensity = .8;
+    this.olhos = Object.fromEntries(Object.entries(COR_BICHO).map(([k, c]) => [k, new THREE.MeshBasicMaterial({ color: c, toneMapped: false })])); this.luz = Object.fromEntries(Object.entries(COR_BICHO).map(([k, c]) => [k, new THREE.Color(c)]));
   }
-  _cria(u) { const g = new THREE.Group(), pe = u.tipo === 'chefe' ? 2.1 : 1, luz = new THREE.MeshBasicMaterial({ color: new THREE.Color(this.COR[u.especie || u.poder]).multiplyScalar(1.6) }), q = new THREE.Group(); q.add(new THREE.Mesh(this.geo.corpo, this.mats.pedra), new THREE.Mesh(this.geo.luz, luz)); const b = [-1, 1].map(s => { const m = new THREE.Mesh(this.geo.braco, this.mats.pedra); m.position.set(.72 * s, 1.25, 0); m.scale.x = s; q.add(m); return m; }); g.add(q); g.scale.setScalar(pe); this.cena.add(g); return { g, q, b, at: -9, x: u.x, z: u.z, ry: Math.atan2(-u.x, -u.z), f: 0, id: u.id, pe }; }
-  ataca(id, t) { for (const e of this.L.values()) if (e.id === id) e.at = t; }
+  cor(u) { return this.luz[u.especie || u.poder]; }
+  _cria(u) {
+    const chefe = u.tipo === 'chefe', g = clone(this.molde), mx = new THREE.AnimationMixer(g), a = {}; g.scale.setScalar(chefe ? 1.85 : .82); g.traverse(o => { if (o.isMesh && o.material.name === 'Olhos') o.material = this.olhos[u.especie || u.poder]; }); for (const n in this.clipes) { a[n] = mx.clipAction(this.clipes[n]); if (n === 'Atacar' || n === 'Cair' || n === 'Rugir') { a[n].setLoop(THREE.LoopOnce, 1); a[n].clampWhenFinished = true; } }
+    this.cena.add(g); const e = { g, mx, a, id: u.id, chefe, x: u.x, z: u.z, vel: 0, ry: Math.atan2(-u.x, -u.z), nome: '', ate: 0, morto: 0 }; this._toca(e, chefe ? 'Rugir' : 'Parado', 0); if (chefe) e.ate = this.clipes.Rugir.duration; else mx.update((u.id * .37) % 2); return e;
+  }
+  _toca(e, n, fade = .15, vel = 1) { const b = e.a[n]; b.timeScale = vel; if (e.nome === n) return; const v = e.a[e.nome]; b.reset(); b.play(); if (v && fade) v.crossFadeTo(b, fade, false); else v?.stop(); e.nome = n; }
+  ataca(id, cad = .8) { for (const e of this.L.values()) if (e.id === id) { const d = this.clipes.Atacar.duration, s = Math.min(d, .92 / cad); e.nome = e.nome === 'Atacar' ? '' : e.nome; this._toca(e, 'Atacar', .08, d / s); e.ate = s; } }
   desenhar(V, t, dt, vista) {
-    const viu = new Set(); for (const u of V) { let e = this.L.get(u.id); if (!e) this.L.set(u.id, e = this._cria(u)); viu.add(u.id); e.morto = 0; const d = Math.hypot(u.x - e.x, u.z - e.z); e.x = u.x; e.z = u.z; e.f += d * 3 / e.pe; if (d > .004) e.ry = giro(e.ry, Math.atan2(u.rx || 0, u.rz || .01), dt * 7); else if (u.alvo) e.ry = giro(e.ry, Math.atan2(u.alvo.x - u.x, u.alvo.z - u.z), dt * 7); e.g.visible = !vista || vista(u.x, u.z); const A = t - e.at, k = A < .18 ? -1.9 * A / .18 : A < .3 ? -1.9 + 2.5 * (A - .18) / .12 : A < .7 ? .6 * (1 - (A - .3) / .4) : 0; e.g.position.set(u.x, this.altura(u.x, u.z) + .05 * Math.abs(Math.sin(e.f)), u.z); e.g.rotation.set(0, e.ry, 0); e.q.rotation.set(k < 0 ? k * .06 : .1 * Math.sin(e.f * 1) * 0 + (k > 0 ? k * .25 : 0), .1 * Math.sin(e.f), .03 * Math.sin(t * 1.3 + u.id)); e.b[0].rotation.x = k + .35 * Math.sin(e.f) + .05 * Math.sin(t * 1.6); e.b[1].rotation.x = k - .35 * Math.sin(e.f) + .05 * Math.sin(t * 1.6 + 1); }
-    for (const [id, e] of this.L) if (!viu.has(id)) { e.morto += dt; e.g.position.y -= dt * 2.2 * e.pe; e.g.rotation.x = -e.morto * 1.2; if (e.morto > .9) { this.cena.remove(e.g); this.L.delete(id); } }
+    const viu = new Set(); for (const u of V) {
+      let e = this.L.get(u.id); if (!e) this.L.set(u.id, e = this._cria(u)); viu.add(u.id); const d = Math.hypot(u.x - e.x, u.z - e.z), longe = d > 3; e.x = u.x; e.z = u.z; e.vel += ((longe ? 0 : d / Math.max(dt, .001)) - e.vel) * Math.min(1, dt * 9); e.ate -= dt;
+      if (e.vel > .4) e.ry = giro(e.ry, Math.atan2(u.rx || 0, u.rz || .01), dt * 7); else if (u.alvo) e.ry = giro(e.ry, Math.atan2(u.alvo.x - u.x, u.alvo.z - u.z), dt * 7);
+      if (e.ate <= 0) { const k = e.chefe ? 1.85 : .82; if (e.vel > 2.6 / k) this._toca(e, 'Correr', .15, Math.min(1.5, e.vel / (4.6 * k))); else if (e.vel > .4) this._toca(e, 'Andar', .15, Math.min(1.8, e.vel / (1.5 * k))); else this._toca(e, 'Parado', .22); }
+      e.g.visible = !vista || vista(u.x, u.z); e.g.position.set(u.x, this.altura(u.x, u.z), u.z); e.g.rotation.y = e.ry; if (e.g.visible) e.mx.update(dt);
+    }
+    for (const [id, e] of this.L) if (!viu.has(id)) { if (!e.morto) this._toca(e, 'Cair', .1, 1.25); e.morto += dt; e.mx.update(dt); if (e.morto > 1.7) e.g.position.y -= dt * 1.6; if (e.morto > 2.8) { this.cena.remove(e.g); this.L.delete(id); } }
   }
   limpar() { for (const e of this.L.values()) this.cena.remove(e.g); this.L.clear(); }
 }

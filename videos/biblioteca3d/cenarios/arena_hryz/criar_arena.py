@@ -95,7 +95,7 @@ fecha(bm,'Chao',CH)
 bm=bmesh.new(); G={}
 for j in range(-34,35):
     for i in range(-46,47):
-        if dlago(i,j)<1.3 and drota(i,j)>3.6: G[i,j]=1
+        if (dlago(i,j)<1.3 or min(math.hypot(i-c['x'],j-c['z']) for c in M['chefes'])<7.5) and drota(i,j)>3.6: G[i,j]=1      # em volta das plataformas a água passa por baixo delas
 W_={}
 for (i,j) in G:
     if all(k in G for k in ((i+1,j),(i,j+1),(i+1,j+1))): bm.faces.new([W_.setdefault(k,None) or W_.__setitem__(k,bm.verts.new(P(k[0],k[1],-.16))) or W_[k] for k in ((i,j),(i,j+1),(i+1,j+1),(i+1,j))])

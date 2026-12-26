@@ -10,7 +10,7 @@ Pedido do dono: um modo no gênero do Arena of Valor (heróis contra heróis, to
 ## O mapa (imagem do dono, 26/12)
 - 3 contra 3: você + 2 aliados contra 3 inimigos, todos controlados pelo jogo no começo. Três níveis de adversário.
 - **Top, Mid e Bot**, com **2 torres por caminho em cada lado** (12 no total). Torre: 5.000 de vida. Núcleo: 15.000 (3 vezes).
-- Lago em diagonal, cortado pelo caminho do meio, com duas cachoeiras e uma plataforma em cada metade. Selva com pedras, moitas para se esconder e pequenos monstros (**provisórios**, até o dono mandar os dele). Base metálica com a marca HRYZ ANIMATION.
+- Lago em diagonal, cortado pelo caminho do meio, com duas cachoeiras e uma plataforma em cada metade. Selva com pedras, moitas para se esconder e o **monstro do lado escuro da Lua** (pedido do dono): seis pequenos nos acampamentos e dois gigantes nas plataformas do lago. A cor dos olhos e do anel diz o prêmio. Modelo leve em `videos/biblioteca3d/personagens/arena/monstro_arena.glb` (feito por `enxugar_monstro.py`: ~11,7 mil triângulos, 3 desenhos, 6 animações), com as vozes aprovadas de `jogo/sons/monstro/`. Base metálica com a marca HRYZ ANIMATION.
 - Torre de trás só recebe dano depois da da frente; o núcleo, só depois de um caminho inteiro. Torre atira primeiro nos robôs; se você bater num herói perto dela, ela vira para você.
 - Morreu: espera e volta na base. Voltar à base: 6 s parado. Cura: 28% da vida, a cada 60 s.
 - Ouro e nível: robôs, monstros, torres e heróis. A habilidade dourada abre no nível 4. O ouro melhora o herói sozinho.
