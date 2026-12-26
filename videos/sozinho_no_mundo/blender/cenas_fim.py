@@ -78,10 +78,10 @@ def n3(cache):
     N = qs('n3'); T = N / 24; c1 = int(5.0 * 24); E.CORTES.append(c1); s = hospital('noite', ventilador=False, porta=104); s.frame_start, s.frame_end = 0, N - 1; s['expo'] = .15; te = acende(s); pinta('parede_h', (222, 226, 222)); co = K.luz('luz_corr', 'area', (-1.4, -3.4, 2.6), 26, (1, .95, .86), (-1.4, -3.0, 0), 1.2, reflete=False); K.luz('cab', 'area', (2.2, -.1, 1.75), 2.2, (1, .82, .58), (1.3, 0, .8), .5, .1, reflete=False)
     ap = round((T - .75) * 24); K.energia(te, [(0, 30), (ap - 1, 30), (ap, 0), (N, 0)]); pai = [o for o in D.objects if o.name.startswith('luz_painel_c')][0]; K.some(pai, [(0, 1), (ap, 0)]); dormindo(N); so = suave([(6.2, 0), (7.4, 1)]); lencol(N, lambda t: 1.24 + .30 * so(t)); g = lucia((1.02, 1.24), 84, N, cor=AZUL)
     def pl(t):
-        if t * 24 < c1 - .5: k = chave([(0, .7), (1, 1), (4, 1), (5, .5)], t); gota(g, t, (1.06, 1.14), 96)
+        if t * 24 < c1 - .5: k = chave([(0, .7), (1, 1), (4, 1), (5, .5)], t); gota(g, t, (1.14, 1.12), 96, perto=1)
         else:
             u = so(t); vai = chave([(7.9, 0), (8.7, 1)], t); x = 1.02 + .26 * u; y = .80 + .22 * vai; g.em_pe(t, (x, y), 4, frente=30 * (1 - vai) + 3, cabeca=(12 * (1 - vai), 0, 0)); F, Lx = g.F, g.E; xb = 1.24 + .30 * u
-            for l, e in LADOS: m = N3([xb - .03, .40, TOPO + .20]) if e > 0 else N3([xb - .30, .42, TOPO + .18]); g.braco(l, m + (N3([x, y, .98]) + F * .16 + Lx * e * .24 - m) * vai, un(Lx * e * .8 + Z * .2 - F * .3), un(F + Lx * e * .05 - Z * .2), -Z, SEG)
+            for l, e in LADOS: m = N3([xb - .03, .40, TOPO + .20]) if e > 0 else N3([xb - .30, .42, TOPO + .18]); g.braco(l, m + (N3([x, y, .825]) + F * .05 + Lx * e * .215 - m) * vai + F * .10 * math.sin(math.pi * vai), un((Lx * e * .8 + Z * .2 - F * .3) * (1 - vai) + (Lx * e * .35 - F) * vai), un((F + Lx * e * .05 - Z * .2) * (1 - vai) + (F * .16 - Z) * vai), un(-Z * (1 - vai) - Lx * e * vai), SEG)
     g.gravar(0, N - 1, pl)
     for f in range(N):
         if f < c1: k = f / c1; p = V(.02 + .10 * k, -.02, 1.52); E.cam(f, p, V(1.36, 1.10, 1.40), 32 + 2 * k, 1.7, 3.6)

@@ -58,9 +58,9 @@ def m6(cache):
         elif f < c3: k = (f - c2) / (c3 - c2); p, a, l, fo = V(.40 + .04 * k, -.24, 1.52), V(1.46, 1.10, 1.43), 29, 1.7
         else: k = (f - c3) / (N - c3); p, a, l, fo = V(-.62 + .10 * k, -.95, 1.30), V(1.15, .42, .92), 30, 2.4
         E.cam(f, p, a, l, fo, 3.0)
-def gota(g, t, pos, giro):
+def gota(g, t, pos, giro, perto=0.0):
     """uma mão ampara a bolsa por trás, a outra regula o conta-gotas"""
-    a = .5 + .5 * math.sin(t * 3.1); g.em_pe(t, pos, giro, frente=8, cabeca=(6, 0, 0)); F, Lx = g.F, g.E; c = N3([BOLSA.x - .012, BOLSA.y - .012, BOLSA.z - .27]); g.braco('l', N3([BOLSA.x - .115, BOLSA.y + .075, BOLSA.z - .10]), un(Lx * .6 - Z), un(F * .9 + Z * .35), un(-Lx * .9 + F * .1), dict(index=(8, 12, 8), middle=(8, 12, 8), ring=(10, 14, 8), pinky=(12, 16, 10), polegar=.2)); pinca(g, Lugar(pos, giro), 'r', c, un(F * .9 + Z * .30), un(Lx * .8 - Z * .35), eixo=un(Lx + F * .2 * a), diz='gota', ombro=2)
+    a = .5 + .5 * math.sin(t * 3.1); g.em_pe(t, pos, giro, frente=8, cabeca=(6, 0, 0)); F, Lx = g.F, g.E; c = N3([BOLSA.x - .012, BOLSA.y - .012, BOLSA.z - .27]); g.braco('l', N3([BOLSA.x - .115 + .045 * perto, BOLSA.y + .075 - .020 * perto, BOLSA.z - .10]), un(Lx * .6 - Z), un(F * .9 + Z * .35), un(-Lx * .9 + F * .1), dict(index=(8, 12, 8), middle=(8, 12, 8), ring=(10, 14, 8), pinky=(12, 16, 10), polegar=.2)); pinca(g, Lugar(pos, giro), 'r', c, un(F * .9 + Z * .30), un(Lx * .8 - Z * .35), eixo=un(Lx + F * .2 * a), diz='gota', ombro=2)
 def bolsa_perto(N):
     for f in range(N): k = f / 66; p = V(1.10 + .03 * k, .22 + .05 * k, 1.47); E.cam(f, p, V(1.56, 1.02, 1.475), 48 + 2 * k, .92, 3.4)
 @E.cena('m7a', 64)
