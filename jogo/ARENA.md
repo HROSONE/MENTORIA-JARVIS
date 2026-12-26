@@ -53,3 +53,9 @@ Monstros da selva e heróis novos do dono; equilíbrio com gente jogando; partid
 
 ## Escolha do herói
 O herói gira sozinho e gira com o dedo ou o mouse (`giro.js`, o mesmo da sala). O toque vale só na área vazia da tela `.ar-esc`.
+
+## Sons, punhos e equilíbrio (26/12)
+- **Sons:** gravações CC0 em `sons/arena/` (uma folha só, `arena.ogg` + `arena.json`, 27 sons e 53 variações). `Som.grava` sorteia a variação e muda um pouco o tom; o sintetizado ficou de reserva. O `_v` do JSON troca a versão no cache.
+- **Saraivada:** `arena_punhos.js` assa o antebraço e a mão do próprio herói no auge do soco e repete a malha (2 desenhos por herói). Serve para qualquer herói novo com ossos `lowerarm/hand` ou `Antebraco/Mao`.
+- **Guerreiro HRYZ mais fraco:** menos vida, dano, defesa e velocidade. Medir sempre um contra um (vida que sobra) além das partidas inteiras de `testes/arena.test.mjs`.
+
