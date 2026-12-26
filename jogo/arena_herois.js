@@ -1,4 +1,4 @@
-// FICHAS DOS HERÓIS da Arena HRYZ. Herói novo = uma ficha aqui (e o modelo em `modelo`). Nada mais precisa mudar.
+// FICHAS DOS HERÓIS da Arena HRYZ. Herói novo = uma ficha aqui (o modelo completo em `modelo` e a versão leve em `arena`, feita por biblioteca3d/personagens/arena/enxugar.py). Nada mais precisa mudar.
 // Habilidade = lista de BLOCOS prontos, na ordem em que acontecem:
 //   avanco {dist, vel, dano, raio, empurra, para}   corre em linha reta batendo em quem estiver no caminho (para: para no 1º herói)
 //   salto  {dist, tempo, dano, raio, ...}           voa até o ponto e bate em volta ao cair
@@ -7,11 +7,11 @@
 //   volta  {raio, dano, vezes, cada}                bate em volta do herói, N vezes
 //   cura {valor, raio}  escudo {valor, tempo}  rapido {k, tempo}  forte {dano} (soma no próximo ataque)  livre {tempo} (ninguém acerta)
 // Todo bloco que bate aceita: atordoa (s), lento {k, tempo}, puxa (m). `dano` = base + porAtq * ataque do herói; cresce com o nível.
-export const PAPEIS = { guerreiro: 'Guerreiro', abencoado: 'Abençoado', velocista: 'Velocista' };
+export const PAPEIS = { guerreiro: 'Guerreiro', abencoado: 'Abençoado', velocista: 'Ataque rápido' };
 const M = './videos/biblioteca3d/personagens/';
 export const HEROIS = {
   guerreiro_hryz: {
-    nome: 'Guerreiro HRYZ', papel: 'guerreiro', cor: '#3aa6ff', modelo: M + 'hryz_trooper/hryz_trooper_jogo.glb', frase: 'Aguenta a frente e abre caminho para o time.',
+    nome: 'Guerreiro HRYZ', papel: 'guerreiro', cor: '#3aa6ff', modelo: M + 'hryz_trooper/hryz_trooper_jogo.glb', arena: M + 'arena/guerreiro_arena.glb', frase: 'Aguenta a frente e abre caminho para o time.',
     vida: 1750, atq: 92, def: 46, vel: 5.7, alcance: 2.3, cad: 1.05, ganha: { vida: 175, atq: 8, def: 5 },
     habs: [
       { nome: 'Investida', texto: 'Corre para a frente e atordoa o primeiro herói que acertar.', espera: 9, mira: 'linha', alcance: 6.5, blocos: [{ b: 'avanco', dist: 6.5, vel: 20, base: 90, porAtq: .6, raio: 1.3, para: true, atordoa: .7 }] },
@@ -20,7 +20,7 @@ export const HEROIS = {
     ],
   },
   kael: {
-    nome: 'Kael', papel: 'abencoado', cor: '#ff3b52', modelo: M + 'elenco/kael.glb', anime: true, frase: 'Nasceu com o dom. Bate de longe e acaba com grupos.',
+    nome: 'Kael', papel: 'abencoado', cor: '#ff3b52', modelo: M + 'elenco/kael.glb', arena: M + 'arena/kael_arena.glb', anime: true, frase: 'Nasceu com o dom. Bate de longe e acaba com grupos.',
     vida: 1180, atq: 86, def: 22, vel: 5.5, alcance: 6.4, cad: .95, tiro: { vel: 17 }, ganha: { vida: 98, atq: 9, def: 2.5 },
     habs: [
       { nome: 'Rajada rubra', texto: 'Feixe vermelho que atravessa tudo em linha reta.', espera: 6.5, mira: 'linha', alcance: 10, blocos: [{ b: 'linha', alcance: 10, larg: 1.1, vel: 24, base: 120, porAtq: .75, atravessa: true }] },
@@ -29,7 +29,7 @@ export const HEROIS = {
     ],
   },
   velocista: {
-    nome: 'Velocista', papel: 'velocista', cor: '#ffd23a', modelo: M + 'ciber_heroi/ciber_heroi_jogo.glb', frase: 'Entra, acerta e some antes de levar o troco.',
+    nome: 'Velocista', papel: 'velocista', cor: '#ffd23a', modelo: M + 'ciber_heroi/ciber_heroi_jogo.glb', arena: M + 'arena/velocista_arena.glb', frase: 'Entra, acerta e some antes de levar o troco.',
     vida: 1260, atq: 98, def: 27, vel: 6.3, alcance: 2.1, cad: 1.25, ganha: { vida: 112, atq: 10, def: 3 },
     habs: [
       { nome: 'Corte relâmpago', texto: 'Atravessa os inimigos. Se derrubar um herói, recarrega na hora.', espera: 7.5, mira: 'linha', alcance: 6, recarrega: true, blocos: [{ b: 'avanco', dist: 6, vel: 30, base: 95, porAtq: .7, raio: 1.4 }] },

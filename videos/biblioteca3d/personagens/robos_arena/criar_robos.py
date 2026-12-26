@@ -7,7 +7,7 @@ A=os.path.dirname(os.path.abspath(__file__))+'/'; arg=sys.argv[sys.argv.index('-
 D=bpy.data; bpy.ops.wm.read_factory_settings(use_empty=True); C=bpy.context.scene; pi=math.pi
 LEVE='--leve' in arg                                                                     # versão de celular: sem chanfro e com menos lados
 T,L,B=.5,1.,.75                                                                             # time, luz do time, brasa
-PI=((.80,.80,.80),T); PE=((.50,.50,.52),T); CL=((1.18,1.18,1.18),T); ME=((.30,.31,.33),0); MC=((.50,.51,.53),0); GA=((.66,.67,.69),0); PR=((.055,.057,.065),0); AM=((.80,.48,.05),0); LU=((1,1,1),L); BR=((1,.30,.04),B); MI=((.75,.04,.03),B); BO=((.10,.095,.09),0)
+PI=((.80,.80,.80),T); PE=((.40,.40,.42),T); CL=((2.3,2.3,2.3),T); ME=((.060,.064,.072),0); MC=((.125,.13,.14),0); GA=((.27,.28,.29),0); PR=((.016,.017,.02),0); AM=((.62,.34,.03),0); LU=((1,1,1),L); BR=((1,.30,.04),B); MI=((.75,.04,.03),B); BO=((.028,.027,.026),0)
 GASTO={id(PI):CL,id(PE):PI,id(ME):MC,id(MC):GA,id(BO):ME,id(PR):PR,id(AM):AM}
 class Peca:
     def __init__(s,nome,piv,pai=None): s.nome=nome; s.piv=V(piv); s.pai=pai; s.v=[]; s.f=[]; s.c=[]
@@ -132,6 +132,23 @@ def tita():
     v=Peca(n+'nv2',(0,0,1.56),n+'tronco'); [v.loft(GA,[(2.48,.06,.10,.02,.92*e+d*.10*e,.0),(2.60,.045,.07,.015,.97*e+d*.12*e),(2.80,.008,.01,.002,1.06*e+d*.16*e,.04)],.006) for e in(1,-1) for d in(0,1)]; v.loft(AM,[(2.68,.03,.12,.01,0,-.16),(2.80,.015,.08,.005,0,-.10),(2.90,.004,.02,.001,0,-.02)],.004); v.pronto(P)
     v=Peca(n+'nv3',(0,0,1.56),n+'tronco'); [v.loft(LU,[(2.05,.016,.10,.005,.30*e,.66),(2.60,.016,.16,.005,.70*e,.74),(3.25,.005,.02,.001,1.15*e,.90)],0) for e in(1,-1)]; [v.cx(ME,(.28*e,.62,2.06),(.12,.14,.22)) for e in(1,-1)]; v.pronto(P)
 infantaria(); atirador(); canhao(); tita(); bpy.context.view_layer.update()
+# sombra das dobras e sujeira: para cada canto de face, quanto do céu ele enxerga (raios contra o robô inteiro), gravado na própria cor
+from mathutils.bvhtree import BVHTree; import random as R; R.seed(3)
+DIR=[V((math.cos(a)*math.sqrt(1-z*z),math.sin(a)*math.sqrt(1-z*z),z)) for k in range(18) for z,a in [((k+.5)/18,k*2.39996)]]
+for pre in ('inf','ati','can','tit'):
+    O=[o for n,o in TODOS.items() if n.startswith(pre)]; vs=[];fs=[]
+    for o in O:
+        if o.name.endswith(('nv2','nv3')): continue
+        k=len(vs); vs+=[o.matrix_world@v.co for v in o.data.vertices]; fs+=[[k+i for i in p.vertices] for p in o.data.polygons]
+    arv=BVHTree.FromPolygons(vs,fs); alc={'inf':.42,'ati':.34,'can':.5,'tit':.8}[pre]
+    for o in O:
+        me=o.data; at=me.color_attributes['Col'].data; W=o.matrix_world
+        for p in me.polygons:
+            a=at[p.loop_indices[0]].color[3]
+            if a>.7: continue
+            n=p.normal; q=n.to_track_quat('Z','Y'); m=p.center
+            for l in p.loop_indices:
+                c=W@(me.vertices[me.loops[l].vertex_index].co.lerp(m,.12)+n*.004); ob=sum(1-(h[3]/alc) for d in DIR for h in [arv.ray_cast(c,q@d,alc)] if h[0])/len(DIR); suj=.90+.2*R.random(); k=max(.10,(1-ob)**1.7)*suj*(.86+.14*max(-1,min(1,n.z))); C_=at[l].color; at[l].color=(C_[0]*k,C_[1]*k,C_[2]*k,C_[3])
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.gltf(filepath=A+('robos_arena_leve.glb' if LEVE else 'robos_arena.glb'),use_selection=True,export_image_format='NONE',export_yup=True,export_apply=True,export_vertex_color='ACTIVE')
 tri={}
 for o in TODOS.values(): tri[o.name[:3]]=tri.get(o.name[:3],0)+sum(len(p.vertices)-2 for p in o.data.polygons)
@@ -145,7 +162,7 @@ if '--previa' in arg:
         im=lambda f,c:(lambda n:(setattr(n,'image',D.images.load(G+f,check_existing=True)),setattr(n.image.colorspace_settings,'name','sRGB' if c else 'Non-Color'),n.outputs[0])[-1])(N.new('ShaderNodeTexImage'))
         base=mx('MULTIPLY',a.outputs[0],time,eq(T)); tx=mx('MULTIPLY',base,mx('ADD',im('metal_cor.png',True),(.72,.72,.72),1.),1.); K.new(tx,b.inputs['Base Color']); b.inputs['Metallic'].default_value=.55; b.inputs['Roughness'].default_value=.42
         nm=N.new('ShaderNodeNormalMap'); nm.inputs[0].default_value=.35; K.new(im('metal_normal.png',False),nm.inputs[1]); K.new(nm.outputs[0],b.inputs['Normal']); em=mx('MIX',a.outputs[0],luz,eq(1.)); K.new(em,b.inputs['Emission Color']); K.new(mat('MULTIPLY',mat('ADD',eq(1.),eq(.75)),3.2),b.inputs['Emission Strength']); return m
-    az,vm=material((.05,.17,.50),(.10,.62,1.)),material((.50,.045,.035),(1.,.42,.05)); X={'inf':-6.0,'ati':-2.5,'can':1.4,'tit':6.2}; dx={'inf':.85,'ati':.75,'can':1.1,'tit':1.45}
+    az,vm=material((.045,.125,.33),(.10,.62,1.)),material((.36,.030,.024),(1.,.42,.05)); X={'inf':-6.0,'ati':-2.5,'can':1.4,'tit':6.2}; dx={'inf':.85,'ati':.75,'can':1.1,'tit':1.45}
     def copia(pre,mt,x,y,rz,nivel=1):
         nov={}
         for nm,o in TODOS.items():
@@ -162,5 +179,5 @@ if '--previa' in arg:
     b=bmesh.new(); bmesh.ops.create_grid(b,x_segments=1,y_segments=1,size=40); me=D.meshes.new('p'); b.to_mesh(me); o=D.objects.new('p',me); C.collection.objects.link(o); mp=D.materials.new('p'); mp.use_nodes=True; mp.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.035,.042,.05,1); mp.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.35; me.materials.append(mp)
     w=D.worlds.new('m'); C.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.10,.14,.19,1); w.node_tree.nodes['Background'].inputs[1].default_value=.6
     for loc,e,t,cor in (((-7,-9,9),1500,5,(1,.95,.88)),((9,-6,7),800,4,(.85,.92,1)),((0,9,6),1300,8,(.6,.8,1))): l=D.lights.new('a','AREA'); l.energy=e; l.size=t; l.color=cor; o=D.objects.new('a',l); o.location=loc; o.rotation_euler=(V((0,0,1))-o.location).to_track_quat('-Z','Y').to_euler(); C.collection.objects.link(o)
-    cam=D.objects.new('c',D.cameras.new('c')); C.collection.objects.link(cam); C.camera=cam; cam.location=V((.6,-19.5,4.6)); cam.rotation_euler=(V((.6,0,1.25))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.angle=math.radians(47)
-    W,H=map(int,op('--res','1600x620').split('x')); C.render.resolution_x=W; C.render.resolution_y=H; C.render.engine='CYCLES'; C.cycles.samples=int(op('--amostras','20')); C.cycles.use_denoising=True; C.cycles.max_bounces=4; C.view_settings.view_transform='AgX'; C.view_settings.look='AgX - Medium High Contrast'; C.view_settings.exposure=.5; C.render.filepath=S+'/robos_nv%d.png'%niv; bpy.ops.render.render(write_still=True); print('FOTO')
+    cam=D.objects.new('c',D.cameras.new('c')); C.collection.objects.link(cam); C.camera=cam; cam.location=V((.6,-19.5,4.6)); cam.rotation_euler=(V((.6,0,1.45))-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.angle=math.radians(47)
+    W,H=map(int,op('--res','1600x620').split('x')); C.render.resolution_x=W; C.render.resolution_y=H; C.render.engine='CYCLES'; C.cycles.samples=int(op('--amostras','20')); C.cycles.use_denoising=True; C.cycles.max_bounces=4; C.view_settings.view_transform='AgX'; C.view_settings.look='AgX - Medium High Contrast'; C.view_settings.exposure=.35; C.render.filepath=S+'/robos_nv%d.png'%niv; bpy.ops.render.render(write_still=True); print('FOTO')

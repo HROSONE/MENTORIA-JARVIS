@@ -7,37 +7,38 @@ Pedido do dono: um modo no gênero do Arena of Valor (heróis contra heróis, to
 - Entre as rotas fica a selva: monstros dão ouro e força, e dois chefes dão vantagem ao time todo ([rotas e selva](https://samurai-gamers.com/arena-of-valor/lane-jungle-guide/)). Os tempos exatos variam entre as fontes, então os nossos são próprios.
 - Tela: direcional à esquerda, ataque grande à direita com as habilidades em volta e a suprema acima ([tela](https://samurai-gamers.com/arena-of-valor/the-in-game-screen/)).
 
-## Primeiro mapa: 3 contra 3, cerca de 8 minutos
-- Você + 2 aliados contra 3 inimigos, todos controlados pelo jogo no começo.
-- 2 rotas, 2 torres por rota em cada lado, 1 núcleo por time, rio no meio, 4 acampamentos de monstros, moitas para se esconder e 1 chefe.
-- A cada 25 s saem robozinhos dos dois núcleos e marcham pelas rotas. Torre atira primeiro no robozinho; se você bater num herói perto dela, ela vira para você.
-- Torre de trás só recebe dano depois da torre da frente; núcleo, só depois de uma rota inteira.
-- Ouro e nível: último golpe em robozinho, monstro, torre e herói. Níveis 1 a 10; a suprema abre no 4. Ouro melhora o herói sozinho (ataque, vida ou velocidade), sem loja complicada.
-- Morreu: espera de 6 a 25 s e volta na base. Botão de voltar à base (6 s parado).
-- Chefe do rio (aos 3 min): o time que derrota ganha força e uma onda de robôs grandes.
+## O mapa (imagem do dono, 26/12)
+- 3 contra 3: você + 2 aliados contra 3 inimigos, todos controlados pelo jogo no começo. Três níveis de adversário.
+- **Top, Mid e Bot**, com **2 torres por caminho em cada lado** (12 no total). Torre: 5.000 de vida. Núcleo: 15.000 (3 vezes).
+- Lago em diagonal, cortado pelo caminho do meio, com duas cachoeiras e uma plataforma em cada metade. Selva com pedras, moitas para se esconder e pequenos monstros (**provisórios**, até o dono mandar os dele). Base metálica com a marca HRYZ ANIMATION.
+- Torre de trás só recebe dano depois da da frente; o núcleo, só depois de um caminho inteiro. Torre atira primeiro nos robôs; se você bater num herói perto dela, ela vira para você.
+- Morreu: espera e volta na base. Voltar à base: 6 s parado. Cura: 28% da vida, a cada 60 s.
+- Ouro e nível: robôs, monstros, torres e heróis. A habilidade dourada abre no nível 4. O ouro melhora o herói sozinho.
+- Guardiões do lago: um dá força ao time e às tropas, o outro dá ouro.
 
-## Heróis do lançamento (modelos já existem)
+## Os robôs (imagem do dono)
+Infantaria (lâmina e escudo), Atirador (duas armas), Canhão de cerco (80% mais forte contra torre) e Titã (aparece com o caminho aberto). **Mudam com o tempo**: nível I até 2:30, II até 5:00 e III depois; ganham vida, ataque, peças novas e luz mais forte.
+
+## Heróis
 | Herói | Papel | 1 | 2 | Suprema |
 |---|---|---|---|---|
-| Kael | mago | Rajada vermelha em linha | Super pulo que cai batendo | Levanta uma pedra gigante e arremessa |
-| Velocista | assassino | Corte rápido que atravessa | Vulto: fica rápido e difícil de acertar | Supersônico: 5 golpes em volta |
-| Soldado HRYZ | atirador | Tiro perfurante | Granada | Chuva de tiros em leque |
-| Musgão | tanque | Soco no chão que atordoa | Casca: segura dano | Rugido que puxa a atenção de todos |
-| Bombeiro | suporte | Jato de água que empurra | Kit que cura aliados | Muralha de espuma que deixa lento |
-| Astronauta | controle | Granada de gravidade que puxa | Mochila a jato | Portal: teleporta o time |
+| Guerreiro HRYZ | Guerreiro | Investida que atordoa | Escudo de plasma | Impacto orbital |
+| Kael | Abençoado | Rajada rubra em linha | Pulo celeste | Rocha do destino |
+| Velocista | Ataque rápido | Corte relâmpago | Vulto | Supersônico |
 
-**Herói novo = um arquivo de ficha** (modelo, vida, ataque, velocidade, 3 habilidades montadas de blocos prontos: linha, área, salto, cura, escudo, puxar, empurrar, lento, atordoar). Não mexe no resto.
+**Herói novo = uma ficha** em `arena_herois.js` (vida, ataque, velocidade e 3 habilidades montadas de blocos: avanço, linha, salto, pedra, escudo, rápido…), o modelo leve em `videos/biblioteca3d/personagens/arena/` (feito com `enxugar.py`: até 18 mil triângulos, uma textura só), os gestos em `GESTOS` (`arena_atores.js`) e 3 ícones em `ICONE` (`arena.js`). Faltam o arqueiro, o atirador e os outros que o dono vai mandar.
 
 ## Controles
-- Celular: direcional à esquerda; à direita, ataque (mira sozinho no mais próximo), 3 habilidades (toque = mira automática; arrastar = mirar), curar e voltar à base.
-- Computador: WASD, clique ou J ataca, Q/E/R habilidades com mira no mouse, F cura, B base.
+- Celular: direcional à esquerda; à direita, ataque (mira sozinho; **tocar num inimigo, torre ou núcleo escolhe o alvo**), 3 habilidades (toque = mira automática; arrastar = mirar), curar e voltar à base.
+- Computador: WASD ou botão direito anda, clique ou J ataca (vale o alvo sob o mouse), Q/E/R habilidades com mira no mouse, F cura, B base.
 
 ## Técnica
-- Cena e câmera próprias, como a pista de corrida (`autodromo.js`): a cidade fica parada.
-- `arena_regras.js`: a partida inteira sem desenho (roda e é testada no Node, com heróis de computador jogando entre si para equilibrar).
-- `arena_mapa.js` (cenário), `arena_herois.js` (fichas), `arena_bots.js` (inteligência), `arena.js` (tela, câmera, efeitos).
-- Celular: câmera fixa de cima, luz pintada, robozinhos desenhados todos de uma vez, 30 quadros.
-- Partida pensada em "comandos" (andar, usar habilidade), para um dia dar para ligar jogadores pela internet. Isso precisa de servidor e fica para depois.
+- `arena_regras.js`: a partida inteira sem desenho, 30 passos por segundo, movida a comandos (um dia dá para ligar jogadores pela internet; precisa de servidor). Testes: `node jogo/testes/arena.test.mjs`.
+- `arena_bots.js` (adversários), `arena_mapa.js` (cenário), `arena_tropas.js` (robôs, monstros, barras, marcas no chão, faíscas), `arena_atores.js` (heróis e gestos), `arena.js` (tela, câmera, controles, som, resultado).
+- Página de teste sem carregar a cidade: `/jogo/testes/arena.html?q=leve|alta`.
+- Leve para celular: 80 a 90 desenhos e cerca de 230 mil triângulos por quadro. Sombra do cenário calculada uma vez (e de novo quando cai uma torre); robôs desenhados por classe, com os ossos numa textura; barras, marcas e faíscas num desenho cada.
+- Quem fica atrás de torre ou pedra aparece como silhueta (desenho extra com teste de profundidade invertido).
+- Mapa, robôs e pinturas saem por script: `videos/biblioteca3d/cenarios/arena_hryz/` e `videos/biblioteca3d/personagens/robos_arena/`.
 
-## Etapas
-1. Regras e partida testada só em números. 2. Mapa, câmera e controles jogáveis com Kael e Velocista. 3. Os 6 heróis e a inteligência dos adversários. 4. Efeitos, sons, tela de escolha, resultado. 5. Teste no celular, equilíbrio e entrega. Depois: mapa 5 contra 5 com 3 rotas.
+## Próximos passos
+Monstros da selva e heróis novos do dono; equilíbrio com gente jogando; partida pela internet.
