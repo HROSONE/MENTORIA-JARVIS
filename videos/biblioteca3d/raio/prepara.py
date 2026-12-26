@@ -6,11 +6,11 @@ d = sys.argv[1]; AQ = os.path.dirname(os.path.abspath(__file__)); TA = os.enviro
 TT = {5122: np.int16, 5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}; NC = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4)
 def acc(i):
     a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]; t = TT[a['componentType']]; k = NC[a['type']]; o = v.get('byteOffset', 0) + a.get('byteOffset', 0); assert not v.get('byteStride') or v['byteStride'] == k * t().nbytes; return np.frombuffer(B, t, a['count'] * k, o).reshape(-1, k)
-tex, idx = [], {}
+tex, idx = [], {}; TMAX = int(os.environ.get('TEXMAX', 2048))      # TEXMAX=4096: letra e chapa de perto sem borrar
 def poe(ch, im, srgb):
     if ch in idx: return idx[ch]
     im = im.convert('RGBA'); m = max(im.size)
-    if m > 2048: im = im.resize([round(x * 2048 / m) for x in im.size], Image.LANCZOS)
+    if m > TMAX: im = im.resize([round(x * TMAX / m) for x in im.size], Image.LANCZOS)
     tex.append((im.size, srgb, im.tobytes())); idx[ch] = len(tex) - 1; return idx[ch]
 def doglb(t, srgb):
     i = J['textures'][t['index']]['source']; v = J['bufferViews'][J['images'][i]['bufferView']]; return poe(('g', i, srgb), Image.open(io.BytesIO(B[v.get('byteOffset', 0):][:v['byteLength']])), srgb)

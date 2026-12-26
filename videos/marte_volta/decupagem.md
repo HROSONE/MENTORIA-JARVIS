@@ -154,6 +154,20 @@ De 70 cenas: **20 com vídeo ou foto real**, 1 com animação da Nasa, **12 com 
 - Teste de 10 s feito com pouso real + foto real com ele em 3D (`index.html`, `js/`): **1 segundo por quadro em Full HD** (dois renders ao mesmo tempo).
 - Conta: as cenas com 3D somam uns 9000 quadros (30 por segundo), ou seja, **cerca de 2 horas e meia**, dentro do limite de 5 horas. Os desenhos somam mais uns 20 a 30 minutos (estimativa).
 
+### Cenas do espaço (pedido do dono, 26/12): Terra, nave, trajetória e Marte em 3D
+Prontas em `espaco.html`, com mapas reais dos planetas e trajetória calculada pelas órbitas do JPL (`orbita.py`): saída em 15/11/2026, chegada em 12/08/2027, 270 dias, 595 milhões de km. É um exemplo da janela atual, não a data de uma missão. Na vista de cima os planetas, o Sol e a nave estão aumentados; as órbitas estão em escala.
+- **Saída da Terra** (sobre o Brasil, liga os motores): b6 e c3.
+- **Trajetória vista de cima** (contador de dias): b3, b7, c5; com outro texto, e7.
+- **Chegada em Marte:** a1 e c19.
+
+**Como são feitas (pedido do dono: usar o RAIO).** A nave é iluminada no RAIO: Sol, sombra da antena no casco, planeta refletido no dourado. Planeta, estrelas e jato vêm de `espaco.html`, e as duas camadas são somadas. A trajetória é quase só linha e texto e fica no motor leve.
+Ordem: `cameras.js` (câmera de cada quadro) → `nave_raio.py` (cena para o RAIO; `TEXMAX=4096`) → `raio` com `LINEAR=1 SEM_FUNDO=1 MF=6`, 2 amostras → `tira.js` com `&junta=0&raio=<pasta em midia/>` → `monta_espaco.py`. Cerca de 0,75 s por quadro de luz em 1080p, mais 0,5 s para juntar.
+
+### Corte do 3D completo para 12 cenas (26/12)
+- **Ficam em 3D completo:** b1, b13, b14 (mesmo quarto), c2, c7, c9, c16, c17, e10 (mesma cabine), d4 (cozinha), f6 e f11 (porta de casa).
+- **Viram desenho:** b4, b5, c4, c6, d6, e6. **c13** vira desenho ou imagem real livre.
+- **Usam as cenas do espaço:** c3 (parte de fora) e c19.
+
 ### Material real já achado (images.nasa.gov)
 | Cena | Material |
 |---|---|

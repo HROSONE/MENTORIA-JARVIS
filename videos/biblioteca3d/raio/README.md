@@ -21,6 +21,10 @@ MF=6 <trabalho>/raio <pasta> <saida> <de> <ate> 1920 1080 1                     
 Precisa de g++, dos cabeçalhos do Embree 4.4 e do OIDN 2.3 (`<trabalho>/inc`), do pacote `embreex` do pip (traz o `libembree4`) e do Blender (traz o `libOpenImageDenoise`).
 `rtcore_config.h` e `config.h` são gerados na instalação oficial; aqui foram escritos à mão com as mesmas versões.
 
+- `SEM_FUNDO=1`: o céu ilumina e reflete, mas não aparece. Com `LINEAR=1` sai a luz crua sobre preto, pronta para somar a um fundo feito em outro motor (exemplo: `marte_volta/nave_raio.py` + `espaco.js`, parâmetro `raio=`). O fundo precisa ter a silhueta do objeto recortada em preto, dos dois lados das faces.
+- `TEXMAX=4096` no `prepara.py`: textura grande sem reduzir (o padrão é 2048 e borra letra de perto).
+- Objeto que se move inteiro: deixar parado e mover a câmera; a memória entre quadros fica perfeita.
+
 ## O que ele calcula
 | Parte | Como |
 |---|---|

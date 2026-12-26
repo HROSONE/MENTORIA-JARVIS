@@ -130,8 +130,9 @@ static V3 antes(const Bate &b) { const Geo &g = *b.g; if (g.VP.empty()) return b
 struct Mem { vector<V3> c, a, n, p; vector<float> k; M4 cam; float tn = 0; string luz; int q = -99; };
 static float ELUZ = 1, JCAB = .18f;                                                       // JCAB: quanto da luz grande da janela pega direto no fio (no Blender é zero; .18 dá brilho e volume de dia)
 struct Px { V3 c, a, n; bool fio = false; float t = 60; };
+static const bool SEMF = getenv("SEM_FUNDO");                                              // SEM_FUNDO=1: o céu ilumina e reflete, mas não aparece (o fundo entra depois, na montagem)
 static Px pixel0(V3 o, V3 d, Rng &g, float cone) {
-  Px s; V3 thr(1); Bate b; float t0 = .02f; for (int v = 0; v < 14; v++) { if (!acha(o, d, t0, b, M_VE | M_LUZ, cone)) { s.c += thr * ceu(d); s.n = -d; return s; }
+  Px s; V3 thr(1); Bate b; float t0 = .02f; for (int v = 0; v < 14; v++) { if (!acha(o, d, t0, b, M_VE | M_LUZ, cone)) { if (v || !SEMF) s.c += thr * ceu(d); s.n = -d; return s; }
     if (b.m && b.m->tipo == 10) { // cristal: vidro fino (índice 1) ou corpo cheio de água ou vidro, que entorta o que está atrás
       float ior = b.m->asp; bool entra = dot(b.ng, d) < 0; V3 n = dot(b.n, d) > 0 ? -b.n : b.n; float c = min(1.f, max(.02f, -dot(d, n))), f = .04f + .96f * fres(c); if (v == 0 || f > .12f) { V3 r = d - n * (2 * dot(d, n)); s.c += thr * olha(b.p + n * 3e-4f, r, g, cone * 4, true) * f * .9f; }
       if (ior > 1.02f) { float e = entra ? 1 / ior : ior, k = 1 - e * e * (1 - c * c); if (k < 0) d = nor(d - n * (2 * dot(d, n))); else { d = nor(d * e + n * (e * c - sqrtf(k))); thr *= 1 - f; } o = b.p; t0 = 3e-5f; } else { thr *= 1 - f; t0 = b.t + 1e-5f; }
