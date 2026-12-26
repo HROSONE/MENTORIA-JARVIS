@@ -1,10 +1,10 @@
-<!doctype html><meta charset="utf-8"><title>Teste da Arena HRYZ</title>
-<!-- abre a arena sozinha, sem a cidade: /jogo/testes/arena.html?q=leve|alta -->
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Teste da Arena HRYZ</title>
+<!-- abre a arena sozinha, sem a cidade: /jogo/testes/arena.html?graf=leve|medio|alto|ultra&pr=1 (gráfico e nitidez), &parado (não anda sozinha) -->
 <base href="/"><style>html,body{margin:0;height:100%;overflow:hidden;background:#0b131d}canvas{display:block}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <body><script type="module">
 import * as THREE from 'three'; import { Arena } from '/jogo/arena.js';
 const q = new URLSearchParams(location.search), leve = q.get('q') === 'leve', r = new THREE.WebGLRenderer({ antialias: !leve }); r.shadowMap.type = THREE.PCFShadowMap; r.setPixelRatio(+(q.get('pr') || (leve ? .75 : 1))); r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);
-const a = window.A = new Arena({ renderer: r, armazem: null, ctxAudio: () => null, mudo: () => true, leve: () => leve, toque: () => matchMedia('(pointer: coarse)').matches, aoSair() {}, aoEstrela() {} }); window.R = r; window.desenha = () => r.render(a.scene, a.camera);
+const a = window.A = new Arena({ renderer: r, armazem: null, ctxAudio: () => null, mudo: () => true, leve: () => leve, toque: () => matchMedia('(pointer: coarse)').matches, aoSair() {}, aoEstrela() {} }); window.R = r; if (q.get('graf')) a.op.graf = q.get('graf'); window.desenha = () => r.render(a.scene, a.camera);
 await a.entrar(); window.PRONTO = true; if (!q.has('parado')) { let u = performance.now(); (function f(t) { a.atualizar((t - u) / 1000 || 0); u = t; desenha(); requestAnimationFrame(f); })(u); }
 </script>

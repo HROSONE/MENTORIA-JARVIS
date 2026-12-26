@@ -13,6 +13,9 @@ Pedido do dono: um modo no gênero do Arena of Valor (heróis contra heróis, to
 - Lago em diagonal, cortado pelo caminho do meio, com duas cachoeiras e uma plataforma em cada metade. Selva com pedras, moitas para se esconder e o **monstro do lado escuro da Lua** (pedido do dono): seis pequenos nos acampamentos e dois gigantes nas plataformas do lago. A cor dos olhos e do anel diz o prêmio. Modelo leve em `videos/biblioteca3d/personagens/arena/monstro_arena.glb` (feito por `enxugar_monstro.py`: ~11,7 mil triângulos, 3 desenhos, 6 animações), com as vozes aprovadas de `jogo/sons/monstro/`. Base metálica com a marca HRYZ ANIMATION.
 - Torre de trás só recebe dano depois da da frente; o núcleo, só depois de um caminho inteiro. Torre atira primeiro nos robôs; se você bater num herói perto dela, ela vira para você.
 - Morreu: espera e volta na base. Voltar à base: 7 s parado, com barra na tela (andar, atacar ou levar dano cancela). Purificar: devolve 25% da vida e tira lentidão e atordoamento, a cada 45 s.
+- **Plataforma dos heróis** (pedido do dono): larga, com seis lugares, no canto **atrás do núcleo** (`MAPA.fontes`). É onde se nasce, se volta e se cura depressa (20% por segundo; perto do núcleo, 10%).
+- **Cruz verde** giratória atrás de cada uma das 12 torres (`MAPA.cruzes`, `CRUZ`): devolve 20% da vida, tira a lentidão e volta em 35 s. Qualquer herói machucado pega, dos dois times.
+- **Base de cura** nas curvas de Top e de Bot (`MAPA.santuarios`, `SANTO`): aos 40 s nasce um guardião de olhos verdes. Quem vence recupera 35% da vida e ganha poder por 40 s (20% mais dano, 8% mais velocidade); a base fica curando o time dele por 18 s. O guardião volta em 70 s.
 - Ouro e nível: robôs, monstros, torres e heróis. A habilidade dourada abre no nível 4. O ouro melhora o herói sozinho.
 - Guardiões do lago: um dá força ao time e às tropas, o outro dá ouro.
 
@@ -32,10 +35,15 @@ Infantaria (lâmina e escudo), Atirador (duas armas), Canhão de cerco (80% mais
 - Celular: direcional à esquerda; à direita, ataque (mira sozinho; **tocar num inimigo, torre ou núcleo escolhe o alvo**), 3 habilidades (toque = mira automática; arrastar = mirar), purificar e voltar à base. **Arrastar a metade direita da tela olha em volta** e tocar ou arrastar no minimapa mostra o lugar; ao soltar, a câmera espera 1,3 s e volta para o herói (na hora, se ele andar).
 - Computador: WASD ou botão direito anda, clique ou J ataca (vale o alvo sob o mouse), Q/E/R habilidades com mira no mouse, F purifica, B base. Botão do meio do mouse arrasta a câmera; no minimapa, clique mostra e botão direito manda o herói andar até lá.
 
+## Ajustes durante a partida (`ajustes()` em `arena.js`)
+Botão ao lado de Pausar (também na pausa e na escolha do herói): Gráfico (Auto, Leve, Médio, Alto, Ultra), Quadros (Auto, 30, 60), Sombras, Câmera, Efeitos sonoros, tamanho dos Botões (celular), Tremor, Números de dano e contador de quadros. O gráfico troca na hora, sem recomeçar. No Auto começa pelo aparelho e desce um nível sozinho se pesar (`aliviar()`). Fica salvo no aparelho.
+
 ## Técnica
+- `arena_tinta.js`: as pinturas vivas do mapa (chão com grama, terra e lajes nítidas de perto, rocha com musgo, folhas com vento, água com espuma, fogo, sombra de nuvem) e a tabela `NIVEIS` dos gráficos. Vale igual em Lambert (Leve, Médio) e Standard (Alto, Ultra).
+- Malhas grandes são cortadas em 15 pedaços (`_fatia`): a câmera só desenha os que aparecem.
 - `arena_regras.js`: a partida inteira sem desenho, 30 passos por segundo, movida a comandos (um dia dá para ligar jogadores pela internet; precisa de servidor). Testes: `node jogo/testes/arena.test.mjs`.
 - `arena_bots.js` (adversários), `arena_mapa.js` (cenário), `arena_tropas.js` (robôs, monstros, barras, marcas no chão, faíscas), `arena_atores.js` (heróis e gestos), `arena.js` (tela, câmera, controles, som, resultado).
-- Página de teste sem carregar a cidade: `/jogo/testes/arena.html?q=leve|alta`.
+- Página de teste sem carregar a cidade: `/jogo/testes/arena.html?graf=leve|medio|alto|ultra&pr=1` (`&parado` = não anda sozinha).
 - Leve para celular: 80 a 90 desenhos e cerca de 230 mil triângulos por quadro. Sombra do cenário calculada uma vez (e de novo quando cai uma torre); robôs desenhados por classe, com os ossos numa textura; barras, marcas e faíscas num desenho cada.
 - Quem fica atrás de torre ou pedra aparece como silhueta (desenho extra com teste de profundidade invertido).
 - Mapa, robôs e pinturas saem por script: `videos/biblioteca3d/cenarios/arena_hryz/` e `videos/biblioteca3d/personagens/robos_arena/`.

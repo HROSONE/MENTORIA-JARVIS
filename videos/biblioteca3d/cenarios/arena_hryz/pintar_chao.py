@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Pinta o chão da ARENA HRYZ (cor, relevo, brilho e luzes) a partir das medidas de arena_mapa.json, e a chapa de metal das peças.
-uso: python3 pintar_chao.py [largura=4096]   ->  gerado/chao_{cor,normal,orm,luz}.png  metal_{cor,normal,orm}.png"""
+uso: python3 pintar_chao.py [largura=4096] [--solo]   ->  gerado/chao_{cor,normal,orm,luz}.png  metal_{cor,normal,orm}.png"""
 import json,sys,os,math,numpy as np,cv2
 A=os.path.dirname(os.path.abspath(__file__)); G=A+'/gerado/'; os.makedirs(G,exist_ok=True); M=json.load(open(A+'/arena_mapa.json')); PH=A+'/../../polyhaven/textura/'
-LX,LZ=132.,104.; W=int(sys.argv[1]) if len(sys.argv)>1 else 4096; H=int(round(W*LZ/LX/4)*4); E=W/LX; rng=np.random.default_rng(7)
+LX,LZ=132.,104.; SOLO='--solo' in sys.argv; W=int(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1].isdigit() else 4096;   # --solo: chão sem as lajes (elas saem nítidas no jogo) e as máscaras
+H=int(round(W*LZ/LX/4)*4); E=W/LX; rng=np.random.default_rng(7)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32); X=(xx+.5)/E-LX/2; Z=(yy+.5)/E-LZ/2; U=lambda x,z:((x+LX/2)*E,(z+LZ/2)*E)
 def ruido(esc,sem,oit=4):
     r=np.random.default_rng(sem); s=np.zeros((H,W),np.float32); a=1; t=0
@@ -51,9 +52,10 @@ def ao_longo(r):
         a,b=P[i],P[i+1]; d=b-a; L=np.hypot(*d); x0,x1=min(a[0],b[0])-5,max(a[0],b[0])+5; z0,z1=min(a[1],b[1])-5,max(a[1],b[1])+5; i0,i1=[int(np.clip((v+LX/2)*E,0,W)) for v in (x0,x1)]; j0,j1=[int(np.clip((v+LZ/2)*E,0,H)) for v in (z0,z1)]; sl=np.s_[j0:j1,i0:i1]; px,pz=X[sl]-a[0],Z[sl]-a[1]; k=np.clip((px*d[0]+pz*d[1])/L**2,0,1); q=np.hypot(px-d[0]*k,pz-d[1]*k); w=q<m[sl]; m[sl]=np.where(w,q,m[sl]); s[sl]=np.where(w,c[i]+L*k,s[sl]); la[sl]=np.where(w,(px*d[1]-pz*d[0])/L,la[sl])
     return s,m,la
 pedra=tinge(tex('rocky_terrain_02',6),(.45,.44,.41),.9); hsh=lambda a,b:np.mod(np.sin(a*127.1+b*311.7)*43758.5453,1).astype(np.float32)
+LSD=np.zeros((H,W),np.float32); LTO=np.full((H,W),.5,np.float32)
 for i,r in enumerate(R):
-    s,m,la=ao_longo(r); s=s+(f-.5)*.16; la=la+(mi-.5)*.10; fi=np.floor(s/1.25); u=s/1.25-fi; n=2+np.floor(hsh(fi,i+1.)*3); de=hsh(fi,i+9.)-.5; q=(la+LE)/(2*LE)*n+de; co=np.floor(q); v=q-co; h=hsh(fi+co*7.3,co+i); bo=np.minimum(np.minimum(u,1-u)*1.25,np.minimum(v,1-v)*2*LE/n); aqui=suave(.03,.085,bo-(mi-.5)*.05); some=(h>.90)|((np.abs((co+.5-de)/n*2-1)>.62)&(h>.52)); k=aqui*(~some)*(m<LE+1.2)*(np.abs((co+.5-de)/n*2-1)<1.02); k=cv2.GaussianBlur(k.astype(np.float32),(0,0),.7)
-    pe=pedra*(.74+.42*hsh(fi*3.1,co*5.7+i))[...,None]*(.80+.35*g[...,None]); musgo=suave(.55,.72,f+(1-suave(0,.35,bo))*.12); pe=mix(pe,pe*np.array((.50,.86,.70),np.float32),musgo*.6); cor=mix(cor*(1-.35*(1-suave(.0,.1,bo))[...,None]*((m<LE)&~some)[...,None]),pe,k); alt=mix(alt,.72+lum(pedra)[...,0]*.2-.12*(1-suave(.05,.2,bo)),k); asp=mix(asp,np.full_like(asp,.74),k)
+    s,m,la=ao_longo(r); s=s+(f-.5)*.16; la=la+(mi-.5)*.10; fi=np.floor(s/1.25); u=s/1.25-fi; n=2+np.floor(hsh(fi,i+1.)*3); de=hsh(fi,i+9.)-.5; q=(la+LE)/(2*LE)*n+de; co=np.floor(q); v=q-co; h=hsh(fi+co*7.3,co+i); bo=np.minimum(np.minimum(u,1-u)*1.25,np.minimum(v,1-v)*2*LE/n); aqui=suave(.03,.085,bo-(mi-.5)*.05); some=(h>.90)|((np.abs((co+.5-de)/n*2-1)>.62)&(h>.52)); k=aqui*(~some)*(m<LE+1.2)*(np.abs((co+.5-de)/n*2-1)<1.02); fica=(~some)&(m<LE+1.2)&(np.abs((co+.5-de)/n*2-1)<1.02); LSD=np.where(fica,np.maximum(LSD,np.clip((bo-(mi-.5)*.05-(f-.5)*.09)/.5,0,1)),LSD); LTO=np.where(fica,hsh(fi*3.1,co*5.7+i),LTO); k=cv2.GaussianBlur(k.astype(np.float32),(0,0),.7)
+    pe=pedra*(.74+.42*hsh(fi*3.1,co*5.7+i))[...,None]*(.80+.35*g[...,None]); musgo=suave(.55,.72,f+(1-suave(0,.35,bo))*.12); pe=mix(pe,pe*np.array((.50,.86,.70),np.float32),musgo*.6); cor=mix(cor*(1-.35*(1-suave(.0,.1,bo))[...,None]*((m<LE)&~some)[...,None]),pe,k*(0 if SOLO else 1)); alt=mix(alt,.72+lum(pedra)[...,0]*.2-.12*(1-suave(.05,.2,bo)),k); asp=mix(asp,np.full_like(asp,.74),k)
 # ------------------------------------------------ praças de metal das bases
 risco=cv2.GaussianBlur(rng.random((H,W)).astype(np.float32),(0,0),sigmaX=9,sigmaY=.6); risco=(risco-risco.mean())/risco.std(); fer=suave(.56,.80,ruido(3.2,12,4))
 def chapa(base,var): c=np.array(base[::-1],np.float32)*(1+(var[...,None]-.5)*.36)*(1+risco[...,None]*.03)*(.86+.28*g[...,None]); return np.clip(mix(c,c*np.array((.62,.78,1.10),np.float32),fer*.55),0,1)
@@ -74,6 +76,12 @@ ocl=np.minimum(par,np.maximum(fo,-fo)); cor=cor*(1-.42*(1-suave(-.3,1.1,ocl))*(1
 sol=np.clip(.80+.30*cv2.GaussianBlur(alt,(0,0),1.2),.7,1.1); cor=np.clip(cor*sol[...,None]*1.14,0,1)
 def normal(h,forca): h=cv2.GaussianBlur(h.astype(np.float32),(0,0),.8); gx=cv2.Sobel(h,cv2.CV_32F,1,0)*forca; gy=cv2.Sobel(h,cv2.CV_32F,0,1)*forca; n=np.dstack([-gx,gy,np.ones_like(h)]); n/=np.linalg.norm(n,axis=2,keepdims=True); return (n[...,::-1]*.5+.5)
 grava=lambda n,i:cv2.imwrite(G+n+'.png',(np.clip(i,0,1)*255+.5).astype(np.uint8))
+if SOLO:                                                                                    # solo e máscaras (cinza): distância até a borda da laje, tom de cada laje, terra batida e distância até a água
+    livre=(1-suave(-.1,.1,pr)); g2=lambda a:cv2.resize(a.astype(np.float32),(W//2,H//2),interpolation=cv2.INTER_AREA); grava('chao_solo',cor); grava('m_laje',g2(LSD*livre*(1-kl))); grava('m_tom',g2(cv2.dilate(LTO,np.ones((3,3))) if 0 else LTO)); grava('m_terra',g2(np.clip(kt,0,1)*livre)); ilha=9*(1-suave(4,5.4,np.min([np.hypot(X-c['x'],Z-c['z']) for c in M['chefes']],0))); grava('m_agua',g2((np.where(seco>0,dl+ilha,3)+(1-seco)*6+3)/6))
+    n=1024
+    for nome,t_,forca in (('g_grama','sparse_grass',1.),('g_terra','brown_mud_leaves_01',1.),('g_pedra','rocky_terrain_02',1.),('g_areia','coral_gravel',1.)):
+        d=PH+t_+'/'; q=[q for q in os.listdir(d) if '_diff' in q][0]; L=cv2.resize(cv2.imread(d+q),(n,n),interpolation=cv2.INTER_AREA).astype(np.float32).mean(2)/255; L=L/(cv2.GaussianBlur(np.tile(L,(3,3)),(0,0),90)[n:2*n,n:2*n]+1e-3); L=(L-L.mean())/L.std(); grava(nome,.5+.17*L)
+    print('solo',W,H); sys.exit()
 w2=(W//2,H//2); grava('chao_cor',cor); grava('chao_normal',cv2.resize(normal(alt,1.0),w2,interpolation=cv2.INTER_AREA)); grava('chao_orm',cv2.resize(np.dstack([met,asp,np.ones_like(met)]),w2,interpolation=cv2.INTER_AREA)); hal=cv2.GaussianBlur(luz,(0,0),E*.3)*.5; grava('chao_luz',cv2.resize(np.clip(luz+hal,0,1),w2,interpolation=cv2.INTER_AREA)); np.savez_compressed(G+'lago.npz',dl=cv2.resize(dl+9*(1-suave(4,5.4,np.min([np.hypot(X-c['x'],Z-c['z']) for c in M['chefes']],0))),(528,416),interpolation=cv2.INTER_AREA))
 # pedra dos muros (4 m, repete)
 i=cv2.resize(cv2.imread(PH+'rocky_terrain_02/'+[q for q in os.listdir(PH+'rocky_terrain_02') if '_diff' in q][0]),(1024,1024)).astype(np.float32)/255; L=i.mean(2,keepdims=True); L=L/L.mean(); grava('pedra_cor',np.clip(np.array((.44,.43,.42),np.float32)*(L*.8+.2),0,1)); grava('pedra_normal',cv2.resize(cv2.imread(PH+'rocky_terrain_02/'+[q for q in os.listdir(PH+'rocky_terrain_02') if '_nor_gl' in q][0]),(1024,1024)).astype(np.float32)/255); grava('pedra_orm',np.dstack([np.zeros((64,64)),np.full((64,64),.86),np.ones((64,64))]))
