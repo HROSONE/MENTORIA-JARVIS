@@ -285,4 +285,4 @@ body.com-evento.fase-propria #toast { top: 112px; }
 #sala-dica { display: none; }
 #sala.em-3d #sala-dica { display: block; position: absolute; left: 67%; top: max(58px, 13%); transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: rgba(6, 16, 28, .6); color: #dcecff; font-size: 13px; font-weight: 700; pointer-events: none; animation: sala-dica 5s .6s ease forwards; }
 @keyframes sala-dica { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
-@media (orientation: portrait) { #sala.em-3d #sala-dica { left: 50%; top: 29%; } }
+@media (orientation: portrait) { #sala.em-3d #sala-dica { left: 50%; top: 17%; } }

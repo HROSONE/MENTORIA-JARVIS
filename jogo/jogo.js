@@ -3730,12 +3730,18 @@ export async function iniciarJogo() {
   let tokenSala = 0;
   // palco 3D das abas Personagem e Veículo: o modelo escolhido rodando num pedestal (sala_palco.js); enquanto ele baixa, fica a arte
   const palco = new SalaPalco(renderer.domElement); let escPronta = null;
-  const alturaDe = o => { const b = new THREE.Box3(), c = new THREE.Box3(); o.updateWorldMatrix(true, true); o.traverseVisible(m => { if (!m.isMesh || m.material?.transparent || m.material?.visible === false || !m.geometry?.attributes.position) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); b.union(c.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); }); return b.isEmpty() ? 1.5 : Math.max(.6, Math.min(5, b.max.y - o.position.y)); };
+  // tamanho real do veículo (as partes opacas), sem a posição e o giro em que ele está estacionado: metade da diagonal, altura e centro
+  const medidasDe = o => {
+    const b = new THREE.Box3(), c = new THREE.Box3(), p = o.position.clone(), q = o.quaternion.clone(), z = new THREE.Vector3(), vis = o.visible; o.visible = true;       // longe do jogador ele está escondido
+    o.position.set(0, 0, 0); o.quaternion.identity(); o.updateMatrixWorld(true);
+    o.traverseVisible(m => { if (!m.isMesh || m.material?.transparent || m.material?.visible === false || !m.geometry?.attributes.position) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); b.union(c.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld)); });
+    o.position.copy(p); o.quaternion.copy(q); o.visible = vis; o.updateMatrixWorld(true); if (b.isEmpty()) return { larg: 2.4, alt: 1.5, meio: [0, 0] }; b.getSize(z); return { larg: Math.hypot(z.x, z.z) / 2, alt: Math.max(.6, Math.min(6, b.max.y)), meio: [(b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2] };
+  };
   function palcoDaSala(esc, aba) {
     if (!['pers', 'veic'].includes(aba) || !escPronta || escPronta.pers !== esc.pers || escPronta.veic !== esc.veic || !persAtual) { palco.esconder(); return false; }
     const v = aba === 'veic' && esc.veic !== 'nenhum' ? veiculos.find(o => o.id === esc.veic && !o.apenasMarte) : null; if (aba === 'veic' && esc.veic !== 'nenhum' && !v) { palco.esconder(); return false; }
     const cao = !v && ehCao(), m = sala.op.mapa.find(o => o.local === esc.local), l = sala.op.local.find(o => o.id === esc.local);
-    palco.mostrar(v ? { obj: v.obj, id: v.id, larg: v.raio, alt: v.altPalco ??= alturaDe(v.obj), frente: .68 } : { obj: persAtual.inst.obj, id: esc.pers, larg: cao ? .62 : .56, alt: cao ? .82 : 1.84, frente: cao ? .75 : -.3 }, m?.cor || '#38bdf8'); palco.fundo(l?.fundo || m?.fundo || `${FUNDO}/cidade.webp`); return true;
+    palco.mostrar(v ? { obj: v.obj, id: v.id, ...(v.medidas ??= medidasDe(v.obj)), frente: .68 } : { obj: persAtual.inst.obj, id: esc.pers, larg: cao ? .62 : .56, alt: cao ? .82 : 1.84, frente: cao ? .75 : -.3 }, m?.cor || '#38bdf8'); palco.fundo(l?.fundo || m?.fundo || `${FUNDO}/cidade.webp`); return true;
   }
   async function aplicarEscolha(esc) {
     const token = ++tokenSala;
