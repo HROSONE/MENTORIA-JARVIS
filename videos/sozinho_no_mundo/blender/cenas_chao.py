@@ -66,12 +66,26 @@ def cena_chao(N, expo=.62, hora='tarde', coisas=True, tira=None, **k):
 def menino_ch(cache, nome, N, pose, L=CH, cansa=.45, extras=()):
     A = E.ator((*L.pos, 0), L.giro); pijama(); A.gravar(0, N - 1, lambda t: pose(A, L, t)); A.estado(0, cansa, .1); return A
 def liga(A, cache, nome, pose, L, N): pano(A, cache, nome); curativo(A, lambda A, t: pose(A, L, t), N)
+JOELHO = dict(index=(8, 14, 9), middle=(9, 15, 10), ring=(11, 17, 11), pinky=(13, 18, 11), polegar=.25)                # palma aberta por cima do joelho
+def pontos_mao(A, l):
+    """juntas e pontas dos dedos, mais o dorso"""
+    R = []
+    for d in ('index', 'middle', 'ring', 'pinky'):
+        a, b, c = (A.P(f'{d}_0{k}_{l}') for k in (1, 2, 3)); R += [a, b, c, c + un(c - b) * .018]
+    return R
+def folga_ponto(p, q, j, t, rq=.070, rc=.062, dedo=.008):
+    """distância de um dedo até a calça (coxa q-j, canela j-t); negativo = entrou"""
+    def d(a, b): u = b - a; k = np.clip((p - a) @ u / (u @ u), 0, 1); return np.linalg.norm(p - a - u * k)
+    return min(d(q, j) - rq, d(j, t) - rc) - dedo
 def descansa(A, L, t, so=None, **k):
     """sentado no chão, costas na cama, mãos nos joelhos"""
     k = dict(alt=ALT, frente=-4, joelho=.40, abre=.13) | k; r = no_chao(A, L, t, **k)
     for l, e in LADOS:
         if so and l != so: continue
-        k_ = A.P('calf_' + l); A.braco(l, k_ - L.F * .055 + L.E * e * .012 + Z * (.073 + .002 * A.vivo(6 + e, t)), un(L.E * e * .9 - Z * .5), un(L.F * .86 - Z * .46 - L.E * e * .10), un(-Z * .86 - L.F * .46), pose='mesa', ombro=3 + r)      # punho atrás do joelho, dedos caindo por cima dele
+        k_ = A.P('calf_' + l); q_, t_ = A.P('thigh_' + l), A.P('foot_' + l); M0, sobe = A.M.copy(), 0
+        for _ in range(4):                                                              # sobe a mão até a polpa dos dedos só encostar na calça
+            A.M = M0.copy(); A.braco(l, k_ - L.F * (.070 - .15 * sobe) + L.E * e * .012 + Z * (.080 + sobe + .002 * A.vivo(6 + e, t)), un(L.E * e * .9 - Z * .5), un(L.F * .90 - Z * .40 - L.E * e * .10), un(-Z * .88 - L.F * .42), pose=JOELHO, ombro=3 + r)
+            sobe += max(0, -min(folga_ponto(p, q_, k_, t_) for p in pontos_mao(A, l)))
     return r
 # ---------------------------------------------------------------- b4 e b5: pisa, faz força e cai
 BE = Lugar((1.02, -.66), 0)
