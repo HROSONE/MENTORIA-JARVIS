@@ -8,7 +8,7 @@ Roteiro do dono em `roteiro.md` (nenhuma palavra muda sem ele pedir). São 1.416
 > **Som (dono, 26/12):** a primeira prévia do espaço, só com zumbido e motor abafado, foi reprovada. Som tem de ter trilha de cinema, impacto e um efeito para cada movimento, sempre gravação real. Fontes e créditos em `som_espaco.py`.
 
 
-> **Cena 1 (espaço), decisões do dono em 26/12:** trilha **Epical Drums 01** (Mixkit), a opção 5. Reprovadas: "Titan" e os sons lentos e abafados. Efeitos em julgamento, um por um (`lista_fx.py` gera o vídeo numerado).
+> **Cena 1 (espaço), decisões do dono em 26/12:** trilha **Epical Drums 01** (Mixkit), a opção 5. Reprovadas: "Titan" e os sons lentos e abafados. Efeito nº 15, "tensão subindo" (riser), reprovado e tirado: não usar riser nas outras cenas. Ele ouviu os 19 efeitos um por um (`lista_fx.py` gera o vídeo numerado).
 ## 1. Fatos conferidos (26/12/2026)
 
 | Frase do roteiro | Situação | Fonte |
