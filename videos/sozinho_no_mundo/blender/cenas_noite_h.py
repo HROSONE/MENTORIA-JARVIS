@@ -57,7 +57,7 @@ def c8(cache):
     def pose(A, L, t):
         if t < c1 / 24:
             b = bel(t); descansa(A, L, t, frente=2 - 6 * b, baixa=curva(t, [(0, 0), (1.5, 24), (2.7, 26), (3.0, 4), (3.7, 10)]), vira=curva(t, [(0, 0), (1.6, 14), (3.0, -6)]), inclina=8 * b); A.braco('l', L(.33, .13, .42), un(L.E * .95 - Z * .5), un(-L.E * .55 + L.F * .8), un(-Z), pose='mesa', ombro=3 + 9 * b); al = A.P('lowerarm_l') * .45 + A.P('hand_l') * .55 + Z * .034
-            pinca(A, L, 'r', al + Z * (.10 * (1 - vai(t)) + .012 * b) - L.E * .12 * (1 - vai(t)), un(L.E * .75 - Z * .65 + L.F * .25), un(-L.E * .4 - Z * .7), pose=PAPEL, eixo=un(L.F), cot=.7, w=1, diz='belisca')
+            pinca(A, L, 'r', al + Z * (.05 * (1 - vai(t)) + .012 * b) - L.E * .13 * (1 - vai(t)), un(L.E * .88 - Z * .24 + L.F * .34), un(-L.E * .22 - Z * .95 + L.F * .05), pose=PAPEL, eixo=un(L.F), cot=.45, w=1, diz='belisca')
         elif t < c2 / 24:
             u = t - c1 / 24; k = min(3, int(u / .62)); g = min(1, (u - k * .62) / .24); g = g * g * (3 - 2 * g); x0 = X[max(0, k - 1)] if k else X[0] - .1; x = x0 + (X[k] - x0) * g; descansa(A, L, t, so='l', frente=9, baixa=30, vira=-8 + 5 * k); dedo(A, L, 'r', np.array([.50 + x * .9, -1.46, .24 + .05 * math.sin(math.pi * g)]), un(L.F * .75 - Z * .62 + L.E * (x - .2) * .5), un(-Z * .75 - L.F * .6), ombro=5)
         else:
