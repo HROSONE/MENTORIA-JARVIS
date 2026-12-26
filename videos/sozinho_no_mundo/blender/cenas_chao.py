@@ -78,14 +78,17 @@ def folga_ponto(p, q, j, t, rq=.070, rc=.062, dedo=.008):
     def d(a, b): u = b - a; k = np.clip((p - a) @ u / (u @ u), 0, 1); return np.linalg.norm(p - a - u * k)
     return min(d(q, j) - rq, d(j, t) - rc) - dedo
 def descansa(A, L, t, so=None, **k):
-    """sentado no chão, costas na cama, mãos nos joelhos"""
+    """sentado no chão, costas na cama, antebraços apoiados nos joelhos e as mãos soltas para a frente"""
     k = dict(alt=ALT, frente=-4, joelho=.40, abre=.13) | k; r = no_chao(A, L, t, **k)
     for l, e in LADOS:
         if so and l != so: continue
-        k_ = A.P('calf_' + l); q_, t_ = A.P('thigh_' + l), A.P('foot_' + l); M0, sobe = A.M.copy(), 0
-        for _ in range(4):                                                              # sobe a mão até a polpa dos dedos só encostar na calça
-            A.M = M0.copy(); A.braco(l, k_ - L.F * (.070 - .15 * sobe) + L.E * e * .012 + Z * (.080 + sobe + .002 * A.vivo(6 + e, t)), un(L.E * e * .9 - Z * .5), un(L.F * .90 - Z * .40 - L.E * e * .10), un(-Z * .88 - L.F * .42), pose=JOELHO, ombro=3 + r)
-            sobe += max(0, -min(folga_ponto(p, q_, k_, t_) for p in pontos_mao(A, l)))
+        j, q_, t_ = A.P('calf_' + l), A.P('thigh_' + l), A.P('foot_' + l); M0, sobe = A.M.copy(), .075
+        for _ in range(7):                                                              # o antebraço desce até só encostar na calça
+            A.M = M0.copy(); A.braco(l, j + L.F * .085 + L.E * e * .010 + Z * (sobe + .002 * A.vivo(6 + e, t)), un(L.E * e * .8 + Z * .15 - L.F * .4), un(L.F * .62 - Z * .78 - L.E * e * .12), un(-L.F * .78 - Z * .62), pose='solta', ombro=4 + r)
+            C, W = A.P('lowerarm_' + l), A.P('hand_' + l); fb = min(folga_ponto(C * (1 - x) + W * x, q_, j, t_, dedo=.036 - .010 * x) for x in np.linspace(.2, 1, 9)); fm = min(folga_ponto(p, q_, j, t_) for p in pontos_mao(A, l)); f = min(fb, fm)
+            if -.002 < f < .006: break
+            sobe -= .8 * (f - .002)
+        descansa.folga = getattr(descansa, 'folga', {}); descansa.folga[l] = (round(fb * 100, 1), round(fm * 100, 1), round(sobe * 100, 1), round(float(np.linalg.norm(W - (j + L.F * .085 + L.E * e * .010 + Z * sobe))) * 100, 1))
     return r
 # ---------------------------------------------------------------- b4 e b5: pisa, faz força e cai
 BE = Lugar((1.02, -.66), 0)
@@ -117,7 +120,7 @@ def b5(cache):
 def b8(cache):
     N = qs('b8'); T = N / 24; s = cena_chao(N); pose = lambda A, L, t: descansa(A, L, t, vira=curva(t, [(0, 0), (.9, -8), (1.6, -42), (2.5, -40), (3.3, 38), (T, 44)]), baixa=curva(t, [(0, 16), (1.6, 12), (2.6, 8), (3.4, 18), (T, 20)]))
     A = menino_ch(cache, 'b8', N, pose); caras(A, sobe=[(0, .1), (2, .4), (3.6, .8)], boca=[(0, .1), (3.4, .1), (4, .22)]); chaves(A, 'pisca', [(0, .1), (1.2, .1), (1.32, 1), (1.45, .1), (2.8, .1), (2.92, 1), (3.05, .1)]); A.olhar(0, V(.8, -2, .4)); A.olhar(28, V(-.4, -1.4, .3)); A.olhar(60, V(-.4, -1.4, .3)); A.olhar(74, V(1.8, -1.0, .05)); liga(A, cache, 'b8', pose, CH, N)
-    voo(N, [(0, (1.72, -1.72, .13)), (T, (1.50, -1.84, .22))], [(0, (.92, -.92, .42)), (T, (.98, -.92, .42))], [(0, 28), (T, 30)], 3.2, lambda t: V(*olhos(A, CH, lambda A, t: pose(A, CH, t), t)))
+    voo(N, [(0, (1.80, -1.90, .72)), (T, (1.64, -2.00, .68))], [(0, (.92, -.98, .47)), (T, (.96, -.98, .47))], [(0, 30), (T, 32)], 3.2, lambda t: V(*olhos(A, CH, lambda A, t: pose(A, CH, t), t)))
 @E.cena('b9', qs('b9'))
 def b9(cache):
     """rente ao chão, copinho atrás de copinho; um rola"""
