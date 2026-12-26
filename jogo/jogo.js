@@ -3874,11 +3874,11 @@ export async function iniciarJogo() {
       }
     },
     aoRever: () => { sala.fechar(); iniciarAbertura(); },
-    estrelas: id => { const f = faseCampanha(id === 'pista' ? id : obterFaseDef(id).id); return f && !f.livre ? campanha.fase(f.id).estrelas : null; },
-    criterios: id => { const f = id && faseCampanha(id === 'pista' ? id : obterFaseDef(id).id); if (!f || f.livre) return []; const d = campanha.fase(f.id); return (f.criterios || []).map((texto, i) => ({ texto, ok: !!d.crit?.[i] })); },
+    estrelas: id => { const f = faseCampanha(['pista', 'arena'].includes(id) ? id : obterFaseDef(id).id); return f && !f.livre ? campanha.fase(f.id).estrelas : null; },
+    criterios: id => { const f = id && faseCampanha(['pista', 'arena'].includes(id) ? id : obterFaseDef(id).id); if (!f || f.livre) return []; const d = campanha.fase(f.id); return (f.criterios || []).map((texto, i) => ({ texto, ok: !!d.crit?.[i] })); },
   });
   telaCampanha = new TelaCampanha(campanha, {
-    img: pers => pers === 'pista' ? `${MINI}/mapa-pista.webp` : `${MINI}/pers-${pers}.webp`,
+    img: pers => ['pista', 'arena'].includes(pers) ? `${MINI}/mapa-${pers}.webp` : `${MINI}/pers-${pers}.webp`,
     aoJogar: async pers => {
       if (pers === 'arena') return abrirArena();
       if (pers === 'pista') return abrirPista();                               // "Jogar" num cartão da campanha: escolhe o personagem e começa a fase dele
