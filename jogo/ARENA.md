@@ -50,3 +50,6 @@ Botão ao lado de Pausar (também na pausa e na escolha do herói): Gráfico (Au
 
 ## Próximos passos
 Monstros da selva e heróis novos do dono; equilíbrio com gente jogando; partida pela internet.
+
+## Escolha do herói
+O herói gira sozinho e gira com o dedo ou o mouse (`giro.js`, o mesmo da sala). O toque vale só na área vazia da tela `.ar-esc`.

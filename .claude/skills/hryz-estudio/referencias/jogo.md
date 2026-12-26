@@ -201,3 +201,10 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 - **`onBeforeCompile` + níveis de gráfico:** guardar um conjunto de materiais por nível e só trocar `o.material`: muda na hora, no meio da partida.
 - **Arena, golpe de muitos acertos:** somar os números de dano do mesmo alvo num só (`_num` com `soma`), senão viram uma pilha ilegível. Fotografar efeitos em campo aberto, longe das torres (0,0), e esperar ~0,4 s depois de um arrasto por CDP antes de medir.
 - **Arena, bloco novo de habilidade:** entra em `arena_regras.js` (regra), no `_evento`/`_desenha` de `arena.js` (visual e som) e em `_habs` de `arena_bots.js` (senão o computador usa errado); depois simular ao menos 8 partidas.
+
+## Palco 3D da sala: o modelo escolhido gira de verdade (26/12)
+- `jogo/giro.js` (`Giro`): gira sozinho devagar, o dedo ou o mouse gira na mão com embalo e depois ele volta a rodar. `ligar(elemento, vale(evento))`. Serve à sala e à escolha de herói da arena.
+- `jogo/sala_palco.js` (`SalaPalco`): nas abas Personagem e Veículo desenha só o modelo num pedestal com a marca; o fundo é a arte do lugar desfocada. A cidade **não** é desenhada, então cabe resolução cheia (`NITIDEZ_PALCO`) até no Leve. O modelo é **emprestado** do mundo só durante o quadro (`o.parent` trocado e devolvido): não duplicar GLB.
+- O tamanho sai do espaço livre real (topo de `#sala-grade`), porque a fila de cartões muda de altura por aba e por aparelho.
+- **Armadilha:** `camera.setViewOffset(larguraTotal, alturaTotal, …)` troca `camera.aspect` por larguraTotal/alturaTotal. Passar `innerWidth, innerHeight`; com 1000×1000 o modelo saiu esticado (policial gordo, carro fora da tela).
+- Teste: `__jogo.palco().giro.ang` antes e depois de arrastar.
