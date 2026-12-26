@@ -120,7 +120,8 @@ def traje(A, viseira=True):
     for n, o in ped.items():
         for m in list(o.modifiers): o.modifiers.remove(m)
         o.parent = arm; o.matrix_parent_inverse = Matrix(); o.matrix_local = arm.matrix_world.inverted() @ (arm.matrix_world @ Matrix()); x = o.modifiers.new('a', 'ARMATURE'); x.object = arm; o['viva'] = 1; o.name = 'tj_' + n[6:]
-        if n == 'traje_tecido': x = o.modifiers.new('dobra', 'CORRECTIVE_SMOOTH'); x.factor = .6; x.iterations = 40; x.smooth_type = 'LENGTH_WEIGHTED'; x.use_pin_boundary = True      # sem isto a axila sanfona quando o braço sobe
+        if n == 'traje_azul': x = o.modifiers.new('sai', 'DISPLACE'); x.strength = .005; x.mid_level = 0
+        if n == 'traje_tecido': x = o.modifiers.new('dobra', 'CORRECTIVE_SMOOTH'); x.factor = .6; x.iterations = 40; x.smooth_type = 'LENGTH_WEIGHTED'; x.use_pin_boundary = True; gs = o.vertex_groups.new(name='_axila'); [gs.add([v.index], k, 'REPLACE') for v in o.data.vertices for k in [max(0, min(1, (.25 - (Vector((abs(v.co.x), v.co.y, v.co.z + DZ)) - V(.15, .03, .98)).length) / .08))] if k > 0]; x.vertex_group = '_axila'      # sem isto a axila sanfona quando o braço sobe
         if not len(o.data.polygons): o['viva'] = 0
     for o in N:
         if o not in ped.values(): D.objects.remove(o)
@@ -134,7 +135,7 @@ def traje(A, viseira=True):
         me = D.objects[n].data; mw = D.objects[n].matrix_world.copy(); bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); fo = [v for v in bm.verts if not keep(mw @ v.co)]
         if len(fo) < len(bm.verts) - 3: bmesh.ops.delete(bm, geom=fo, context='VERTS')
         bm.to_mesh(me); bm.free(); x = D.objects[n].modifiers.new('enc', 'DISPLACE'); x.strength = -.02; x.mid_level = 0
-    me = A.cp.data; mz = A.cp.matrix_world.copy(); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=[v for v in bm.verts if (mz @ v.co).z < 1.03 or (mz @ v.co).z < 1.13 and math.hypot((mz @ v.co).x, (mz @ v.co).y - .03) > .064], context='VERTS'); bm.to_mesh(me); bm.free()      # da pele só sobra a cabeça e o pescoço
+    me = A.cp.data; mz = A.cp.matrix_world.copy(); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.delete(bm, geom=[v for v in bm.verts if (mz @ v.co).z < 1.085 or (mz @ v.co).z < 1.13 and math.hypot((mz @ v.co).x, (mz @ v.co).y - .03) > .060], context='VERTS'); bm.to_mesh(me); bm.free()      # da pele só sobra a cabeça e o pescoço
     return ped
 def cintos(ped):
     """cinto do banco: fitas deitadas no traje na pose de descanso e presas aos mesmos ossos (acompanham o peito sem afundar)"""

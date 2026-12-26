@@ -3802,6 +3802,7 @@ export async function iniciarJogo() {
       { id: 'cidade', nome: 'Hryz City', desc: 'A cidade inteira: eventos, veículos, curiosidades e missões.', icone: '🏙️', img: `${MINI}/mapa-cidade.webp`, fundo: `${FUNDO}/cidade.webp`, cor: '#38bdf8', tags: ['Mundo aberto', 'Eventos ao vivo', 'Carros para dirigir'], pers: 'jovem_a', local: 'praca', fase: 'jovem_a' },
       { id: 'pista', nome: 'Pista de corrida', desc: 'Protótipo HRYZ em três pistas com rampas, looping e parafuso. Quatro carros, três voltas.', icone: '🏁', img: `${MINI}/mapa-pista.webp`, fundo: `${FUNDO}/pista.webp`, cor: '#ff8a2a', tags: ['Looping', 'Rampas', '3 pistas'], especial: true, fase: 'pista' },
       { id: 'arena', nome: 'Arena HRYZ', desc: 'Heróis contra heróis, 3 contra 3, visto de cima. Derrube as torres e o núcleo inimigo.', icone: '⚔️', img: `${MINI}/mapa-arena.webp`, fundo: `${FUNDO}/arena.webp`, cor: '#43b4ff', tags: ['3 contra 3', 'Poderes', 'Top, Mid e Bot'], especial: true, fase: 'arena' },
+      { id: 'esquina', nome: 'Tempo parado', desc: 'Uma vitrine explode na avenida. Pare o tempo, tire as pessoas de perto e volte o relógio se errar.', icone: '⏱️', img: `${MINI}/mapa-esquina.webp`, fundo: `${FUNDO}/esquina.webp`, cor: '#ff9a3d', tags: ['Parar o tempo', 'Voltar o tempo', 'Visual de cinema'], especial: true, fase: 'esquina' },
       { id: 'lua', nome: 'Lua', desc: 'Base lunar, pouca gravidade e a nave que leva até Marte.', icone: '🌙', img: `${MINI}/mapa-lua.webp`, fundo: `${FUNDO}/lua.webp`, cor: '#a9c4ff', tags: ['Baixa gravidade', 'Base lunar'], pers: 'astronauta', local: 'lua', fase: 'astronauta' },
       { id: 'marte', nome: 'Marte', desc: 'Desça pela atmosfera, pouse entre as montanhas e terraforme o planeta.', icone: '🪐', img: `${MINI}/mapa-marte.webp`, fundo: `${FUNDO}/marte.webp`, cor: '#ff8a5c', tags: ['Voo e pouso', 'Terraformação'], pers: 'astronauta', local: 'marte', fase: 'astronauta' },
       { id: 'selva', nome: 'Selva do T. rex', desc: 'Enfrente o Rei da Selva numa luta em 3 etapas.', icone: '🦖', img: `${MINI}/mapa-selva.webp`, fundo: `${FUNDO}/selva.webp`, cor: '#8ee05a', pos: '8%', tags: ['Chefe em 3 etapas', 'Ponto fraco'], pers: 'kael', local: 'selva', fase: 'kael' },
@@ -3829,7 +3830,7 @@ export async function iniciarJogo() {
     em3D: palcoDaSala,
     aoJogar: async esc => {
       if (esc.mapa === 'pista') return abrirPista();
-      if (esc.mapa === 'arena') return abrirArena();
+      if (esc.mapa === 'arena') return abrirArena(); if (esc.mapa === 'esquina') return abrirEsquina();
       await aplicarEscolha(esc);
       sala.fechar();
       modo = 'jogo';
@@ -3891,13 +3892,13 @@ export async function iniciarJogo() {
       }
     },
     aoRever: () => { sala.fechar(); iniciarAbertura(); },
-    estrelas: id => { const f = faseCampanha(['pista', 'arena'].includes(id) ? id : obterFaseDef(id).id); return f && !f.livre ? campanha.fase(f.id).estrelas : null; },
-    criterios: id => { const f = id && faseCampanha(['pista', 'arena'].includes(id) ? id : obterFaseDef(id).id); if (!f || f.livre) return []; const d = campanha.fase(f.id); return (f.criterios || []).map((texto, i) => ({ texto, ok: !!d.crit?.[i] })); },
+    estrelas: id => { const f = faseCampanha(['pista', 'arena', 'esquina'].includes(id) ? id : obterFaseDef(id).id); return f && !f.livre ? campanha.fase(f.id).estrelas : null; },
+    criterios: id => { const f = id && faseCampanha(['pista', 'arena', 'esquina'].includes(id) ? id : obterFaseDef(id).id); if (!f || f.livre) return []; const d = campanha.fase(f.id); return (f.criterios || []).map((texto, i) => ({ texto, ok: !!d.crit?.[i] })); },
   });
   telaCampanha = new TelaCampanha(campanha, {
-    img: pers => ['pista', 'arena'].includes(pers) ? `${MINI}/mapa-${pers}.webp` : `${MINI}/pers-${pers}.webp`,
+    img: pers => ['pista', 'arena', 'esquina'].includes(pers) ? `${MINI}/mapa-${pers}.webp` : `${MINI}/pers-${pers}.webp`,
     aoJogar: async pers => {
-      if (pers === 'arena') return abrirArena();
+      if (pers === 'arena') return abrirArena(); if (pers === 'esquina') return abrirEsquina();
       if (pers === 'pista') return abrirPista();                               // "Jogar" num cartão da campanha: escolhe o personagem e começa a fase dele
       if (modo === 'jogo') entrarSala();
       sala.escolher('pers', pers);
@@ -4016,6 +4017,16 @@ export async function iniciarJogo() {
       if (sala.aberta) sala.fechar(); else entrarSalaSemAbrir(); modo = 'arena'; await arena.entrar();
     } catch (e) { console.warn('arena', e); mostrarToast('Não deu para abrir a arena. Confira a internet e tente de novo.'); if (arena?.ativa) arena.sair(); else if (modo !== 'sala') entrarSala(); } finally { abrindoArena = false; sala.ocupado(false); }
   }
+  /** Esquina de cinema (o Kael para o tempo): cena separada, só baixa quando a pessoa escolhe */
+  let esquina = null, abrindoEsquina = false;
+  async function abrirEsquina() {
+    if (abrindoEsquina || esquina?.ativa) return; abrindoEsquina = true; sala.ocupado(true); som.desbloquear();
+    try {
+      if (!esquina) { const { Esquina } = await import('./esquina.js'); esquina = new Esquina({ renderer, ctxAudio: () => som.ctx, mudo: () => som.mudo, qualidade: () => qualAtual.id, economia: () => economia, toque: () => document.body.classList.contains('modo-touch') || matchMedia('(pointer: coarse)').matches,
+        nitidez: pr => { prAtual = Math.min(devicePixelRatio, pr); renderer.setPixelRatio(prAtual); janelasRuins = 0; semAutoAte = performance.now() + 6000; }, aoSair: () => { prAtual = Math.min(devicePixelRatio, qualAtual.pixelRatio); renderer.setPixelRatio(prAtual); ceu.mesh.visible = true; entrarSala(); } }); }
+      if (sala.aberta) sala.fechar(); else entrarSalaSemAbrir(); modo = 'esquina'; await esquina.entrar();
+    } catch (e) { console.warn('esquina', e); mostrarToast('Não deu para abrir a esquina. Confira a internet e tente de novo.'); if (esquina?.ativa) esquina.sair(); else if (modo !== 'sala') entrarSala(); } finally { abrindoEsquina = false; sala.ocupado(false); }
+  }
   function entrarSalaSemAbrir() { entrarSala(); sala.fechar(); }
   /** automático → dia → noite → automático */
   function ciclarHora() {
@@ -4064,6 +4075,7 @@ export async function iniciarJogo() {
     if (pid === 'policial' && !Q.has('semmissao')) missao.iniciar();
     else if (pid && !ehCao() && pid !== 'policial') fases.iniciar(pid);
   }
+  else if (Q.has('esquina')) { entrarSala(); abrirEsquina(); }
   else if (Q.has('sala')) entrarSala();
   else iniciarAbertura();
   // Baixa o T. rex em segundo plano logo após o jogo abrir para estar pronto ao visitar a Selva
@@ -4101,6 +4113,7 @@ export async function iniciarJogo() {
   function passo(dtFixo = null, semRender = false) {
     const dtReal = dtFixo ?? Math.min(relogio.getDelta(), 0.05);
     const noPalco = modo === 'sala' && palco.ativo && sala.aberta; if (noPalco !== eraPalco) { eraPalco = noPalco; prAtual = Math.min(devicePixelRatio, noPalco ? NITIDEZ_PALCO : qualAtual.pixelRatio); renderer.setPixelRatio(prAtual); janelasRuins = boasSeguidas = 0; }      // antes da arena e da pista, para a nitidez do palco nunca vazar para elas
+    if (esquina?.ativa) { esquina.atualizar(dtReal); musica.atualizar(dtReal, null, som.mudo, false); if (!semRender && esquina.pronto) esquina.render(); return; }
     if (arena?.ativa) {                                                          // Arena HRYZ: outra cena, outra câmera
       arena.atualizar(dtReal); musica.atualizar(dtReal, arena.estado === 'jogo' ? 'tensao' : null, som.mudo, arena.pausada);
       if (!semRender && arena.pronto) renderer.render(arena.scene, arena.camera); return;
@@ -4982,7 +4995,7 @@ export async function iniciarJogo() {
     requestAnimationFrame(loop);
     if (pausado) return;
     // Ritmo firme: o próximo quadro tem hora marcada, então o intervalo não oscila (em tela de 60 Hz desenha 1 a cada 2; em 120 Hz, 1 a cada 4)
-    const naArena = modo === 'arena' && arena?.pronto ? arena.limites : null, alvoQps = naArena?.qps || limiteQps, falta = 1000 / alvoQps; if (agora < proximoQuadro - 4) return;
+    const naArena = modo === 'arena' && arena?.pronto ? arena.limites : modo === 'esquina' && esquina?.pronto ? esquina.limites : null, alvoQps = naArena?.qps || limiteQps, falta = 1000 / alvoQps; if (agora < proximoQuadro - 4) return;
     proximoQuadro = agora - proximoQuadro > falta ? agora + falta : proximoQuadro + falta;
     const dtq = ultimoQuadro ? agora - ultimoQuadro : 16.7; ultimoQuadro = agora;
     passo();
@@ -4996,9 +5009,9 @@ export async function iniciarJogo() {
       else if (boasSeguidas >= 3 && prAtual < teto) { novo = Math.min(teto, prAtual + 0.06); boasSeguidas = 0; }
       if (Math.abs(novo - prAtual) > 0.01) { prAtual = novo; renderer.setPixelRatio(prAtual); }
       const sofrendo = qps < limiteQps * 0.64 && prAtual <= piso + 0.01 && modo === 'jogo' && !abertura.ativa && !lua.cineAtiva && !balacam.ativa && missao.estado !== 'intro';
-      const pesado = naArena && arena.estado === 'jogo' && !arena.pausada && qps < alvoQps * 0.72 && prAtual <= piso + 0.01;
+      const naEsq = modo === 'esquina', pesado = naArena && (naEsq || arena.estado === 'jogo' && !arena.pausada) && qps < alvoQps * 0.72 && prAtual <= piso + 0.01;
       janelasRuins = sofrendo || pesado ? janelasRuins + 1 : 0;
-      if (pesado && janelasRuins >= 3 && agora > semAutoAte) { janelasRuins = 0; semAutoAte = agora + 8000; const m = arena.aliviar(); if (m) arena.aviso('', m, 2.2); }
+      if (pesado && janelasRuins >= 3 && agora > semAutoAte) { janelasRuins = 0; semAutoAte = agora + 8000; const m = (naEsq ? esquina : arena).aliviar(); if (m && !naEsq) arena.aviso('', m, 2.2); }
       if (!naArena && janelasRuins >= 3 && agora > semAutoAte) {
         janelasRuins = 0; semAutoAte = agora + 8000;
         const i = ORDEM_QUAL.indexOf(qualAtual.id);
@@ -5010,7 +5023,7 @@ export async function iniciarJogo() {
   window.__jogo = {
     pausar: v => { pausado = v; },
     palco: () => palco, entrarSala: () => entrarSala(), persInst: () => persAtual?.inst, animar: (n, o) => tocarAcao(n, 0, { forcar: true, ...o }), listaVeiculos: () => veiculos, formaVeic: id => formaVeic(veiculos.find(v => v.id === id)), lodVeic: () => lodVeic,
-    vidaUrbana: () => vida2, pista: () => autodromo, arena: () => arena, abrirArena: () => abrirArena(), abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
+    vidaUrbana: () => vida2, pista: () => autodromo, arena: () => arena, abrirArena: () => abrirArena(), esquina: () => esquina, abrirEsquina: () => abrirEsquina(), abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
     pers: async id => { const i = PERSONAGENS_DEF.findIndex(d => d.id === id); if (i >= 0) await carregarPersonagem(i); return persAtual.def.id; },
     poderes: () => ({ ativo: poderes.ativo, segurando: !!poderes.segurando, voando: poderes.voando.length, rombos: poderes.rombos.length, detritos: poderes.detritos.length, y: +jogador.y.toFixed(2), noChao: jogador.noChao, vida: vida.hp,
       npcs: (cidade.npcs || []).map(n => ({ x: +n.p.obj.position.x.toFixed(1), z: +n.p.obj.position.z.toFixed(1), vis: n.p.obj.visible, acertos: n.acertos || 0, morto: !!n.morto })),

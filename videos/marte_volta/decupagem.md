@@ -4,6 +4,8 @@ Vídeo longo, 16:9, 1920x1080, 30 quadros por segundo no material real da Nasa e
 Roteiro do dono em `roteiro.md` (nenhuma palavra muda sem ele pedir). São 1.416 palavras: 8 a 9 minutos de voz sem as pausas, mais os momentos em que a ação corre sozinha.
 
 
+> **Regra nova do dono (26/12):** fazer todas as cenas direto, sem pedir para passar à próxima. Quando uma cena ganhar trilha, perguntar se a trilha está boa, sem parar as outras. A narração dele já chegou.
+
 > **Jeito de trabalhar (dono, 26/12): cena por cena.** Mandar cada cena pronta, com som; ele aprova ou diz o que mudar (imagem e som). Só seguir para a próxima depois disso.
 > **Som (dono, 26/12):** a primeira prévia do espaço, só com zumbido e motor abafado, foi reprovada. Som tem de ter trilha de cinema, impacto e um efeito para cada movimento, sempre gravação real. Fontes e créditos em `som_espaco.py`.
 
