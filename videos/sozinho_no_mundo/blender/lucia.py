@@ -7,10 +7,49 @@ from cenas_predio import tintas
 from poses import Z, un
 D = bpy.data; V = lambda *a: Vector(a); sm = lambda u: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, u)))
 VERDE = (62, 142, 146)
+def ajusta(g, pos, giro):
+    """axila: solda a costura e alisa a dobra que se cruzava (mancha preta); nuca: o couro recua 7 mm para não furar o cabelo"""
+    import bmesh
+    from mathutils.kdtree import KDTree
+    I = (Matrix.Translation(Vector((*pos, 0))) @ Matrix.Rotation(math.radians(giro), 4, 'Z')).inverted(); o = g.O['roupa']; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5 / max(o.matrix_world.to_scale().x, 1e-6)); bm.to_mesh(o.data); bm.free(); M = I @ o.matrix_world; vg = o.vertex_groups.new(name='axila')
+    for v in o.data.vertices:
+        c = M @ v.co; w = max(0, 1 - max(0, math.hypot((abs(c.x) - .165) / 1.0, (c.z - 1.215) / 1.1) - .045) / .055)
+        if w > 0: vg.add([v.index], w, 'REPLACE')
+    m = o.modifiers.new('axila', 'CORRECTIVE_SMOOTH'); m.factor = .5; m.iterations = 14; m.smooth_type = 'LENGTH_WEIGHTED'; m.use_only_smooth = True; m.vertex_group = 'axila'
+    h, c = g.O['cabelo'], g.O['corpo']; Mh, Mc = I @ h.matrix_world, I @ c.matrix_world; H = [Mh @ v.co for v in h.data.vertices]; kd = KDTree(len(H)); [kd.insert(p, i) for i, p in enumerate(H)]; kd.balance(); topo = max(p.z for p in H); cen = Vector((0, sum(p.y for p in H) / len(H) - .02, topo - .10)); Ci = Mc.inverted()
+    dentro = {}
+    for v in c.data.vertices:
+        p = Mc @ v.co
+        if p.z > topo - .17 and p.y > cen.y + .005 and kd.find(p)[2] < (.016 if p.y < cen.y + .045 else .06): dentro[v.index] = p.copy(); v.co = Ci @ (p + (cen - p).normalized() * .007)
+    # touca por baixo do cabelo: tapa o vão da malha junto do rabo
+    im = next(n.image for n in h.data.materials[0].node_tree.nodes if n.type == 'TEX_IMAGE'); W, A_ = im.size; px = np.array(im.pixels[:], np.float32).reshape(A_, W, 4); uv0 = h.data.uv_layers[0].data; cand = [tuple(uv0[i].uv) for i in range(0, len(uv0), 7)]; cor = np.array([px[int((v % 1) * (A_ - 1)), int((u % 1) * (W - 1))] for u, v in cand]); ok = cor[:, 3] > .97; alvo = np.median(cor[ok, :3].mean(1)); k = min((abs(cor[i, :3].mean() - alvo), i) for i in np.where(ok)[0])[1]
+    bm = bmesh.new(); bm.from_mesh(h.data); uv = bm.loops.layers.uv.active; df = bm.verts.layers.deform.verify(); gi = h.vertex_groups['head'].index if 'head' in h.vertex_groups else h.vertex_groups.new(name='head').index; Hi = Mh.inverted(); nv = {}
+    from mathutils.bvhtree import BVHTree
+    bv = BVHTree.FromPolygons(H, [tuple(f.vertices) for f in h.data.polygons]); oc = Vector((0, max(p.y for p in H if p.z > topo - .05) * .35, topo - .095)); NA, NB = 25, 14; R = np.full((NB, NA), np.nan)
+    dr = lambda b, a: Vector((math.sin(a) * math.cos(b), math.cos(a) * math.cos(b), math.sin(b))); AN = [math.radians(-84 + 168 * a / (NA - 1)) for a in range(NA)]; BN = [math.radians(-38 + 118 * b / (NB - 1)) for b in range(NB)]
+    for b in range(NB):
+        for a in range(NA): r = bv.ray_cast(oc, dr(BN[b], AN[a])); R[b, a] = r[3] if r[0] else np.nan
+    md = np.nanmedian(R)
+    RT = np.full((NB, NA), np.nan)
+    for b in range(NB):                                                             # no vão, usa o raio dos vizinhos; nunca sai do cabelo
+        for a in range(NA):
+            viz = R[max(0, b - 2):b + 3, max(0, a - 2):a + 3]; r = min(np.nanmin(viz) if np.isfinite(viz).any() else md, md * 1.15) - .0025; RT[b, a] = r if np.isfinite(R[max(0, b - 1):b + 2, max(0, a - 1):a + 2]).any() else np.nan; q_ = bm.verts.new(Hi @ (oc + dr(BN[b], AN[a]) * r)); q_[df][gi] = 1.0; nv[b, a] = q_
+    for b in range(NB - 1):
+        for a in range(NA - 1):
+            F = bm.faces.new((nv[b, a], nv[b, a + 1], nv[b + 1, a + 1], nv[b + 1, a])); F.smooth = True
+            for lo in F.loops: lo[uv].uv = cand[k]
+    bm.to_mesh(h.data); bm.free()
+    esc = []
+    for v in c.data.vertices:                                                      # o couro que passa da touca vai para baixo dela
+        p = Mc @ v.co - oc; r = p.length; az, el = math.atan2(p.x, p.y), math.asin(max(-1, min(1, p.z / max(r, 1e-6)))); a, b = (az - AN[0]) / (AN[1] - AN[0]), (el - BN[0]) / (BN[1] - BN[0])
+        if 0 <= a <= NA - 1 and 1 <= b <= NB - 1 and r < .16:
+            t = RT[int(b):int(b) + 2, int(a):int(a) + 2]
+            if np.isfinite(t).all() and r > t.min() - .005: v.co = Ci @ (oc + p * ((t.min() - .005) / r)); esc.append(v.index)
+    bm = bmesh.new(); bm.from_mesh(c.data); bm.verts.ensure_lookup_table(); ce = {i for i in esc}; bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v.index in ce for v in f.verts)], context='FACES'); bm.to_mesh(c.data); bm.free()
 def lucia(pos, giro, N, pose=None, cor=None):
     import bmesh
-    g = K.Gente('mae_au', (*pos, 0), giro, 1.64, dict(cor or CORES)); o = g.O['sapatos']; M = o.matrix_world; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if (M @ v.co).z > .078], context='VERTS'); bm.to_mesh(o.data); bm.free(); return g        # o cano da bota furava a barra da calça
-CORES = dict(roupa=(.42, 1.9, 1.75, 1.0))                                       # uniforme verde-azulado: tira a cor da roupa original e pinta por cima
+    g = K.Gente('mae_au', (*pos, 0), giro, 1.64, dict(cor or CORES)); o = g.O['sapatos']; M = o.matrix_world; bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if (M @ v.co).z > .078], context='VERTS'); bm.to_mesh(o.data); bm.free(); ajusta(g, pos, giro); return g        # o cano da bota furava a barra da calça
+CORES = dict(roupa=(.42, 1.9, 1.75, 1.0), **({'corpo': (.05, .1, 3, 1)} if __import__('os').environ.get('AZUL') else {}))                                       # uniforme verde-azulado: tira a cor da roupa original e pinta por cima
 def anda(g, t, P, vel=1.05, passo=.60, frente=3, cabeca=(6, 0, 0), braco=1.0, abre=.075, t0=0.0):
     """caminha pelos pontos P=[(x, y), ...] a vel m/s, pé plantado; devolve a distância"""
     P = [np.array(p, float) for p in P]; S = [0]; [S.append(S[-1] + np.linalg.norm(b - a)) for a, b in zip(P, P[1:])]; d = min(S[-1], max(0, (t - t0) * vel))

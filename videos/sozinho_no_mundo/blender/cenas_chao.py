@@ -102,11 +102,18 @@ def na_coxa(A, L, l, e, t, onde=.66):
 COXA = dict(index=(5, 9, 6), middle=(6, 10, 7), ring=(8, 11, 8), pinky=(10, 12, 8), polegar=.3)
 # ---------------------------------------------------------------- b4 e b5: pisa, faz força e cai
 BE = Lugar((1.02, -.66), 0)
+def colchao(x, y):
+    """altura medida do colchão do hospital na beirada da porta"""
+    Y = [-.70, -.62, -.58, -.54, -.50, -.46, -.42, -.35]; a, b = np.interp(y, Y, [.60, .656, .682, .705, .721, .733, .740, .742]), np.interp(y, Y, [.64, .700, .724, .744, .759, .768, .772, .780]); return a + (b - a) * min(1, max(0, (x - .75) / .54))
 def beira(A, L, t, desce, forca=0.0, bal=0.0):
     """na beirada; desce 0 = pés no ar, 1 = pés no chão com o peso ainda nas mãos"""
-    alt = .815 - .115 * desce; f = .20 * desce; tr = forca * .0035 * math.sin(t * 47); r = corpo(A, L, t, alt + tr, frente=8 + 16 * desce - 12 * forca, baixa=26, desloca=(f, bal), resp=1.4)
-    for l, e in LADOS: s_ = .03 * math.sin(t * 2.1 + e) * (1 - desce); A.perna(l, L((.40 + s_) * (1 - desce) + .34 * desce, e * .105, (.36 + .012 * e) * (1 - desce) + .057 * desce), un(L.F + Z * .4 + L.E * e * (.12 + .02 * math.sin(t * 40) * forca)), un(L.F + L.E * e * .16 - Z * .35 * (1 - desce)))
-    for l, e in LADOS: A.braco(l, L(.03 + .02 * desce, e * (.27 + .02 * desce), .79), L.E * e - L.F * .8, un(L.F * .75 - Z * .55 + L.E * e * .25), un(-Z * .85 - L.F * .45), pose='segura', ombro=8 + 6 * forca)
+    alt = .780 - .080 * desce; f = .20 * desce - .155 * (1 - desce); tr = forca * .0035 * math.sin(t * 47); r = corpo(A, L, t, alt + tr, frente=8 + 16 * desce - 12 * forca, baixa=26, desloca=(f, bal), resp=1.4)
+    for l, e in LADOS: s_ = .03 * math.sin(t * 2.1 + e) * (1 - desce); A.perna(l, L((.275 + s_) * (1 - desce) + .34 * desce, e * .105, (.36 + .012 * e) * (1 - desce) + .057 * desce), un(L.F + Z * .4 + L.E * e * (.12 + .02 * math.sin(t * 40) * forca)), un(L.F + L.E * e * .16 - Z * .35 * (1 - desce)))
+    for l, e in LADOS:                                                              # a palma desce até as pontas dos dedos encostarem no colchão
+        al = L(-.115 + .02 * desce, e * (.27 + .02 * desce), 0); topo = colchao(al[0], al[1]); M0, h = A.M.copy(), topo + .05
+        for _ in range(6):
+            A.M = M0.copy(); A.braco(l, np.array([al[0], al[1], h]), L.E * e - L.F * .8, un(L.F * .55 - Z * .20 + L.E * e * .75), un(-Z - L.F * .12), pose=dict(index=(4, 9, 6), middle=(5, 10, 7), ring=(7, 11, 8), pinky=(9, 12, 8), polegar=.35), ombro=8 + 6 * forca); g = min(p[2] - colchao(p[0], p[1]) for p in pontos_mao(A, l)); h -= .9 * (g + .010)
+        beira.folga = getattr(beira, 'folga', {}); beira.folga[l] = round(g * 100, 2)
     return r
 @E.cena('b4', qs('b4'))
 def b4(cache):

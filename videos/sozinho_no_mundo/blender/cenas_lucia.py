@@ -97,7 +97,7 @@ def k10(cache):
     """terceiro dia: por trás dela, ele respira sozinho; depois o rosto dele, e a pálpebra treme"""
     N = qs('k10'); T = N / 24; c1 = int(6.15 * 24); E.CORTES.append(c1); pose = lambda A, L, t: recostado(A, L, t, 0, resp=1.5); s, A, L = deitado(cache, 'k10', N, pose, .30, ventilador=False); chaves(A, 'pisca', [(0, 1), (11.3, 1), (11.42, .86), (11.55, 1), (11.75, .90), (11.9, 1), (T, 1)]); caras(A, junta=[(0, 0)], boca=[(0, .05)]); fecha(A, cache, 'k10', pose, L, N)
     g = lucia((-.02, -.52), 74, N)
-    def pl(t): k = chave([(2.8, 0), (4.6, 1)], t); g.em_pe(t, (-.02, -.52), 74, frente=3 + 5 * k, cabeca=(12 + 6 * k, -4, 4 * k)); g.solto('l', abre=9, frente=8, dobra=26, afasta=4); g.solto('r', abre=9, frente=16, dobra=74, afasta=3)
+    def pl(t): k = chave([(2.8, 0), (4.6, 1)], t); g.em_pe(t, (-.02, -.52), 74, frente=3 + 5 * k, cabeca=(12 + 6 * k, -4, 4 * k)); g.solto('l', abre=13, frente=8, dobra=26, afasta=4); g.solto('r', abre=13, frente=11, dobra=30, afasta=4)
     g.gravar(0, N - 1, pl)
     for f in range(N):
         t = f / 24
@@ -138,10 +138,10 @@ def k12(cache):
 def k13(cache):
     """sexto dia, amanhecendo: troca a bolsa, deixa a água, sai pela porta; a luz fica"""
     N = qs('k13'); T = N / 24; c1 = int(5.05 * 24); E.CORTES.append(c1); s = hospital('tarde', porta=100, ventilador=False, sol=(-.55, -1, -.30), forca_sol=5); s.frame_start, s.frame_end = 0, N - 1; s['expo'] = .18; D.lights['luz_janela'].color = (1, .80, .60); [garrafa(f'gar{i}', (x, y, 0), 20 + 40 * i) for i, (x, y) in enumerate(GAR)]
-    g = lucia((1.12, 1.22), 78, N); P = [(-.15, -1.10), (-.7, -1.16), (-1.45, -1.7), (-1.5, -3.4)]
+    from cenas_porteiro import gota as GT; from captura import mistura; g = lucia((1.14, 1.12), 78, N); P = [(-.15, -1.10), (-.7, -1.16), (-1.45, -1.7), (-1.5, -3.4)]
     def pl(t):
         if t < c1 / 24:
-            k = chave([(.3, 0), (1.5, 1), (3.9, 1), (4.7, 0)], t); aj = .012 * math.sin(t * 4.2) * k; g.em_pe(t, (1.12, 1.22), 78, frente=6 * k, cabeca=(6 - 16 * k, 0, 0)); g.solto('l', abre=9, frente=8, dobra=30, afasta=4); m = np.array([1.52, 1.10, 1.42 + aj]); b = np.array([1.36, 1.02, 1.02]); m = b + (m - b) * k; g.braco('r', m, un(np.array([.2, -.7, -.8])), un(np.array([.5, -.1, .85])), un(np.array([.75, -.3, -.3]))); g.braco('l', m + np.array([-.02, .12, -.16]), un(np.array([.1, .8, -.7])), un(np.array([.6, -.25, .75])), un(np.array([.6, -.7, 0])))
+            k = chave([(.2, 0), (1.3, 1), (3.9, 1), (4.7, 0)], t); GT(g, t, (1.14, 1.12), 78, perto=1); Mg = g.M.copy(); g.em_pe(t, (1.14, 1.12), 78, frente=6 * k, cabeca=(6 - 16 * k, 0, 0)); [g.solto(l, abre=10, frente=8, dobra=30, afasta=4) for l in 'lr']; g.M = mistura(g, g.M.copy(), Mg, k)
         else: anda(g, max(0, t - 6.6), P, .95, .56, frente=3)
     g.gravar(0, N - 1, pl); gx = sum(x for x, _ in GAR) / len(GAR); gy = sum(y for _, y in GAR) / len(GAR)
     for f in range(N):
