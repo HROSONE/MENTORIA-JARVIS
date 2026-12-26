@@ -3,6 +3,10 @@
 Vídeo longo, 16:9, 1920x1080, 30 quadros por segundo no material real da Nasa e no 3D. Three.js com llvmpipe, modelos feitos no Blender.
 Roteiro do dono em `roteiro.md` (nenhuma palavra muda sem ele pedir). São 1.416 palavras: 8 a 9 minutos de voz sem as pausas, mais os momentos em que a ação corre sozinha.
 
+
+> **Jeito de trabalhar (dono, 26/12): cena por cena.** Mandar cada cena pronta, com som; ele aprova ou diz o que mudar (imagem e som). Só seguir para a próxima depois disso.
+> **Som (dono, 26/12):** a primeira prévia do espaço, só com zumbido e motor abafado, foi reprovada. Som tem de ter trilha de cinema, impacto e um efeito para cada movimento, sempre gravação real. Fontes e créditos em `som_espaco.py`.
+
 ## 1. Fatos conferidos (26/12/2026)
 
 | Frase do roteiro | Situação | Fonte |
