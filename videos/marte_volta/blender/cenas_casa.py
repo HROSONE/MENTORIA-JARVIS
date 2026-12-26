@@ -71,6 +71,7 @@ def pose_k1(A, t, mostra=lambda t: 0.0, bate=True, P=pote_k):
             M1 = A.M.copy(); alvo = np.array([.16, -.0005 - .055 * (1 - g), 1.30]); m = alvo - L.F * .1
             for _ in range(5): A.M = M1.copy(); A.braco('r', m, -L.E * .8 - Z * .9, un(L.F * .55 + Z * .80), un(L.E * .9 + L.F * .1), pose=SOCO, ombro=2); n = max((A.P(f'{d}_02_r') for d in ('index', 'middle')), key=lambda q_: q_ @ L.F) + L.F * .011; m = m + (alvo - n)
         mistura_(A, f, w)
+    elif CK2[1] < t < CK2[2] - 1e-6: pass                                                     # de perto: o pote na palma e o outro braço solto (a mão erguida ficava curta e escura)
     elif me > 0:
         mistura_(A, lambda: A.braco('r', L(.24, -.20, 1.02 + .10 * me), -L.E * .9 - Z * .7, un(L.F * .5 - L.E * .1 + Z * .8), un(L.E * .75 + L.F * .2 + Z * .3), pose=CONVERSA, ombro=5), me)
     return r
@@ -97,7 +98,7 @@ def k1(cache):
         E.cam(f, p, a, l, (Vector(fo) - p).length, ab)
     E.corta(*FK1[1:-1])
 # ---------------------------------------------------------------- k2: a porta abre de verdade (última cena da viagem de volta)
-CK2 = (0, 2.3, 4.9, 9.5); FK2 = [round(x * 24) for x in CK2]; QK2 = FK2[-1]; mostra2 = su([(2.5, 0), (3.2, 1), (4.7, 1), (4.9, .25), (9.5, .15)])
+CK2 = (0, 2.3, 4.9, 10.8); FK2 = [round(x * 24) for x in CK2]; QK2 = FK2[-1]; mostra2 = su([(2.5, 0), (3.2, 1), (4.7, 1), (4.9, .25), (9.5, .15)])
 def pose_mae2(g, t):
     i = 0 if t < CK2[2] - 1e-6 else 1; u = t - CK2[2]; F = np.array([0, -1., 0]); Ex = np.array([1., 0, 0]); y = (.42 - .10 * su([(.9, 0), (2.0, 1)])(t) if t < CK2[1] - 1e-6 else 1.6) if i == 0 else .06
     g.em_pe(t, (0, y), 0, frente=su([(0, 2), (1.0, 4), (2.3, 8), (4.9, 12)])(t) if i == 0 else su([(0, 20), (.8, 27), (4.6, 25)])(u), cabeca=(18, 0, su([(2, 0), (3, 7)])(t)) if i == 0 else (12, 0, 9), vivo=.8)
@@ -118,7 +119,7 @@ def k2(cache):
     for t, p in ((0, (.0, .4, 1.5)), (2.4, (.0, .3, 1.5)), (2.8, tuple(pote_k(A, LP, 3, sobe=1) + Z * .08)), (3.3, tuple(pote_k(A, LP, 3, sobe=1) + Z * .08)), (3.6, (0, .3, 1.5)), (9.5, (0, -.1, 1.45))): A.olhar(round(t * 24), p)
     veste(A, cache, 'k2'); area('rosto_l', (.9, .10, 1.9), (0, -.66, 1.25), 9, .7, (1, .86, .66)); area('costas', (-1.4, -2.6, 2.0), (0, -.4, 1.0), 34, 1.0, (1, .88, .70)); area('mae_l', (-.9, -1.3, 1.9), (0, .4, 1.4), 10, .8, (1, .90, .76))
     for f in range(N):
-        i = max(k for k in range(3) if f >= FK2[k]); k = (f - FK2[i]) / (FK2[i + 1] - FK2[i]); r = RO[f]; m = media(RO, f, FK2[i], FK2[i + 1])
+        i = max(k for k in range(3) if f >= FK2[k]); k = (f - FK2[i]) / ((FK2[i + 1] if i < 2 else 228) - FK2[i]); r = RO[f]; m = media(RO, f, FK2[i], FK2[i + 1])
         if i == 0: p, a, l, fo, ab = V(-.62 + .04 * k, -1.95 + .10 * k, 1.46), V(.06, .2, 1.20), 32, V(0, .35, 1.4), 7
         elif i == 1: p, a, l, fo, ab = V(-.36 + .02 * k, .22, 1.44), V(.02, -.62, 1.15), 34, r, 5
         else: p, a, l, fo, ab = V(-1.55 - .45 * k, -2.05 - .85 * k, 1.34 + .10 * k), V(.12, -.20, 1.08 + .05 * k), 32, V(0, -.4, 1.1), 7
