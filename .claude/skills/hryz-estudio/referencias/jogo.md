@@ -208,3 +208,8 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 - O tamanho sai do espaço livre real (topo de `#sala-grade`), porque a fila de cartões muda de altura por aba e por aparelho.
 - **Armadilha:** `camera.setViewOffset(larguraTotal, alturaTotal, …)` troca `camera.aspect` por larguraTotal/alturaTotal. Passar `innerWidth, innerHeight`; com 1000×1000 o modelo saiu esticado (policial gordo, carro fora da tela).
 - Teste: `__jogo.palco().giro.ang` antes e depois de arrastar.
+
+### Arena: força dos heróis, sons e punhos (26/12)
+- Medir antes de mexer: partidas inteiras de bots (`node jogo/testes/arena.test.mjs 16 5`) e duelos um contra um. O dono sente o duelo, não a média da partida.
+- Sons: gravações reais livres, com 2 ou 3 variações por golpe e um compressor no fim (`jogo/sons/arena/gerar_sons_arena.py`). Sintetizado soa "básico".
+- Saraivada: `arena_punhos.js` recorta o antebraço e a mão do próprio herói e repete em `InstancedMesh`. Golpe tem que mostrar a mão, não clarão.
