@@ -43,10 +43,11 @@ def m6(cache):
         else:
             k = chave([(10.4, 0), (11.4, .75), (11.6, .25), (12.4, 1)], t); g.sentado(t, (.98, 1.18, .46), 20, frente=16 + 14 * k, cabeca=(10 + 30 * k, 6 * k, 4 * k), vivo=.7); F, Lx = g.F if hasattr(g, 'F') else None, None
             a = math.radians(20); F, Lx = N3([math.sin(a), -math.cos(a), 0]), N3([math.cos(a), math.sin(a), 0]); [g.braco(l, N3([.98, 1.18, .60]) + F * .30 + Lx * e * .13, un(Lx * e * .9 - Z * .5), un(F * .7 - Lx * e * .6 - Z * .2), un(-Z), SEG) for l, e in (('l', 1), ('r', -1))]
-    g.gravar(0, N - 1, pl); h = K.Gente('professora', (1.98, 1.50, 0), -52, 1.62, dict(roupa=(.95, .55, .62, 1.0)))
+    g.gravar(0, N - 1, pl); h = K.Gente('professora', (2.18, 1.15, 0), -84, 1.62, dict(roupa=(.95, .55, .62, 1.0)))
     def pe(t):
         if not c1 - .5 <= t * 24 < c2 - .5: h.em_pe(t, (30, 30), 0); return
-        k = chave([(4.4, .4), (5.0, 1), (7.2, 1), (8.2, .55)], t); h.em_pe(t, (1.98, 1.50), -52, frente=5, cabeca=(-2, 8 - 10 * k, 0)); F, Lx = h.F, h.E; m = N3([BOLSA.x, BOLSA.y, 1.40 - .16 * (1 - k)]); h.braco('r', m - F * .13 + Lx * -.02 - Z * .02, un(-Lx - Z), un(F * .85 + Z * .45), un(Lx * .8 - Z * .3), SEG); h.solto('l', abre=10, frente=14, dobra=60, afasta=4)
+        k = chave([(4.4, .4), (5.0, 1), (7.2, 1), (8.2, .55)], t); h.em_pe(t, (2.18, 1.15), -84, frente=5, cabeca=(-2, 8 - 10 * k, 0))      # ao lado do suporte: o rosto dela aparece
+        F, Lx = h.F, h.E; m = N3([BOLSA.x, BOLSA.y, 1.40 - .16 * (1 - k)]); h.braco('r', m - F * .13 + Lx * -.02 - Z * .02, un(-Lx - Z), un(F * .85 + Z * .45), un(Lx * .8 - Z * .3), SEG); h.solto('l', abre=10, frente=14, dobra=60, afasta=4)
     h.gravar(0, N - 1, pe); lan = K.luz('mao_l', 'ponto', (-1.4, -2.6, 1.1), 7, (1, .74, .44), raio=.05, reflete=False)
     for f in range(0, N, 2):
         t = f / 24; q_ = anda.__name__; d = t * .62; lan.location = (-1.25 + .5 * min(1, d / 2.6), -3.0 + d * .85, 1.0); lan.keyframe_insert('location', frame=f)

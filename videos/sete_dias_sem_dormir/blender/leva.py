@@ -9,6 +9,17 @@ import bpy, math, sys, os, json, time, numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); import estudio as E
 a = sys.argv[sys.argv.index('--') + 1:]; nome, sai, de, ate = a[0], a[1], int(a[2]), int(a[3]); passo = int(a[4]) if len(a) > 4 else 1; os.makedirs(sai, exist_ok=True); D = bpy.data
 E.carrega(); f, n = E.CENAS[nome]; f(os.environ.get('CACHE', '/tmp/cache')); s = bpy.context.scene; ate = min(ate, n - 1)
+def calca_lisa(o):
+    """frente da calça esticada entre as coxas, como pano de verdade: sentado, a malha fazia um volume ali"""
+    import numpy as np
+    arm = o.find_armature()
+    if not arm or 'thigh_l' not in arm.data.bones: return
+    h = lambda b: np.array(arm.matrix_world @ arm.data.bones[b].head_local); m = (h('thigh_l') + h('thigh_r')) / 2; e = h('thigh_l') - h('thigh_r'); e /= np.linalg.norm(e); g = o.vertex_groups.new(name='liso')
+    for v in o.data.vertices:
+        d = np.array(o.matrix_world @ v.co) - m; k = max(0, min(1, (.095 - abs(d @ e)) / .045)) * max(0, min(1, (.17 - abs(d[2] + .02)) / .06))
+        if k > 0: g.add([v.index], float(k), 'REPLACE')
+    x = o.modifiers.new('liso', 'SMOOTH'); x.factor, x.iterations, x.vertex_group = .5, 40, 'liso'; i = max(j for j, y in enumerate(o.modifiers) if y.type != 'SUBSURF' and y.name != 'liso'); o.modifiers.move(len(o.modifiers) - 1, i + 1)
+[calca_lisa(o) for o in D.objects if o.type == 'MESH' and o.name.startswith('calca')]
 MALHAS = [m for m in ('corpo', 'camiseta', 'calca', 'sapatos', 'dentes', 'lingua', 'mucosa', 'olhoD_g', 'olhoD_c', 'olhoE_g', 'olhoE_c', 'olhoD_f', 'olhoE_f') if m in D.objects]; MENINO = 'corpo' in D.objects; VIVAS = [o.name for o in D.objects if o.type == 'MESH' and o.get('viva')]; BASE = len(MALHAS); MALHAS += VIVAS; FIOS = dict(cabelo=(1, 6), sobrancelha=(1, 5), cilio=(1, 6)) if MENINO else {}; ATOR = set(MALHAS) | set(FIOS) | {'penugem', 'esqueleto', 'colisor', 'mira', 'olhoD_piv', 'olhoE_piv'}
 uvc = np.fromfile((bpy.context.scene.get('ator_tex') or AQUI + '/../three/ator') + '/camiseta_uv.bin', np.float32).reshape(-1, 2); me = D.objects['camiseta'].data if MENINO else None
 if MENINO and 'UV' not in me.uv_layers and len(me.loops) == len(uvc): me.uv_layers.new(name='UV').data.foreach_set('uv', uvc.ravel())

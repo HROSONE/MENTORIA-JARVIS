@@ -104,7 +104,7 @@ def cabelo_rabo(V, F, G, gr, dados, OM, kk, Ch, orelhas, N, rng, bagunca=0.0):
         return (R_[a, b] * (1 - fa) + R_[a + 1, b] * fa) * (1 - fb) + (R_[a, b + 1] * (1 - fa) + R_[a + 1, b + 1] * fa) * fb
     T_ = np.array([(vs[0], vs[a], vs[a + 1]) for vs in fc for a in range(1, len(vs) - 1)]); a_, b_, c_ = V[T_[:, 0]], V[T_[:, 1]], V[T_[:, 2]]; nf = np.cross(b_ - a_, c_ - a_); ar = np.linalg.norm(nf, axis=1); nf /= ar[:, None] + 1e-12
     AZ = lambda p: np.arctan2(np.abs(p[:, 0] - Ch[0]), p[:, 2] - Ch[2]); aE = AZ(OR).mean(); yT = (eo[:, 1].max() - OM[1]) / kk; yB = (eo[:, 1].min() - OM[1]) / kk
-    linha = lambda p: np.interp(AZ(p), [0, .30, .55, .80, aE - .30, aE - .10, aE + .12, aE + .30, aE + .7, np.pi], [.58, .56, .50, .34, .06, yT - .02, yT - .08, yB + .10, yB - .18, yB - .24])
+    linha = lambda p: np.interp(AZ(p), [0, .30, .55, .76, aE - .72, aE - .60, aE - .50, aE - .28, aE - .10, aE + .12, aE + .30, aE + .7, np.pi], [.50, .485, .43, .31, .20, .02, -.13, -.20, yT - .16, yT - .10, yB + .10, yB - .18, yB - .24])
     R0, Nn = np.zeros((0, 3)), np.zeros((0, 3))
     while len(R0) < N:
         t = rng.choice(len(T_), N * 2, p=ar / ar.sum()); u, v = rng.random(N * 2), rng.random(N * 2); q = u + v > 1; u[q], v[q] = 1 - u[q], 1 - v[q]; p = a_[t] + u[:, None] * (b_[t] - a_[t]) + v[:, None] * (c_[t] - a_[t]); n = nf[t] * np.sign((nf[t] * (p - Ch)).sum(1))[:, None]; fo = (p[:, 1] - OM[1]) / kk - linha(p); ok = fo > np.abs(rng.normal(0, .05, len(p))); ok[ok] = np.array([perto_o(x) for x in p[ok]]) > .055; R0 = np.vstack([R0, p[ok]]); Nn = np.vstack([Nn, n[ok]])
