@@ -1,0 +1,68 @@
+{
+ "nome": "visitante_b",
+ "descricao": "Mulher de uns 35 anos, blusa e saia, 1935 (5 casos: ator 3D genérico, não copia ninguém)",
+ "corpo": {
+  "genero": 0,
+  "idade": 35,
+  "musculo": 0.5,
+  "peso": 0.48,
+  "altura": 0.46,
+  "etnia": {
+   "caucasian": 1
+  },
+  "ajustes": {
+   "head/head-round": 0.4
+  }
+ },
+ "pele": {
+  "textura": "middleage_lightskinned_female_diffuse",
+  "tom": [
+   1.0,
+   0.96,
+   0.94
+  ],
+  "palidez": 0.12,
+  "rugosidade": 0.5,
+  "barba": 0,
+  "sardas": 0
+ },
+ "olhos": [
+  0.24,
+  0.3,
+  0.3
+ ],
+ "roupa": {
+  "suit": "female_elegantsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.62,
+    0.24,
+    0.22
+   ],
+   "baixo": [
+    0.24,
+    0.26,
+    0.36
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "ponytail01",
+  "cor": [
+   0.3,
+   0.17,
+   0.1
+  ]
+ },
+ "sobrancelha": "eyebrow006",
+ "sapatos": {
+  "tipo": "shoes03",
+  "cor": [
+   0.05,
+   0.04,
+   0.04
+  ]
+ }
+}

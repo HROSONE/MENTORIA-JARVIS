@@ -1,0 +1,44 @@
+# ARENA HRYZ: batalha de heróis vista de cima (plano, 25/12)
+Pedido do dono: um modo no gênero do Arena of Valor (heróis contra heróis, torres e núcleo), com os heróis do jogo e espaço para colocar novos. Usamos as **regras do gênero**; mapa, heróis, nomes, desenhos e sons são nossos.
+
+## O que foi estudado
+- Vence quem destrói o núcleo inimigo; antes disso é preciso derrubar as torres de uma rota inteira ([ONE Esports](https://www.oneesports.gg/arena-of-valor/arena-of-valor-beginners-guide-tips-and-strategies-everyone-should-know/), [Samurai Gamers](https://samurai-gamers.com/arena-of-valor/match-guide-beginners-guide-part-12/)).
+- O 5 contra 5 tem 3 rotas com 3 torres por lado em cada uma; o 3 contra 3 usa mapa bem menor, com 1 torre e o núcleo; o 1 contra 1 tem uma rota só ([modos](https://samurai-gamers.com/arena-of-valor/game-modes-overview/)).
+- Entre as rotas fica a selva: monstros dão ouro e força, e dois chefes dão vantagem ao time todo ([rotas e selva](https://samurai-gamers.com/arena-of-valor/lane-jungle-guide/)). Os tempos exatos variam entre as fontes, então os nossos são próprios.
+- Tela: direcional à esquerda, ataque grande à direita com as habilidades em volta e a suprema acima ([tela](https://samurai-gamers.com/arena-of-valor/the-in-game-screen/)).
+
+## O mapa (imagem do dono, 26/12)
+- 3 contra 3: você + 2 aliados contra 3 inimigos, todos controlados pelo jogo no começo. Três níveis de adversário.
+- **Top, Mid e Bot**, com **2 torres por caminho em cada lado** (12 no total). Torre: 5.000 de vida. Núcleo: 15.000 (3 vezes).
+- Lago em diagonal, cortado pelo caminho do meio, com duas cachoeiras e uma plataforma em cada metade. Selva com pedras, moitas para se esconder e o **monstro do lado escuro da Lua** (pedido do dono): seis pequenos nos acampamentos e dois gigantes nas plataformas do lago. A cor dos olhos e do anel diz o prêmio. Modelo leve em `videos/biblioteca3d/personagens/arena/monstro_arena.glb` (feito por `enxugar_monstro.py`: ~11,7 mil triângulos, 3 desenhos, 6 animações), com as vozes aprovadas de `jogo/sons/monstro/`. Base metálica com a marca HRYZ ANIMATION.
+- Torre de trás só recebe dano depois da da frente; o núcleo, só depois de um caminho inteiro. Torre atira primeiro nos robôs; se você bater num herói perto dela, ela vira para você.
+- Morreu: espera e volta na base. Voltar à base: 6 s parado. Cura: 28% da vida, a cada 60 s.
+- Ouro e nível: robôs, monstros, torres e heróis. A habilidade dourada abre no nível 4. O ouro melhora o herói sozinho.
+- Guardiões do lago: um dá força ao time e às tropas, o outro dá ouro.
+
+## Os robôs (imagem do dono)
+Infantaria (lâmina e escudo), Atirador (duas armas), Canhão de cerco (80% mais forte contra torre) e Titã (aparece com o caminho aberto). **Mudam com o tempo**: nível I até 2:30, II até 5:00 e III depois; ganham vida, ataque, peças novas e luz mais forte.
+
+## Heróis
+| Herói | Papel | 1 | 2 | Suprema |
+|---|---|---|---|---|
+| Guerreiro HRYZ | Guerreiro | Investida que atordoa | Escudo de plasma | Impacto orbital |
+| Kael | Abençoado | Rajada rubra em linha | Pulo celeste | Rocha do destino |
+| Velocista | Ataque rápido | Corte relâmpago | Vulto | Supersônico |
+
+**Herói novo = uma ficha** em `arena_herois.js` (vida, ataque, velocidade e 3 habilidades montadas de blocos: avanço, linha, salto, pedra, escudo, rápido…), o modelo leve em `videos/biblioteca3d/personagens/arena/` (feito com `enxugar.py`: até 18 mil triângulos, uma textura só), os gestos em `GESTOS` (`arena_atores.js`) e 3 ícones em `ICONE` (`arena.js`). Faltam o arqueiro, o atirador e os outros que o dono vai mandar.
+
+## Controles
+- Celular: direcional à esquerda; à direita, ataque (mira sozinho; **tocar num inimigo, torre ou núcleo escolhe o alvo**), 3 habilidades (toque = mira automática; arrastar = mirar), curar e voltar à base.
+- Computador: WASD ou botão direito anda, clique ou J ataca (vale o alvo sob o mouse), Q/E/R habilidades com mira no mouse, F cura, B base.
+
+## Técnica
+- `arena_regras.js`: a partida inteira sem desenho, 30 passos por segundo, movida a comandos (um dia dá para ligar jogadores pela internet; precisa de servidor). Testes: `node jogo/testes/arena.test.mjs`.
+- `arena_bots.js` (adversários), `arena_mapa.js` (cenário), `arena_tropas.js` (robôs, monstros, barras, marcas no chão, faíscas), `arena_atores.js` (heróis e gestos), `arena.js` (tela, câmera, controles, som, resultado).
+- Página de teste sem carregar a cidade: `/jogo/testes/arena.html?q=leve|alta`.
+- Leve para celular: 80 a 90 desenhos e cerca de 230 mil triângulos por quadro. Sombra do cenário calculada uma vez (e de novo quando cai uma torre); robôs desenhados por classe, com os ossos numa textura; barras, marcas e faíscas num desenho cada.
+- Quem fica atrás de torre ou pedra aparece como silhueta (desenho extra com teste de profundidade invertido).
+- Mapa, robôs e pinturas saem por script: `videos/biblioteca3d/cenarios/arena_hryz/` e `videos/biblioteca3d/personagens/robos_arena/`.
+
+## Próximos passos
+Monstros da selva e heróis novos do dono; equilíbrio com gente jogando; partida pela internet.

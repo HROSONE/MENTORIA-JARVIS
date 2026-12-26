@@ -1,0 +1,57 @@
+{
+ "nome": "mulher_india",
+ "descricao": "Mulher de uns 25 anos do sul da Índia, cabelo preto comprido, blusa terracota e calça clara (5 casos: atriz 3D genérica, não copia o rosto de ninguém)",
+ "corpo": {
+  "genero": 0,
+  "idade": 25,
+  "musculo": 0.42,
+  "peso": 0.48,
+  "altura": 0.42,
+  "etnia": {
+   "caucasian": 0.62,
+   "african": 0.2,
+   "asian": 0.18
+  }
+ },
+ "pele": {
+  "textura": "young_lightskinned_female_diffuse",
+  "tom": [
+   0.66,
+   0.6,
+   0.55
+  ],
+  "rugosidade": 0.46,
+  "palidez": 0.22
+ },
+ "olhos": [
+  0.16,
+  0.09,
+  0.05
+ ],
+ "roupa": {
+  "suit": "female_casualsuit01",
+  "manga": "curta",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.42,
+    0.11,
+    0.09
+   ],
+   "baixo": [
+    0.62,
+    0.56,
+    0.45
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "long01",
+  "cor": [
+   0.055,
+   0.04,
+   0.034
+  ]
+ },
+ "sobrancelha": "eyebrow010"
+}

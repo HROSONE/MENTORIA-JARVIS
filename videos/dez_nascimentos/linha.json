@@ -1,0 +1,1370 @@
+{
+"fim": 589.2,
+"planos": [
+{
+"k": "seq",
+"src": "pipa_a",
+"ini": 0,
+"t0": 0,
+"t1": 3.7,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "pipa_b",
+"ini": 0,
+"t0": 3.7,
+"t1": 8.0,
+"sec": 0
+},
+{
+"k": "foto",
+"f": "i:nasa_manaus",
+"kb": "in",
+"t0": 8.0,
+"t1": 10.4,
+"sec": 0
+},
+{
+"k": "foto",
+"f": "i:pipa_41",
+"kb": "in",
+"p": 1,
+"t0": 10.4,
+"t1": 13.7,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "girafa_b",
+"ini": 0,
+"tr": "chicote",
+"t0": 13.7,
+"t1": 17.9,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "ra_c",
+"ini": 40,
+"tr": "chicote",
+"vel": 1.4,
+"t0": 17.9,
+"t1": 19.9,
+"sec": 0
+},
+{
+"k": "foto",
+"f": "i:mangona_51",
+"kb": "in",
+"p": 1,
+"tr": "chicote",
+"t0": 19.9,
+"t1": 21.4,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "mangona_b",
+"ini": 270,
+"p": 1,
+"t0": 21.4,
+"t1": 23.1,
+"sec": 0
+},
+{
+"k": "g",
+"g": "misterio",
+"t0": 23.1,
+"t1": 26.0,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "v_horta",
+"ini": 30,
+"t0": 26.0,
+"t1": 29.0,
+"sec": 0
+},
+{
+"k": "g",
+"g": "dez",
+"t0": 29.0,
+"t1": 35.4,
+"sec": 0
+},
+{
+"k": "foto",
+"f": "i:girafa_21",
+"kb": "in",
+"sec": 10,
+"tr": "chicote",
+"t0": 35.4,
+"t1": 37.0
+},
+{
+"k": "g",
+"g": "meses",
+"f": "i:girafa_00",
+"n": 15,
+"txt": "15 MESES",
+"t0": 37.0,
+"t1": 39.2,
+"sec": 10
+},
+{
+"k": "foto",
+"f": "i:girafa_02",
+"kb": "dir",
+"t0": 39.2,
+"t1": 41.7,
+"sec": 10
+},
+{
+"k": "seq",
+"src": "girafa_a",
+"ini": 0,
+"t0": 41.7,
+"t1": 47.7,
+"sec": 10
+},
+{
+"k": "seq",
+"src": "girafa_b",
+"ini": 0,
+"sobre": "queda2m",
+"t0": 47.7,
+"t1": 53.6,
+"sec": 10
+},
+{
+"k": "foto",
+"f": "i:girafa_07",
+"kb": "in",
+"t0": 53.6,
+"t1": 57.3,
+"sec": 10
+},
+{
+"k": "seq",
+"src": "girafa_c",
+"ini": 0,
+"t0": 57.3,
+"t1": 62.0,
+"sec": 10
+},
+{
+"k": "foto",
+"f": "i:girafa_13",
+"kb": "in",
+"t0": 62.0,
+"t1": 65.2,
+"sec": 10
+},
+{
+"k": "foto",
+"f": "i:girafa_27",
+"kb": "esq",
+"t0": 65.2,
+"t1": 68.3,
+"sec": 10
+},
+{
+"k": "seq",
+"src": "girafa_d",
+"ini": 75,
+"sobre": "alt180",
+"t0": 68.3,
+"t1": 72.5,
+"sec": 10
+},
+{
+"k": "foto",
+"f": "i:girafa_31",
+"kb": "out",
+"t0": 72.5,
+"t1": 76.6,
+"sec": 10
+},
+{
+"k": "foto",
+"f": "i:girafa_20",
+"kb": "in",
+"t0": 76.6,
+"t1": 81.1,
+"sec": 10
+},
+{
+"k": "foto",
+"f": "i:cavalo_02",
+"kb": "in",
+"sec": 9,
+"tr": "chicote",
+"t0": 81.1,
+"t1": 84.0
+},
+{
+"k": "foto",
+"f": "i:cavalo_52",
+"kb": "in",
+"t0": 84.0,
+"t1": 87.8,
+"sec": 9
+},
+{
+"k": "seq",
+"src": "cavalo_a",
+"ini": 0,
+"vel": 1.4,
+"t0": 87.8,
+"t1": 96.4,
+"sec": 9
+},
+{
+"k": "seq",
+"src": "cavalo_b",
+"ini": 0,
+"t0": 96.4,
+"t1": 105.4,
+"sec": 9
+},
+{
+"k": "g",
+"g": "mil",
+"n": 1000,
+"t0": 105.4,
+"t1": 110.0,
+"sec": 9
+},
+{
+"k": "foto",
+"f": "i:cavalo_20",
+"kb": "dir",
+"t0": 110.0,
+"t1": 111.9,
+"sec": 9
+},
+{
+"k": "foto",
+"f": "i:cavalo_30",
+"kb": "in",
+"t0": 111.9,
+"t1": 113.9,
+"sec": 9
+},
+{
+"k": "g",
+"g": "mil",
+"n": 5,
+"t0": 113.9,
+"t1": 117.6,
+"sec": 9
+},
+{
+"k": "foto",
+"f": "i:cavalo_48",
+"kb": "out",
+"t0": 117.6,
+"t1": 119.9,
+"sec": 9
+},
+{
+"k": "g",
+"g": "umOvo",
+"t0": 119.9,
+"t1": 124.5,
+"sec": 9
+},
+{
+"k": "foto",
+"f": "i:kiwi_01",
+"kb": "in",
+"sec": 8,
+"tr": "chicote",
+"t0": 124.5,
+"t1": 126.2
+},
+{
+"k": "seq",
+"src": "v_mata",
+"ini": 0,
+"t0": 126.2,
+"t1": 127.9,
+"sec": 8
+},
+{
+"k": "seq",
+"src": "kiwi_raio",
+"ini": 0,
+"t0": 127.9,
+"t1": 135.3,
+"sec": 8
+},
+{
+"k": "g",
+"g": "pesos",
+"a": 60,
+"b": 12,
+"quem": "mulher",
+"t0": 135.3,
+"t1": 139.9,
+"sec": 8
+},
+{
+"k": "seq",
+"src": "kiwi_ovo",
+"ini": 0,
+"t0": 139.9,
+"t1": 149.7,
+"sec": 8
+},
+{
+"k": "g",
+"g": "meses",
+"f": "i:kiwi_02",
+"n": 3,
+"txt": "ATÉ 3 DIAS",
+"dias": 1,
+"t0": 149.7,
+"t1": 152.1,
+"sec": 8
+},
+{
+"k": "seq",
+"src": "kiwi_ovo",
+"ini": 235,
+"t0": 152.1,
+"t1": 154.7,
+"sec": 8
+},
+{
+"k": "foto",
+"f": "i:kiwi_09",
+"kb": "in",
+"t0": 154.7,
+"t1": 157.6,
+"sec": 8
+},
+{
+"k": "seq",
+"src": "kiwi_gema",
+"ini": 0,
+"vel": 1.4,
+"t0": 157.6,
+"t1": 163.8,
+"sec": 8
+},
+{
+"k": "foto",
+"f": "i:kiwi_22",
+"kb": "out",
+"t0": 163.8,
+"t1": 168.7,
+"sec": 8
+},
+{
+"k": "foto",
+"f": "i:canguru_02",
+"kb": "in",
+"sec": 7,
+"tr": "chicote",
+"t0": 168.7,
+"t1": 170.4
+},
+{
+"k": "foto",
+"f": "i:canguru_09",
+"kb": "cima",
+"t0": 170.4,
+"t1": 172.0,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "canguru_a",
+"ini": 0,
+"sobre": "grama",
+"t0": 172.0,
+"t1": 184.7,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "canguru_b",
+"ini": 0,
+"t0": 184.7,
+"t1": 197.2,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "canguru_c",
+"ini": 0,
+"sobre": "min3",
+"t0": 197.2,
+"t1": 203.5,
+"sec": 7
+},
+{
+"k": "foto",
+"f": "i:canguru_13",
+"kb": "in",
+"t0": 203.5,
+"t1": 205.6,
+"sec": 7
+},
+{
+"k": "seq",
+"src": "canguru_d",
+"ini": 40,
+"t0": 205.6,
+"t1": 211.2,
+"sec": 7
+},
+{
+"k": "foto",
+"f": "i:canguru_21",
+"kb": "in",
+"t0": 211.2,
+"t1": 213.5,
+"sec": 7
+},
+{
+"k": "foto",
+"f": "i:canguru_41",
+"kb": "out",
+"t0": 213.5,
+"t1": 215.9,
+"sec": 7
+},
+{
+"k": "g",
+"g": "mapa",
+"lon": -54,
+"lat": -13,
+"esc": [
+110,
+56
+],
+"pais": [
+"076"
+],
+"sec": 6,
+"tr": "chicote",
+"t0": 215.9,
+"t1": 217.8
+},
+{
+"k": "foto",
+"f": "i:tatu_08",
+"kb": "in",
+"t0": 217.8,
+"t1": 220.8,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:tatu_10",
+"kb": "dir",
+"t0": 220.8,
+"t1": 222.9,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:tatu_12",
+"kb": "in",
+"t0": 222.9,
+"t1": 224.6,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:tatu_13",
+"kb": "esq",
+"t0": 224.6,
+"t1": 227.9,
+"sec": 6
+},
+{
+"k": "seq",
+"src": "tatu_a",
+"ini": 0,
+"t0": 227.9,
+"t1": 234.8,
+"sec": 6
+},
+{
+"k": "g",
+"g": "dna4",
+"f": "i:tatu_12",
+"t0": 234.8,
+"t1": 238.2,
+"sec": 6
+},
+{
+"k": "g",
+"g": "raro",
+"t0": 238.2,
+"t1": 240.3,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:tatu_14",
+"kb": "in",
+"t0": 240.3,
+"t1": 243.4,
+"sec": 6
+},
+{
+"k": "seq",
+"src": "tatu_b",
+"ini": 0,
+"sobre": "pausa",
+"t0": 243.4,
+"t1": 250.4,
+"sec": 6
+},
+{
+"k": "g",
+"g": "meses",
+"f": "i:tatu_30",
+"n": 13,
+"txt": "MAIS DE 1 ANO",
+"t0": 250.4,
+"t1": 253.3,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:tatu_31",
+"kb": "in",
+"t0": 253.3,
+"t1": 255.0,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:tatu_38",
+"kb": "dir",
+"t0": 255.0,
+"t1": 257.3,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:tatu_05",
+"kb": "in",
+"t0": 257.3,
+"t1": 259.5,
+"sec": 6
+},
+{
+"k": "foto",
+"f": "i:tatu_30",
+"kb": "out",
+"t0": 259.5,
+"t1": 262.1,
+"sec": 6
+},
+{
+"k": "g",
+"g": "placar",
+"t0": 262.1,
+"t1": 268.2,
+"sec": 6
+},
+{
+"k": "seq",
+"src": "lugar_australia",
+"ini": 0,
+"sec": 5,
+"tr": "chicote",
+"t0": 268.2,
+"t1": 270.4
+},
+{
+"k": "g",
+"g": "mapa",
+"lon": 140,
+"lat": -25,
+"esc": [
+80,
+46
+],
+"pais": [
+"036"
+],
+"ponto": [
+148.6,
+-21.2
+],
+"t0": 270.4,
+"t1": 272.0,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "ra_a",
+"ini": 0,
+"t0": 272.0,
+"t1": 277.6,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "ra_b",
+"ini": 0,
+"sobre": "acido",
+"t0": 277.6,
+"t1": 293.2,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "ra_c",
+"ini": 0,
+"sobre": "conta15",
+"t0": 293.2,
+"t1": 304.7,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "ra_c",
+"ini": 300,
+"sobre": "conta22",
+"vel": 0.6,
+"t0": 304.7,
+"t1": 306.8,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "ra_a",
+"ini": 0,
+"pb": 1,
+"vel": 0.5,
+"t0": 306.8,
+"t1": 309.0,
+"sec": 5
+},
+{
+"k": "g",
+"g": "extinta",
+"t0": 309.0,
+"t1": 313.7,
+"sec": 5
+},
+{
+"k": "g",
+"g": "embriao",
+"t0": 313.7,
+"t1": 320.6,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "ra_c",
+"ini": 0,
+"pb": 1,
+"vel": 0.5,
+"t0": 320.6,
+"t1": 323.0,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "ra_c",
+"ini": 110,
+"vel": 0.5,
+"t0": 323.0,
+"t1": 326.7,
+"sec": 5
+},
+{
+"k": "foto",
+"f": "i:tse_05",
+"kb": "in",
+"sec": 4,
+"tr": "chicote",
+"t0": 326.7,
+"t1": 330.3
+},
+{
+"k": "g",
+"g": "mapa",
+"lon": 20,
+"lat": 3,
+"esc": [
+120,
+78
+],
+"pais": [
+"024",
+"180",
+"178",
+"120",
+"140",
+"800",
+"834",
+"404",
+"894",
+"508",
+"716",
+"566",
+"288",
+"384",
+"466",
+"854",
+"148",
+"728",
+"729",
+"231",
+"646",
+"108",
+"454",
+"266",
+"768",
+"204",
+"324",
+"694",
+"430",
+"686",
+"270",
+"624",
+"226",
+"072"
+],
+"t0": 330.3,
+"t1": 332.4,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:tse_03",
+"kb": "esq",
+"t0": 332.4,
+"t1": 334.3,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:tse_33",
+"kb": "in",
+"t0": 334.3,
+"t1": 337.4,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:tse_38",
+"kb": "dir",
+"t0": 337.4,
+"t1": 339.1,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "mosca_a",
+"ini": 0,
+"vel": 1.4,
+"t0": 339.1,
+"t1": 348.8,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "mosca_b",
+"ini": 0,
+"t0": 348.8,
+"t1": 353.2,
+"sec": 4
+},
+{
+"k": "g",
+"g": "pesos",
+"a": 60,
+"b": 58,
+"quem": "mulher",
+"t0": 353.2,
+"t1": 358.8,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "mosca_c",
+"ini": 0,
+"vel": 1.6,
+"t0": 358.8,
+"t1": 362.4,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "mosca_d",
+"ini": 0,
+"vel": 1.5,
+"t0": 362.4,
+"t1": 364.5,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:tse_34",
+"kb": "in",
+"t0": 364.5,
+"t1": 366.5,
+"sec": 4
+},
+{
+"k": "g",
+"g": "filhotes",
+"n": 10,
+"f": "i:tse_33",
+"t0": 366.5,
+"t1": 371.2,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:mangona_24",
+"kb": "in",
+"p": 1,
+"t0": 371.2,
+"t1": 373.6,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:mangona_51",
+"kb": "in",
+"p": 1,
+"t0": 373.6,
+"t1": 377.0,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "mangona_a",
+"ini": 0,
+"sec": 3,
+"tr": "chicote",
+"vel": 1.6,
+"t0": 377.0,
+"t1": 381.6
+},
+{
+"k": "seq",
+"src": "mangona_b",
+"ini": 0,
+"p": 1,
+"t0": 381.6,
+"t1": 398.7,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "mangona_c",
+"ini": 0,
+"t0": 398.7,
+"t1": 411.6,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "i:mangona_22",
+"kb": "dir",
+"sobre": "um1m",
+"t0": 411.6,
+"t1": 414.7,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "mangona_d",
+"ini": 0,
+"t0": 414.7,
+"t1": 419.5,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "i:mangona_52",
+"kb": "in",
+"p": 1,
+"t0": 419.5,
+"t1": 423.5,
+"sec": 3
+},
+{
+"k": "g",
+"g": "mapa",
+"lon": -45.6,
+"lat": -23.9,
+"esc": [
+34,
+4.2
+],
+"pais": [
+"076"
+],
+"ponto": [
+-45.69,
+-24.1
+],
+"est": 1,
+"rot": "ALCATRAZES",
+"t0": 423.5,
+"t1": 426.0,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "lugar_alcatrazes",
+"ini": 0,
+"t0": 426.0,
+"t1": 431.3,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "i:mangona_47",
+"kb": "dir",
+"t0": 431.3,
+"t1": 433.4,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "i:mangona_33",
+"kb": "in",
+"t0": 433.4,
+"t1": 436.0,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "i:mangona_06",
+"kb": "out",
+"t0": 436.0,
+"t1": 438.9,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "i:pipa_12",
+"kb": "in",
+"sec": 2,
+"tr": "chicote",
+"t0": 438.9,
+"t1": 441.2
+},
+{
+"k": "foto",
+"f": "i:pipa_04",
+"kb": "in",
+"t0": 441.2,
+"t1": 443.8,
+"sec": 2
+},
+{
+"k": "g",
+"g": "mapa",
+"lon": -58,
+"lat": -6,
+"esc": [
+90,
+44
+],
+"pais": [
+"076",
+"740",
+"328",
+"862",
+"170",
+"604",
+"218",
+"068"
+],
+"bio": "amazonia",
+"t0": 443.8,
+"t1": 445.6,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:nasa_negro",
+"kb": "dir",
+"t0": 445.6,
+"t1": 447.3,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:pipa_45",
+"kb": "dir",
+"t0": 447.3,
+"t1": 450.5,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:pipa_12",
+"kb": "out",
+"t0": 450.5,
+"t1": 453.3,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:pipa_43",
+"kb": "in",
+"t0": 453.3,
+"t1": 455.5,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:pipa_02",
+"kb": "esq",
+"t0": 455.5,
+"t1": 457.7,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "pipa_danca",
+"ini": 0,
+"t0": 457.7,
+"t1": 462.1,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "pipa_ovos",
+"ini": 0,
+"sobre": "conta100",
+"t0": 462.1,
+"t1": 475.6,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "pipa_corte1",
+"ini": 0,
+"t0": 475.6,
+"t1": 480.1,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:pipa_41",
+"kb": "in",
+"p": 1,
+"sobre": "aflicao",
+"t0": 480.1,
+"t1": 484.8,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "pipa_corte2",
+"ini": 0,
+"t0": 484.8,
+"t1": 491.7,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "pipa_c",
+"ini": 0,
+"t0": 491.7,
+"t1": 507.3,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:pipa_26",
+"kb": "in",
+"t0": 507.3,
+"t1": 509.5,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:pipa_24",
+"kb": "out",
+"t0": 509.5,
+"t1": 512.7,
+"sec": 2
+},
+{
+"k": "g",
+"g": "misterio",
+"f": "i:couve_16",
+"t0": 512.7,
+"t1": 517.3,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "v_couve",
+"ini": 0,
+"sec": 1,
+"tr": "chicote",
+"t0": 517.3,
+"t1": 519.0
+},
+{
+"k": "seq",
+"src": "pulgao_a",
+"ini": 0,
+"vel": 1.3,
+"t0": 519.0,
+"t1": 526.3,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:couve_04",
+"kb": "in",
+"t0": 526.3,
+"t1": 529.9,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:pulgao_01",
+"kb": "dir",
+"t0": 529.9,
+"t1": 531.8,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "pulgao_b",
+"ini": 0,
+"t0": 531.8,
+"t1": 541.4,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:couve_27",
+"kb": "in",
+"t0": 541.4,
+"t1": 544.1,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "pulgao_c",
+"ini": 0,
+"t0": 544.1,
+"t1": 563.4,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:pulgao_12",
+"kb": "in",
+"t0": 563.4,
+"t1": 565.6,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:pulgao_26",
+"kb": "esq",
+"t0": 565.6,
+"t1": 567.9,
+"sec": 1
+},
+{
+"k": "g",
+"g": "dose",
+"f": "i:couve_25",
+"t0": 567.9,
+"t1": 572.4,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "pulgao_d",
+"ini": 0,
+"vel": 1.9,
+"t0": 572.4,
+"t1": 577.4,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "pipa_c",
+"ini": 250,
+"t0": 577.4,
+"t1": 579.6,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "pulgao_c",
+"ini": 130,
+"vel": 0.8,
+"t0": 579.6,
+"t1": 582.4,
+"sec": 1
+},
+{
+"k": "g",
+"g": "final",
+"t0": 582.4,
+"t1": 589.2,
+"sec": 1
+}
+],
+"titulos": [
+{
+"t0": 35.4,
+"t1": 38.1,
+"txt": "GIRAFA",
+"sub": "Giraffa camelopardalis",
+"tipo": "nome"
+},
+{
+"t0": 47.9,
+"t1": 50.6,
+"txt": "QUASE 2 METROS",
+"sub": "de queda",
+"tipo": "perigo"
+},
+{
+"t0": 81.1,
+"t1": 83.8,
+"txt": "CAVALO-MARINHO",
+"sub": "gênero Hippocampus",
+"tipo": "nome"
+},
+{
+"t0": 124.5,
+"t1": 127.2,
+"txt": "KIWI",
+"sub": "gênero Apteryx",
+"tipo": "nome"
+},
+{
+"t0": 142.2,
+"t1": 144.9,
+"txt": "DENTE DO OVO",
+"sub": "o kiwi não tem",
+"tipo": "termo"
+},
+{
+"t0": 168.7,
+"t1": 171.4,
+"txt": "CANGURU-VERMELHO",
+"sub": "Osphranter rufus",
+"tipo": "nome"
+},
+{
+"t0": 220.8,
+"t1": 223.5,
+"txt": "TATU-GALINHA",
+"sub": "Dasypus novemcinctus",
+"tipo": "nome"
+},
+{
+"t0": 230.2,
+"t1": 232.9,
+"txt": "POLIEMBRIONIA",
+"sub": "um óvulo, quatro irmãos",
+"tipo": "termo"
+},
+{
+"t0": 268.4,
+"t1": 271.1,
+"txt": "RÃ DE INCUBAÇÃO GÁSTRICA",
+"sub": "gênero Rheobatrachus",
+"tipo": "nome"
+},
+{
+"t0": 320.7,
+"t1": 323.4,
+"txt": "EXTINTA",
+"sub": "",
+"tipo": "perigo"
+},
+{
+"t0": 330.4,
+"t1": 333.1,
+"txt": "MOSCA-TSÉ-TSÉ",
+"sub": "gênero Glossina",
+"tipo": "nome"
+},
+{
+"t0": 361.6,
+"t1": 364.3,
+"txt": "PUPA",
+"sub": "debaixo da terra",
+"tipo": "termo"
+},
+{
+"t0": 377.1,
+"t1": 379.8,
+"txt": "MANGONA",
+"sub": "Carcharias taurus",
+"tipo": "nome"
+},
+{
+"t0": 391.9,
+"t1": 394.6,
+"txt": "CANIBALISMO NO ÚTERO",
+"sub": "",
+"tipo": "perigo"
+},
+{
+"t0": 433.5,
+"t1": 436.2,
+"txt": "CRITICAMENTE AMEAÇADO",
+"sub": "de extinção",
+"tipo": "perigo"
+},
+{
+"t0": 441.3,
+"t1": 444.0,
+"txt": "RÃ DO SURINAME",
+"sub": "Pipa pipa",
+"tipo": "nome"
+},
+{
+"t0": 447.4,
+"t1": 450.1,
+"txt": "SAPO-PIPA",
+"sub": "ou sapo-aru",
+"tipo": "nome"
+},
+{
+"t0": 520.6,
+"t1": 523.3,
+"txt": "PULGÃO",
+"sub": "família Aphididae",
+"tipo": "nome"
+},
+{
+"t0": 530.0,
+"t1": 532.7,
+"txt": "PARTENOGÊNESE",
+"sub": "nascer sem pai",
+"tipo": "termo"
+},
+{
+"t0": 554.3,
+"t1": 557.0,
+"txt": "3 GERAÇÕES",
+"sub": "uma dentro da outra",
+"tipo": "termo"
+}
+]
+}

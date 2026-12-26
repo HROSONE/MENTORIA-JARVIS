@@ -40,7 +40,7 @@ def pesos_3(v, nomes):
     if v < 0.5: return {nomes[0]: 1 - v / 0.5, nomes[1]: v / 0.5}
     return {nomes[1]: 1 - (v - 0.5) / 0.5, nomes[2]: (v - 0.5) / 0.5}
 
-def corpo(dados, ficha):
+def corpo(dados, ficha, pasta=None):
     """corpo a partir da ficha: genero (1 = masculino, 0 = feminino), idade (anos), musculo, peso, altura (0..1, 0,5 = médio),
     magreza (atrofia: braços e pernas finos, rosto magro com olheiras), ajustes {alvo: peso} extras. Devolve V (espaço OBJ: dm, y para cima), VT, F, G, grupos"""
     V, VT, F, G = ler_obj(os.path.join(dados, '3dobjs/base.obj'))
@@ -56,7 +56,7 @@ def corpo(dados, ficha):
     for ge, pg in PG.items():
         if pg < 1e-6: continue
         for ida, pi in PI.items():
-            aplicar(V, f'{MD}/caucasian-{ge}-{ida}.target.gz', pg * pi)
+            for et, pe_ in ficha.get('etnia', {'caucasian': 1}).items(): aplicar(V, f'{MD}/{et}-{ge}-{ida}.target.gz', pg * pi * pe_)      # traços: mistura de caucasian/african/asian (soma 1)
             for mu, pm in PM.items():
                 for pe, pp in PP.items():
                     aplicar(V, f'{MD}/universal-{ge}-{ida}-{mu}-{pe}.target.gz', pg * pi * pm * pp)
@@ -72,9 +72,19 @@ def corpo(dados, ficha):
         aplicar(V, f'{T}/neck/neck-scale-horiz-decr.target.gz', 0.3 * magreza)
         aplicar(V, f'{T}/neck/neck-scale-depth-decr.target.gz', 0.3 * magreza)
     for alvo, w in ficha.get('ajustes', {}).items(): aplicar(V, f'{T}/{alvo}.target.gz', w)
+    if ficha.get('morfo'):                                                       # molde feito a partir de uma imagem de referência (rosto_ref.py)
+        z = np.load(os.path.join(pasta or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fichas'), ficha['morfo'])); V[z['i']] += z['d']
     grupos = {}
     for (vs, _), g in zip(F, G): grupos.setdefault(g, set()).update(vs)
+    if ficha.get('cabeca', 1) != 1 and not os.environ.get('SEM_ESCALA'): V = escalar_cabeca(V, grupos, ficha['cabeca'])[0]
     return V, VT, F, G, grupos
+
+def escalar_cabeca(V, grupos, k):
+    """aumenta a cabeça inteira (olhos, dentes e ossos juntos) em volta da base do pescoço; o pescoço faz a transição. Devolve V nova e o fator de cada vértice (para as expressões).
+    As ferramentas que comparam com a foto (rosto_ref, pele_ref, expr_ref) trabalham SEM esta escala (variável SEM_ESCALA)."""
+    y0, y1 = V[sorted(grupos['joint-neck'])][:, 1].mean(), V[sorted(grupos['joint-head'])][:, 1].mean(); piv = V[sorted(grupos['joint-neck'])].mean(0); piv[0] = 0
+    w = np.clip((V[:, 1] - y0) / (y1 - y0), 0, 1); w = w * w * (3 - 2 * w) * np.clip((1.5 - np.abs(V[:, 0])) / 0.4, 0, 1); f = 1 + (k - 1) * w
+    return piv + (V - piv) * f[:, None], f
 
 def corpo_lucas(dados, idade=12, magreza=1.0):
     return corpo(dados, {'genero': 1, 'idade': idade, 'magreza': magreza})
@@ -116,7 +126,7 @@ def recortar_roupa(V, grupos, Pv, faces, delete, roupa, uvs=None, manga=None, pe
     if manga is None: manga = 'curta'
     if perna is None: perna = 'bermuda' if roupa == 'casa' else 'longa'
     quadril = (centro(V, grupos, 'joint-l-upper-leg')[1] + centro(V, grupos, 'joint-pelvis')[1]) / 2
-    pai = list(range(len(Pv)))
+    ombro_x = abs(centro(V, grupos, 'joint-l-shoulder')[0]); pai = list(range(len(Pv)))
     def raiz_(a):
         while pai[a] != a: pai[a] = pai[pai[a]]; a = pai[a]
         return a
@@ -145,7 +155,7 @@ def recortar_roupa(V, grupos, Pv, faces, delete, roupa, uvs=None, manga=None, pe
     mant, cls = [], []
     for k, vs in enumerate(faces):
         if all(fora[v] for v in vs): continue
-        mant.append(k); cls.append('camisa' if raiz_(vs[0]) in peca_camisa else 'calca')
+        mant.append(k); m_ = np.mean([Pv[v] for v in vs], axis=0); cls.append('camisa' if raiz_(vs[0]) in peca_camisa or (not peca_camisa and (m_[1] > quadril + 0.45 or (abs(m_[0]) > ombro_x + 0.3 and m_[1] > quadril - 1.2))) else 'calca')      # peça única (camisa por dentro da calça): separa na altura do cinto
     def esconder_v(i):
         p = V[i]
         for c, n, sx, cl, rmax in planos:
@@ -167,6 +177,20 @@ def medidas_cabeca(V, grupos, F, G):
     for s in (1, -1):
         lado = perto[perto[:, 0] * s > 0]; xm = (lado[:, 0] * s).max(); orelhas.append(lado[lado[:, 0] * s > xm - 0.14 * k].mean(axis=0))
     return olhos, k, Ch, orelhas
+
+def vertices_orelhas(dados, V):
+    """vértices das duas orelhas (os que o alvo "subir a orelha" move por inteiro): [esquerda, direita]"""
+    r = []
+    for l in 'lr': i, d = ler_alvo(os.path.join(dados, f'targets/ears/{l}-ear-trans-up.target.gz')); m = np.linalg.norm(d, axis=1); r.append(V[i[m > m.max() * 0.98]])
+    return r
+
+def linha_cabelo(E, OM, kk, Ch, testa=0.54):
+    """contorno do cabelo curto que acompanha a orelha DE VERDADE: devolve contorno(p) = altura mínima da raiz (em kk acima dos olhos) no azimute de cada ponto.
+    testa -> entrada da têmpora -> costeleta curta até o meio da orelha -> rente por cima -> desce por trás -> nuca"""
+    az = lambda p: np.arctan2(np.abs(p[:, 0] - Ch[0]), p[:, 2] - Ch[2]); e = np.vstack(E); a = az(e); y = (e[:, 1] - OM[1]) / kk; aF, aB, yT, yB = a.min(), a.max(), y.max(), y.min(); m = yB + (yT - yB) * 0.50; da = aB - aF
+    xs = [0, 0.35, 0.62, 0.84, aF - 0.36, aF - 0.25, aF - 0.17, aF - 0.03, aF + 0.02, aF + 0.22 * da, aF + 0.60 * da, aF + 0.86 * da, aB + 0.02, aB + 0.10, aB + 0.26, aB + 0.55, np.pi]
+    ys = [testa, testa, testa - 0.01, testa - 0.17, 0.20, 0.04, m + 0.02, m, yT - 0.04, yT + 0.045, yT + 0.050, yT - 0.02, m + 0.08, yB + 0.02, yB - 0.14, yB - 0.24, yB - 0.27]
+    return lambda p: np.interp(az(p), xs, ys)
 
 def medidas_quepe(V, grupos, F, G):
     """faixa do quepe: altura da borda de baixo (yb) e elipse que abraça a cabeça (cx, cz, rx, rz). Usado pelo quepe e pelo cabelo (que fica por baixo)."""

@@ -48,11 +48,17 @@ for osso, lst in pesos.items():
 # alvos de expressão (morph targets) caucasianos
 EXPR = ['eye-left-closure', 'eye-right-closure', 'eyebrows-left-inner-up', 'eyebrows-right-inner-up', 'eyebrows-left-down', 'eyebrows-right-down',
         'mouth-open', 'mouth-depression', 'mouth-compression', 'mouth-corner-puller', 'mouth-pursing', 'mouth-elevation', 'eye-left-slit', 'eye-right-slit',
-        'nose-left-dilatation', 'nose-right-dilatation', 'mouth-retraction', 'mouth-parling']
+        'nose-left-dilatation', 'nose-right-dilatation', 'mouth-retraction', 'mouth-parling', 'eyebrows-left-up', 'eyebrows-right-up', 'eye-left-opened-up', 'eye-right-opened-up']
 DELTAS = {}
 for e in EXPR:
     c = f'{T}/expression/units/caucasian/{e}.target.gz'
     if os.path.exists(c): i, d = ler_alvo(c); D = np.zeros_like(V); D[i] = d; DELTAS[e] = D
+if FICHA.get('dias'):                                                            # expressões moldadas na imagem de referência (expr_ref.py)
+    z_ = np.load(os.path.join(os.path.dirname(os.path.abspath(arg('ficha'))), FICHA['dias']))
+    for k_ in sorted({n[:-2] for n in z_.files}): D = np.zeros_like(V); D[z_[k_ + '_i']] = z_[k_ + '_d']; DELTAS[k_] = D
+if FICHA['corpo'].get('cabeca', 1) != 1 and not os.environ.get('SEM_ESCALA'):                 # expressões acompanham o tamanho da cabeça
+    from mh import escalar_cabeca
+    V0_ = corpo(DADOS, {k_: v_ for k_, v_ in FICHA['corpo'].items() if k_ != 'cabeca'})[0]; f_ = escalar_cabeca(V0_, grupos, FICHA['corpo']['cabeca'])[1]; DELTAS = {k_: D * f_[:, None] for k_, D in DELTAS.items()}
 
 def criar_malha(nome, Vb_obj, faces, uvs_por_face, refs=None, mat=None, apagar_faces=None, so_osso=None):
     """Vb_obj: vértices no espaço OBJ; faces: listas de índices; uvs_por_face: listas de (u,v); refs: (idx Nx3, w Nx3) para herdar pesos/expressões da base."""
@@ -142,11 +148,14 @@ else:
 SB = FICHA.get('sobrancelha', 'eyebrow001'); proxy(os.path.join(ASSETS, f'eyebrows/{SB}/{SB}.mhclo'), 'sobrancelhas', m_sobr)
 if FICHA.get('sapatos'):
     SP_ = FICHA['sapatos']['tipo']; proxy(os.path.join(ASSETS, f'clothes/{SP_}/{SP_}.mhclo'), 'sapatos', mat_pbr('sapatos', tex=os.path.join(TEX, 'sapatos.png'), normal=os.path.join(ASSETS, f'clothes/{SP_}/{SP_}_normal.png'), rug=0.45, brilho_esp=0.5))
+for AC in FICHA.get('acessorios', []):                                       # peças soltas do acervo (ex.: chapéu fedora01), recoloridas em texturas.py
+    c_ = f"{ASSETS}/clothes/{AC['tipo']}/{AC.get('arquivo', AC['tipo'])}.mhclo"; proxy(c_, AC['tipo'], mat_pbr(AC['tipo'], cor=tuple(c ** 2.2 for c in AC.get('cor', [0.4, 0.4, 0.4])), rug=0.9, brilho_esp=0.2, dupla=True))
 proxy(os.path.join(ASSETS, 'eyelashes/eyelashes01/eyelashes01.mhclo'), 'cilios', m_cilio)
 proxy(os.path.join(ASSETS, 'teeth/teeth_base/teeth_base.mhclo'), 'dentes', m_dente)
 proxy(os.path.join(ASSETS, 'tongue/tongue01/tongue01.mhclo'), 'lingua', m_lingua)
 
 # corpo: só as faces "body" (sem auxiliares), sem as faces cobertas pela roupa
+if R_.get('bracos_inteiros'): ox_ = abs(centro('joint-l-shoulder')[0]); apagar = {i for i in apagar if not (abs(V[i][0]) > ox_ * 1.02 and V[i][1] > centro('joint-l-elbow')[1] - 0.5)}   # manga solta (tecido simulado): o braço continua por baixo
 faces, uvs, usados = [], [], set()
 for (vs, ts), g in zip(base_F, base_G):
     if g != 'body' or any(i in apagar for i in vs): continue

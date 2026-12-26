@@ -1,0 +1,66 @@
+{
+ "nome": "marido_india",
+ "descricao": "Homem de uns 27 anos do sul da Índia, camisa azul e calça escura (5 casos)",
+ "corpo": {
+  "genero": 1,
+  "idade": 27,
+  "musculo": 0.48,
+  "peso": 0.46,
+  "altura": 0.5,
+  "etnia": {
+   "caucasian": 0.62,
+   "african": 0.2,
+   "asian": 0.18
+  }
+ },
+ "pele": {
+  "textura": "young_lightskinned_male_diffuse",
+  "tom": [
+   0.62,
+   0.55,
+   0.5
+  ],
+  "barba": 0.9,
+  "rugosidade": 0.48,
+  "palidez": 0.22
+ },
+ "olhos": [
+  0.16,
+  0.09,
+  0.05
+ ],
+ "roupa": {
+  "suit": "male_casualsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.24,
+    0.32,
+    0.42
+   ],
+   "baixo": [
+    0.12,
+    0.13,
+    0.17
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "short04",
+  "cor": [
+   0.05,
+   0.038,
+   0.032
+  ]
+ },
+ "sobrancelha": "eyebrow001",
+ "sapatos": {
+  "tipo": "shoes04",
+  "cor": [
+   0.16,
+   0.09,
+   0.06
+  ]
+ }
+}

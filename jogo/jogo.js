@@ -3785,6 +3785,7 @@ export async function iniciarJogo() {
     mapa: [
       { id: 'cidade', nome: 'Hryz City', desc: 'A cidade inteira: eventos, veículos, curiosidades e missões.', icone: '🏙️', img: `${MINI}/mapa-cidade.webp`, fundo: `${FUNDO}/cidade.webp`, cor: '#38bdf8', tags: ['Mundo aberto', 'Eventos ao vivo', 'Carros para dirigir'], pers: 'jovem_a', local: 'praca', fase: 'jovem_a' },
       { id: 'pista', nome: 'Pista de corrida', desc: 'Protótipo HRYZ em três pistas com rampas, looping e parafuso. Quatro carros, três voltas.', icone: '🏁', img: `${MINI}/mapa-pista.webp`, fundo: `${FUNDO}/pista.webp`, cor: '#ff8a2a', tags: ['Looping', 'Rampas', '3 pistas'], especial: true, fase: 'pista' },
+      { id: 'arena', nome: 'Arena HRYZ', desc: 'Heróis contra heróis, 3 contra 3, visto de cima. Derrube as torres e o núcleo inimigo.', icone: '⚔️', img: `${MINI}/mapa-arena.webp`, fundo: `${FUNDO}/arena.webp`, cor: '#43b4ff', tags: ['3 contra 3', 'Poderes', 'Top, Mid e Bot'], especial: true, fase: 'arena' },
       { id: 'lua', nome: 'Lua', desc: 'Base lunar, pouca gravidade e a nave que leva até Marte.', icone: '🌙', img: `${MINI}/mapa-lua.webp`, fundo: `${FUNDO}/lua.webp`, cor: '#a9c4ff', tags: ['Baixa gravidade', 'Base lunar'], pers: 'astronauta', local: 'lua', fase: 'astronauta' },
       { id: 'marte', nome: 'Marte', desc: 'Desça pela atmosfera, pouse entre as montanhas e terraforme o planeta.', icone: '🪐', img: `${MINI}/mapa-marte.webp`, fundo: `${FUNDO}/marte.webp`, cor: '#ff8a5c', tags: ['Voo e pouso', 'Terraformação'], pers: 'astronauta', local: 'marte', fase: 'astronauta' },
       { id: 'selva', nome: 'Selva do T. rex', desc: 'Enfrente o Rei da Selva numa luta em 3 etapas.', icone: '🦖', img: `${MINI}/mapa-selva.webp`, fundo: `${FUNDO}/selva.webp`, cor: '#8ee05a', pos: '8%', tags: ['Chefe em 3 etapas', 'Ponto fraco'], pers: 'kael', local: 'selva', fase: 'kael' },
@@ -3811,6 +3812,7 @@ export async function iniciarJogo() {
     aoMudar: esc => aplicarEscolha(esc),
     aoJogar: async esc => {
       if (esc.mapa === 'pista') return abrirPista();
+      if (esc.mapa === 'arena') return abrirArena();
       await aplicarEscolha(esc);
       sala.fechar();
       modo = 'jogo';
@@ -3872,12 +3874,13 @@ export async function iniciarJogo() {
       }
     },
     aoRever: () => { sala.fechar(); iniciarAbertura(); },
-    estrelas: id => { const f = faseCampanha(id === 'pista' ? id : obterFaseDef(id).id); return f && !f.livre ? campanha.fase(f.id).estrelas : null; },
-    criterios: id => { const f = id && faseCampanha(id === 'pista' ? id : obterFaseDef(id).id); if (!f || f.livre) return []; const d = campanha.fase(f.id); return (f.criterios || []).map((texto, i) => ({ texto, ok: !!d.crit?.[i] })); },
+    estrelas: id => { const f = faseCampanha(['pista', 'arena'].includes(id) ? id : obterFaseDef(id).id); return f && !f.livre ? campanha.fase(f.id).estrelas : null; },
+    criterios: id => { const f = id && faseCampanha(['pista', 'arena'].includes(id) ? id : obterFaseDef(id).id); if (!f || f.livre) return []; const d = campanha.fase(f.id); return (f.criterios || []).map((texto, i) => ({ texto, ok: !!d.crit?.[i] })); },
   });
   telaCampanha = new TelaCampanha(campanha, {
-    img: pers => pers === 'pista' ? `${MINI}/mapa-pista.webp` : `${MINI}/pers-${pers}.webp`,
+    img: pers => ['pista', 'arena'].includes(pers) ? `${MINI}/mapa-${pers}.webp` : `${MINI}/pers-${pers}.webp`,
     aoJogar: async pers => {
+      if (pers === 'arena') return abrirArena();
       if (pers === 'pista') return abrirPista();                               // "Jogar" num cartão da campanha: escolhe o personagem e começa a fase dele
       if (modo === 'jogo') entrarSala();
       sala.escolher('pers', pers);
@@ -3979,6 +3982,22 @@ export async function iniciarJogo() {
       if (sala.aberta) sala.fechar(); else entrarSalaSemAbrir(); modo = 'pista'; await autodromo.entrar();
     } catch (e) { console.warn('pista', e); mostrarToast('Não deu para abrir a pista. Confira a internet e tente de novo.'); autodromo?.sair?.(); if (modo !== 'sala') entrarSala(); } finally { abrindoPista = false; sala.ocupado(false); }
   }
+  /** Arena HRYZ (3 contra 3 visto de cima): também só baixa quando a pessoa escolhe */
+  let arena = null, abrindoArena = false;
+  async function abrirArena() {
+    if (abrindoArena || arena?.ativa) return; abrindoArena = true; sala.ocupado(true); som.desbloquear();
+    try {
+      if (!arena) {
+        const { Arena } = await import('./arena.js');
+        arena = new Arena({
+          renderer, armazem: guarda, ctxAudio: () => som.ctx, mudo: () => som.mudo, leve: () => qualAtual.id === 'leve',
+          toque: () => document.body.classList.contains('modo-touch') || matchMedia('(pointer: coarse)').matches,
+          aoSair: () => { ceu.mesh.visible = true; entrarSala(); }, aoEstrela: i => { if (campanha.marcar('arena', i)) garagem.conferir(); },
+        });
+      }
+      if (sala.aberta) sala.fechar(); else entrarSalaSemAbrir(); modo = 'arena'; await arena.entrar();
+    } catch (e) { console.warn('arena', e); mostrarToast('Não deu para abrir a arena. Confira a internet e tente de novo.'); if (arena?.ativa) arena.sair(); else if (modo !== 'sala') entrarSala(); } finally { abrindoArena = false; sala.ocupado(false); }
+  }
   function entrarSalaSemAbrir() { entrarSala(); sala.fechar(); }
   /** automático → dia → noite → automático */
   function ciclarHora() {
@@ -4063,6 +4082,10 @@ export async function iniciarJogo() {
 
   function passo(dtFixo = null, semRender = false) {
     const dtReal = dtFixo ?? Math.min(relogio.getDelta(), 0.05);
+    if (arena?.ativa) {                                                          // Arena HRYZ: outra cena, outra câmera
+      arena.atualizar(dtReal); musica.atualizar(dtReal, arena.estado === 'jogo' ? 'tensao' : null, som.mudo, arena.pausada);
+      if (!semRender && arena.pronto) renderer.render(arena.scene, arena.camera); return;
+    }
     if (autodromo?.ativa) {                                                      // mapa da pista: cena e câmera próprias; a cidade fica parada
       autodromo.atualizar(dtReal); musica.atualizar(dtReal, autodromo.estado === 'menu' ? null : 'corrida', som.mudo, autodromo.pausada);
       if (!semRender) renderer.render(autodromo.scene, autodromo.camera); return;
@@ -4965,7 +4988,7 @@ export async function iniciarJogo() {
   window.__jogo = {
     pausar: v => { pausado = v; },
     persInst: () => persAtual?.inst, animar: (n, o) => tocarAcao(n, 0, { forcar: true, ...o }), listaVeiculos: () => veiculos, formaVeic: id => formaVeic(veiculos.find(v => v.id === id)), lodVeic: () => lodVeic,
-    vidaUrbana: () => vida2, pista: () => autodromo, abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
+    vidaUrbana: () => vida2, pista: () => autodromo, arena: () => arena, abrirArena: () => abrirArena(), abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
     pers: async id => { const i = PERSONAGENS_DEF.findIndex(d => d.id === id); if (i >= 0) await carregarPersonagem(i); return persAtual.def.id; },
     poderes: () => ({ ativo: poderes.ativo, segurando: !!poderes.segurando, voando: poderes.voando.length, rombos: poderes.rombos.length, detritos: poderes.detritos.length, y: +jogador.y.toFixed(2), noChao: jogador.noChao, vida: vida.hp,
       npcs: (cidade.npcs || []).map(n => ({ x: +n.p.obj.position.x.toFixed(1), z: +n.p.obj.position.z.toFixed(1), vis: n.p.obj.visible, acertos: n.acertos || 0, morto: !!n.morto })),

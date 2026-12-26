@@ -66,6 +66,7 @@ Complementa o `ESTILO.md`. Ler antes de começar qualquer vídeo novo.
   - **Música:** mesmo quando o dono pede, não entregar trilha sintetizada às cegas. Preferir faixa livre de biblioteca, bem baixa, ou avisar que não consigo ouvir e mandar primeiro um teste de áudio de 5 a 10 s para aprovação.
   - **Trilha audível (lição dos 7 animais, 21/12):** com a voz do dono a cerca de -12 LUFS, trilha a -30 LUFS com sidechain forte simplesmente sumiu ("não dá para escutar nada"). Trilha por baixo da voz: cerca de -21 LUFS (uns 10 dB abaixo), abaixamento leve (ratio 2). Nas prévias, mandar também a faixa sozinha, e medir o nível antes de enviar.
   - **Trilha do dono (22/12, 7 animais):** 10 dB abaixo da voz = "muito alta"; ele quer BAIXA, só de fundo: uns **20 dB abaixo da voz**, sem sidechain. Reprovou as faixas de suspense do Incompetech ("não combina com vídeo explicativo") e aprovou "Curiosity" (Diego Nava, Mixkit, mixkit.co/free-stock-music, livre no YouTube sem crédito obrigatório). Mandar prévias antes de pôr no vídeo.
+  - **Trilha de mistério e crime (24/12, 5 casos): aprovou** "A Voice from The Past", "The Farewell" e "Nield Grohm Hanging 1" (Eugenio Mininni, Mixkit) e "Signal to Noise" (Scott Buckley, CC BY 4.0, crédito obrigatório). Recusou "Fallen (Asper)" e "Beyond These Walls". Formato de prévia que funcionou: 24 s só a música e depois 13 s dela baixa sob a voz do dono, no mesmo arquivo.
   - **Voz do dono:** decodificar o AAC em float (`pcm_f32le`) e baixar antes de converter para 16 bits: os picos passam de 1.0 e o pcm_s16 estoura a voz. Entre a original assim e as versões limpas (denoise + EQ), ele preferiu a **original**.
 - **Lição do "Ele podia voar" (16/11, o dono achou o som simples):** um arquivo por ação, colado no quadro, com volume fixo, soa "efeito de biblioteca". Regras para o próximo, todas prontas em `biblioteca3d/sons/mesa.py`:
   - **Camadas em todo evento importante:** transiente (estalo, 0–30 ms) + corpo (estrondo, motor, impacto) + cauda (detritos, eco, vidro caindo) + reforço grave curto. Explosão, queda, batida e poder nunca saem de um arquivo só (`Mesa.evento`).
@@ -84,6 +85,10 @@ Complementa o `ESTILO.md`. Ler antes de começar qualquer vídeo novo.
 - **Camada de vida por cima de tudo:** respiração no peito e nos ombros, troca de peso, cabeça que nunca fica cravada (`vida(L, t, {ofegante})`), fases diferentes por personagem. Personagem parado esperando a fala é proibido.
 - **Contato com o mundo:** pés plantados no chão (sem escorregar), mãos que realmente seguram (IK + dedos fechando), peso visível quando levanta algo, corpo que afunda no banco quando senta.
 - **Atuação no rosto em plano fechado:** piscar, olhar que procura, boca que respira; a emoção sobe aos poucos (tristeza → raiva em 2–3 etapas visíveis), não liga de uma vez.
+- **Regra do dono (24/12): movimento fluido e coordenado; era a maior falha dos vídeos.** Toda cena com gente passa por `biblioteca3d/animacoes/fluido.js` (pés sem patinar, corpo em cadeia, peso e respiração) e usa captura real como base. Estátua com respiração, passo de ciclo de jogo e braço esticado no ar são proibidos. Gesto de conversa: mãos até 90 cm uma da outra, senão parece pantomima.
+- **Regra do dono (24/12): braços.** Nunca colados no corpo nem atravessando a roupa, as pernas ou objetos. Medir a folga do antebraço e da mão até a roupa em toda pose (mínimo de 1,2 cm; `humano_cine.py` imprime `FOLGA braço`).
+- **Regra do dono (24/12): expressão natural.** Sorriso de canto puxado, sobrancelha baixa, cabeça inclinada para a frente e olhar por baixo dão cara de vilão. Padrão: boca relaxada, sobrancelha levemente erguida, cabeça nivelada; sorriso só quando a cena pede. Conferir o rosto de perto antes de mostrar.
+- **Bicho parado também age:** gado pasta e olha em volta, cachorro fareja. Nunca uma estátua no fundo.
 - **Conferir em movimento, não em foto:** antes do render final, renderizar a bancada `lucas_poder/teste_mocap.html` (ou um trecho do plano) em vídeo curto e olhar a sequência; folha de quadros parados esconde movimento duro.
 
 ## 5. Texto e narração
@@ -166,3 +171,18 @@ Complementa o `ESTILO.md`. Ler antes de começar qualquer vídeo novo.
 4. Fazer a **decupagem como diretor de cinema** (tamanho do plano, ângulo, lente, movimento com motivo, luz e transição de cada plano; regras em `ESTILO.md`, seção "Direção de cena") e mostrar ao dono do canal junto com essa lista, antes de renderizar.
 5. Ao terminar, **registrar no inventário** tudo o que foi criado de novo (e salvar modelos `.glb` na biblioteca), para o próximo vídeo.
 6. Personagem pedido pelo dono ("camisa vermelha, calça azul") se acha no inventário; se o modelo existente não tem esqueleto, avisar e usar o mais próximo animado, repintado.
+
+## Narração do dono: corte sem pausas
+- **O dono não gosta de pausas entre as falas: tirar todas** (24/12/2026), entre as frases e dentro delas. Usar `cinco_casos/sem_pausas.py` (sobra 0,09 s, só para uma palavra não atropelar a outra). Isso vale também para pausas dramáticas do roteiro.
+- **Repetição escondida:** o whisper "arruma" o texto e some com palavra dobrada. Antes de entregar, conferir com o reconhecedor literal (`cinco_casos/confere_literal.py`) e comparar o texto de antes e depois de tirar as pausas.
+
+## Títulos e legendas na tela
+- **Escolha do dono (24/12/2026, vídeo de investigação):** misturar **manchete de jornal** (abertura de cada caso e desfecho), **máquina de escrever** (pessoas e provas) e **documentário** (bichos e explicações). Prontos em `cinco_casos/js/titulos.js`, fontes em `biblioteca3d/fontes/`.
+- **Não usar** a fonte padrão com contorno preto e brilho neon: ele achou com "cara de IA". Para outro tema, mandar 5 ou 6 ideias em cima das cenas reais e deixar escolher.
+- Título não repete o nome que a ficha já mostra, não cobre gráfico com texto e sai junto com a cena dele.
+
+## Qual motor usar (decisão do dono, 25/12)
+- **Próximos vídeos: Three.js com llvmpipe, com os modelos feitos no Blender** (GLB com esqueleto). O Blender só cria e deixa leve o modelo; a cena, a luz e o render são no Three.js. Não exportar cena por cena do Blender.
+- Base pronta: `videos/avenida_tres/` (motor próprio com sombra guardada, luz rebatida, foco e sem ondas) e `videos/cinco_casos/js/gente.js` (pessoas em GLB com movimento gravado).
+- **Combinar primeiro o tempo de render** com o dono e medir uma cena de teste em movimento antes de criar as outras. Meta: 0,4 a 0,8 s por quadro.
+- RAIO (`videos/biblioteca3d/raio/`) só se o dono pedir o máximo de realismo: é mais lento por causa da simulação de roupa e da luz calculada.

@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas><script type="module">
+import { ESTILOS, carregarFontes } from './js/titulos.js';
+const c = document.getElementById('c').getContext('2d'), img = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s; });
+const T = [['pap_bud/f00060', { txt: 'BUD', sub: 'papagaio-cinzento, Psittacus erithacus', tipo: 'nome', num: '4' }], ['india_forcada/f00110', { txt: 'A COBRA FOI A ARMA', sub: 'segundo os especialistas', tipo: 'perigo', num: '5' }], ['porto_perseguicao/f00060', { txt: 'REGINALD HOLMES', sub: 'construtor de barcos', tipo: 'nome', num: '1' }]];
+await carregarFontes(); const I = await Promise.all(T.map(t => img('midia/' + t[0] + '.jpg')));
+window.quadro = (e, n, u, dur, rot) => { if (I[n]) { const s = 1 + 0.015 * u; c.drawImage(I[n], 960 - 960 * s, 540 - 540 * s, 1920 * s, 1080 * s); } else { c.fillStyle = '#345'; c.fillRect(0, 0, 1920, 1080); } c.save(); ESTILOS[e][1](c, T[n][1], u, dur); c.restore(); if (rot) { c.save(); c.fillStyle = 'rgba(0,0,0,.72)'; c.font = '700 52px sans-serif'; const s = (e + 1) + ' · ' + ESTILOS[e][0]; c.fillRect(40, 40, c.measureText(s).width + 60, 90); c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.fillText(s, 70, 87); c.restore(); } return document.getElementById('c').toDataURL('image/jpeg', 0.9); };
+window.__ok = I.map(Boolean); </script>

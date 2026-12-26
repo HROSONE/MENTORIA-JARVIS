@@ -1,0 +1,2478 @@
+{
+"fim": 555.123,
+"planos": [
+{
+"k": "seq",
+"src": "aquario_agita",
+"ini": 40,
+"pb": 1,
+"leg": "REC",
+"t0": 0,
+"t1": 2.38,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "aquario_susto",
+"ini": 0,
+"pb": 1,
+"leg": "REC",
+"t0": 2.38,
+"t1": 3.23,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "papel_tatuagem",
+"ini": 0,
+"leg": "ILUS",
+"t0": 3.23,
+"t1": 5.135,
+"sec": 0
+},
+{
+"k": "g",
+"g": "ano",
+"n": 1935,
+"txt": "ACONTECEU DE VERDADE",
+"t0": 5.135,
+"t1": 7.495,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "aquario_volta",
+"ini": 0,
+"pb": 1,
+"leg": "REC",
+"t0": 7.495,
+"t1": 8.685,
+"sec": 0
+},
+{
+"k": "g",
+"g": "mapa",
+"lon": 140,
+"lat": -28,
+"esc": [
+80,
+40
+],
+"pais": [
+"036"
+],
+"ponto": [
+151.2,
+-33.87
+],
+"rot": "SYDNEY",
+"t0": 8.685,
+"t1": 11.05,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "aquario_rosto",
+"ini": 0,
+"pb": 1,
+"t0": 11.05,
+"t1": 12.63,
+"sec": 0
+},
+{
+"k": "g",
+"g": "corte",
+"leg": "ILUS",
+"t0": 12.63,
+"t1": 16.12,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "aquario_agita",
+"ini": 150,
+"pb": 1,
+"p": 1,
+"t0": 16.12,
+"t1": 17.285,
+"sec": 0
+},
+{
+"k": "g",
+"g": "interroga",
+"t0": 17.285,
+"t1": 19.605,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "mesa_geral",
+"ini": 0,
+"t0": 19.605,
+"t1": 21.03,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "porto_perseguicao",
+"ini": 90,
+"p": 1,
+"t0": 21.03,
+"t1": 23.87,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "mesa_geral",
+"ini": 110,
+"t0": 23.87,
+"t1": 27.52,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "india_quarto",
+"ini": 0,
+"tr": "chicote",
+"t0": 27.52,
+"t1": 28.42,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "india_vibora",
+"ini": 40,
+"p": 1,
+"t0": 28.42,
+"t1": 30.515,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "pap_bud",
+"ini": 0,
+"tr": "chicote",
+"t0": 30.515,
+"t1": 32.895,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "pap_sombra",
+"ini": 0,
+"p": 1,
+"t0": 32.895,
+"t1": 34.42,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "uluru_grito",
+"ini": 0,
+"tr": "chicote",
+"t0": 34.42,
+"t1": 36.41,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "tribunal_1935",
+"ini": 0,
+"t0": 36.41,
+"t1": 38.28,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "franca_besta",
+"ini": 0,
+"tr": "chicote",
+"p": 1,
+"t0": 38.28,
+"t1": 41.405,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "franca_pastora",
+"ini": 150,
+"p": 1,
+"t0": 41.405,
+"t1": 44.08,
+"sec": 0
+},
+{
+"k": "g",
+"g": "aviso",
+"t0": 44.08,
+"t1": 47.61,
+"sec": 0
+},
+{
+"k": "seq",
+"src": "mesa_caso5",
+"ini": 0,
+"sec": 5,
+"tr": "chicote",
+"t0": 47.61,
+"t1": 49.93
+},
+{
+"k": "g",
+"g": "mapa",
+"lon": 80,
+"lat": 15,
+"esc": [
+70,
+40
+],
+"pais": [
+"356"
+],
+"ponto": [
+76.9,
+8.95
+],
+"rot": "KERALA",
+"t0": 49.93,
+"t1": 51.97,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_aereo",
+"ini": 0,
+"t0": 51.97,
+"t1": 53.475,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_casa",
+"ini": 0,
+"leg": "REC",
+"t0": 53.475,
+"t1": 54.675,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_vibora",
+"ini": 0,
+"p": 1,
+"leg": "REC",
+"t0": 54.675,
+"t1": 55.395,
+"sec": 5
+},
+{
+"k": "foto",
+"f": "i:vib_0",
+"kb": "in",
+"p": 1,
+"t0": 55.395,
+"t1": 56.29,
+"sec": 5
+},
+{
+"k": "g",
+"g": "dias",
+"n": 50,
+"txt": "DIAS DE TRATAMENTO",
+"t0": 56.29,
+"t1": 58.705,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_dorme",
+"ini": 0,
+"leg": "REC",
+"t0": 58.705,
+"t1": 60.89,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_casa",
+"ini": 60,
+"t0": 60.89,
+"t1": 62.395,
+"sec": 5
+},
+{
+"k": "g",
+"g": "calendario",
+"mes": "MAIO 2020",
+"t0": 62.395,
+"t1": 63.685,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_noite",
+"ini": 0,
+"leg": "REC-J",
+"t0": 63.685,
+"t1": 65.945,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_manha",
+"ini": 0,
+"leg": "REC",
+"t0": 65.945,
+"t1": 69.445,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_dorme",
+"ini": 140,
+"pb": 1,
+"t0": 69.445,
+"t1": 71.34,
+"sec": 5
+},
+{
+"k": "foto",
+"f": "i:naja_1",
+"kb": "in",
+"p": 1,
+"t0": 71.34,
+"t1": 73.935,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_silhuetas",
+"ini": 0,
+"sobre": "marcoMaio",
+"t0": 73.935,
+"t1": 76.36,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_manha",
+"ini": 130,
+"t0": 76.36,
+"t1": 79.885,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_policia",
+"ini": 0,
+"leg": "REC",
+"t0": 79.885,
+"t1": 81.645,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_quarto",
+"ini": 0,
+"fim": 90,
+"t0": 81.645,
+"t1": 84.035,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_quarto",
+"ini": 90,
+"fim": 180,
+"t0": 84.035,
+"t1": 86.55,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_quarto",
+"ini": 180,
+"fim": 270,
+"t0": 86.55,
+"t1": 89.205,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_quarto",
+"ini": 270,
+"fim": 360,
+"t0": 89.205,
+"t1": 92.49,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_policia",
+"ini": 130,
+"leg": "REC",
+"t0": 92.49,
+"t1": 95.23,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_presas",
+"ini": 0,
+"fim": 70,
+"leg": "ILUS",
+"t0": 95.23,
+"t1": 97.48,
+"sec": 5
+},
+{
+"k": "foto",
+"f": "i:naja_1",
+"kb": "cima",
+"t0": 97.48,
+"t1": 99.53,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_presas",
+"ini": 0,
+"fim": 130,
+"leg": "ILUS",
+"t0": 99.53,
+"t1": 103.035,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_presas",
+"ini": 130,
+"leg": "ILUS",
+"t0": 103.035,
+"t1": 105.705,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_boneco",
+"ini": 0,
+"leg": "REC",
+"t0": 105.705,
+"t1": 109.93,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_boneco",
+"ini": 130,
+"leg": "REC",
+"t0": 109.93,
+"t1": 111.655,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_forcada",
+"ini": 0,
+"leg": "REC",
+"t0": 111.655,
+"t1": 115.24,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_presas",
+"ini": 170,
+"leg": "ILUS",
+"t0": 115.24,
+"t1": 118.59,
+"sec": 5
+},
+{
+"k": "g",
+"g": "arma",
+"p": 1,
+"t0": 118.59,
+"t1": 123.265,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_celular",
+"ini": 0,
+"leg": "ILUS",
+"t0": 123.265,
+"t1": 125.612,
+"sec": 5
+},
+{
+"k": "g",
+"g": "ligacao",
+"itens": [
+"VENDEDOR",
+"NAJA",
+"MARIDO"
+],
+"leg": "ILUS",
+"t0": 125.612,
+"t1": 130.012,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_noite",
+"ini": 150,
+"leg": "REC-J",
+"t0": 130.012,
+"t1": 132.25,
+"sec": 5
+},
+{
+"k": "g",
+"g": "bens",
+"leg": "ILUS",
+"t0": 132.25,
+"t1": 135.32,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "tribunal_1935",
+"ini": 60,
+"pb": 1,
+"t0": 135.32,
+"t1": 136.205,
+"sec": 5
+},
+{
+"k": "g",
+"g": "veredito",
+"txt": "CONDENADO",
+"sub": "duas prisões perpétuas",
+"ano": "2021",
+"t0": 136.205,
+"t1": 139.437,
+"sec": 5
+},
+{
+"k": "g",
+"g": "veredito",
+"txt": "RECORREU",
+"cab": "RECURSO",
+"sub": "o recurso foi aceito para análise em 2022",
+"ano": "2022",
+"cor": "amar",
+"t0": 139.437,
+"t1": 140.52,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "india_presas",
+"ini": 200,
+"t0": 140.52,
+"t1": 142.83,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "pap_bud",
+"ini": 30,
+"t0": 142.83,
+"t1": 144.644,
+"sec": 5
+},
+{
+"k": "seq",
+"src": "mesa_caso4",
+"ini": 0,
+"sec": 4,
+"tr": "chicote",
+"t0": 144.644,
+"t1": 147.529
+},
+{
+"k": "g",
+"g": "mapa",
+"lon": -96,
+"lat": 39,
+"esc": [
+90,
+46
+],
+"pais": [
+"840"
+],
+"ponto": [
+-85.6,
+43.3
+],
+"rot": "MICHIGAN",
+"t0": 147.529,
+"t1": 149.665,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_aereo",
+"ini": 0,
+"t0": 149.665,
+"t1": 150.972,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_casa",
+"ini": 40,
+"leg": "REC",
+"t0": 150.972,
+"t1": 152.772,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_quarto",
+"ini": 0,
+"leg": "REC",
+"t0": 152.772,
+"t1": 154.11,
+"sec": 4
+},
+{
+"k": "g",
+"g": "fichas",
+"itens": [
+[
+"MARTIN",
+"morto a tiros",
+"verm"
+],
+[
+"GLENNA",
+"ferida, mas viva",
+"amar"
+]
+],
+"t0": 154.11,
+"t1": 158.319,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_quarto",
+"ini": 90,
+"leg": "REC",
+"t0": 158.319,
+"t1": 160.71,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_bud",
+"ini": 0,
+"t0": 160.71,
+"t1": 162.68,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pap_2",
+"kb": "in",
+"t0": 162.68,
+"t1": 164.47,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_ex",
+"ini": 0,
+"leg": "REC",
+"t0": 164.47,
+"t1": 168.972,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_ex",
+"ini": 130,
+"leg": "REC",
+"t0": 168.972,
+"t1": 170.084,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_sombra",
+"ini": 0,
+"p": 1,
+"leg": "ILUS",
+"t0": 170.084,
+"t1": 171.087,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_bud",
+"ini": 160,
+"t0": 171.087,
+"t1": 172.264,
+"sec": 4
+},
+{
+"k": "g",
+"g": "viral",
+"leg": "ILUS",
+"t0": 172.264,
+"t1": 174.724,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "tribunal_eua",
+"ini": 0,
+"t0": 174.724,
+"t1": 177.124,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "tribunal_eua",
+"ini": 70,
+"t0": 177.124,
+"t1": 178.749,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pap_1",
+"kb": "in",
+"t0": 178.749,
+"t1": 181.199,
+"sec": 4
+},
+{
+"k": "g",
+"g": "origemVoz",
+"leg": "ILUS",
+"t0": 181.199,
+"t1": 185.059,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_celular",
+"ini": 0,
+"leg": "ILUS",
+"t0": 185.059,
+"t1": 188.214,
+"sec": 4
+},
+{
+"k": "g",
+"g": "relogio",
+"h0": 3.4,
+"h1": 3.56,
+"txt": "3:32 DA MADRUGADA",
+"leg": "ILUS",
+"t0": 188.214,
+"t1": 191.124,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_celular",
+"ini": 100,
+"leg": "ILUS",
+"t0": 191.124,
+"t1": 193.054,
+"sec": 4
+},
+{
+"k": "g",
+"g": "mesmaMarca",
+"leg": "ILUS",
+"t0": 193.054,
+"t1": 194.874,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_cartas",
+"ini": 0,
+"leg": "ILUS",
+"t0": 194.874,
+"t1": 198.444,
+"sec": 4
+},
+{
+"k": "g",
+"g": "dividas",
+"leg": "ILUS",
+"t0": 198.444,
+"t1": 201.209,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_casa",
+"ini": 0,
+"t0": 201.209,
+"t1": 202.499,
+"sec": 4
+},
+{
+"k": "g",
+"g": "veredito",
+"txt": "CULPADA",
+"sub": "prisão perpétua",
+"ano": "2017",
+"t0": 202.499,
+"t1": 206.179,
+"sec": 4
+},
+{
+"k": "g",
+"g": "veredito",
+"txt": "NEGADO",
+"cab": "RECURSO",
+"sub": "a condenação ficou de pé",
+"ano": "2020",
+"cor": "amar",
+"t0": 206.179,
+"t1": 207.734,
+"sec": 4
+},
+{
+"k": "foto",
+"f": "i:pap_9",
+"kb": "in",
+"t0": 207.734,
+"t1": 208.394,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "tribunal_eua",
+"ini": 40,
+"t0": 208.394,
+"t1": 209.749,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_bud",
+"ini": 60,
+"t0": 209.749,
+"t1": 212.219,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "pap_sombra",
+"ini": 20,
+"pb": 1,
+"t0": 212.219,
+"t1": 213.57,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "uluru_churrasco",
+"ini": 60,
+"t0": 213.57,
+"t1": 216.019,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "uluru_grito",
+"ini": 40,
+"p": 1,
+"t0": 216.019,
+"t1": 217.939,
+"sec": 4
+},
+{
+"k": "seq",
+"src": "mesa_caso3",
+"ini": 0,
+"sec": 3,
+"tr": "chicote",
+"t0": 217.939,
+"t1": 219.959
+},
+{
+"k": "g",
+"g": "mapa",
+"lon": 134,
+"lat": -26,
+"esc": [
+70,
+40
+],
+"pais": [
+"036"
+],
+"ponto": [
+131.03,
+-25.34
+],
+"rot": "ULURU",
+"t0": 219.959,
+"t1": 222.785,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_camp",
+"ini": 0,
+"leg": "REC",
+"t0": 222.785,
+"t1": 225.609,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_aereo",
+"ini": 0,
+"t0": 225.609,
+"t1": 227.13,
+"sec": 3
+},
+{
+"k": "g",
+"g": "relogio",
+"h0": 7.5,
+"h1": 7.95,
+"txt": "QUASE 8 DA NOITE",
+"t0": 227.13,
+"t1": 228.814,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_camp",
+"ini": 90,
+"leg": "REC",
+"t0": 228.814,
+"t1": 231.189,
+"sec": 3
+},
+{
+"k": "g",
+"g": "nomeAzaria",
+"t0": 231.189,
+"t1": 234.275,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_churrasco",
+"ini": 0,
+"leg": "REC",
+"t0": 234.275,
+"t1": 235.465,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_churrasco",
+"ini": 130,
+"leg": "REC",
+"t0": 235.465,
+"t1": 237.27,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_corre",
+"ini": 0,
+"leg": "REC",
+"t0": 237.27,
+"t1": 238.794,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_grito",
+"ini": 0,
+"p": 1,
+"leg": "REC",
+"t0": 238.794,
+"t1": 241.109,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "i:dingo_7",
+"kb": "in",
+"t0": 241.109,
+"t1": 242.229,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "i:dingo_8",
+"kb": "dir",
+"t0": 242.229,
+"t1": 243.544,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_buscas",
+"ini": 0,
+"leg": "REC",
+"t0": 243.544,
+"t1": 245.314,
+"sec": 3
+},
+{
+"k": "g",
+"g": "multidao",
+"n": 200,
+"txt": "MAIS DE 200 PESSOAS",
+"t0": 245.314,
+"t1": 246.934,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_pedra",
+"ini": 0,
+"t0": 246.934,
+"t1": 250.005,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_rastreador",
+"ini": 0,
+"leg": "REC",
+"t0": 250.005,
+"t1": 252.864,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_pegadas",
+"ini": 0,
+"t0": 252.864,
+"t1": 254.645,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "i:dingo_5",
+"kb": "in",
+"t0": 254.645,
+"t1": 258.115,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "papel_jornais80",
+"ini": 0,
+"leg": "ILUS",
+"t0": 258.115,
+"t1": 259.709,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_carro",
+"ini": 0,
+"leg": "REC",
+"t0": 259.709,
+"t1": 265.794,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_carro",
+"ini": 90,
+"leg": "REC",
+"t0": 265.794,
+"t1": 268.129,
+"sec": 3
+},
+{
+"k": "g",
+"g": "veredito",
+"txt": "CONDENADA",
+"sub": "prisão perpétua",
+"ano": "1982",
+"t0": 268.129,
+"t1": 271.874,
+"sec": 3
+},
+{
+"k": "g",
+"g": "grades",
+"leg": "ILUS",
+"t0": 271.874,
+"t1": 275.4,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_churrasco",
+"ini": 40,
+"t0": 275.4,
+"t1": 278.219,
+"sec": 3
+},
+{
+"k": "g",
+"g": "casaquinho",
+"leg": "ILUS",
+"t0": 278.219,
+"t1": 280.699,
+"sec": 3
+},
+{
+"k": "g",
+"g": "casaquinho",
+"nega": 1,
+"leg": "ILUS",
+"t0": 280.699,
+"t1": 282.629,
+"sec": 3
+},
+{
+"k": "g",
+"g": "anos",
+"a": 1982,
+"b": 1986,
+"t0": 282.629,
+"t1": 284.009,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_aereo",
+"ini": 60,
+"t0": 284.009,
+"t1": 286.854,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_pedra",
+"ini": 0,
+"leg": "REC",
+"t0": 286.854,
+"t1": 288.71,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_pedra",
+"ini": 90,
+"leg": "REC",
+"t0": 288.71,
+"t1": 290.304,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_pedra",
+"ini": 170,
+"vel": 0.5,
+"t0": 290.304,
+"t1": 291.694,
+"sec": 3
+},
+{
+"k": "g",
+"g": "grades",
+"abre": 1,
+"leg": "ILUS",
+"t0": 291.694,
+"t1": 294.079,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_carro",
+"ini": 40,
+"leg": "REC",
+"t0": 294.079,
+"t1": 295.454,
+"sec": 3
+},
+{
+"k": "g",
+"g": "mancha",
+"leg": "ILUS",
+"t0": 295.454,
+"t1": 299.72,
+"sec": 3
+},
+{
+"k": "g",
+"g": "veredito",
+"txt": "ANULADA",
+"sub": "Lindy foi inocentada",
+"ano": "1988",
+"cor": "verde",
+"t0": 299.72,
+"t1": 301.554,
+"sec": 3
+},
+{
+"k": "g",
+"g": "anos",
+"a": 1980,
+"b": 2012,
+"t0": 301.554,
+"t1": 305.949,
+"sec": 3
+},
+{
+"k": "g",
+"g": "certidao",
+"leg": "ILUS",
+"t0": 305.949,
+"t1": 308.324,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "i:dingo_3",
+"kb": "in",
+"t0": 308.324,
+"t1": 310.804,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "uluru_grito",
+"ini": 30,
+"leg": "REC",
+"t0": 310.804,
+"t1": 313.655,
+"sec": 3
+},
+{
+"k": "foto",
+"f": "i:dingo_8",
+"kb": "out",
+"t0": 313.655,
+"t1": 316.52,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "franca_besta",
+"ini": 60,
+"p": 1,
+"t0": 316.52,
+"t1": 318.819,
+"sec": 3
+},
+{
+"k": "seq",
+"src": "mesa_caso2",
+"ini": 0,
+"sec": 2,
+"tr": "chicote",
+"t0": 318.819,
+"t1": 320.895
+},
+{
+"k": "g",
+"g": "mapa",
+"lon": 3,
+"lat": 46.5,
+"esc": [
+34,
+18
+],
+"pais": [
+"250"
+],
+"ponto": [
+3.5,
+44.75
+],
+"rot": "GÉVAUDAN",
+"t0": 320.895,
+"t1": 323.48,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_aereo",
+"ini": 0,
+"t0": 323.48,
+"t1": 324.829,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_pastora",
+"ini": 0,
+"leg": "REC",
+"t0": 324.829,
+"t1": 329.564,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_pastora",
+"ini": 190,
+"p": 1,
+"leg": "REC",
+"t0": 329.564,
+"t1": 330.43,
+"sec": 2
+},
+{
+"k": "g",
+"g": "cruzes",
+"n": 100,
+"txt": "CERCA DE 100 MORTES",
+"t0": 330.43,
+"t1": 334.415,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_pastora",
+"ini": 60,
+"leg": "REC",
+"t0": 334.415,
+"t1": 337.935,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:grav_a",
+"kb": "in",
+"leg": "ILUS",
+"t0": 337.935,
+"t1": 341.855,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_besta",
+"ini": 0,
+"leg": "ILUS",
+"t0": 341.855,
+"t1": 344.545,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_besta",
+"ini": 110,
+"leg": "ILUS",
+"t0": 344.545,
+"t1": 346.075,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_cacadores",
+"ini": 0,
+"leg": "REC",
+"t0": 346.075,
+"t1": 348.144,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_besta",
+"ini": 150,
+"p": 1,
+"leg": "ILUS",
+"t0": 348.144,
+"t1": 350.22,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_criancas",
+"ini": 0,
+"leg": "REC",
+"t0": 350.22,
+"t1": 353.205,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_criancas",
+"ini": 90,
+"leg": "REC",
+"t0": 353.205,
+"t1": 358.674,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_criancas",
+"ini": 200,
+"leg": "REC",
+"t0": 358.674,
+"t1": 359.89,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_versalhes",
+"ini": 0,
+"t0": 359.89,
+"t1": 361.804,
+"sec": 2
+},
+{
+"k": "g",
+"g": "recompensa",
+"leg": "ILUS",
+"t0": 361.804,
+"t1": 364.164,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_cacadores",
+"ini": 60,
+"leg": "REC",
+"t0": 364.164,
+"t1": 366.03,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:lobo_10",
+"kb": "in",
+"t0": 366.03,
+"t1": 368.804,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:grav_b",
+"kb": "in",
+"leg": "ILUS",
+"t0": 368.804,
+"t1": 370.04,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_versalhes",
+"ini": 40,
+"leg": "REC",
+"t0": 370.04,
+"t1": 372.005,
+"sec": 2
+},
+{
+"k": "g",
+"g": "veredito",
+"txt": "CASO ENCERRADO",
+"cab": "PALÁCIO DE VERSALHES",
+"sub": "pelo menos para o rei",
+"ano": "1765",
+"cor": "verde",
+"t0": 372.005,
+"t1": 373.005,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_pastora",
+"ini": 150,
+"p": 1,
+"leg": "REC",
+"t0": 373.005,
+"t1": 375.595,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_versalhes",
+"ini": 120,
+"t0": 375.595,
+"t1": 378.515,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_aereo",
+"ini": 60,
+"t0": 378.515,
+"t1": 381.505,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_chastel",
+"ini": 0,
+"leg": "REC",
+"t0": 381.505,
+"t1": 387.77,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_chastel",
+"ini": 190,
+"leg": "REC",
+"t0": 387.77,
+"t1": 388.855,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_bala",
+"ini": 0,
+"leg": "ILUS",
+"t0": 388.855,
+"t1": 390.445,
+"sec": 2
+},
+{
+"k": "g",
+"g": "lenda",
+"t0": 390.445,
+"t1": 392.24,
+"sec": 2
+},
+{
+"k": "g",
+"g": "cartaMunicao",
+"leg": "ILUS",
+"t0": 392.24,
+"t1": 394.505,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_besta",
+"ini": 30,
+"leg": "ILUS",
+"t0": 394.505,
+"t1": 399.17,
+"sec": 2
+},
+{
+"k": "foto",
+"f": "i:lobo_4",
+"kb": "in",
+"t0": 399.17,
+"t1": 401.51,
+"sec": 2
+},
+{
+"k": "g",
+"g": "teorias",
+"leg": "ILUS",
+"t0": 401.51,
+"t1": 406.37,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "franca_aereo",
+"ini": 120,
+"t0": 406.37,
+"t1": 408.29,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "aquario_vazio",
+"ini": 0,
+"fim": 100,
+"pb": 1,
+"t0": 408.29,
+"t1": 410.17,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "aquario_rosto",
+"ini": 60,
+"pb": 1,
+"p": 1,
+"t0": 410.17,
+"t1": 411.525,
+"sec": 2
+},
+{
+"k": "seq",
+"src": "mesa_caso1",
+"ini": 0,
+"sec": 1,
+"tr": "chicote",
+"t0": 411.525,
+"t1": 414.35
+},
+{
+"k": "seq",
+"src": "porto_aereo",
+"ini": 0,
+"t0": 414.35,
+"t1": 416.99,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "mar_pesca",
+"ini": 0,
+"leg": "REC",
+"t0": 416.99,
+"t1": 418.97,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:tig_1",
+"kb": "in",
+"t0": 418.97,
+"t1": 421.41,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "mar_linha",
+"ini": 0,
+"leg": "REC",
+"t0": 421.41,
+"t1": 422.535,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "mar_linha",
+"ini": 80,
+"p": 1,
+"leg": "REC",
+"t0": 422.535,
+"t1": 426.24,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "aquario_volta",
+"ini": 0,
+"leg": "REC",
+"t0": 426.24,
+"t1": 429.14,
+"sec": 1
+},
+{
+"k": "g",
+"g": "calendario",
+"mes": "ABRIL 1935",
+"dia": 25,
+"t0": 429.14,
+"t1": 430.38,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "aquario_volta",
+"ini": 130,
+"leg": "REC",
+"t0": 430.38,
+"t1": 432.4,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "aquario_agita",
+"ini": 0,
+"p": 1,
+"leg": "REC",
+"t0": 432.4,
+"t1": 435.345,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "aquario_susto",
+"ini": 20,
+"leg": "REC",
+"t0": 435.345,
+"t1": 436.225,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "aquario_agita",
+"ini": 150,
+"leg": "ILUS",
+"t0": 436.225,
+"t1": 438.615,
+"sec": 1
+},
+{
+"k": "g",
+"g": "corte",
+"leg": "ILUS",
+"t0": 438.615,
+"t1": 441.815,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "papel_prensa",
+"ini": 0,
+"leg": "ILUS",
+"t0": 441.815,
+"t1": 444.035,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "papel_tatuagem",
+"ini": 40,
+"leg": "ILUS",
+"t0": 444.035,
+"t1": 446.375,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "papel_digital",
+"ini": 0,
+"leg": "ILUS",
+"t0": 446.375,
+"t1": 447.84,
+"sec": 1
+},
+{
+"k": "g",
+"g": "rede",
+"n": 1,
+"leg": "ILUS",
+"t0": 447.84,
+"t1": 451.93,
+"sec": 1
+},
+{
+"k": "g",
+"g": "rede",
+"n": 2,
+"leg": "ILUS",
+"t0": 451.93,
+"t1": 455.965,
+"sec": 1
+},
+{
+"k": "g",
+"g": "taxi",
+"leg": "ILUS",
+"t0": 455.965,
+"t1": 460.305,
+"sec": 1
+},
+{
+"k": "g",
+"g": "rede",
+"n": 3,
+"leg": "ILUS",
+"t0": 460.305,
+"t1": 462.408,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "porto_perseguicao",
+"ini": 0,
+"fim": 80,
+"leg": "REC",
+"t0": 462.408,
+"t1": 464.638,
+"sec": 1
+},
+{
+"k": "g",
+"g": "esquema",
+"leg": "ILUS",
+"t0": 464.638,
+"t1": 469.738,
+"sec": 1
+},
+{
+"k": "g",
+"g": "grades",
+"homem": 1,
+"leg": "ILUS",
+"t0": 469.738,
+"t1": 470.863,
+"sec": 1
+},
+{
+"k": "g",
+"g": "rede",
+"n": 3,
+"corta": 1,
+"leg": "ILUS",
+"t0": 470.863,
+"t1": 472.585,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "porto_perseguicao",
+"ini": 0,
+"leg": "REC",
+"t0": 472.585,
+"t1": 478.388,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "porto_perseguicao",
+"ini": 160,
+"p": 1,
+"leg": "REC",
+"t0": 478.388,
+"t1": 479.973,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "tribunal_1935",
+"ini": 0,
+"t0": 479.973,
+"t1": 481.558,
+"sec": 1
+},
+{
+"k": "g",
+"g": "versao",
+"leg": "ILUS",
+"t0": 481.558,
+"t1": 487.228,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "porto_carro",
+"ini": 0,
+"fim": 70,
+"leg": "ILUS",
+"t0": 487.228,
+"t1": 488.918,
+"sec": 1
+},
+{
+"k": "g",
+"g": "afunda",
+"leg": "ILUS",
+"t0": 488.918,
+"t1": 490.055,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "mar_teoria",
+"ini": 0,
+"leg": "ILUS",
+"t0": 490.055,
+"t1": 494.628,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "mar_teoria",
+"ini": 110,
+"leg": "ILUS",
+"t0": 494.628,
+"t1": 496.843,
+"sec": 1
+},
+{
+"k": "foto",
+"f": "i:tig_4",
+"kb": "out",
+"t0": 496.843,
+"t1": 498.543,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "aquario_volta",
+"ini": 60,
+"leg": "REC",
+"t0": 498.543,
+"t1": 500.48,
+"sec": 1
+},
+{
+"k": "g",
+"g": "provas",
+"t0": 500.48,
+"t1": 504.363,
+"sec": 1
+},
+{
+"k": "g",
+"g": "calendario",
+"mes": "JUNHO 1935",
+"dia": 12,
+"t0": 504.363,
+"t1": 506.318,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "porto_carro",
+"ini": 0,
+"leg": "REC",
+"t0": 506.318,
+"t1": 510.655,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "tribunal_1935",
+"ini": 0,
+"t0": 510.655,
+"t1": 512.38,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "papel_tatuagem",
+"ini": 60,
+"leg": "ILUS",
+"t0": 512.38,
+"t1": 515.085,
+"sec": 1
+},
+{
+"k": "g",
+"g": "veredito",
+"txt": "ABSOLVIDO",
+"sub": "por ordem do juiz",
+"ano": "1935",
+"cor": "amar",
+"t0": 515.085,
+"t1": 517.853,
+"sec": 1
+},
+{
+"k": "g",
+"g": "anos",
+"a": 1935,
+"b": 1965,
+"t0": 517.853,
+"t1": 520.968,
+"sec": 1
+},
+{
+"k": "g",
+"g": "fichas",
+"itens": [
+[
+"RÉU 1",
+"não condenado",
+"amar"
+],
+[
+"RÉU 2",
+"não condenado",
+"amar"
+]
+],
+"t0": 520.968,
+"t1": 525.295,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "porto_aereo",
+"ini": 60,
+"t0": 525.295,
+"t1": 528.163,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "aquario_vazio",
+"ini": 0,
+"fim": 110,
+"t0": 528.163,
+"t1": 530.248,
+"sec": 1
+},
+{
+"k": "g",
+"g": "respostas",
+"n": 2,
+"t0": 530.248,
+"t1": 533.513,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "aquario_vazio",
+"ini": 90,
+"t0": 533.513,
+"t1": 538.558,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "aquario_rosto",
+"ini": 30,
+"t0": 538.558,
+"t1": 540.043,
+"sec": 1
+},
+{
+"k": "seq",
+"src": "aquario_rosto",
+"ini": 110,
+"vel": 0.6,
+"t0": 540.043,
+"t1": 541.29,
+"sec": 1
+},
+{
+"k": "g",
+"g": "cinco",
+"sec": 0,
+"tr": "chicote",
+"t0": 541.29,
+"t1": 545.303
+},
+{
+"k": "g",
+"g": "teorias",
+"t0": 545.303,
+"t1": 547.47,
+"sec": 0
+},
+{
+"k": "g",
+"g": "cinco",
+"pergunta": 1,
+"t0": 547.47,
+"t1": 550.153,
+"sec": 0
+},
+{
+"k": "g",
+"g": "final",
+"t0": 550.153,
+"t1": 555.123,
+"sec": 0
+}
+],
+"titulos": [
+{
+"t0": 48.55,
+"dur": 2.8,
+"txt": "A COBRA NO QUARTO FECHADO",
+"sub": "caso 5",
+"tipo": "nome",
+"t1": 51.35
+},
+{
+"t0": 52.05,
+"dur": 2.8,
+"txt": "UTHRA, 25 ANOS",
+"sub": "",
+"tipo": "nome",
+"t1": 54.66
+},
+{
+"t0": 54.76,
+"dur": 1.65,
+"txt": "VÍBORA-DE-RUSSELL",
+"sub": "Daboia russelii",
+"tipo": "perigo",
+"t1": 56.41
+},
+{
+"t0": 71.42,
+"dur": 2.5,
+"txt": "NAJA INDIANA",
+"sub": "Naja naja",
+"tipo": "perigo",
+"t1": 73.92
+},
+{
+"t0": 120.45,
+"dur": 2.8,
+"txt": "A COBRA FOI A ARMA",
+"sub": "segundo os especialistas",
+"tipo": "perigo",
+"t1": 123.25
+},
+{
+"t0": 145.61,
+"dur": 2.8,
+"txt": "O PAPAGAIO QUE REPETIA UMA FRASE",
+"sub": "caso 4",
+"tipo": "nome",
+"t1": 147.53
+},
+{
+"t0": 162.76,
+"dur": 2.8,
+"txt": "BUD",
+"sub": "papagaio-cinzento, Psittacus erithacus",
+"tipo": "nome",
+"t1": 164.47
+},
+{
+"t0": 170.18,
+"dur": 2.8,
+"txt": "“NÃO ATIRA”",
+"sub": "segundo o relato da ex-mulher",
+"tipo": "perigo",
+"t1": 172.26
+},
+{
+"t0": 195.91,
+"dur": 2.8,
+"txt": "3 CARTAS",
+"sub": "com a letra dela",
+"tipo": "termo",
+"t1": 198.44
+},
+{
+"t0": 219.04,
+"dur": 2.8,
+"txt": "O GRITO NO DESERTO",
+"sub": "caso 3",
+"tipo": "nome",
+"t1": 221.84
+},
+{
+"t0": 222.87,
+"dur": 2.8,
+"txt": "FAMÍLIA CHAMBERLAIN",
+"sub": "Uluru, 17 de agosto de 1980",
+"tipo": "nome",
+"t1": 225.61
+},
+{
+"t0": 241.19,
+"dur": 2.8,
+"txt": "DINGO",
+"sub": "o cão selvagem da Austrália",
+"tipo": "nome",
+"t1": 243.54
+},
+{
+"t0": 251.89,
+"dur": 2.8,
+"txt": "O DINGO CARREGAVA UM PESO",
+"sub": "leitura das pegadas",
+"tipo": "termo",
+"t1": 254.65
+},
+{
+"t0": 310.88,
+"dur": 2.4,
+"txt": "FOI UM DINGO",
+"sub": "decisão oficial de 2012",
+"tipo": "termo",
+"t1": 313.28
+},
+{
+"t0": 319.73,
+"dur": 2.8,
+"txt": "A BESTA DE GÉVAUDAN",
+"sub": "caso 2",
+"tipo": "nome",
+"t1": 322.53
+},
+{
+"t0": 328.48,
+"dur": 2.8,
+"txt": "JEANNE BOULET, 14 ANOS",
+"sub": "30 de junho de 1764",
+"tipo": "nome",
+"t1": 330.43
+},
+{
+"t0": 354.4,
+"dur": 2.8,
+"txt": "JACQUES PORTEFAIX",
+"sub": "e mais sete crianças",
+"tipo": "nome",
+"t1": 357.2
+},
+{
+"t0": 385.89,
+"dur": 2.8,
+"txt": "JEAN CHASTEL",
+"sub": "19 de junho de 1767",
+"tipo": "nome",
+"t1": 387.77
+},
+{
+"t0": 406.45,
+"dur": 2.8,
+"txt": "SÓ TEORIA",
+"sub": "nenhum resto para testar",
+"tipo": "termo",
+"t1": 408.29
+},
+{
+"t0": 412.21,
+"dur": 2.8,
+"txt": "O TUBARÃO E O BRAÇO TATUADO",
+"sub": "caso 1",
+"tipo": "nome",
+"t1": 414.35
+},
+{
+"t0": 490.13,
+"dur": 2.8,
+"txt": "A TEORIA MAIS ACEITA",
+"sub": "ninguém viu acontecer",
+"tipo": "termo",
+"t1": 492.93
+},
+{
+"t0": 509.94,
+"dur": 2.8,
+"txt": "NO DIA DO DEPOIMENTO",
+"sub": "12 de junho de 1935",
+"tipo": "perigo",
+"t1": 512.38
+},
+{
+"t0": 537.4,
+"dur": 2.8,
+"txt": "NINGUÉM FOI CONDENADO",
+"sub": "",
+"tipo": "perigo",
+"t1": 540.04
+}
+],
+"marcas": [
+{
+"t": 0.35,
+"tipo": "agua"
+},
+{
+"t": 2.46,
+"tipo": "impacto"
+},
+{
+"t": 11.13,
+"tipo": "grave"
+},
+{
+"t": 47.24,
+"tipo": "papel"
+},
+{
+"t": 54.755,
+"tipo": "bote"
+},
+{
+"t": 69.525,
+"tipo": "grave"
+},
+{
+"t": 84.115,
+"tipo": "trena"
+},
+{
+"t": 111.735,
+"tipo": "silvo"
+},
+{
+"t": 119.35,
+"tipo": "impacto"
+},
+{
+"t": 137.485,
+"tipo": "martelo"
+},
+{
+"t": 169.952,
+"tipo": "silencio",
+"t1": 172.294
+},
+{
+"t": 169.684,
+"tipo": "grave"
+},
+{
+"t": 188.294,
+"tipo": "tique"
+},
+{
+"t": 191.204,
+"tipo": "celular"
+},
+{
+"t": 194.954,
+"tipo": "papel"
+},
+{
+"t": 203.289,
+"tipo": "martelo"
+},
+{
+"t": 235.545,
+"tipo": "vento"
+},
+{
+"t": 237.35,
+"tipo": "passos"
+},
+{
+"t": 238.874,
+"tipo": "grave"
+},
+{
+"t": 258.195,
+"tipo": "papel"
+},
+{
+"t": 270.109,
+"tipo": "martelo"
+},
+{
+"t": 290.09,
+"tipo": "silencio",
+"t1": 291.724
+},
+{
+"t": 291.774,
+"tipo": "grade"
+},
+{
+"t": 306.029,
+"tipo": "papel"
+},
+{
+"t": 323.56,
+"tipo": "vento"
+},
+{
+"t": 358.754,
+"tipo": "rosnado"
+},
+{
+"t": 359.97,
+"tipo": "papel"
+},
+{
+"t": 374.675,
+"tipo": "uivo"
+},
+{
+"t": 386.79,
+"tipo": "tiro"
+},
+{
+"t": 386.94,
+"tipo": "silencio",
+"t1": 388.885
+},
+{
+"t": 417.07,
+"tipo": "barco"
+},
+{
+"t": 432.48,
+"tipo": "agua"
+},
+{
+"t": 440.265,
+"tipo": "impacto"
+},
+{
+"t": 441.895,
+"tipo": "prensa"
+},
+{
+"t": 472.665,
+"tipo": "lancha"
+},
+{
+"t": 506.263,
+"tipo": "silencio",
+"t1": 510.685
+},
+{
+"t": 516.383,
+"tipo": "martelo"
+},
+{
+"t": 540.123,
+"tipo": "grave"
+}
+],
+"musica": [
+{
+"t": 0,
+"faixa": "mk548",
+"de": 0
+},
+{
+"t": 47.69,
+"faixa": "mk538",
+"de": 0
+},
+{
+"t": 66.03,
+"faixa": "mk538",
+"de": 60
+},
+{
+"t": 144.72,
+"faixa": "mk548",
+"de": 30
+},
+{
+"t": 202.58,
+"faixa": "mk546",
+"de": 0
+},
+{
+"t": 218.02,
+"faixa": "sb_signal-to-noise",
+"de": 0
+},
+{
+"t": 258.19,
+"faixa": "sb_signal-to-noise",
+"de": 90
+},
+{
+"t": 318.9,
+"faixa": "mk538",
+"de": 40
+},
+{
+"t": 373.08,
+"faixa": "mk538",
+"de": 100
+},
+{
+"t": 411.61,
+"faixa": "mk546",
+"de": 20
+},
+{
+"t": 472.67,
+"faixa": "mk548",
+"de": 0
+},
+{
+"t": 510.74,
+"faixa": "mk546",
+"de": 0
+}
+],
+"real": true
+}

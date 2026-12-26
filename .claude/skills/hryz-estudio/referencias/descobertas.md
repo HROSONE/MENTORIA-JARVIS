@@ -158,3 +158,137 @@ Medição sem GPU (Chromium + llvmpipe) com `window.__jogo.render()` (chamadas e
 - **Letreiros criados em código não vão no GLB da cidade:** ao renderizar no Blender, recriar (ver `placa_escola` em `jogo/sala/arte/criar_artes.py`).
 - **Teste por script:** abrir o jogo leva ~40 s sem GPU; reaproveitar um navegador para vários personagens e rodar em segundo plano, nunca abrir um por personagem.
 - **Arte da sala sem cortar o assunto:** `cover` corta teto e cabeça em celular comprido (o do dono é 2,17:1). Personagem, veículo e lugar mostram a arte 16:9 inteira, encostada à direita, com a própria arte desfocada (`.sf-tras`) atrás do texto; só os mapas usam `cover`. Conferir sempre **todas** as opções em 890×411, 412×890 e 1366×768, não só uma por aba.
+
+## 10 nascimentos (23/12)
+- **Mostrar um lugar real sem filmagem:** baixar o relevo (`s3.amazonaws.com/elevation-tiles-prod/terrarium/z/x/y.png`) e o satélite (`tiles.maps.eox.at`, camada `s2cloudless_3857`, a de 2016, CC BY 4.0) e voar por cima em Three.js. Subtrair a névoa azul, multiplicar por amarelo claro e dar ganho; ilha pequena precisa separar terra de mar pela cor. Árvores procedurais vistas de cima ficam com cara de brócolis.
+- **Amazônia e outros vistos do espaço:** `images-api.nasa.gov` (domínio público) tem fotos de astronauta em alta.
+- **Fontes de mídia neste servidor:** Coverr, iNaturalist (1 pedido por segundo) e NASA funcionam; Pexels, Pixabay e Unsplash recusam; Wikimedia, Openverse e Mixkit limitam por horas. Insistir em laço só prolonga o bloqueio.
+- **Plano fantasma com fundo de textura:** o passe de oclusão (GTAO) desenha o fundo como um quadrado na origem. Zerar `scene.background` só durante o passe (`dez_nascimentos/js/base3d.js`).
+- **`core/render.js` pula quadros que já existem:** para refazer uma cena, mover a pasta antiga antes. A opção `so` renderiza só os quadros que a edição usa (`usados.py`).
+- **Conferir cada cena 3D em folha de contato antes do render final:** foi assim que apareceram o tubarão de barriga para cima, o rabo atravessando a parede do útero e a mordida que não encostava no dedo. Para uma ação de contato (mordida, toque, corte), fotografar o instante exato, não só 4 quadros espalhados.
+- **Tempos do vídeo de 9min49 (17.676 quadros, 1080p):** render da edição 33 min com 4 processos, encode 19 min, arquivo de 341 MiB a 4600k.
+- **world-atlas:** a Austrália (id 036) vem em dois pedaços; juntar com `addPath`.
+- **`THREE.Sprite` escurece um retângulo no passe de oclusão (GTAO):** aparece como uma linha reta na neblina. Usar `placa(material)` de `cinco_casos/js/util3d.js` (malha virada para a câmera com `isLine = true`, que pula o passe).
+- **Marca no chão (pegada, mancha) quase da cor do chão some:** usar `MeshBasicMaterial` escuro, translúcido, `depthWrite: false`, 1 cm acima do chão e `isLine = true`.
+- **Three 0.160 não tem `scene.environmentIntensity`:** multiplicar `envMapIntensity` dos materiais depois de criar a cena (`cinco_casos/js/base3d.js`).
+- **Roupa sob medida:** touca, chapéu e saia feitos com medidas fixas flutuam em alguns atores. Ler os vértices da cabeça (`getVertexPosition`) e construir o tecido por cima (`touca()` em `cinco_casos/js/epoca.js`).
+- **`ParadoPro` tem pernas abertas de luta:** para gente em pé normal, `P.emPe(t, ±1)`.
+
+## Movimento fluido (cinco_casos, 24/12)
+- **Assar e tratar:** como os quadros saem fora de ordem, molas e trava dos pés não podem depender do quadro anterior. `fluido.js` toca a cena toda antes (60 poses/s), trata a trilha inteira e só depois renderiza.
+- **Giro acima de 90° vira o boneco:** ao copiar um quaternion, o Euler XYZ vira (π, y, π); mudar só `rotation.y` depois inverte o corpo quadro sim, quadro não. Usar `grupo.rotation.reorder('YXZ')`.
+- **Ombro encolhido na captura:** a clavícula da CMU sobe demais neste esqueleto; deixá-la no repouso (`SEM_OMBRO`).
+- **Captura com olhar no chão ou cabeça tombada:** medir para onde a cabeça aponta e corrigir (`P.nivelar(k, alvo)` em `cinco_casos/js/gente.js`), nunca somar um ângulo fixo. A espera 113_21 tomba a cabeça até 30°: usar a 77_02.
+- **Antes e depois de verdade:** guardar os quadros antigos (`midia/_velho`); `?mov=0` só desliga o acabamento, não volta às poses antigas.
+- **Bicho de malha única sem esqueleto:** dobrar o pescoço no shader (`onBeforeCompile`, também no material de sombra); ver `boi()` em `cinco_casos/js/epoca.js`.
+
+## Edição presa às palavras do roteiro (cinco_casos)
+- Planos, títulos, efeitos e trilha usam **âncoras** (pedaço da frase), procuradas em ordem no roteiro. Dá para montar o vídeo inteiro antes da narração, com tempo estimado, e depois encaixar na transcrição com `difflib`. Modelo: `videos/cinco_casos/linha.py` + `planos.py`.
+- `gravura.py` transforma um quadro 3D ou foto livre em gravura antiga: três famílias de linhas que engrossam no escuro. Fica muito convincente e resolve quando não há imagem de época com licença.
+- Gravação com estalos (fogo, chuva) nivelada por RMS estoura no pico: passar por `tanh` antes de somar.
+
+## Sobrevoo com satélite sem borrão (5 casos)
+- O satélite tem 10 m por ponto: a câmera baixa mostra borrão. Em `cinco_casos/js/cen.js`: `detalhar(T, 'rocha' | 'campo')` põe estrias, grão e relevo fino por shader; `mata(T, { area, corte, pinho })` planta 100 mil copas onde a foto é verde-escura.
+- **Memória:** cada página 3D pesada usa de 1 a 2 GB. Com a fila de 3 trabalhadores rodando, abrir no máximo UMA foto de teste por vez; duas mataram um render (15 GB no total).
+- **Fila calada:** conferir sempre `grep -l ERRO r_*.log` e contar os quadros usados; uma cena com erro de código passa em 10 s sem avisar.
+
+## Humano realista em Cycles (`personagens/realistas/humano_cine.py`)
+- **O que tira a cara de boneco, em ordem de efeito:** luz de um ambiente real (HDRI de quarto) no lugar de estúdio liso; olho com íris em alta resolução, córnea que reflete e olhar apontado para a câmera; camiseta simulada como tecido (dobras); cabelo em curvas com mechas que se juntam na ponta; pele com mapa de sangue, poros em relevo e penugem de 1 a 2 mm; cabeça um pouco inclinada.
+- **Tecido:** simular a malha com 1 subdivisão (4,7 mil vértices, uns 50 s) e alisar depois. Com 2 subdivisões passa de 75 s sem terminar. O corpo precisa continuar inteiro sob a manga (`bracos_inteiros` na ficha), senão aparece um vão preto.
+- **Reflexo do olho:** baixar o brilho da córnea para salvar a cor da íris deixa o olhar morto. Corrigir a cor na textura, não o reflexo.
+- **Memória:** cada render do Davi usa uns 3,5 GB. Junto com uma cena de 8 crianças do Three.js estourou os 16 GB e derrubou duas cenas da fila.
+- **Rosto:** cantos da boca acima de 0,5, sobrancelha baixa e cabeça inclinada para a frente = cara de vilão. Usar os `ROSTOS` prontos (calmo, simpatico, sono, surpreso) e cabeça nivelada. Cílios de baixo saem (ar de palhaço).
+- **Olhar:** mirar 3 vezes além da câmera. Mirar exatamente nela, de perto, deixa a pessoa vesga.
+- **Mãos soltas:** `mao_solta` gira antebraço e punho até a palma ficar para a coxa e o polegar para a frente. Sem isso o polegar aponta para o corpo e, na foto, parece furar a camiseta mesmo com folga medida: conferir também com zoom.
+- **Olhos:** abrir 6 graus para fora em cada olho; o centro da íris precisa ficar no meio da abertura.
+- **Braços:** dois lados em poses diferentes e folga medida contra a roupa já simulada (mudar a pose refaz a camiseta, então medir de novo).
+- **Conferir que a etapa anterior gravou o arquivo** antes de renderizar: a prévia pode sair do modelo velho sem dar erro.
+
+## Vídeo longo: emendar as etapas (5 casos, 24/12/2026)
+- Um só script espera as cenas 3D, refaz as que faltarem (com 2 trabalhadores), renderiza a edição e junta com o som. Assim não há tempo parado entre etapas.
+- **Tempos medidos sem nada pesado ao lado:** 16.654 quadros da edição em 37 min (4 trabalhadores) e montagem em 24 min.
+- Teste de outro projeto em paralelo atrasa a entrega e pode derrubar cenas por falta de memória: esperar o vídeo sair.
+
+## Ator de cinema, quarto e terror em Blender Cycles (7 dias sem dormir, 25/12/2026)
+- **Onde está:** ator `biblioteca3d/personagens/realistas/ator.py` (monta) + `atuar.py` (atua, veste, confere, renderiza); quarto `sete_dias_sem_dormir/blender/quarto.py`; cenas em `cenas_*.py` com `estudio.py` (luz, porta, relógio, câmera, presença) e `poses.py` (sentar, mãos na cama, câmera em volta do rosto).
+- **Roupa:** uma simulação por vez, com `-t 4` (212 quadros em 4 a 5 min). Pinos macios, axila fora da colisão, folga nas costas, `shrink_max` ≥ `shrink_min`. O `vestir` termina com `ROUPA OK` ou `ROUPA FALHA`: não renderizar com falha.
+- **Peças soltas** (camiseta, olhos, dentes) precisam andar junto quando o ator muda de lugar: guardar a matriz de quem não tem pai antes de mover o esqueleto. Sem isso o corpo parece sumir por trás da roupa.
+- **Câmera no rosto:** nunca chutar a altura. `poses.olhos(A, L, pose, t)` dá o ponto entre os olhos no segundo t; câmera e foco saem dele.
+- **Cabeça:** em `poses.corpo`, `baixa` é para onde o rosto aponta no mundo. A inclinação do tronco é compensada sozinha.
+- **Olhar de lado:** passando de 60 a 70 graus para longe da câmera a íris some e parece defeito. Girar a cabeça primeiro, depois só deslizar os olhos.
+- **Canto escuro só funciona se a câmera e o ator enxergam por dentro dele:** medir o ângulo entre as duas quinas que formam o vão antes de pôr alguma coisa lá.
+- **Terror que o dono pediu ("inserções que causam sentimentos"):** a coisa chega mais perto a cada dia (jardim, corredor, atrás dele, frente a frente). Só nas cenas da simulação, nunca nas de estudo real. Sem sangue. Mostrar pouco: porta que abre sozinha, luz que falha, dois pontos que piscam. O susto é a imagem parada que muda, não o grito.
+- **Som do terror:** o zumbido do aparelho ligado no fundo e, na hora, ele morre (`desce` em `som/teste.py`). Porta rangendo a 0,42x vira osso torcendo. Respiração a 0,5x, com eco de corredor, vira bicho.
+- **Memória:** os meus comandos têm 13,4 GB no total e cada Blender com o quarto e o ator usa de 4 a 5 GB. Máximo de DOIS ao mesmo tempo; o terceiro derruba um deles sem avisar (`dmesg | grep Killed`). Foto de teste durante um render só com `echo 1000 > /proc/self/oom_score_adj` antes, e mesmo assim pode levar outro junto.
+- **Testar o caderno do Colab numa cópia limpa** (mesmo `git clone` do caderno, pasta vazia). Pegou um defeito invisível aqui: a pasta das gravações de som não existia lá e o vídeo sairia mudo.
+- **Render que "treme" ou "pisca" (o dono viu na prévia do dia 3):** não é o boneco. A limpeza de ruído do Blender trabalha quadro por quadro; com 8 raios ela inventa a pele, o cabelo e a parede um pouco diferentes a cada vez. Medido no rosto, já descontado o movimento: 8 raios = 1,92; 64 raios = 1,14; 192 raios = 0,94; 64 raios + `videos/core/estabiliza.py` = 0,71. **Prévia que vai para o dono passa SEMPRE pelo `estabiliza.py`** (`--vizinhos 6 --forca 2.4 --passes 2` para rascunho de 8 raios; `--vizinhos 4 --forca 1.6` no final). O `roda.py` do Colab já faz isso sozinho.
+- **`estabiliza.py`:** alinha os quadros vizinhos por fluxo óptico e soma só o que casa. O `estudio.py` grava `planos_<cena>.json` com os cortes e os trechos de luz que falha, que não podem ser misturados. OpenCV com `fork` trava: usar `spawn`.
+- **Desfoque de movimento + corte de câmera:** o primeiro quadro do plano novo saía com fantasma do plano velho. `motion_blur_position = 'START'` resolve.
+- **Movimento de gente de verdade:** `mocap/bvh2npz.py` converte captura da CMU em `mocap/giro/*.npz` e `captura.py` aplica no ator (`tronco` menor que 1 tira a inclinação exagerada, mantendo o giro).
+- **Clone enxuto para o Colab:** `--filter=blob:none --no-checkout` + `sparse-checkout` só com as pastas da cena: 5 segundos.
+
+## Narração: cortar de ouvido fechado (5 casos e 7 dias)
+- O Whisper **esconde frase recomeçada e palavra dobrada**. Depois do corte, conferir com um modelo literal (wav2vec2 português em ONNX) e comparar os dois textos.
+- `sem_pausas` tira as pausas sem acelerar a voz. Cena que precisa respirar ganha tempo com ação e som próprios, nunca com silêncio parado (regra do dono).
+
+## 25/12: cena do Blender no Three.js com cara de cinema ("7 dias sem dormir")
+- **Decisão do dono:** se passar de 2 h de render, Three.js aqui. Medido na L4 do Colab: 26 s por quadro (Cycles, 1080p, 192 amostras) = 94 h e 161 unidades para 9 min. Na mesma cena, Eevee aqui: 46 a 53 s a 640x360, com a pele manchada. Motor novo em Three.js: 3,8 s a 1080p (o 1º quadro leva uns 13 s).
+- **A ponte** é `videos/sete_dias_sem_dormir/blender/leva.py`: abre a cena montada no Blender e grava quarto (.glb), malha do ator já deformada, fios, câmera, luzes, objetos e relógio por quadro. A atuação e a simulação de pano são aproveitadas inteiras (uns 2 s por quadro de exportação).
+- **O motor** é `three/js/filme.js` + `three/js/ator.js`; texturas da pele e da camiseta saem de `blender/assa_ator.py`.
+- Cabelo: fio opaco com largura mínima em pixels. `alphaToCoverage` com o mesmo alfa em todos os fios dá a mesma máscara e o cabelo fica transparente. Fio fino (cílio, sobrancelha): sortear quais aparecem em vez de alfa.
+- A sombra do cabelo na testa vem pronta por vértice (contagem de fios em cubinhos de 4 mm): o mapa de sombra não tem resolução para isso.
+- glTF: usar `export_current_frame=True`, senão a porta animada sai fechada. Metade do tempo do quadro é mapa de sombra: usar poucos focos.
+
+## 25/12: motor RAIO, luz por raios no processador, sem placa de vídeo ("7 dias sem dormir")
+Guia de uso em `videos/biblioteca3d/raio/README.md`. Imagem quase igual à do Cycles (erro médio de cor 7 em 255) em uns 4 a 5 s por quadro Full HD aqui, contra 26 s na L4.
+- **Memória entre quadros:** guardar o quadro limpo e buscar cada ponto onde ele estava no quadro anterior (a posição vem da própria malha, não de fluxo óptico). Oscila menos que o Cycles com 192 amostras. **Limpar antes de somar**; somar antes deixa grão que a limpeza toma por textura.
+- **Amostra onde precisa:** um raio de reconhecimento por ponto; fio, olho e contorno ganham 3 a 12 vezes mais amostras.
+- **Luz rebatida guardada por lâmpada** (cubos de 8 cm): abajur pode falhar sem refazer a conta. Só refazer quando algo grande anda.
+- **Relevo na pele:** a luz que atravessa a pele também precisa receber o relevo da superfície, senão poros e rugas somem.
+
+## 25/12: rosto que aguenta close (`personagens/realistas/rosto_fino.py`)
+Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/cenas_rosto.py` (8 emoções, frente e lado).
+- **Vala entre a maçã do rosto e a orelha** (embaixo da costeleta) dá cara de magro. Preencher com a superfície mais lisa entre as duas (bilaplaciano com a borda presa).
+- **Pálpebra tem duas beiradas.** Os alvos do MakeHuman só movem a de fora; cílio e borda úmida presos na de dentro ficam parados na piscada. Copiar o movimento de fora para dentro.
+- **Cílio gira com a pálpebra em volta do olho**, não com o triângulo.
+- **Alvos de sobrancelha do MakeHuman mexem só uns 30 a 50 pontos.** Trocar por campos largos (testa, sobrancelha e bochecha juntas).
+- **Sorriso levanta a bochecha**; dobras da pele ficam num mapa de 4 canais e acendem com a expressão (`blender/rugas.py`).
+- **Rosto parado não existe:** `Ator.vida` põe movimento mínimo e um lado diferente do outro.
+- Sobrancelha cheia não é dobrar os fios (vira borrão pintado): é tirar as falhas, escolhendo mais fio onde há menos.
+
+## 25/12: mãos e pele que não abre
+- **Mão fechada:** dobrar 64/92/16 graus (base, meio, ponta). Dobrar demais a ponta (50) enterra o dedo na palma e ele vira toco. O polegar vai por direção (`pol`), deitado por cima dos dedos, e o mindinho precisa girar uns 13 graus para dentro (`junta`). Conferir com `blender/cenas_maos.py` (palma, costas e lado).
+- **Fenda no pulso:** modelo vindo de GLB repete pontos na emenda da textura e a suavização abre a pele. Soldar a malha antes (`leva.py`), nunca pelo modificador Weld, que muda a quantidade de pontos quando o olho fecha.
+- **Ajuste leve do RAIO:** 1280x720 com `MF=3` e ampliado: 1,6 a 1,9 s por quadro, quase igual ao Full HD de 5 s.
+
+## 25/12: fechar um filme longo em 3D ("7 dias sem dormir", 84 cenas, 9min03)
+- **Conferir o arquivo montado, não só os quadros.** A montagem estragou a cor sem ninguém ver: vinheta `PI/7` somada a `contrast=1.04` escureceu os cantos em 30% e amarelou. Usar `vignette=PI/12`, contraste até 1.02 e gravar a cor como **bt709** (`scale=out_color_matrix=bt709` + `-colorspace bt709 -color_primaries bt709 -color_trc bt709`), senão o player adivinha.
+- **Achar cena parada por programa:** `freezedetect=n=0.0008:d=1` e `blackdetect` no arquivo final. O aviso de "cenas incompletas" do `edita.py` é erro, não detalhe: faltavam 69 quadros numa cena de duas tomadas.
+- **Caneta na mão** (`blender/cenas_mesa.py`, `pega_caneta`): a caneta passa pelas pontas do polegar e do indicador e descansa no vão entre os dois; a mão se ajusta para a ponta cair no papel. Prender a caneta no pulso ou na palma sempre atravessa.
+- **Braço que encosta no corpo:** a camiseta simulada sobe por cima do braço. Afastar o braço (cotovelo para a frente e para fora) antes de simular, em vez de corrigir o pano.
+- **Envio:** limite de 400 MiB. Filme de 9 min em 1080p24 cabe com `-crf 18 -maxrate 5600k` e áudio de 256k (400 MB).
+
+## Motor RAIO ao ar livre (dezembro de 2026)
+- **O céu precisa clarear direto.** `olha()` devolvia zero quando o raio difuso escapava para o céu; a luz só chegava depois de rebater, então a sombra ficava escura e pegava a cor do chão (pele verde na quadra). Com `CEUR = 1` (o `E.AJUSTE.append(1)` das cenas de rua) o céu agora clareia direto. Quarto fechado não muda.
+- Nunca pôr comentário `//` no meio das linhas compridas do `raio.cpp`: ele desliga o resto da linha. Sinal do erro: `rebatida 0` no fim do quadro.
+- Céus nossos em `videos/sozinho_no_mundo/blender/ceus.py`: `temporal` (nublado) e `vialactea` (mapa da NASA girado para São Paulo, 4K). O preparador só reduz os outros céus.
+- Material com nome `luz_*` ou `tela_*` brilha sozinho (olho da onça, vidro da lanterna, lua, estrela). Para piscar, animar a escala do objeto.
+- Cena no telhado: descer o cenário inteiro (`telhado()` em `cenas_telhado.py`) em vez de subir o ator; roupa e pose esperam o chão em z = 0. Chamar `view_layer.update()` antes de multiplicar `matrix_world`.
+- `Captura(...).ciclo()` repete a passada sem emenda (corrida, caminhada). `frente=` corrige a captura que não anda para onde o quadril aponta (comparar rumo do deslocamento com a frente do quadril).
+
+
+## Fiscal automático das cenas (pedido do dono: "você tem que notar sem depender que eu fale")
+- **Rodar `videos/sozinho_no_mundo/blender/fiscal.py -- <cena>` em TODA cena antes de mostrar ou renderizar** (5 s por cena, sem simular pano). Acusa: olho sem íris, mão/pé/cabeça dentro de objeto, braço dentro do tronco e câmera enterrada. Conferir também a imagem: o fiscal não julga beleza.
+- Prova feita: com `SEM_LIMITE=1` ele acusa o "olho branco" (íris 0% visível) nas cenas em que o dono viu o defeito.
+- **Olho branco:** o alvo do olhar ficava alto ou de lado demais e a íris sumia na pálpebra. `leva.py` agora limita o giro (28° para o lado, 9° para cima, 24° para baixo) e desce o olho quando a pálpebra cai. A direção da cabeça é `arm.matrix_world @ pose @ rest⁻¹`; multiplicar ainda pela inversa do mundo desfaz o giro do ator.
+- **Mão em algo grosso** (garrafa, r = 3,3 cm): `agarra(..., raio=.034)` usa a pose `GARRAFA`, medida com os ossos dele.
+- **Pés na escada:** o tornozelo vai 4 cm atrás do meio do degrau, senão o bico do calçado entra no degrau de cima.
+- **Cenas de filmes diferentes com o mesmo nome:** vence a pasta em `CENAS`. O pano do pijama é guardado com o nome + um resumo da pose, então mudar a pose recalcula sozinho.
+
+## Filme longo com história: "Sozinho no mundo" (dezembro de 2026, 153 cenas, 15min56)
+- **Vão preto no canto do olho:** só aparece em close de lado. A pálpebra do modelo tem 4 mm de fundura e o globo não chega até ela. `biblioteca3d/personagens/realistas/canto_olho.py` põe um fundo de esclera parado atrás das pálpebras (`olhoD_f`, `olhoE_f`). Para achar que peça está atrás de uma mancha, lançar raios da câmera com `scene.ray_cast` e imprimir o nome do objeto.
+- **Todo ator nasce olhando para `giro`:** para mudar de costas para de frente, criar outra cena; pose não vira o corpo inteiro.
+- **Fila final em dois processos:** um exporta (Blender) e outro calcula a luz (RAIO), com no máximo 10 cenas de folga; apaga a exportação quando a cena fecha e continua de onde parou. Antes de soltar a fila, ampliar um quadro pronto de CADA tipo de plano, principalmente os closes.
+- **Edição e som em dois scripts:** `edita.py` (imagem, títulos, selo VIDA REAL com fonte, contador de dia) e `som.py` (ambientes, efeitos, música por emoção). Os dois acham o instante pela palavra falada (`palavras.json`), nunca por tempo escrito à mão.
+- **Som de verdade:** BigSoundBank (`https://bigsoundbank.com/search?q=…`), FSD50K/Freesound para voz humana (licença por arquivo) e Scott Buckley para música de cinema (CC BY 4.0, crédito obrigatório). Silêncio antes do susto vale mais que volume. Voz -16 LUFS, efeitos perto de -31, música perto de -37.
+- **Miniatura:** `blender/cenas_miniatura.py` (duas fotos) + `miniatura.py` (acabamento e título). Conferir reduzida a 246 px e deixar livre o canto de baixo à direita.

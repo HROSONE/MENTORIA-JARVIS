@@ -1,0 +1,66 @@
+{
+ "nome": "menino_fr",
+ "descricao": "Menino de uns 13 anos, camisa de linho e calça marrom, França 1765 (5 casos: ator 3D genérico, não copia ninguém)",
+ "corpo": {
+  "genero": 1,
+  "idade": 15,
+  "musculo": 0.5,
+  "peso": 0.46,
+  "altura": 0.5,
+  "etnia": {
+   "caucasian": 1
+  },
+  "ajustes": {}
+ },
+ "pele": {
+  "textura": "young_lightskinned_male_diffuse",
+  "tom": [
+   1.0,
+   0.94,
+   0.9
+  ],
+  "palidez": 0.12,
+  "rugosidade": 0.5,
+  "barba": 0,
+  "sardas": 90
+ },
+ "olhos": [
+  0.24,
+  0.3,
+  0.3
+ ],
+ "roupa": {
+  "suit": "male_casualsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.66,
+    0.58,
+    0.44
+   ],
+   "baixo": [
+    0.27,
+    0.2,
+    0.15
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "short02",
+  "cor": [
+   0.28,
+   0.18,
+   0.1
+  ]
+ },
+ "sobrancelha": "eyebrow001",
+ "sapatos": {
+  "tipo": "shoes04",
+  "cor": [
+   0.16,
+   0.1,
+   0.07
+  ]
+ }
+}

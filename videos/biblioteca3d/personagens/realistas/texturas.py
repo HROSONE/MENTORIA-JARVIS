@@ -16,9 +16,10 @@ V, VT, F, G, grupos = corpo(DADOS, FICHA['corpo'])
 P_ = FICHA.get('pele', {}); CAB = FICHA.get('cabelo', {'tipo': 'mechas', 'cor': [0.3, 0.2, 0.12]})
 
 # ---- pele
-im = Image.open(os.path.join(ASSETS, f"skins/textures/{P_.get('textura', 'young_lightskinned_male_diffuse')}.png")).convert('RGB'); WI, HI = im.size
+REF_ = os.path.join(OUT, f"pele_ref_{P_.get('ref')}.png"); tem_ref = P_.get('ref') and os.path.exists(REF_)      # pele tirada da imagem de referência (pele_ref.py)
+im = Image.open(REF_ if tem_ref else os.path.join(ASSETS, f"skins/textures/{P_.get('textura', 'young_lightskinned_male_diffuse')}.png")).convert('RGB'); WI, HI = im.size
 arr = np.asarray(im, np.float32) / 255; lum = arr.mean(axis=2, keepdims=True)
-arr = (lum + (arr - lum) * (1 - P_.get('palidez', 0))) * np.array(P_.get('tom', [1, 1, 1])) + P_.get('clarear', 0)
+arr = arr if tem_ref else (lum + (arr - lum) * (1 - P_.get('palidez', 0))) * np.array(P_.get('tom', [1, 1, 1])) + P_.get('clarear', 0)
 im = Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8))
 uv_vert = {}
 for (vs, ts), g in zip(F, G):
@@ -107,7 +108,20 @@ out = base * (0.50 + 0.50 * ao[..., None]) * (1 + fio[..., None])
 if R_.get('original'):   # mantém a textura do MakeHuman (camisa, gravata, botões, sapatos), só escurece/tinge
     orig = np.asarray(Image.open(f'{src}/{SUIT}_diffuse.png').convert('RGB').resize((N, N)), np.float32) / 255
     out = orig * R_.get('escurecer', 1.0) * (1 + fio[..., None])
-Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).save(os.path.join(OUT, 'roupa.jpg'), quality=92)
+    if R_.get('tingir'):     # só a camiseta muda de cor (some com o desenho e os debruns); a calça fica com o jeans original
+        mk = Image.new('L', (N, N), 0); dk = ImageDraw.Draw(mk)
+        for k, c in zip(mant, cls):
+            if c != 'calca': dk.polygon([(VTp[t][0] * N, (1 - VTp[t][1]) * N) for t in Fp[k][1]], fill=255)
+        mk = np.asarray(mk.filter(ImageFilter.MaxFilter(9)), np.float32)[..., None] / 255; l = orig.mean(2); azul = (orig[..., 2] > orig[..., 0] * 1.6) & (l > 0.18); med = np.median(l[(mk[..., 0] > 0.5) & azul])
+        l = np.where(azul, l, med); suave_ = np.asarray(Image.fromarray((l * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)), np.float32) / 255
+        out = out * (1 - mk) + mk * (np.array(R_['tingir'])[None, None] * np.clip(0.35 + 0.65 * suave_ / med, 0.4, 1.35)[..., None] * (0.70 + 0.30 * ao[..., None]) * (1 + fio[..., None]))
+rp_ = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8))
+if R_.get('estampa'):    # texto pequeno no peito (camiseta casualsuit04: painel da frente)
+    from PIL import ImageFont
+    e_ = R_['estampa']; ft = ImageFont.truetype(e_.get('fonte', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'), e_.get('tam', 92)); ca = Image.new('RGBA', rp_.size, (0, 0, 0, 0)); de = ImageDraw.Draw(ca); de.text(tuple(e_.get('pos', [1144, 330])), e_['texto'], font=ft, fill=(250, 246, 240, 235), anchor='mm'); rp_.paste(ca, (0, 0), ca)
+rp_.save(os.path.join(OUT, 'roupa.jpg'), quality=94)
+if R_.get('estampa'):    # a mesma estampa em alta resolução, para o ator de cinema (ator.py): região de 240x96 px do mapa de 2048, 8x maior
+    e_ = R_['estampa']; q_ = 8; es = Image.new('L', (240 * q_, 96 * q_), 0); ImageDraw.Draw(es).text((120 * q_, 48 * q_), e_['texto'], font=ImageFont.truetype(e_.get('fonte', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'), e_.get('tam', 92) * q_), fill=255, anchor='mm'); es.save(os.path.join(OUT, 'estampa.png'))
 
 # ---- cabelo (proxy do MakeHuman), sobrancelhas, cílios, sapatos: recoloridos mantendo o alfa
 def recolorir(src, cor, nome, ganho=1.1):

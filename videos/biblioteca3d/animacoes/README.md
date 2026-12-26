@@ -5,10 +5,17 @@ Pacote unificado de **117+ animações profissionais livres para uso comercial (
 - **Corredor:** `corredor.glb`, `corredor-colorido.glb`
 - **Realistas (MakeHuman/Unreal):** `lucas10`, `lucas12`, `maratonista`, `mendes`, `rocha`, `professora`, `trilheiro` (incluindo movimento automático dos 5 dedos das mãos!)
 
+## Movimento fluido (`fluido.js`): usar em toda cena com gente
+`fluir([atores], quadro, dur)` toca a cena sem desenhar a 60 poses por segundo e trata o movimento antes do render: arranques e paradas suaves, cabeça que chega antes do corpo, braços e mãos que atrasam e assentam, pés travados no chão com passos de verdade, peso na perna de apoio e respiração. Exemplo pronto: `cinco_casos/js/base3d.js` e `cinco_casos/js/gente.js`.
+- **Pose de base = captura real:** `P.emPe(t)` (espera), `P.atuar(clipe, t, { de, ate })` (gesto de uma captura), `P.andarPor(t, [pontos], t0, t1)` (anda em curva, com o passo no compasso dos metros andados).
+- **Mão que toca o cenário:** `P.fl.contato = { r: true }`. **Arma ou vara nas duas mãos:** `P.fl.maosFirmes = true`. **Sentado ou ajoelhado:** `P.fl.pernas = false`. **Objeto na mão:** `P.presos.push({ obj, osso })`.
+- **Conferir:** `?mov=0` no endereço mostra o movimento antigo; `P.medida` mede quanto o pé patina (bom: média abaixo de 0,02 m/s).
+- Fontes: [trava dos pés](https://theorangeduck.com/page/inverse-kinematics-foot-locking), [molas](https://theorangeduck.com/page/spring-roll-call), [Kovar e Gleicher 2002](https://gleicher.sites.cs.wisc.edu/video/2002_footskate).
+
 ## Fontes Baixadas Localmente
 1. `UAL1_Standard.glb` & `UAL1_Standard_RM.glb` — **Quaternius Universal Animation Library 1** (42 animações 30 fps, **CC0 1.0**).
 2. `UAL2_Standard.glb` & `UAL2_Standard_RM.glb` — **Quaternius Universal Animation Library 2** (42 animações 30 fps, **CC0 1.0**).
-3. `../mocap/cmu/*.json` — **32 capturas ópticas de estúdio CMU** convertidas a 30 fps (+ mais de 2.300 disponíveis via `python3 ../mocap/baixar.py <código>`).
+3. `../mocap/cmu/*.json` — **capturas ópticas de estúdio CMU** convertidas a 30 fps (+ mais de 2.300 disponíveis via `python3 ../mocap/baixar.py <código>`; se o site da CMU estiver fora do ar, usar o espelho em BVH com `../mocap/bvh2json.py`).
 
 ## Como usar em qualquer personagem (1 linha!)
 

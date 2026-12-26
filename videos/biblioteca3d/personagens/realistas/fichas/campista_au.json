@@ -1,0 +1,69 @@
+{
+ "nome": "campista_au",
+ "descricao": "Campista de uns 38 anos, camisa verde e calça bege, Austrália 1980 (5 casos: ator 3D genérico, não copia ninguém)",
+ "corpo": {
+  "genero": 1,
+  "idade": 38,
+  "musculo": 0.5,
+  "peso": 0.52,
+  "altura": 0.58,
+  "etnia": {
+   "caucasian": 1
+  },
+  "ajustes": {
+   "chin/chin-jaw-drop-incr": 0.3,
+   "nose/nose-curve-convex": 0.4
+  }
+ },
+ "pele": {
+  "textura": "middleage_lightskinned_male_diffuse",
+  "tom": [
+   1.0,
+   0.92,
+   0.86
+  ],
+  "palidez": 0.12,
+  "rugosidade": 0.5,
+  "barba": 1.0,
+  "sardas": 0
+ },
+ "olhos": [
+  0.24,
+  0.3,
+  0.3
+ ],
+ "roupa": {
+  "suit": "male_casualsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.22,
+    0.34,
+    0.22
+   ],
+   "baixo": [
+    0.55,
+    0.46,
+    0.32
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "short01",
+  "cor": [
+   0.3,
+   0.2,
+   0.12
+  ]
+ },
+ "sobrancelha": "eyebrow001",
+ "sapatos": {
+  "tipo": "shoes04",
+  "cor": [
+   0.2,
+   0.12,
+   0.08
+  ]
+ }
+}

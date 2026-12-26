@@ -25,6 +25,7 @@ def ler(fonte, ini=0.0, dur=None, vel=1.0):
     """id do BigSoundBank ('0740') ou caminho; vel muda tempo e tom juntos (como fita)"""
     f = os.path.join(BSB, f'{fonte}.ogg') if fonte.isdigit() else fonte
     if not os.path.exists(f) and fonte.isdigit():
+        os.makedirs(BSB, exist_ok=True)
         subprocess.run(['curl', '-s', '-f', f'https://bigsoundbank.com/UPLOAD/ogg/{fonte}.ogg', '-o', f], check=True)
     cmd = ['ffmpeg', '-v', 'error', '-ss', str(ini)] + (['-t', str(dur)] if dur else []) + ['-i', f, '-ac', '2', '-ar', str(int(SR / vel)), '-f', 'f32le', '-']
     return np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).copy()

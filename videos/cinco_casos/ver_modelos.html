@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#555}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+// ?m=a,b,c&v=frente,lado : folha com os modelos crus (uma linha por modelo, uma coluna por ângulo)
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const Q = new URLSearchParams(location.search), M = Q.get('m').split(','), A = [[0.9, 0.35], [0, 0.05], [Math.PI / 2, 0.05], [Math.PI, 0.3]], L = 460, H = 270;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(L, H); r.toneMapping = THREE.ACESFilmicToneMapping;
+const c = document.createElement('canvas'); c.width = L * 4; c.height = H * M.length; document.body.appendChild(c); const g = c.getContext('2d'); g.font = '18px sans-serif';
+const env = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+for (let i = 0; i < M.length; i++) { const s = new THREE.Scene(); s.background = new THREE.Color(0x9aa4ad); s.environment = env; const l = new THREE.DirectionalLight(0xffffff, 2); l.position.set(3, 5, 4); s.add(l);
+  try { const G = await new GLTFLoader().loadAsync('modelos/' + M[i] + '.glb'); s.add(G.scene); if (G.animations[0] && Q.get('a') !== '-1') { const mx = new THREE.AnimationMixer(G.scene); mx.clipAction(G.animations[+(Q.get('a') || 0)] || G.animations[0]).play(); mx.setTime(+(Q.get('t') || 0)); } G.scene.updateMatrixWorld(true);
+    const b = new THREE.Box3(), v = new THREE.Vector3(); G.scene.traverse(m => { if (!m.isMesh) return; m.frustumCulled = false; const p = m.geometry.attributes.position, n = Math.max(1, Math.floor(p.count / 3000)); for (let k = 0; k < p.count; k += n) { m.getVertexPosition ? m.getVertexPosition(k, v) : v.fromBufferAttribute(p, k); b.expandByPoint(v.applyMatrix4(m.matrixWorld)); } });
+    const o = b.getCenter(new THREE.Vector3()), z = b.getSize(new THREE.Vector3()).length() / 2, k = new THREE.PerspectiveCamera(30, L / H, z / 50, z * 20); A.forEach(([y, e], j) => { k.position.set(o.x + Math.sin(y) * Math.cos(e) * z * 3.4, o.y + Math.sin(e) * z * 3.4, o.z + Math.cos(y) * Math.cos(e) * z * 3.4); k.lookAt(o); r.render(s, k); g.drawImage(r.domElement, j * L, i * H); }); g.fillStyle = '#fff'; g.fillText(M[i] + '  ' + b.getSize(new THREE.Vector3()).toArray().map(x => x.toFixed(2)).join(' x '), 8, i * H + 22);
+  } catch (e) { g.fillText(M[i] + ' ' + e.message, 8, i * H + 22); } }
+window.__frame = async () => c.toDataURL('image/jpeg', 0.9); window.__ready = true;
+</script>

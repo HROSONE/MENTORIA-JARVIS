@@ -103,3 +103,57 @@ A fonte exata de cada `_lod` (leve ou 1k) não ficou registrada: ao refazer, use
 
 ## Batalha do escorpião (batalha_escorpiao): arena
 `textura gravelly_sand 2k` · `textura large_sandstone_blocks 2k` · `textura sandstone_cracks 2k` · `modelo namaqualand_boulder_02 1k` · `modelo namaqualand_boulder_05 1k`
+
+## 10 nascimentos (dez_nascimentos)
+`hdri safari_sunset_2k` · `hdri kloppenheim_05_2k` · `hdri rainforest_trail_2k e 4k` · `hdri dikhololo_sunset_4k` · `hdri noga_4k` · `textura withered_grass` · `textura sparse_grass` · `textura forest_leaves_03` · `textura brown_mud_03` · `textura brown_leather` · `textura red_dirt_mud_01` · `textura forrest_ground_01`
+
+## Vídeo longo "5 casos" (cinco_casos)
+`modelo Camera_01 1k`
+`modelo Chandelier_01 1k`
+`modelo ClassicNightstand_01 1k`
+`modelo Lantern_01 1k`
+`modelo Sofa_01 1k`
+`modelo cardboard_box_01 1k`
+`modelo cigarette_pack 1k`
+`modelo covered_car 1k`
+`modelo desk_lamp_arm_01 1k`
+`modelo dining_chair_02 1k`
+`modelo exterior_aircon_unit 1k`
+`modelo folding_wooden_stool 1k`
+`modelo metal_tool_chest 1k`
+`modelo painted_wooden_chair_01 1k`
+`modelo potted_plant_01 1k`
+`modelo shrub_02 1k`
+`modelo stone_fire_pit 1k`
+`modelo throw_pillows_01 1k`
+`modelo vintage_cabinet_01 1k`
+`modelo namaqualand_boulder_02 1k`
+`modelo namaqualand_boulder_05 1k`
+`modelo namaqualand_cliff_01 1k`
+`textura beige_wall_001 2k`
+`textura brown_leather 2k`
+`textura brown_mud_03 2k`
+`textura oak_veneer_01 2k`
+`textura painted_plaster_wall 2k`
+`textura red_sand 2k`
+`textura sparse_grass 2k`
+`textura withered_grass 2k`
+`textura wood_floor_worn 2k`
+
+**Não usar `pine_tree_01` (17 milhões de triângulos, 950 MB) nem `fir_tree_01` (480 MB):** travam o render. Para árvore, usar `plantas()` de `cinco_casos/js/epoca.js`, que lê `cenarios/floresta/floresta_plantas.glb`.
+- `lythwood_room_2k.hdr`, `hotel_room_2k.hdr` (HDRI, quarto e hotel, CC0): luz e fundo do retrato do Davi. Baixar de dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/.
+
+textura asphalt_02 1k
+textura concrete_pavers 1k
+textura concrete_wall_006 1k
+textura painted_concrete_02 1k
+textura plastered_wall_04 1k
+textura yellow_plaster 1k
+textura red_brick 1k
+textura floor_tiles_06 1k
+textura terrazzo_tiles 1k
+textura concrete_floor_worn_001 1k
+textura brown_floor_tiles 1k
+textura grey_plaster_02 1k
+modelo jacaranda_tree 1k
+hdri kloofendal_48d_partly_cloudy_puresky 2k
