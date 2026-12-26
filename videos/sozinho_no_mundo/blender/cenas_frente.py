@@ -109,7 +109,7 @@ def m2(cache):
 @E.cena('m3a', 48)
 def m3a(cache):
     """o rosto dele: dois meses sem ver gente"""
-    N = 48; T = 2.0; s, M, I = manha(N, .55); A, v = menino('Bicicleta', [(PAR[0] - .1, PAR[1] - 11), PAR], [(0, 11 + .0), (T, 11.0)], N, capacete=True, mochila=True, K=dict(olha=[(0, -40)], baixa=[(0, -2)])); mira(A, v, N, [(0, (ELA[0], ELA[1], 1.1))]); caras(A, sobe=[(0, .5), (1.4, .95)], boca=[(0, .10), (1.5, .22)], junta=[(0, .2)]); A.ligar(); W.passageira(v, N); _, p, g = v.onde(1); o = V(p[0] + .02, p[1] + .20, 1.30); K.luz('rosto', 'area', o + V(1.6, .9, .6), 14, (1, .84, .68), o, .7, reflete=False); voo(N, [(0, tuple(o + V(1.02, .92, .06))), (T, tuple(o + V(.92, .84, .05)))], [(0, tuple(o))] * 2, 50, 2.8, lambda t: o)
+    N = 48; T = 2.0; s, M, I = manha(N, .55); A, v = menino('Bicicleta', [(PAR[0] - .1, PAR[1] - 11), PAR], [(0, 11 + .0), (T, 11.0)], N, capacete=True, mochila=True, K=dict(olha=[(0, -40)], baixa=[(0, -2)])); mira(A, v, N, [(0, (ELA[0], ELA[1], 1.1))]); caras(A, sobe=[(0, .5), (1.4, .95)], boca=[(0, .02), (1.5, .07)], junta=[(0, .2)]); A.ligar(); W.passageira(v, N); _, p, g = v.onde(1); o = V(p[0] + .02, p[1] + .20, 1.30); K.luz('rosto', 'area', o + V(1.6, .9, .6), 14, (1, .84, .68), o, .7, reflete=False); voo(N, [(0, tuple(o + V(1.02, .92, .06))), (T, tuple(o + V(.92, .84, .05)))], [(0, tuple(o))] * 2, 50, 2.8, lambda t: o)
 @E.cena('m3b', qs('m3') - 48)
 def m3b(cache):
     """a mão dela aperta a lanterna"""
