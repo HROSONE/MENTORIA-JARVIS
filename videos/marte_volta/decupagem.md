@@ -10,7 +10,7 @@ Roteiro do dono em `roteiro.md` (nenhuma palavra muda sem ele pedir). São 1.416
 
 > **Cena 1 (espaço): APROVADA pelo dono em 26/12.** trilha **Epical Drums 01** (Mixkit), a opção 5. Reprovadas: "Titan" e os sons lentos e abafados. Efeito nº 15, "tensão subindo" (riser), reprovado e tirado: não usar riser nas outras cenas. Ele ouviu os 19 efeitos um por um (`lista_fx.py` gera o vídeo numerado).
 
-> **Cena 2 (quarto, b13+b14): pronta e enviada em 26/12, AINDA NÃO aprovada.** 14,4 s, `blender/cenas_quarto_m.py` + `som_quarto.py`. Duas músicas para o dono escolher: A = Our Journey (Mixkit 1073, violão, trecho 9,9 s, -28,5 dB), B = Happy Home (Mixkit 801, trecho 1,9 s, -29,5 dB). Sem riser.
+> **Cena 2 (quarto, b13+b14): APROVADA pelo dono em 26/12, com a música A (violão).** 14,4 s, `blender/cenas_quarto_m.py` + `som_quarto.py`. Duas músicas para o dono escolher: A = Our Journey (Mixkit 1073, violão, trecho 9,9 s, -28,5 dB), B = Happy Home (Mixkit 801, trecho 1,9 s, -29,5 dB). Sem riser.
 ## 1. Fatos conferidos (26/12/2026)
 
 | Frase do roteiro | Situação | Fonte |

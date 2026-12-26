@@ -80,3 +80,6 @@ Medido na pista de 6 quadros em 1280x720, contra o motor de antes, com a mesma e
 - **Acabamento em paralelo (`acaba.h`)**: limpar, somar com o quadro anterior e gravar acontecem enquanto o próximo já é traçado.
 - **Não valeu**: tinybvh, pacotes de raios em luz espalhada, Embree com outras opções, pano com menos qualidade (a roupa atravessou o corpo). O custo por raio está perto do teto; ainda há espaço em traçar menos raios.
 - **Fila**: `nice` não separa comandos nesta máquina (sched_autogroup); usar `echo 19 > /proc/$$/autogroup`. O pano usa um núcleo só: rodar 2 a 3 preparadores ao mesmo tempo, com trava por cena.
+
+### Vidro fino na frente de um rosto (capacete, janela)
+A memória entre quadros seguia a superfície do vidro: o rosto atrás dele, quando se mexia, virava um borrão (olhos e sobrancelhas sumiam). Agora o primeiro raio atravessa vidro fino (`cristal_100_*`) e a memória segue o que está atrás. Vidro grosso ou água (`cristal_133_*` etc.) continua como antes.
