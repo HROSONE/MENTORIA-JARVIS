@@ -14,6 +14,8 @@ from cenas_chao import garrafa, GAR
 from cenas_predio import corredor
 from lucia import *
 D = bpy.data; V = lambda *a: Vector(a); curva = atuar.curva
+CADERNO = .018; FOLHEIA = dict(index=(8, 14, 8), middle=(4, 10, 7), ring=(4, 10, 7), pinky=(5, 10, 7), polegar=.35)   # indicador na beira da folha, os outros acompanham abertos
+POUSA = dict(index=(3, 9, 6), middle=(4, 10, 6), ring=(6, 11, 7), pinky=(8, 12, 7), polegar=.22)                      # mão aberta, deitada no papel
 MESA = .7525; SENTA = (0.0, -.56)
 def leitor(N, pose, olha, cansa=.1, sent=True):
     """ele sentado à mesa da copa, de moletom"""
@@ -22,7 +24,10 @@ def na_mesa(A, L, t, so=None, frente=13, baixa=24, **k):
     r = sentado_t(A, L, t, frente=frente, baixa=baixa, resp=1.1, ritmo=3.4, **k)
     for l, e in LADOS:
         if so and l != so: continue
-        A.braco(l, L(.335 + .01 * e, e * (.27 if e > 0 else .205), MESA + .041), un(L.E * e * .9 - Z * .5 - L.F * .2), un(L.F * .55 - L.E * e * .75), -Z, pose='mesa', ombro=6 + r)
+        M0, sobe = A.M.copy(), 0
+        for _ in range(3):                                                                # a ponta de cada dedo descansa em cima do papel ou da mesa, nunca dentro
+            A.M = M0.copy(); A.braco(l, L(.335 + .01 * e, e * (.27 if e > 0 else .205), MESA + .041 + sobe), un(L.E * e * .9 - Z * .5 - L.F * .2), un(L.F * .55 - L.E * e * .75), -Z, pose=POUSA, ombro=6 + r)
+            sobe += max(MESA + (CADERNO if e < 0 else 0) + .007 - (A.P(f'{d}_03_{l}') + un(A.P(f'{d}_03_{l}') - A.P(f'{d}_02_{l}')) * .017)[2] for d in ('index', 'middle', 'ring', 'pinky'))
     return r
 def abre_caderno(loc, giro, N, t0, t1, folha=0):
     """a capa se abre: até lá só existe a metade da direita"""
@@ -38,7 +43,7 @@ def abre_caderno(loc, giro, N, t0, t1, folha=0):
     return r, ab
 def vira_mao(A, L, l, c, ang, w, alto=.012):
     """a mão pega a beira da folha: c = lombada, ang = 0 (direita) a pi (esquerda)"""
-    p = np.array(c) + np.array([math.cos(ang) * .150, -.055, alto + math.sin(ang) * .150]) + np.array([math.sin(ang), 0, -math.cos(ang)]) * .034 * math.sin(ang); dedo(A, L, l, p, un(np.array([-.45, .80, -.32])), un(np.array([-.35, -.2, -.9])), w=w, ombro=4)
+    p = np.array(c) + np.array([math.cos(ang) * .150, -.055, alto + math.sin(ang) * .150]) + np.array([math.sin(ang), 0, -math.cos(ang)]) * .034 * math.sin(ang); dedo(A, L, l, p + Z * .004, un(np.array([-.45, .82, -.20])), un(np.array([-.30, -.2, -.93])), w=w, ombro=4, pose=FOLHEIA)
 # ---------------------------------------------------------------- hoje: a sala
 @E.cena('k5', qs('k5'))
 def k5(cache):

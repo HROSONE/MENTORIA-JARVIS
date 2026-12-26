@@ -100,9 +100,13 @@ def risco(P, larg, anda, m):
 @E.cena('j6', qs('j6'))
 def j6(cache):
     """um risco vermelho no litoral; a Diretora bica a tampa da caneta"""
-    N = qs('j6'); X, A, L, T = mapa_(N, ELE=(1.62, -.66)); m = I.no_mapa; pts = [(-40.6, -21.3), (-41.2, -22.2), (-42.2, -23.05), (-43.3, -23.10), (-44.4, -23.22), (-45.4, -23.75), (-46.4, -24.2), (-47.2, -24.7)]; anda = suave([(1.3, 0), (1.7, .10), (2.6, .55), (3.5, 1)]); ponta = risco(liso([m(*p, .0085) for p in pts]), .0042, anda, K.cor('tinta_v', (190, 24, 30), .45)); c = caneta(); ei = un(V(.42, -.40, .82)); sai = suave([(3.6, 0), (4.5, 1)]); ch = suave([(.2, 1), (1.2, 0)])
-    def alvo(t): return ponta(anda(t)) + Z * .001 + np.array([.20, -.36, .20]) * sai(t) + np.array([.05, -.06, .07]) * ch(t)
-    def pose(A, t): no_mapa_(A, L, t, frente=44 - 14 * sai(t), baixa=44, vira=6, desloca=(.08 - .06 * sai(t), 0)); apoio_(A, L, 'l', .32, .24, t); a = alvo(t) + ei * .040; pinca(A, L, 'r', a, un(V(-.55, .62, -.52)), un(V(-.45, -.10, -.88)), eixo=un(np.cross(ei, V(.6, .7, 0))), pose=PINCA, cot=.6, diz='caneta')
+    N = qs('j6'); X, A, L, T = mapa_(N, ELE=(1.62, -.66)); m = I.no_mapa; pts = [(-40.6, -21.3), (-41.2, -22.2), (-42.2, -23.05), (-43.3, -23.10), (-44.4, -23.22), (-45.4, -23.75), (-46.4, -24.2), (-47.2, -24.7)]; anda = suave([(1.3, 0), (1.7, .10), (2.6, .55), (3.5, 1)]); ponta = risco(liso([m(*p, .0085) for p in pts]), .0042, anda, K.cor('tinta_v', (190, 24, 30), .45)); c = caneta(); ei = un(V(.42, -.46, .78)); sai = suave([(3.6, 0), (4.5, 1)]); ch = suave([(.2, 1), (1.2, 0)])
+    def alvo(t): return ponta(anda(t)) + Z * .001 + np.array([.25, -.24, .22]) * sai(t) + np.array([.05, -.06, .07]) * ch(t)
+    def pose(A, t): no_mapa_(A, L, t, frente=44 - 14 * sai(t), baixa=44, vira=6, desloca=(.08 - .06 * sai(t), 0)); apoio_(A, L, 'l', .32, .24, t); a = alvo(t) + ei * PEGA; pinca(A, L, 'r', a, un(V(-.50, .78, -.38)), un(V(-.80, -.42, -.42)), pose=ESCREVE, cot=.45, voltas=7)
+    PEGA = .047
+    for _ in range(4):                                                                    # a mão escolhe a caneta: ela passa pela pinça e descansa na curva entre o polegar e o indicador
+        A.zera(); pose(A, 2.6); P = A.P; pt = lambda n: P(n) + un(P(n) - P(n.replace('_03_', '_02_'))) * (.019 if 'thumb' in n else .016); a_, b_ = pt('thumb_03_r'), pt('index_03_r'); w_ = P('index_01_r') + un(P('thumb_01_r') - P('index_01_r')) * .020 + Z * .008; ei = un(w_ - (a_ + b_) / 2)
+    print('CANETA', np.round(ei, 2), 'pinça', np.round((a_ + b_) / 2 - alvo(2.6), 3), 'mindinho', np.round(P('pinky_02_r'), 3), np.round(P('pinky_03_r'), 3), 'punho', np.round(P('hand_r'), 3))
     A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0)
     for f in range(N): prende(c, Vector(alvo(f / 24)), un(np.cross(V(0, 1, 0), ei)), ei, f)
     t0 = m(-37.4, -26.2, .012); tp = q.torno('tampa', [(0, 0), (.0070, 0), (.0072, .046), (.0060, .050), (0, .050)], D.materials['caneta_v'], 20); gp = suave([(4.95, 0), (5.15, 1)]); gq = suave([(5.55, 0), (5.8, 1)])
@@ -110,6 +114,21 @@ def j6(cache):
     g = B.Galinha([(t0.x - .45, t0.y + 1.14), (t0.x - .045, t0.y + .17)], [(0, 0), (2.6, 0), (4.4, 1.07), (T, 1.075)]); g.K.update(altura=[(0, .006)], bica=[(4.6, 0), (4.95, 1), (5.15, .3), (5.55, 1), (5.8, 0)], vira=[(0, 0), (6.1, 0), (6.25, 28)], inclina=[(6.0, 0), (6.2, 14)]); fecha_(A, N, 3); a = m(-43.2, -23.6)
     c1 = int(4.0 * 24); E.CORTES.append(c1); voo(N, [(0, a + V(-.24, -.16, .46)), (T, a + V(-.25, -.18, .42))], [(0, a + V(-.03, .0, .0)), (T, a + V(-.05, -.01, .01))], [(0, 38), (T, 38)], 6, lambda t: a)
     for f in range(c1, N): k = (f - c1) / (N - c1); p = V(*t0) + V(.74 - .05 * k, -.22, .27); al_ = V(*t0) + V(-.02, .085, .125); E.cam(f, p, al_, 44, (p - V(*t0)).length, 4)
+ESCREVE = dict(PINCA, index=(30, 38, 14), middle=(46, 52, 24), ring=(64, 62, 34), pinky=(70, 62, 34))                       # caneta: polegar e indicador na frente, médio por baixo, os outros dois recolhidos no papel
+def folga_perna(A, pose, N, raio=(.074, .052)):
+    """quanto sobra (m) entre mão/antebraço e coxa/canela em cada quadro; negativo = atravessou"""
+    def seg(p, a, b): u = b - a; k = np.clip((p - a) @ u / (u @ u), 0, 1); return k, np.linalg.norm(p - a - u * k)
+    pior = {}
+    for f in range(0, N, 3):
+        A.zera(); pose(f / 24)
+        for l in 'lr':
+            C_, M_ = A.P('lowerarm_' + l), A.P('hand_' + l); D_ = A.P('middle_02_' + l); pts = [(C_ * (1 - k) + M_ * k, .036 - .010 * k) for k in np.linspace(0, 1, 9)] + [(M_ * (1 - k) + D_ * k, .016) for k in np.linspace(.2, 1, 5)]
+            for c in 'lr':
+                q_, j_, t_ = A.P('thigh_' + c), A.P('calf_' + c), A.P('foot_' + c)
+                for p, r in pts:
+                    k1, d1 = seg(p, q_, j_); k2, d2 = seg(p, j_, t_); d = min(d1 - r - (raio[0] * (1 - k1) + raio[1] * k1), d2 - r - .048)
+                    if d < pior.get((l, c), (9, 0))[0]: pior[(l, c)] = (round(float(d), 3), f)
+    A.zera(); print('FOLGA PERNA', pior)
 def bilhete():
     r = q.vazio('bilhete'); a = K.quadro('bilhete_f', .150, .114, K.foto('m_bilhete', C.T + 'i_bilhete.png', .85, .2), (0, 0, 0), (0, 0, 0), .006, 10); b = K.quadro('bilhete_v', .150, .114, K.cor('papel_v', (232, 222, 192), .85), (0, .0009, 0), (0, 0, 0), .006, 10); a.parent = r; b.parent = r; return r
 @E.cena('j7', qs('j7'))
@@ -119,9 +138,10 @@ def j7(cache):
     B0, B1 = L(.150, -.035, .295), L(.35, 0, .545); up = un(Z * .72 + L.F * .52); no = un(L.F * .72 - Z * .52)
     def meio(t): k = tira(t); return B0 * (1 - k) + B1 * k + L.F * .10 * math.sin(math.pi * k) + Z * .02 * math.sin(math.pi * k)
     def pose(A, t):
-        k, w = tira(t), poe(t); no_chao(A, L, t, alt=alt, frente=-2 + 10 * w, baixa=6 + 24 * w, vira=-16 * (1 - w), joelho=.42, abre=.15); A.braco('l', L(.30, .19, .43), un(L.E * .9 - Z * .5), un(L.F * .75 - L.E * .30 - Z * .55), un(-Z * .85 - L.F * .3), pose='mesa', ombro=3); A.braco('r', L(.30, -.19, .43), un(-L.E * .9 - Z * .5), un(L.F * .75 + L.E * .30 - Z * .55), un(-Z * .85 - L.F * .3), pose='mesa', ombro=3)
-        p = meio(t) - L.E * .062 * k - up * .030 * k; pinca(A, L, 'r', p, un((L.E * .9 - Z * .25 + L.F * .1) * (1 - k) + (up * .8 + L.E * .55) * k), un(-L.F * (1 - k) + (L.E * .6 - no * .7) * k), pose=PAPEL, eixo=no * 1.0 if k > .5 else None, cot=.7, w=w, diz='bil_r')
+        k, w = tira(t), poe(t); no_chao(A, L, t, alt=alt, frente=-2 + 10 * w, baixa=6 + 24 * w, vira=-16 * (1 - w), joelho=.42, abre=.15); A.braco('l', L(.33, .185, .455), un(L.E * .55 - Z * .8 - L.F * .3), un(L.F * .80 - L.E * .10 - Z * .50), un(-Z * .80 - L.F * .5), pose='solta', ombro=3); A.perna('r', L(.70, -.20, .150), un(Z * .75 + L.F * .30 - L.E * .30), un(L.F * .35 + Z * .95 - L.E * .15)); A.braco('r', L(.235, -.165, .300), un(-L.E * .8 - Z * .35 - L.F * .5), un(L.F * .93 + L.E * .22 - Z * .12), un(-Z - L.F * .1), pose='solta', ombro=2)
+        p = meio(t) - L.E * .062 * k - up * .030 * k; pinca(A, L, 'r', p, un((L.E * .72 - Z * .62 + L.F * .10) * (1 - k) + (up * .8 + L.E * .55) * k + L.F * 1.2 * k * (1 - k)), un((L.E * .45 - L.F * .85) * (1 - k) + (L.E * .6 - no * .7) * k), pose=PAPEL, eixo=no * 1.0 if k > .5 else None, cot=.7 + .7 * (1 - k), w=w, diz='bil_r')
         if junta_(t) > 0: pinca(A, L, 'l', meio(t) + L.E * .062 - up * .030, un(up * .8 - L.E * .55), un(-L.E * .6 - no * .7), pose=PAPEL, eixo=no, cot=.7, w=junta_(t), diz='bil_l')
+    folga_perna(A, lambda t: pose(A, t), N)
     A.gravar(0, N - 1, lambda t: pose(A, t), pre=0, segura=0)
     for f in range(N): t = f / 24; p = meio(t); prende(b, Vector(p) if t > 2.75 else Vector((0, 0, -9)), -L.E, up, f)
     A.olhar(0, V(1.4, .2, 0)); A.olhar(40, Vector(B0)); A.olhar(84, Vector(B1)); caras(A, sobe=[(0, .2), (4.5, .7)], junta=[(0, 0)], boca=[(5, .02), (6, .10)]); fecha_(A, N, 4); E.CORTES.append(c1); o = V(*olhos(A, L, pose, 5)); ce = V(*(B1 - L.E * .036 - up * .026)); io = o + (V(*B1) - o).normalized() * .055
