@@ -19,8 +19,8 @@ def efeitos(m, LIGA=2.5, MARTE=11.35, TOT=15.7):
     p('cinematic_whoosh_fast_transition', 1.0, .85, -6, pan=(-.7, .7)); p('cinematic_whoosh_fast_transition', 1.0, 4.85, -2, pan=(.7, -.7)); p('cinematic_whoosh_fast_transition', 1.0, MARTE - .02, -4); p('meteor_whoosh', .3, 12.9, -7, pan=(-.6, .8)); m.por(FX('rocket_ignition_flames'), LIGA, -5, ini=.3, ate=5.0, ataque=.02, soltura=1.4)
     m.mix = filtro(m.mix, hp=38) * .62 + filtro(m.mix, hp=420, lp=9000) * 2.1                      # celular não toca abaixo de ~200 Hz: o corpo do efeito tem de estar nos médios
 def rms(a): return 20 * np.log10(np.sqrt((a ** 2).mean()) + 1e-9)
-def sonoriza(sai, TOT=15.7, MARTE=11.35, trilha=None, ini=0.0, musica=-13.5, media=-18.0):
+def sonoriza(sai, TOT=15.7, MARTE=11.35, trilha=AQ + '/midia/som/mus/epical_drums_01.mp3', ini=-0.5, musica=-13.5, media=-18.0):
     m = Mesa(TOT); efeitos(m, MARTE=MARTE, TOT=TOT)
     if trilha: a = ler(trilha, max(0, ini), TOT); m.por(a, max(0, -ini), musica - rms(a), ataque=.25, soltura=1.2)
     n = int(TOT * SR); f = int(.6 * SR); m.mix[n - f:n] *= np.linspace(1, 0, f)[:, None] ** 1.5; m.mix[n:] = 0; m.finalizar(sai, media=media)
-if __name__ == '__main__': sonoriza(sys.argv[1], trilha=sys.argv[2] if len(sys.argv) > 2 else None, ini=float(sys.argv[3]) if len(sys.argv) > 3 else 0)
+if __name__ == '__main__': sonoriza(sys.argv[1], **(dict(trilha=sys.argv[2], ini=float(sys.argv[3])) if len(sys.argv) > 3 else {}))

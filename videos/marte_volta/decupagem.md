@@ -7,6 +7,8 @@ Roteiro do dono em `roteiro.md` (nenhuma palavra muda sem ele pedir). São 1.416
 > **Jeito de trabalhar (dono, 26/12): cena por cena.** Mandar cada cena pronta, com som; ele aprova ou diz o que mudar (imagem e som). Só seguir para a próxima depois disso.
 > **Som (dono, 26/12):** a primeira prévia do espaço, só com zumbido e motor abafado, foi reprovada. Som tem de ter trilha de cinema, impacto e um efeito para cada movimento, sempre gravação real. Fontes e créditos em `som_espaco.py`.
 
+
+> **Cena 1 (espaço), decisões do dono em 26/12:** trilha **Epical Drums 01** (Mixkit), a opção 5. Reprovadas: "Titan" e os sons lentos e abafados. Efeitos em julgamento, um por um (`lista_fx.py` gera o vídeo numerado).
 ## 1. Fatos conferidos (26/12/2026)
 
 | Frase do roteiro | Situação | Fonte |
