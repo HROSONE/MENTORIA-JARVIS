@@ -1,5 +1,6 @@
 """CENAS EM CASA: k0 círculo no calendário (24.9–29.2) · k1 porta de casa com o pote vazio (467.5–475.3) · k2 a porta abre (fim da viagem de volta) · k3 a mãe na cozinha (277.9–283.7)"""
 from cenas_nave import *
+import mae as MAE_
 from cenas_nave import _tela
 from poses import _D
 import sys; sys.path.append(os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../../sozinho_no_mundo/blender'))
@@ -100,16 +101,18 @@ CK2 = (0, 2.3, 4.9, 9.5); FK2 = [round(x * 24) for x in CK2]; QK2 = FK2[-1]; mos
 def pose_mae2(g, t):
     i = 0 if t < CK2[2] - 1e-6 else 1; u = t - CK2[2]; F = np.array([0, -1., 0]); Ex = np.array([1., 0, 0]); y = (.42 - .10 * su([(.9, 0), (2.0, 1)])(t) if t < CK2[1] - 1e-6 else 1.6) if i == 0 else .06
     g.em_pe(t, (0, y), 0, frente=su([(0, 2), (1.0, 4), (2.3, 8), (4.9, 12)])(t) if i == 0 else su([(0, 20), (.8, 27), (4.6, 25)])(u), cabeca=(18, 0, su([(2, 0), (3, 7)])(t)) if i == 0 else (12, 0, 9), vivo=.8)
-    if i == 0:                                                                                 # mãos sobem para a boca
-        w = su([(.95, 0), (1.55, 1), (3.6, 1), (4.4, .5)])(t)
+    if i == 0:                                                                                 # a mão direita vai ao peito; a esquerda abre para ele
+        w = su([(.80, 0), (1.45, 1)])(t); w2 = su([(1.25, 0), (2.2, 1)])(t)
         for l, s in LADOS:
-            g.solto(l) ; M0 = g.M.copy(); h = g.P('head'); g.braco(l, h + F * .150 + Ex * s * .055 - Z * .185, Ex * s * .8 - Z * .8, un(-Ex * s * .30 + Z * .92), un(-F * .85 - Ex * s * .4), pose=MANSA, ombro=5); g.M = mistura(g, M0, g.M.copy(), w)
+            g.solto(l); M0 = g.M.copy(); h = g.P('head')
+            if l == 'r': g.braco(l, h + F * .150 + Ex * s * .085 - Z * .335, Ex * s * .85 - Z * .75, un(-Ex * s * .86 + Z * .42 - F * .10), un(-F * .95 + Z * .15), pose=MANSA, ombro=4); g.M = mistura(g, M0, g.M.copy(), w)
+            else: g.braco(l, h + F * .30 + Ex * s * .30 - Z * .50, Ex * s * .7 - Z * .8, un(F * .80 + Ex * s * .30 + Z * .22), un(Z * .75 - Ex * s * .55), pose=MANSA, ombro=5); g.M = mistura(g, M0, g.M.copy(), w2)
     else:
         for l, s in LADOS: c = np.array([s * .175, LP.pos[1] + .045, 1.075 + .006 * math.sin(u * 1.5)]); g.braco(l, c - F * .055 + Z * .030 + Ex * s * .012, Ex * s * .9 - Z * .5, un(F * .85 - Ex * s * .25 - Z * .35), un(-Z * .85 - Ex * s * .45), pose=ABRACA, ombro=4)
 @E.cena('k2', QK2)
 def k2(cache):
     N = QK2; s, P = casa(N); P0_ = lambda A, t: pose_k1(A, t, mostra2, False); R = ML.pote(cheio=False); migalhas(R); q.PAI[0] = None; A = E.ator((*LP.pos, 0), 180); A.gravar(0, N - 1, lambda t: P0_(A, t)); RO = [Vector(olhos(A, LP, P0_, f / 24)) for f in range(N)]; pote_na_mao(R, A, N, P0_, mostra=mostra2); ML.viva(('pt_f', 'pt_v', 'pt_t', 'pt_mg'))
-    M = K.Gente('mae_au', (0, .42, 0), 0, altura=1.64); M.gravar(0, N - 1, lambda t: pose_mae2(M, t))
+    M = MAE_.mae(K, (0, .42, 0), 0); M.gravar(0, N - 1, lambda t: pose_mae2(M, t)); MAE_.rosto(M, [(0, 0), (.7, .05), (1.5, .75), (2.3, .95), (9.5, .9)], [(0, .1), (.7, .8), (2.3, 1.0), (4.9, .8), (9.5, .6)], [(0, 0), (.6, .06), (.95, .22), (1.5, .08), (2.3, .05), (4.9, .02)], (.35, 1.75, 6.2), [(0, 0), (4.8, .3), (4.95, .85), (9.5, .85)])
     for f in range(N): P.rotation_euler.z = math.radians(16 + 72 * su([(.1, 0), (1.2, 1)])(f / 24)); P.keyframe_insert('rotation_euler', frame=f)
     rosto(A, [(0, .6), (1.5, .8), (2.4, .7), (3.2, .95), (9.5, .9)], [(0, .1), (1.2, .22), (3.0, .16), (3.4, .24), (9.5, .12)], (.9, 2.7, 4.1, 5.6, 7.0, 8.6), [(0, .5), (3, .3), (9.5, .2)], [(0, .6), (2.4, .7), (3.4, .5), (9.5, .45)])
     for t, p in ((0, (.0, .4, 1.5)), (2.4, (.0, .3, 1.5)), (2.8, tuple(pote_k(A, LP, 3, sobe=1) + Z * .08)), (3.3, tuple(pote_k(A, LP, 3, sobe=1) + Z * .08)), (3.6, (0, .3, 1.5)), (9.5, (0, -.1, 1.45))): A.olhar(round(t * 24), p)
@@ -129,10 +132,10 @@ def k3(cache):
     tm = K.tx('oak_veneer_01', 1.2, 'mesa_c', .4); q.caixa('ms', (0, -.72, .725), (1.30, .74, .035), tm, bisel=.008); [q.caixa('ms_p', (x, -.72 + y, .355), (.055, .055, .71), tm, 'z', .006) for x in (-.58, .58) for y in (-.31, .31)]; K.modelo('painted_wooden_chair_01', (0, .06, 0), 0, 1.0) if False else None
     q.caixa('prat', (0, -1.42, 1.02), (1.5, .16, .025), tm, bisel=.005); [q.torno(f'pt{k}', ob.apoio([(0, 0), (.045, 0), (.05, .01), (.05, h), (.04, h + .012), (0, h + .012)], .002), K.cor(f'lata{k}', c, .4), 40, (x, -1.42, 1.033)) for k, (x, h, c) in enumerate(((-.60, .16, (196, 70, 60)), (-.46, .13, (240, 196, 80)), (-.32, .10, (90, 150, 180)), (.42, .15, (236, 234, 226)), (.56, .12, (110, 160, 110))))]; K.modelo('potted_plant_01', (.05, -1.42, 1.033), 40, .30); K.quadro('ima', .34, .34, K.foto('ima_m', NV + 'marte_inteiro.webp', .5), (.72, -1.485, 1.42), (0, 0, 180))
     cel, T = celular('cel', [('cel_nada', 0, 99)], (-.02, -.80, .826), 180, 14); pisca_entre(T, N); q.PAI[0] = None; X = ob.raiz('xic'); lo = K.cor('xic_b', (240, 240, 234), .2, spec=.6); q.torno('xic_c', ob.apoio([(0, 0), (.030, 0), (.036, .006), (.040, .078), (.0385, .080), (.037, .078), (.033, .012), (0, .010)], .0012), lo, 64); q.torno('xic_l', [(0, .062), (.036, .062)], K.cor('cafe_q', (40, 20, 10), .08), 48); ob.fim(X); X.location = (.0, -.555, .7425)
-    G = Lugar((0, -.05), 0); M = K.Gente('mae_au', (0, -.05, 0), 0, altura=1.64); XC = np.array([0, -.555, .7425])
+    G = Lugar((0, -.05), 0); M = MAE_.mae(K, (0, -.05, 0), 0); XC = np.array([0, -.555, .7425])
     def pose(t):
         M.sentado(t, (0, .02, .52), 0, frente=su([(0, 14), (3.4, 17), (5.8, 21)])(t), cabeca=(su([(0, 16), (3.4, 19), (5.8, 24)])(t), 0, su([(0, 3), (5.8, 8)])(t)), vivo=.9)
         for l, s in LADOS: e = np.array([s, 0, 0]); abraca(M, l, XC, e, np.array([0, -1., 0]), .042, .040, ombro=1)
-    M.gravar(0, N - 1, pose); q.caixa('banq', (0, .06, .40), (.40, .38, .05), tm, bisel=.012); [q.caixa('banq_p', (x, .06 + y, .19), (.04, .04, .38), tm, 'z', .004) for x in (-.16, .16) for y in (-.15, .15)]
+    M.gravar(0, N - 1, pose); MAE_.rosto(M, [(0, 0)], [(0, .5), (5.8, .9)], [(0, 0)], (1.6, 4.3), [(0, .15)]); q.caixa('banq', (0, .06, .40), (.40, .38, .05), tm, bisel=.012); [q.caixa('banq_p', (x, .06 + y, .19), (.04, .04, .38), tm, 'z', .004) for x in (-.16, .16) for y in (-.15, .15)]
     area('jan', (-1.8, -.6, 1.9), (0, -.4, .9), 46, 1.0, (1, .94, .84)); area('ench', (1.7, .4, 2.0), (0, -.4, 1.0), 20, 1.2, (.86, .93, 1)); area('fundo', (0, -.5, 2.6), (0, -1.4, 1.2), 14, 1.0)
     for f in range(N): k = f / (N - 1); p = V(.46 - .10 * k, .62 - .16 * k, 1.56 - .04 * k); a = V(-.05, -.76, .90); E.cam(f, p, a, 36 + 5 * k, (V(-.02, -.80, .85) - p).length, 4)
