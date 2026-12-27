@@ -16,7 +16,7 @@ export async function moldeHeroi(id) {
   if (!molde.has(id)) molde.set(id, (async () => {
     const g = await new GLTFLoader().loadAsync(HEROIS[id].arena), G = GESTOS[id], inst = { obj: g.scene, clipes: [] }; await instalarAnimacoesUniversal(inst, { preCarregar: [...new Set([G.parado, G.corre, G.escolha, ...G.bate, ...G.h.filter(Boolean), ...(G.atira ? [G.atira] : []), ...COMUNS])] });
     const clipes = {}; for (const c of inst.clipes) { clipes[c.name] = c; clipes[c.name + '+'] = new THREE.AnimationClip(c.name + '+', c.duration, c.tracks.filter(t => !PERNAS.test(t.name))); } inst.mixer.stopAllAction();
-    g.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.material.envMapIntensity = 1.35; o.material.emissiveIntensity = 1.4; } }); return { cena: g.scene, clipes };
+    g.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; const f = HEROIS[id].fosco; o.material.envMapIntensity = f ? .8 : 1.35; if (f) { o.material.roughness = 1; o.material.color.setScalar(f); } o.material.emissiveIntensity = 1.4; } }); return { cena: g.scene, clipes };
   })().catch(e => { molde.delete(id); throw e; }));
   return molde.get(id);
 }

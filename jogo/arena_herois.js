@@ -10,6 +10,7 @@
 //   ciclone {tempo, cada, raio, dano, suga}         gira, puxa todos para o meio e bate; ninguém acerta ele enquanto dura
 //   avanco com marca: s                             deixa uma marca de onde saiu; usar de novo dentro de `s` segundos volta até ela
 //   cura {valor, raio}  escudo {valor, tempo}  rapido {k, tempo}  forte {dano} (soma no próximo ataque)  livre {tempo} (ninguém acerta)
+// `fosco` = roupa de tecido: menos reflexo do céu (sem isso o preto fica cinza); o número multiplica o brilho da textura.
 // `corpo` = herói que atira de longe e, com o alvo colado, troca os tiros por socos: alcance deles, quantas vezes mais rápidos (`cad`) e a força de cada um.
 // `forca` = quanto do ataque entra em cada golpe comum: golpes mais rápidos, cada um um pouco mais leve.
 // Todo bloco que bate aceita: atordoa (s), lento {k, tempo}, puxa (m). `dano` = base + porAtq * ataque do herói; cresce com o nível.
@@ -31,7 +32,7 @@ export const HEROIS = {
     ],
   },
   kael: {
-    nome: 'Kael', papel: 'abencoado', cor: '#ff3b52', modelo: M + 'elenco/kael.glb', arena: M + 'arena/kael_arena.glb', anime: true, frase: 'Nasceu com o dom. De longe atira energia, de perto enche de soco.',
+    nome: 'Ben', papel: 'abencoado', cor: '#ff3b52', modelo: M + 'ben/ben.glb', arena: M + 'ben/ben_arena.glb', fosco: 1.08, anime: true, frase: 'Nasceu com o dom. De longe atira energia, de perto enche de soco.',
     vida: 1240, atq: 90, def: 24, vel: 5.6, alcance: 6.4, cad: 1.75, forca: .58, tiro: { vel: 22 }, corpo: { alcance: 2.3, cad: 1.9, forca: .40, golpe: .05 }, ganha: { vida: 98, atq: 9, def: 2.5 },
     passiva: { nome: 'Quarto golpe', texto: 'Acertou 3 socos? O 4º é muito mais forte e joga o inimigo longe.', tipo: 'combo', golpes: 3, forca: 1.5, empurra: 4.2, atordoa: .45, some: 4 },
     habs: [
