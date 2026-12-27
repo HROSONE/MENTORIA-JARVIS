@@ -11,12 +11,26 @@ const B = './videos/biblioteca3d/', A = './jogo/esquina/', V3 = (x = 0, y = 0, z
 export const BUM = 4, FOCO = V3(-12.6, 1.5, -6), FIM = BUM + 9;
 const G = 9.8, O4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = V3(), ESC = V3(1, 1, 1), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
 
+/** pele, roupa e cabelo das pessoas: material leve com a mesma foto */
+function tecido(m) {
+  const n = new THREE.MeshStandardMaterial({ name: m.name, map: m.map, normalMap: m.normalMap, color: m.color, roughness: /pele/.test(m.name) ? .52 : /olho/.test(m.name) ? .12 : /sapato/.test(m.name) ? .55 : .86, envMapIntensity: /olho/.test(m.name) ? .6 : .95 }); if (m.normalMap) n.normalScale.copy(m.normalScale);
+  if (/cabelo|cilios|sobrancelha/.test(m.name)) Object.assign(n, { alphaTest: .42, side: THREE.DoubleSide, roughness: .62, alphaToCoverage: true }); return n;
+}
+const LE = ['getX', 'getY', 'getZ', 'getW'];
+/** junta num desenho só as peças que têm o mesmo material (rodas ficam à parte porque giram) */
+function juntar(raiz, separa = () => false) {
+  raiz.updateMatrixWorld(true); const donos = [raiz]; raiz.traverse(o => { if (o !== raiz && separa(o)) donos.push(o); });
+  for (const d of donos) {
+    const inv = d.matrixWorld.clone().invert(), L = new Map(), anda = o => { for (const f of [...o.children]) { if (donos.includes(f)) continue; anda(f); } if (o.isMesh && o.visible && !Array.isArray(o.material) && !o.isSkinnedMesh) { const g = o.geometry, k = o.material.uuid + Object.keys(g.attributes).sort().map(n => n + g.attributes[n].itemSize).join() + !!g.index; if (!L.has(k)) L.set(k, []); L.get(k).push(o); } }; anda(d);
+    for (const g of L.values()) { if (g.length < 2 && g[0] !== d) continue; const u = mergeGeometries(g.map(o => { const c = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(o.geometry.attributes)) { const t = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) t[i * a.itemSize + j] = a[LE[j]](i); c.setAttribute(n, new THREE.BufferAttribute(t, a.itemSize)); } if (o.geometry.index) c.setIndex(Array.from(o.geometry.index.array)); const m = inv.clone().multiply(o.matrixWorld); c.applyMatrix4(m); if (m.determinant() < 0) { const x = c.index.array; for (let i = 0; i < x.length; i += 3) { const t = x[i]; x[i] = x[i + 1]; x[i + 1] = t; } } return c; })); if (!u) continue; const n = new THREE.Mesh(u, g[0].material); n.castShadow = g.some(o => o.castShadow); n.receiveShadow = g[0].receiveShadow; for (const o of g) { o.geometry = new THREE.BufferGeometry(); o.visible = false; if (!o.children.length) o.removeFromParent(); else { o.isMesh = false; o.visible = true; } } d.add(n); }
+  }
+}
 export class Mundo {
   constructor(cena, U, op) { this.cena = cena; this.U = U; this.op = op; this.gl = new GLTFLoader(); this.R = sorteio(4242); this.pessoas = []; this.muros = []; }
   async carregar(aviso = () => {}) {
     let n = 0; const c = p => p.then(v => { aviso(++n / 15); return v; }), glb = f => c(this.gl.loadAsync(B + f)), tx = f => c(new THREE.TextureLoader().loadAsync(f));
     const [fd, fl, tc, ta, poste, sem, hid, esp, suv, jipe, pMae, pLia, pDavi] = await Promise.all([tx('./jogo/cidade_nova/fachadas_dia.webp'), tx('./jogo/cidade_nova/fachadas_luz.webp'), tx(A + 'tufos_cor.webp'), tx(A + 'tufos_alfa.webp'), glb('cidade/mobiliario/poste-luz-duplo.glb'), glb('cidade/mobiliario/semaforo-braco-vermelho.glb'), glb('cidade/mobiliario/hidrante.glb'),
-      glb('veiculos/carros_hryz/esportivo.glb'), glb('veiculos/carros_hryz/suv.glb'), glb('veiculos/carros_hryz/jipe.glb'), glb('personagens/elenco/npc/mae.glb'), glb('personagens/elenco/npc/lia.glb'), glb('personagens/elenco/npc/entregador.glb')]);
+      glb('veiculos/carros_hryz/esportivo.glb'), glb('veiculos/carros_hryz/suv.glb'), glb('veiculos/carros_hryz/jipe.glb'), ...['marta', 'lia', 'beto'].map(n => c(this.gl.loadAsync(A + `gente/${n}.glb`)))]);
     for (const t of [fd, fl]) { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; } fd.wrapS = fd.wrapT = THREE.ClampToEdgeWrapping;
     this._predios(fd, fl); this._rua(poste.scene, sem.scene, hid.scene); this._carros(esp.scene, suv.scene, jipe.scene); this._fogo(tc, ta); this._cacos(); this._chuva(); this._buraco(); await this._gente([pMae, pLia, pDavi]); aviso(1); return this;
   }
@@ -29,24 +43,28 @@ export class Mundo {
     add({ x: D, z: -39 - 9 * v, nx: 9, nz: 9, andares: 8, est: 7, rua: 'SW', semente: 19, porta: { lado: 'S', vao: 0 } });                                       // o prédio de pedra da esquina
     add({ x: L - 8 * v, z: -39 - 7 * v, nx: 8, nz: 7, andares: 6, est: 0, rua: 'SE', semente: 23 });
     let z = -61.4; for (const [an, es, k] of [[9, 5, 8], [6, 2, 7], [11, 1, 8]]) { z -= k * v; add({ x: L - 6 * v, z, nx: 6, nz: k, andares: an, est: es, rua: 'E', semente: 29 + k + an }); } z = -67.8; for (const [an, es, k] of [[7, 3, 7], [10, 1, 8], [8, 7, 7]]) { z -= k * v; add({ x: D, z, nx: 6, nz: k, andares: an, est: es, rua: 'W', semente: 31 + k + an }); }
+    // atrás de quem joga a avenida também continua
+    z = 39.4; for (const [an, es, k] of [[6, 5, 7], [8, 7, 8], [5, 2, 7], [9, 1, 9]]) { add({ x: L - 6 * v, z: z + 1.6, nx: 6, nz: k, andares: an, est: es, rua: 'ES', semente: 71 + k + an }); add({ x: D, z: z + 1.6, nx: 6, nz: k, andares: an + (k % 2 ? 1 : -1), est: [0, 3, 6, 5][k % 4], rua: 'WS', semente: 83 + k + an }); z += k * v; }
+    for (const [x, zz, an, es] of [[-28, 172, 14, 1], [-4, 168, 19, 7], [21, 174, 12, 5], [-54, 176, 22, 1], [46, 178, 17, 1]]) add({ x, z: zz, nx: 7, nz: 6, andares: an, est: es, rua: 'NEW', semente: 97 + an }, { sacadas: false, telhado: false });
     for (const [x, zz, an, es, n1, n2] of [[-62, -61, 9, 1, 7, 6], [-58, -15, 7, 5, 7, 7], [46, -64, 12, 1, 8, 8], [40, -15, 8, 7, 8, 7], [70, -15, 9, 1, 6, 6], [-84, -15, 8, 7, 6, 6]]) add({ x, z: zz, nx: n1, nz: n2, andares: an, est: es, rua: 'SNEW', semente: 41 + an + n1 }, { sacadas: false, telhado: false });
     for (const [x, zz, an, nn] of [[-46, -176, 24, 7], [-38, -210, 34, 6], [20, -200, 25, 5], [52, -170, 20, 8], [-86, -150, 18, 8], [90, -146, 23, 7], [-60, -235, 40, 8], [44, -230, 44, 7]]) add({ x, z: zz, nx: nn, nz: nn, andares: an, est: 1, rua: 'SEW', semente: 61 + an }, { sacadas: false, telhado: false });
-    const mf = vestirFachada(new THREE.MeshStandardMaterial({ vertexColors: true, map: fd, emissive: 0xffffff, emissiveMap: fl, roughness: .82, envMapIntensity: 1.15 }), this.U), mv = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, envMapIntensity: .9 });
+    const mf = vestirFachada(new THREE.MeshStandardMaterial({ vertexColors: true, map: fd, emissive: 0xffffff, emissiveMap: fl, roughness: .82, envMapIntensity: 1.1 }), this.U), mv = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, envMapIntensity: .9 });
     const f = new THREE.Mesh(mergeGeometries(F), mf), w = new THREE.Mesh(mergeGeometries(V), mv); f.receiveShadow = w.receiveShadow = true; this.cena.add(f, w); this.fachada = f;
   }
 
   _rua(poste, sem, hid) {
-    const por = (m, x, z, ry = 0, e = 1) => { const o = m.clone(true); o.position.set(x, .15, z); o.rotation.y = ry; o.scale.setScalar(e); this.cena.add(o); return o; }; this.postes = [];
+    const ruaFixa = new THREE.Group(); this.cena.add(ruaFixa); const por = (m, x, z, ry = 0, e = 1) => { const o = m.clone(true); o.position.set(x, .15, z); o.rotation.y = ry; o.scale.setScalar(e); ruaFixa.add(o); return o; }; this.postes = [];
     for (const m of [poste, sem, hid]) m.traverse(o => { if (o.isMesh) { o.castShadow = true; for (const k of [].concat(o.material)) { k.envMapIntensity = .9; if (/^Luz_.*ligada/.test(k.name)) { if (/Vermelho/.test(k.name)) k.emissive.set(0xff1a0a); else k.emissive.set(0xffc27a); k.emissiveIntensity = 7; } } } });
-    for (const z of [14, -11.5, -43, -66, -92]) for (const x of [-8.9, 8.9]) { por(poste, x, z, Math.PI / 2); this.postes.push(V3(x, 0, z)); for (const d of [-1.55, 1.55]) (this.lamp ??= []).push([x + d, 7.2, z]); }
+    for (const z of [14, -11.5, -43, -66, -92, 40, 66, 92]) for (const x of [-8.9, 8.9]) { por(poste, x, z, Math.PI / 2); this.postes.push(V3(x, 0, z)); for (const d of [-1.55, 1.55]) (this.lamp ??= []).push([x + d, 7.2, z]); }
     por(sem, 8.7, -15.2, 0); por(sem, -8.7, -38.6, Math.PI); por(hid, 9.2, 3.5, -Math.PI / 2); por(hid, -9.3, 9, Math.PI / 2);
+    juntar(ruaFixa);
     // luz que se espalha em volta das lâmpadas (o ar está úmido)
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.12, 'rgba(255,255,255,.42)'); r.addColorStop(.4, 'rgba(255,255,255,.10)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); this.halo = new THREE.CanvasTexture(c); this.halo.colorSpace = THREE.SRGBColorSpace; for (const [x, y, z] of this.lamp) this.brilho(new THREE.Color(1.5, .95, .45), 2.6, this.cena, x, y, z);
   }
   brilho(cor, tam, pai, x, y, z) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.halo, color: cor, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); s.scale.setScalar(tam); s.position.set(x, y, z); pai.add(s); return s; }
 
   _carros(esp, suv, jipe) {
-    const faz = (m, cor) => { const g = new THREE.Group(), o = m.clone(true); g.add(o); o.traverse(k => { if (!k.isMesh) return; k.castShadow = true; k.material = k.material.clone(); const n = k.material.name; k.material.envMapIntensity = 1.4; if (/piloto/.test(k.name)) k.visible = false; if (n === 'farol') { k.material.emissive.set(0xfff2d8); k.material.emissiveIntensity = 6; } else if (n === 'freio') { k.material.emissive.set(0xff1408); k.material.emissiveIntensity = 3.2; } else if (/pintura/.test(n) && cor != null) k.material.color.set(cor); }); this.cena.add(g); const r = []; o.traverse(k => { if (/^roda(DE|DD|TE|TD)$/.test(k.name)) r.push(k); }); return { g, r }; };
+    const faz = (m, cor) => { const g = new THREE.Group(), o = m.clone(true); g.add(o); o.traverse(k => { if (!k.isMesh) return; k.castShadow = true; k.material = k.material.clone(); const n = k.material.name; k.material.envMapIntensity = 1.4; if (/piloto/.test(k.name)) k.visible = false; if (n === 'farol') { k.material.emissive.set(0xfff2d8); k.material.emissiveIntensity = 6; } else if (n === 'freio') { k.material.emissive.set(0xff1408); k.material.emissiveIntensity = 3.2; } else if (/pintura/.test(n) && cor != null) k.material.color.set(cor); }); this.cena.add(g); const eR = /^roda(DE|DD|TE|TD)$/, um = new Map(); o.traverse(k => { if (k.isMesh) { const n = k.material.name + k.material.color?.getHex() + k.material.type; if (um.has(n)) k.material = um.get(n); else um.set(n, k.material); } }); juntar(o, k => eR.test(k.name)); const r = []; o.traverse(k => { if (eR.test(k.name)) r.push(k); }); return { g, r }; };
     // o que voa com a explosão, um estacionado e o trânsito que vem e vai
     this.voa = faz(esp, 0x9a1512); this.parados = [[suv, 0x23303c, -6.9, 8.5, Math.PI], [jipe, 0x31422f, 6.9, -1.5, 0], [esp, 0xb9bdc2, 6.9, 17.5, 0]].map(([m, c, x, z, ry]) => { const k = faz(m, c); k.g.position.set(x, 0, z); k.g.rotation.y = ry; k.x = x; k.z = z; return k; });
     this.transito = [[suv, 0x5b1f1c, -5.6, -62, 1, 7.5], [esp, 0x1f4d78, -2.3, -88, 1, 9], [jipe, 0x8a7a55, 5.6, -46, -1, 8], [suv, 0xc8ccd0, 2.3, -74, -1, 6]].map(([m, c, x, z, s, vel]) => { const k = faz(m, c); k.g.rotation.y = s > 0 ? 0 : Math.PI; for (const l of [-.72, .72]) k.h = this.brilho(s > 0 ? new THREE.Color(2.4, 2.1, 1.6) : new THREE.Color(1.8, .16, .08), s > 0 ? 2.3 : 1.2, k.g, l, .72, s > 0 ? 2.45 : -2.45); return Object.assign(k, { x, z, s, vel }); });
@@ -106,8 +124,8 @@ export class Mundo {
     // x, z de partida; velocidade; giro; para onde a explosão empurra
     const F = [{ nome: 'Marta', p: [-9.7, -11.5], v: [0, .95], ry: 0, joga: [4.6, 2.9, 1.1], cai: 1.0 }, { nome: 'Lia', p: [4.4, -8.8], v: [-.62, 0], ry: -Math.PI / 2, medo: true }, { nome: 'Beto', p: [-4.6, -3.0], v: [0, -.45], ry: Math.PI, joga: [4.4, 3.4, 2.1], cai: 1.1 }];
     this.pessoas = await Promise.all(L.map(async (g, i) => {
-      const f = F[i], corpo = clone(g.scene), obj = new THREE.Group(); obj.add(corpo); corpo.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; o.material.envMapIntensity = .9; } }); const inst = { obj: corpo, clipes: [] }; await instalarAnimacoesUniversal(inst, { preCarregar: ['Walk_Loop', 'Hit_Knockback', 'Idle_Loop', 'Jump_Loop', 'LayToIdle', 'Death01', 'Idle_No_Loop'] }); inst.mixer.stopAllAction();
-      const mx = new THREE.AnimationMixer(corpo), c = {}; for (const k of inst.clipes) c[k.name] = k; this.cena.add(obj); const aura = this.brilho(new THREE.Color(.25, .75, 1.6), 3.2, obj, 0, 1, 0); aura.visible = false; return { ...f, obj, mx, c, aura, salvo: false, levado: false, i };
+      const f = F[i], corpo = clone(g.scene), obj = new THREE.Group(); obj.add(corpo); let quadril = null; const ossos = {}; corpo.traverse(o => { if (o.isBone) ossos[o.name] = o; if (o.name === 'pelvis') quadril = o; if (o.isMesh) { o.frustumCulled = false; o.material = tecido(o.material); o.castShadow = !o.material.alphaTest || /cabelo/.test(o.material.name); o.receiveShadow = true; } }); const inst = { obj: corpo, clipes: [] }; await instalarAnimacoesUniversal(inst, { preCarregar: ['Walk_Loop', 'Hit_Knockback', 'Idle_Loop', 'Jump_Loop', 'Sitting_Idle_Loop', 'Death01', 'Idle_Talking_Loop'] }); inst.mixer.stopAllAction();
+      const mx = new THREE.AnimationMixer(corpo), c = {}; for (const k of inst.clipes) c[k.name] = k; this.cena.add(obj); const aura = this.brilho(new THREE.Color(.25, .75, 1.6), 2.2, this.cena, 0, 1, 0); aura.visible = false; return { ...f, obj, mx, c, aura, quadril, ossos, centro: V3(), salvo: false, levado: false, solto: null, i };
     }));
   }
   _pose(p, nome, t, laco) { const c = p.c[nome]; if (!c) return; if (p.at !== nome) { p.mx.stopAllAction(); const a = p.mx.clipAction(c); a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.play(); p.at = nome; } p.mx.setTime(laco ? ((t % c.duration) + c.duration) % c.duration : Math.min(c.duration - .001, Math.max(0, t))); }
@@ -116,8 +134,17 @@ export class Mundo {
     if (a <= 0) this._pose(p, 'Walk_Loop', T + p.i, true);
     else if (p.medo) { ry = THREE.MathUtils.lerp(p.ry, -Math.PI * .62, liso(0, .5, a)); const cai = BUM + 1.58; if (T < cai) this._pose(p, 'Hit_Knockback', Math.min(.22, a * .35)); else { const b = T - cai, k = 1 - Math.exp(-b * 3); x += k * 2.6; z += k * 1.1; this._pose(p, 'Death01', b * 1.25); } }
     else { const q = Math.min(a, p.cai), h = p.joga; x += h[0] * q; z += h[2] * q; const y1 = 0; y = Math.max(0, y + h[1] * q - G * q * q / 2 * .62); const s = q / p.cai; ry = Math.atan2(-h[0], -h[2]); rx = -s * 1.45; if (a > p.cai) { const b = 1 - Math.exp(-(a - p.cai) * 4); x += h[0] * .28 * b; z += h[2] * .28 * b; y = y1; } this._pose(p, 'Jump_Loop', a * .4, true); if (rx < -.2) y += Math.sin(-rx) * .16; }
-    p.obj.position.set(x, y, z); p.obj.rotation.set(0, ry, 0); p.obj.children[0].rotation.x = rx; p.chao = y;
+    p.obj.position.set(x, y, z); p.obj.rotation.set(0, ry, 0); p.caiu = T > BUM + (p.cai ?? 1.58); p.obj.children[0].rotation.x = rx; p.chao = y;
   }
+
+  /** quem foi solto: em pé e conversando se está longe; se ainda está perto na hora do estouro, é derrubado */
+  _solto(p, T, tR) {
+    const s = p.solto, o = p.obj; let x = s.x, z = s.z; if (!p.salvo && s.cai == null && T > BUM && T < BUM + 1.3 && T > s.T + .02 && Math.hypot(x - FOCO.x, z - FOCO.z) < 13) s.cai = T; const b = s.cai == null ? -1 : T - s.cai; if (b < 0 && s.cai != null) s.cai = null;
+    if (b >= 0) { const k = 1 - Math.exp(-b * 3), dx = x - FOCO.x, dz = z - FOCO.z, l = Math.hypot(dx, dz) || 1; x += dx / l * 2.2 * k; z += dz / l * 2.2 * k; this._pose(p, 'Death01', b * 1.25); } else this._pose(p, p.salvo ? 'Idle_Talking_Loop' : 'Idle_Loop', tR + p.i * 1.7, true);
+    p.caiu = b >= 0; o.position.set(x, Math.abs(x) > 8 && (z > -20 || z < -34) ? .15 : 0, z); o.rotation.set(0, s.ry, 0); o.children[0].rotation.x = 0;
+  }
+  /** no colo: sentada nos braços de quem carrega; m = ponto entre as mãos, ry = para onde ele olha */
+  _colo(p, m, ry, tR) { this._pose(p, 'Sitting_Idle_Loop', tR, true); const o = p.obj; o.rotation.set(0, ry + Math.PI / 2, 0); o.children[0].rotation.x = -.92; o.position.set(0, 0, 0); o.updateMatrixWorld(true); p.quadril.getWorldPosition(P); o.position.copy(m).sub(P); o.updateMatrixWorld(true); }
 
   /** desenha o mundo no instante T; dt só serve para o que não depende do relógio */
   atualizar(T, cam, par, tReal) {
@@ -127,7 +154,7 @@ export class Mundo {
       const f = cam.position, L = this.tufos, D = this.dis; for (let i = 0; i < L.length; i++) { const o = L[i], b = a - o.t0, e = this.est[i]; if (b <= 0 || b > o.vida) { e[0] = 0; D[i] = 1e9; continue; } if (mudou || !o.ok) { const d = (1 - Math.exp(-o.k * b)) / o.k, q = this.pos[i]; q.copy(o.p).addScaledVector(o.v, d); q.y += o.sobe * (1.15 * b + .10 * b * b) * liso(.15, 1.4, b); q.x += b * .16; const cr = 1 - Math.exp(-b * 4.2); e[0] = o.a0 + (o.a1 - o.a0) * cr + b * .34; if (q.y < e[0] * .24) q.y = e[0] * .24; e[1] = o.rot + o.g * (1 - Math.exp(-b * 1.6)); e[2] = o.t1 ? Math.max(0, 1 - b / o.t1) ** .8 : 0; e[3] = Math.min(1, b * 22) * (1 - liso(o.vida * .42, o.vida, b)); o.ok = true; } D[i] = this.pos[i].distanceToSquared(f); }
       this.ord.sort((i, j) => D[j] - D[i]); let n = 0; const x = this.iA.array, y = this.iB.array; for (const i of this.ord) { const e = this.est[i]; if (!e[0] || D[i] > 1e8) continue; const p = this.pos[i], o = L[i], k = n * 4; x[k] = p.x; x[k + 1] = p.y; x[k + 2] = p.z; x[k + 3] = e[0]; y[k] = o.im; y[k + 1] = e[1]; y[k + 2] = e[2]; y[k + 3] = Math.min(.999, e[3]) + (o.po ? 2 : 0); n++; } this.fogo.geometry.instanceCount = n; this.iA.needsUpdate = this.iB.needsUpdate = true; if (!n) this.fogo.visible = false;
     }
-    for (const p of this.pessoas) if (!p.salvo && !p.levado) this._pessoa(p, T);
+    for (const p of this.pessoas) { if (p.solto) this._solto(p, T, tReal); else if (!p.levado) this._pessoa(p, T); p.quadril.getWorldPosition(p.centro); p.aura.position.copy(p.centro); }
     if (!mudou) return;
     for (const { o, L } of this.lotes) { o.visible = a > 0; if (a > 0) { for (let i = 0; i < L.length; i++) { const c = L[i], b = Math.min(a - c.t0, c.t), r = Math.max(0, a - c.t0 - c.t), d = 1 - Math.exp(-r * 3.5); if (b <= 0) { o.setMatrixAt(i, ZERO); continue; } P.copy(c.p).addScaledVector(c.v, b); P.y = Math.max(.04, P.y - G * b * b / 2); P.x += c.v.x * .11 * d; P.z += c.v.z * .11 * d; if (r > 0) P.y += Math.abs(Math.sin(Math.min(r, .5) * 6.28)) * .25 * Math.exp(-r * 5); P.x = Math.max(-12.7, Math.min(12.7, P.x)); if (Math.abs(P.x) > 8) P.y = Math.max(P.y, .19); const g = b + d * .22; E.set(c.r.x + c.w.x * g, c.r.y + c.w.y * g, c.r.z + c.w.z * g); O4.compose(P, Q.setFromEuler(E), ESC.setScalar(c.e)); o.setMatrixAt(i, O4); } o.instanceMatrix.needsUpdate = true; } }
     { const { o, L } = this.papel; o.visible = a > 0; if (a > 0) { for (let i = 0; i < L.length; i++) { const c = L[i], b = a - c.t0; if (b <= 0) { o.setMatrixAt(i, ZERO); continue; } const d = (1 - Math.exp(-2.1 * b)) / 2.1; P.copy(c.p).addScaledVector(c.v, d); P.y -= c.q * Math.max(0, b - .35); const pa = P.y < .03; P.x += Math.sin(b * c.w + c.f) * .35; P.z += Math.cos(b * c.w * .8 + c.f) * .3; P.y = Math.max(.03 + (Math.abs(P.x) > 8 ? .15 : 0), P.y); P.x = Math.max(-12.6, Math.min(12.6, P.x)); if (pa) E.set(-Math.PI / 2, 0, c.f); else E.set(c.r.x + Math.sin(b * c.w) * 1.2 + d * 5, c.r.y + b * 1.6, c.r.z + d * 4); O4.compose(P, Q.setFromEuler(E), ESC.setScalar(1.15)); o.setMatrixAt(i, O4); } o.instanceMatrix.needsUpdate = true; } }

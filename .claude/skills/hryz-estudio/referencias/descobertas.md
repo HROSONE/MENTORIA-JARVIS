@@ -329,3 +329,11 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Mão perto da câmera:** se o antebraço aponta para a lente, a mão parece colada no cotovelo. Melhor deixar o braço solto ou virar o antebraço de lado. Mudou o gesto, recalcular a camisa (apagar o `.pc2`).
 - **Repetição na voz: nunca confiar só no Whisper.** Ele apaga gaguejo e frase dobrada do texto ("a Terra... a Terra corre..." sai uma vez só). Conferir a voz FINAL com o wav2vec2 literal (`tempo.py`), que escreve cada palavra dita. No vídeo de Marte isso achou 12 repetições já entregues ao dono.
 - **Corrigir a voz com o filme pronto** (`marte_volta/cortes2.py` + `refaz.js` + `junta2.py`): corte seco na voz em número inteiro de quadros e a imagem do desenho/foto acelera de leve para alcançar. Só 940 de 12.525 quadros foram refeitos.
+
+## Esquina mais realista, câmera lenta e agarrar por botão (27/12)
+- **Fotos no lugar de cor lisa:** céu fotografado em webp com faixa alta (`e = raiz(c/(1+c))`), 6 materiais numa textura em camadas (`sampler2DArray`) e **salas atrás do vidro** (interior mapping com 12 salas feitas no Cycles). Geradores em `jogo/esquina/gerar_*.py`; fontes da Poly Haven (CC0).
+- **Gente:** versão leve dos realistas (`gerar_gente.py`, ~1,4 MB cada). A decimação faz a bota furar a calça: encolher o cano da bota antes de reduzir.
+- **Colo:** a pessoa fica à frente do peito e reclinada, e os braços do Kael vão até as costas e os joelhos dela com `dobra()` (IK de dois ossos). Nunca prender a pessoa na mão: ela entra no peito.
+- **Peso:** no reflexo e a mais de 75 m a parede não lê relevo nem sujeira; `juntar()` une as peças de carros e postes (727 → 554 desenhos). Mesmo assim o quadro custa ~1,5x o da versão anterior; no toque o limite é 30 quadros.
+- **Memória:** `dispose()` do material não solta as texturas que estão em `uniforms`, nem ossos, nem o ambiente (PMREM). `_limpa()` solta tudo na troca de gráfico e ao sair (de 148 texturas acumuladas para 0). Conferir com `renderer.info.memory`.
+- Gráfico escolhido fica em `localStorage` (`hryz-esquina-grafico`) e o jogo não baixa sozinho o que o jogador escolheu.
