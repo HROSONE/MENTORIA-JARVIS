@@ -353,3 +353,7 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Blocos novos:** `laser` (feixe contínuo que gira devagar até o alvo) e `lanca` com `arranca` (tira o chão, ergue, joga). Desenho em `jogo/arena_poderes.js`; braços apontados por `Ator._aponta` por cima da animação.
 - **Objeto na frente do herói:** precisa de `renderOrder` acima de 2, senão a silhueta de raio X aparece através dele.
 - **Teste da arena dentro do jogo:** `lib.js` deixa o laço pausado; chamar `__jogo.pausar(false)` antes da foto, senão aparece a cidade.
+- **Tiro que não parava:** o toque guardado (`pedeBate`) só era apagado se a recarga já tivesse acabado; tocando durante a recarga, ele se renovava a cada golpe. Agora vale para um golpe só (`recPede`), e todo `touchend` sem dedos na tela solta o botão. Teste: `t_preso.js` (três toques em 0,2 s e depois 4 s sem tocar = zero golpes).
+- **Kael de perto e de longe:** `corpo` na ficha troca tiro por soco quando o alvo está colado. Sem ninguém à vista, o botão soca o ar em vez de atirar.
+- **Passivas:** campo `passiva` na ficha (`combo`, `embalo`, `couraca`), regras em `arena_regras.js` (`_soco`, `_cad`, `pontos`). Herói novo precisa de uma. Empurrão = `u.joga`, que respeita paredes.
+- **Câmera da arena:** deslizar segue o dedo (para cima olha para cima), com velocidade e inversão nos ajustes (`sens`, `desliza`).
