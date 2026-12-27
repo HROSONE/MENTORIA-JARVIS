@@ -363,3 +363,4 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Caneta e dedo na tela:** pose pronta de mão nunca encosta no lugar certo. Calcular o ponto da pinça (ou a ponta do indicador) depois da pose e mover a mão até ele cair no alvo, em 4 passos (`submarino_7_meses/js/gestos.js`: `caneta`, `tocaDedo`).
 - **Plano de quem olha (celular na mão):** esconder cabelo e olhos e reduzir o osso da cabeça, senão a câmera fica dentro dela.
 - **Narração pelo ElevenLabs:** o dono aprovou a voz do Rafael; gerar em blocos, medir cada palavra e só então prender as cenas.
+- **Ritmo se confere antes do render:** `python3 videos/core/ritmo.py videos/pasta` lê a `linha.json`, mede cortes por minuto e aponta plano comprido. Regras em `videos/ESTILO.md`, "Ritmo que prende em vídeo longo".
