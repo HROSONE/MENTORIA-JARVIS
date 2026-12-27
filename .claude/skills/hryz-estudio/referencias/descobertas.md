@@ -364,3 +364,6 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Plano de quem olha (celular na mão):** esconder cabelo e olhos e reduzir o osso da cabeça, senão a câmera fica dentro dela.
 - **Narração pelo ElevenLabs:** o dono aprovou a voz do Rafael; gerar em blocos, medir cada palavra e só então prender as cenas.
 - **Ritmo se confere antes do render:** `python3 videos/core/ritmo.py videos/pasta` lê a `linha.json`, mede cortes por minuto e aponta plano comprido. Regras em `videos/ESTILO.md`, "Ritmo que prende em vídeo longo".
+- **Personagem 3D a partir de folha de 4 vistas:** gerar corpo de frente, corpo de costas e cabeça em separado, juntar por campo de distância e pintar projetando a própria folha. Pele e cabelo se decidem pela direção da superfície: a vista de lado manda na orelha, a de frente manda nas pontas. Passo a passo em `biblioteca3d/personagens/ben/README.md`.
+- **Cabeça baixa no Idle:** acontece quando os ossos da coluna do personagem ficam inclinados na pose de descanso; o retarget compensa e curva o corpo. Alinhar as juntas da coluna na vertical resolve.
+- **`enxugar.py` estraga rosto pintado** (a redução deforma a textura dos olhos). Reduzir a malha antes e assar a textura de novo.
