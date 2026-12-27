@@ -31,7 +31,7 @@ export function simplificar(obj, celula, filtro) {
 
 const MAT = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), MAT_LUZ = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
 pintar(MAT);
-const DIST = { leve: 19, medio: 27, alto: 38 };
+const DIST = { leve: 19, medio: 27, alto: 38, ultra: 46 };
 
 export class LodVeiculos {
   constructor(scene, veiculos) { this.scene = scene; this.veiculos = veiculos; this.fila = null; this.total = { antes: 0, depois: 0, ms: 0 }; }

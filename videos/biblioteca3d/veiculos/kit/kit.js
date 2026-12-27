@@ -151,8 +151,8 @@ export function cabecaLuz(w, h, cor, cromo, pos, normal) {
 /** sombra de contato no chão */
 export function sombraChao(L, W) {
   const t = tela(256, 640, (g, w, h) => { for (let i = 0; i < 14; i++) { const gr = 4 + i * 5; g.fillStyle = `rgba(0,0,0,${0.075 * (1 - i / 16)})`; g.beginPath(); if (g.roundRect) g.roundRect(30 - gr, 26 - gr, w - 60 + 2 * gr, h - 52 + 2 * gr, 30 + i * 6); else g.rect(30 - gr, 26 - gr, w - 60 + 2 * gr, h - 52 + 2 * gr); g.fill(); } });
-  const pl = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.25, L * 1.1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-  pl.rotation.x = -Math.PI / 2; pl.position.y = 0.004; pl.renderOrder = -1; return pl;
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.25, L * 1.1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  pl.rotation.x = -Math.PI / 2; pl.position.y = 0.018; pl.renderOrder = -1; return pl;
 }
 /** placa de carro */
 export function placa(txt, estado, mat0, pos, tras = false) {
@@ -164,6 +164,8 @@ export function placa(txt, estado, mat0, pos, tras = false) {
  */
 export function api(G, { L, W, H, R, luzes, rodas: rd, fachos = [], pontos = [], extra = {} }) {
   const set = (lista, k) => (lista || []).forEach(m => { m.emissiveIntensity = k; });
+  const roda = new Map(), daRoda = mt => { if (!mt || mt.polygonOffset || mt.transparent) return mt; let c = roda.get(mt); if (!c) { c = mt.clone(); c.polygonOffset = true; c.polygonOffsetFactor = -1; c.polygonOffsetUnits = -1; roda.set(mt, c); } return c; };
+  for (const r of rd || []) (r.giro || r.pivo)?.traverse(m => { if (m.isMesh) m.material = Array.isArray(m.material) ? m.material.map(daRoda) : daRoda(m.material); });   // o asfalto e a sombra de contato não passam por cima da base do pneu
   const o = {
     grupo: G, rodas: rd, dims: { L, W, H },
     lampadasFarol: luzes.farol || [],

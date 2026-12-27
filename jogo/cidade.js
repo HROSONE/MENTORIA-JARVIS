@@ -595,6 +595,31 @@ export async function construirCidade({
   }
 
   const itensEstaticos = [];
+  // ALTURA DO PISO: cada ladrilho do chão vira um mapinha de alturas (rua 0, calçada 0,15), para carro e moto subirem no meio-fio em vez de afundar
+  const PISO = new Map(), mapasPiso = new Map(), NP = 96;
+  function mapaPiso(key) {
+    let M = mapasPiso.get(key); if (M) return M; const tpl = templates.get(key); if (!tpl) return null;
+    M = new Float32Array(NP * NP); mapasPiso.set(key, M); const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), q = NP / TILE;
+    for (const s of tpl.subs) {
+      if (s.balde === 'folhas' || s.balde === 'copa') continue; const g = s.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count, v = (V, i) => V.fromBufferAttribute(P, I ? I.getX(i) : i).applyMatrix4(s.localMatrix);
+      for (let t = 0; t + 2 < n; t += 3) {
+        v(A, t); v(B, t + 1); v(C, t + 2); const alto = Math.max(A.y, B.y, C.y); if (alto > .32 || alto < .02 || alto - Math.min(A.y, B.y, C.y) > .05) continue;
+        const det = (B.z - C.z) * (A.x - C.x) + (C.x - B.x) * (A.z - C.z); if (Math.abs(det) < 1e-5) continue;
+        const i0 = Math.max(0, Math.floor((Math.min(A.x, B.x, C.x) + TILE / 2) * q)), i1 = Math.min(NP - 1, Math.floor((Math.max(A.x, B.x, C.x) + TILE / 2) * q)), j0 = Math.max(0, Math.floor((Math.min(A.z, B.z, C.z) + TILE / 2) * q)), j1 = Math.min(NP - 1, Math.floor((Math.max(A.z, B.z, C.z) + TILE / 2) * q));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          const x = (i + .5) / q - TILE / 2, z = (j + .5) / q - TILE / 2, a = ((B.z - C.z) * (x - C.x) + (C.x - B.x) * (z - C.z)) / det, b = ((C.z - A.z) * (x - C.x) + (A.x - C.x) * (z - C.z)) / det;
+          if (a >= -.001 && b >= -.001 && a + b <= 1.001) M[j * NP + i] = Math.max(M[j * NP + i], alto);
+        }
+      }
+    }
+    return M;
+  }
+  /** altura do chão da cidade em (x, z): 0 na rua, 0,15 na calçada e nos quarteirões */
+  function alturaPiso(x, z) {
+    const gx = Math.round(x / TILE), gz = Math.round(z / TILE), p = PISO.get(gx + ',' + gz); if (!p) return 0; const M = mapaPiso(p.key); if (!M) return 0;
+    const lx = x - gx * TILE, lz = z - gz * TILE, a = p.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), px = lx * c - lz * s, pz = lx * s + lz * c, q = NP / TILE;
+    return M[Math.min(NP - 1, Math.max(0, Math.floor((pz + TILE / 2) * q))) * NP + Math.min(NP - 1, Math.max(0, Math.floor((px + TILE / 2) * q)))];
+  }
   const avioesParados = [];
   const trafegoDefs = [];
 
@@ -622,6 +647,7 @@ export async function construirCidade({
     const nomeBase = ehFlor ? 'chao-grama' : nome;
     const key = solicitarTemplateKit(nomeBase);
     if (lados) rot = kit.rotacaoPara(nomeBase, lados);
+    PISO.set(gx + ',' + gz, { key, rot: ((rot % 360) + 360) % 360 });
     itensEstaticos.push({
       key,
       x: gx * TILE, y: 0, z: gz * TILE,
@@ -1099,6 +1125,7 @@ export async function construirCidade({
   }
   novos.length = 0;
 
+  for (const p of PISO.values()) mapaPiso(p.key);
   for (const item of itensEstaticos) {
     const tpl = templates.get(item.key);
     if (!tpl) continue;
@@ -2067,6 +2094,7 @@ export async function construirCidade({
   return {
     kit,
     mundo,
+    alturaPiso,
     colisores,
     oclusores,
     consultarColisores,

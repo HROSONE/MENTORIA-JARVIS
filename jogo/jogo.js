@@ -895,7 +895,7 @@ function criarViaturaP71Otimizada(modoCompleto = false) {
   geoPneu.dispose(); geoAro.dispose(); geoCalota.dispose();
   const geoRodaUnica = mergeGeometries([gpCol, gaCol, gcCol], false);
   gpCol.dispose(); gaCol.dispose(); gcCol.dispose();
-  const matRoda = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 65, specular: 0x55606e });
+  const matRoda = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 65, specular: 0x55606e, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 
   for (const r of p71.rodas) {
     while (r.pivo.children.length) r.pivo.remove(r.pivo.children[0]);
@@ -1405,7 +1405,7 @@ export async function iniciarJogo() {
           // versão leve (Lambert) só para o que não acende: lâmpadas, faróis e giroflex mantêm o material emissivo do modelo
           if (mat.isMeshStandardMaterial && !(mat.emissive && mat.emissive.getHex() !== 0)) {
             m.userData.matPbr = mat;
-            m.userData.matLeve = new THREE.MeshLambertMaterial({ color: mat.color.clone(), vertexColors: !!mat.vertexColors, map: mat.map || null, transparent: mat.transparent, opacity: mat.opacity, side: mat.side, depthWrite: mat.depthWrite });
+            m.userData.matLeve = new THREE.MeshLambertMaterial({ color: mat.color.clone(), vertexColors: !!mat.vertexColors, map: mat.map || null, transparent: mat.transparent, opacity: mat.opacity, side: mat.side, depthWrite: mat.depthWrite, polygonOffset: mat.polygonOffset, polygonOffsetFactor: mat.polygonOffsetFactor, polygonOffsetUnits: mat.polygonOffsetUnits });
             if (!qualAtual.pbr) m.material = m.userData.matLeve;
           }
         }
@@ -1451,6 +1451,7 @@ export async function iniciarJogo() {
     ? supMarte.altura(x, z)
     : (lua.ativa ? (marte?.alturaPadMarte(x, z) ?? lua.altura(x, z)) : (lua.alturaPad(x, z) ?? terreno?.altura(x, z) ?? null));
   const efeitos = new Efeitos(scene);
+  for (const v of veiculos) if (!v.apenasMarte && !v.maquina && alturaChao(v.x, v.z) == null) assentar(v);   // os parados também ficam em cima da calçada
   let entulho = 0;                                                                 // terra despejada fora do canteiro (vira monte a cada 3 m³)
   function despejarTerra(x, z, m3, r = 1.2) {
     if (terreno?.dentro(x, z)) { terreno.depositar(x, z, m3, r); return; }
@@ -2380,6 +2381,16 @@ export async function iniciarJogo() {
     return (v.contorno = { L, C, meio, pts });
   }
   /** anda (dx, dz) sem atravessar parede; devolve a posição, se encostou e para que lado a parede empurra (nx, nz) */
+  /** assenta o veículo no chão da cidade: lê a altura embaixo de cada roda (rua, calçada) e inclina o carro. dt = 0 assenta na hora */
+  function assentar(v, dt = 0) {
+    if (!v.apoios) { const rd = (v.api?.rodas || []).map(r => [r.pivo?.position.x ?? r.x ?? 0, r.pivo?.position.z ?? r.z ?? 0]), c = v.raio * .65; v.apoios = rd.length >= 4 ? rd : v.moto ? [[0, .69], [0, -.685]] : [[.75, c], [-.75, c], [.75, -c], [-.75, -c]]; }
+    const cs = Math.cos(v.ry), sn = Math.sin(v.ry), S = { f: [0, 0, 0], t: [0, 0, 0], e: [0, 0, 0], d: [0, 0, 0] }, zs = v.apoios.map(a => a[1]), zm = (Math.min(...zs) + Math.max(...zs)) / 2;
+    for (const [x, z] of v.apoios) { const h = cidade.alturaPiso(v.x + x * cs + z * sn, v.z - x * sn + z * cs); for (const k of [z > zm ? 'f' : 't', x > 0 ? 'e' : 'd']) { S[k][0] += h; S[k][1]++; S[k][2] += k === 'f' || k === 't' ? z : x; } }
+    const m = (k, i = 0) => S[k][1] ? S[k][i] / S[k][1] : 0, hf = m('f'), ht = m('t'), dz = m('f', 2) - m('t', 2), dx = m('e', 2) - m('d', 2);
+    const incX = dz > .3 ? Math.atan((hf - ht) / dz) : 0, incZ = dx > .3 ? Math.atan((m('e') - m('d')) / dx) : 0, y = hf - Math.tan(incX) * m('f', 2), k = dt ? 1 - Math.exp(-dt * 18) : 1;
+    v.pisoY = (v.pisoY || 0) + (y - (v.pisoY || 0)) * k; v.pisoX = (v.pisoX || 0) + (-incX - (v.pisoX || 0)) * k; v.pisoZ = (v.pisoZ || 0) + (incZ - (v.pisoZ || 0)) * k;
+    if (!dt) { v.obj.position.y = v.pisoY; v.obj.rotation.set(v.pisoX, v.ry, v.pisoZ, 'YXZ'); }
+  }
   function moverVeiculo(v, dx, dz) {
     if (lua.ativa || supMarte?.ativa) { const c = resolverColisoes(v.x + dx, v.z + dz, v.raio); return { ...c, nx: 0, nz: 0 }; }
     const f = formaVeic(v), sn = Math.sin(v.ry), cs = Math.cos(v.ry), passos = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (f.L * 0.7)));
@@ -2757,7 +2768,7 @@ export async function iniciarJogo() {
       const v = jogador.veiculo;
       v.x = pt.x; v.z = pt.z; v.ry = pt.ang; v.vel = 0; v.steer = 0;
       v.obj.position.set(v.x, 0, v.z);
-      v.obj.rotation.set(0, v.ry, 0);
+      assentar(v);
     } else {
       const [lx, lz] = lugarLivre(pt.x, pt.z, 0.45);
       jogador.x = lx; jogador.z = lz; jogador.y = CALCADA; jogador.vy = 0; jogador.ry = pt.ang;
@@ -4351,14 +4362,15 @@ export async function iniciarJogo() {
         const enc = encostoVeic(v, o); if (!enc) continue;
         const { nx, nz, sob } = enc, mv = v.raio * v.raio * (v.maquina ? 3 : 1), mo = o.raio * o.raio * (o.maquina ? 3 : 1);
         v.x += nx * sob * mo / (mv + mo); v.z += nz * sob * mo / (mv + mo);
-        o.x -= nx * sob * mv / (mv + mo); o.z -= nz * sob * mv / (mv + mo); o.obj.position.x = o.x; o.obj.position.z = o.z;
+        o.x -= nx * sob * mv / (mv + mo); o.z -= nz * sob * mv / (mv + mo); o.obj.position.x = o.x; o.obj.position.z = o.z; if (!o.maquina && alturaChao(o.x, o.z) == null) assentar(o);
         const imp = Math.abs(v.vel * (Math.sin(v.ry) * -nx + Math.cos(v.ry) * -nz));
         if (imp > 3) { v.dano?.(imp * 1.4); o.dano?.(imp * 1.8 * mv / (mv + mo) * 2); if (imp > 9) vida.dano((imp - 9) * 1.4, 'batida'); }
         v.vel *= imp > 3 ? -0.3 : 0.9;
       }
 
       v.dist += v.vel * dt;
-      v.obj.position.set(v.x, (alturaChao(v.x, v.z) ?? 0.03) - 0.03, v.z);       // no canteiro a máquina desce no buraco / sobe no monte
+      const hTer = alturaChao(v.x, v.z); if (hTer == null) assentar(v, dt); else v.pisoY = v.pisoX = v.pisoZ = 0;
+      v.obj.position.set(v.x, hTer == null ? v.pisoY : hTer - 0.03, v.z);       // no canteiro a máquina desce no buraco / sobe no monte
       v.obj.rotation.set(0, v.ry, 0, 'YXZ');
       if (v.moto) {
         // moto: inclina para dentro da curva (ângulo de equilíbrio atan(v·ω/g)), levanta um pouco a frente ao acelerar e afunda ao frear
@@ -4367,7 +4379,7 @@ export async function iniciarJogo() {
         v.incl += (alvo - v.incl) * Math.min(1, dt * 5);
         const arfagem = gas > 0.1 && v.vel > 1 && v.vel < 25 ? -0.035 * gas : (gas < -0.1 && v.vel > 2 ? 0.03 : 0);
         v.arf = (v.arf || 0) + (arfagem - (v.arf || 0)) * Math.min(1, dt * 6);
-        v.obj.rotation.z = -v.incl * (1 - clamp01(v.grau * 1.5)); v.obj.rotation.x = v.arf - v.grau + v.babalu;
+        v.obj.rotation.z = -v.incl * (1 - clamp01(v.grau * 1.5)); v.obj.rotation.x = v.arf - v.grau + v.babalu + (v.pisoX || 0);
         // grau gira em volta do pneu de trás, babalu em volta do da frente: o contato com o chão fica parado
         const sc = v.sombraChao ?? (v.sombraChao = v.obj.getObjectByName('sombraChao') || null); if (sc) sc.visible = v.grau + v.babalu < 0.04;   // a sombra de contato não inclina junto
         const piv = v.grau > 1e-3 ? -0.685 : (v.babalu > 1e-3 ? 0.69 : 0);
@@ -4383,8 +4395,8 @@ export async function iniciarJogo() {
         const g2 = v.gasS || 0, pitchAlvo = (g2 > 0.1 && v.vel > -0.5 ? -0.022 * g2 : (g2 < -0.1 && v.vel > 2 ? -0.04 * g2 : 0));
         v.rolS = (v.rolS || 0) + (rollAlvo - (v.rolS || 0)) * Math.min(1, dt * 7);
         v.arfS = (v.arfS || 0) + (pitchAlvo - (v.arfS || 0)) * Math.min(1, dt * 7);
-        v.obj.rotation.z = v.rolS;
-        v.obj.rotation.x = v.arfS;
+        v.obj.rotation.z = v.rolS + (v.pisoZ || 0);
+        v.obj.rotation.x = v.arfS + (v.pisoX || 0);
       }
 
       // ferramentas da máquina de obra: 1/2 primeiro eixo, 3/4 segundo, 5/6 terceiro, 7/8 quarto (no celular: ▲ ▼ e o eixo escolhido)
@@ -4438,7 +4450,7 @@ export async function iniciarJogo() {
           if (!piloto.aplicar(inst, v.obj, v.api.pontos)) inst.obj.visible = false;
         } else inst.obj.visible = false;
       }
-      focoX = v.x; focoY = (alturaChao(v.x, v.z) ?? 0) + (v.focoAlt ?? (v.moto ? 1.15 : 1.3)); focoZ = v.z; focoYaw = v.ry;
+      focoX = v.x; focoY = (alturaChao(v.x, v.z) ?? v.pisoY ?? 0) + (v.focoAlt ?? (v.moto ? 1.15 : 1.3)); focoZ = v.z; focoYaw = v.ry;
       velAbs = Math.abs(v.vel);
 
       const kmh = Math.round(velAbs * 3.6);
@@ -4837,7 +4849,7 @@ export async function iniciarJogo() {
       snapCam = false; camOffOk = false;
       if (jogador.veiculo) {
         const v = jogador.veiculo;
-        const vyBase = alturaChao(v.x, v.z) ?? 0;
+        const vyBase = alturaChao(v.x, v.z) ?? v.pisoY ?? 0;
         // olhar livre dentro do veículo (arrastar): até ~130° para os lados; soltou, a câmera volta a olhar para a frente
         if (!arrastando && tempoSemMouse > 1.4) { camYaw += anguloDiff(camYaw, v.ry) * Math.min(1, dt * 4); camPitchFP *= Math.max(0, 1 - dt * 3); }
         const yawO = v.ry + Math.max(-2.3, Math.min(2.3, anguloDiff(v.ry, camYaw)));
@@ -5055,6 +5067,7 @@ export async function iniciarJogo() {
     veiculo: id => veiculos.find(v => v.id === id),
     missao, loja, interiores, npcsIA, escolaFisica: npcsIA?.escolaFisica, escolaMaterias: npcsIA?.escolaMaterias, hospitalPlantao: npcsIA?.hospitalPlantao, danoJogador: n => vida.dano(n), configIA: ConfigIA, audioIA: motorAudioIA, abrirConfigIA, fecharConfigIA,
     balacam, marte, supMarte, supMarteInfo: () => supMarte.info(), historia, historiaInfo: () => historia.info(), fasesObj: fases, mira: () => ({ ...mira }),
+    frota: () => veiculos,
     persVisivel: () => !!persAtual?.inst?.obj?.visible,
     persAtualId: () => persAtual?.def?.id || null,
     fases: () => fases.estado(),
