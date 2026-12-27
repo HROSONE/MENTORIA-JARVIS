@@ -16,7 +16,11 @@ C = [  # nome, cena, início
  ('c2_1', 'c2&n=1', ini(21) - .02), ('c2_2', 'c2&n=2', ini(23) - .02), ('c2_3', 'c2&n=3', pal(23, 'fecha') - .08), ('c2_4', 'c2&n=4', pal(23, 'passa') - .04), ('c2_5', 'c2&n=5', pal(23, 'enx') - .10), ('c2_6', 'c2&n=6', pal(23, 'é') - .03),
  ('c2_8', 'c2&n=8', ini(24) - .02), ('c2_7', 'c2&n=7', pal(24, 'lá') - .05), ('c5_1', 'c5&n=1', ini(25) - .02), ('c5_2', 'c5&n=2', ini(26) - .02), ('c6', 'c6', ini(27) - .02), ('d1', 'd1', ini(28) - .02),
  ('d2_1', 'd2&n=1', ini(30) - .02), ('d2_2', 'd2&n=2', pal(30, 'olha') - .10), ('d2_3', 'd2&n=3', pal(31, 'eles') - .10), ('d3_1', 'd3&n=1', ini(32) - .04), ('d3_2', 'd3&n=2', ini(33) - .04), ('d3_3', 'd3&n=3', pal(33, 'você') - .04), ('d5', 'd5', ini(34) - .02),
- ('d6_1', 'd6&n=1', ini(35) - .04), ('d6_2', 'd6&n=2', ini(36) - .06), ('d6_3', 'd6&n=3', pal(36, 'repente') - .12), ('d6_4', 'd6&n=4', pal(36, 'pão', 1) - .08), ('d6_5', 'd6&n=5', ini(37) - .02), ('d9', 'd9', ini(38) - .02)]
+ ('d6_1', 'd6&n=1', ini(35) - .04), ('d6_2', 'd6&n=2', ini(36) - .06), ('d6_3', 'd6&n=3', pal(36, 'repente') - .12), ('d6_4', 'd6&n=4', pal(36, 'pão', 1) - .08), ('d6_5', 'd6&n=5', ini(37) - .02), ('d9_1', 'd9&n=1', ini(38) - .02), ('d9_2', 'd9&n=2', ini(39) - .04), ('d9_3', 'd9&n=3', pal(39, 'mas') - .10), ('d11', 'd11', ini(40) - .06),
+ ('d12_1', 'd12&n=1', ini(41) - .04), ('d12_2', 'd12&n=2', ini(42) - .04), ('e1', 'e1', ini(43) - .02),
+ ('e2_1', 'e2&n=1', ini(44) - .02), ('e2_2', 'e2&n=2', pal(44, 'são') - .30), ('e2_3', 'e2&n=3', pal(44, 'seis', 1) - .06), ('e2_4', 'e2&n=4', pal(44, 'mais') - .04), ('e2_5', 'e2&n=5', pal(44, 'mais', 1) - .04), ('e2_6', 'e2&n=6', pal(44, 'sábado') - .06),
+ ('e3_1', 'e3&n=1', pal(44, 'você') - .04), ('e3_2', 'e3&n=2', ini(45) - .02), ('e3_3', 'e3&n=3', ini(47) - .10), ('e3_4', 'e3&n=4', ini(48) - .02), ('e4_1', 'e4&n=1', ini(49) - .04), ('e4_2', 'e4&n=2', pal(49, 'tem', 1) - .06), ('e5', 'e5', ini(50) - .02),
+ ('FIM', 'e5', ini(51) - .02)]
 q = lambda t: round(t * FPS)
 O = []
 for k, (n, c, a) in enumerate(C[:-1]):
@@ -32,9 +36,22 @@ for k, (n, c, a) in enumerate(C[:-1]):
     if n == 'c2_7': x += f'&corta={pal(24, "não") - f0 / FPS:.2f}'
     if n == 'c5_2': x += m(pal(26, 'barulho') - .1, pal(26, 'ninguém') + .1)
     if n == 'd2_2': x += '&olha=.45'
+    if n == 'd9_3': x += m(pal(39, 'responder'), pal(39, 'oi'))
+    if n == 'd11': x += m(pal(40, 'mel'), pal(40, 'tudo'))
+    if n == 'd12_1': x += m(pal(41, 'dobra'), pal(41, 'guarda'), pal(41, 'agora'))
+    if n == 'd12_2': x += m(pal(42, 'peraí'), pal(42, 'dia'))
     if n == 'd5': x += m(pal(34, 'fruta'), pal(34, 'verdura'), pal(34, 'leite'), pal(34, 'semanas'), pal(34, 'acaba'), pal(34, 'congelado'), pal(34, 'lata'))
     if n == 'c6': x += m(pal(27, 'ar'), pal(27, 'água'), pal(27, 'motor'), pal(27, 'por'), pal(27, 'dia') - .3)
     if n == 'b4': x += f'&abre={ini(12) - f0 / FPS + .55:.2f}&fecha={pal(13, "ideia") - f0 / FPS:.2f}'
+    if n == 'e1': x += m(pal(43, 'perde'))
+    if n == 'e2_1': x += m(pal(44, 'sol'), pal(44, 'noite') + .15)
+    if n == 'e2_6': x += m(pal(44, 'sábado'), pal(44, 'domingo'), pal(44, 'natal'))
+    if n == 'e3_1': x += m(pal(44, 'café'), pal(44, 'jantar'))
+    if n == 'e3_2': x += m(ini(46) + .35)
+    if n == 'e3_3': x += m(pal(47, 'curry'), pal(47, 'quarta'), pal(47, 'peixe'), pal(47, 'sexta'), pal(47, 'carne'), pal(47, 'domingo'))
+    if n == 'e4_1': x += m(pal(49, 'baralho'), pal(49, 'videogame'), pal(49, 'livro'))
+    if n == 'e4_2': x += m(pal(49, 'corredor') - .30)
+    if n == 'e5': x += m(pal(50, 'você'), pal(50, 'cansado'), pal(50, 'gente'))
     O.append({'n': n, 'f0': f0, 'nq': f1 - f0, 'q': x})
 json.dump({'respiro': RESPIRO, 'cenas': O}, open('linha.json', 'w'), indent=0)
 for o in O: print(o['n'], f"{o['f0']/FPS:.2f}", f"{o['nq']/FPS:.2f}s", o['q'])
