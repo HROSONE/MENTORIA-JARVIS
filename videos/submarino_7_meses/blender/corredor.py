@@ -89,7 +89,7 @@ painel(1, -4.2, .5, .9, 1.9)
 # extintor, quadro de avisos, placa da marca
 ex = (W - .075, 4.02, .62)
 # placa HRYZ (na parede da esquerda, em cima de um armário) e de compartimento
-for s, y, z in ((-1, 5.0, 1.72), (1, 8.2, 1.70)): caixa((s * (W - .012), y, z), (.010, .44, .15), azul, .006); texto('HRYZ ANIMATION', (s * (W - .0185), y, z + .022), (0, -s, 0), (0, 0, 1), .052, branco, F); texto('CONVÉS 2  ·  CORREDOR B', (s * (W - .0185), y, z - .042), (0, -s, 0), (0, 0, 1), .026, branco, F); [parafuso((s * (W - .017), y + a * .20, z + b * .056), (-s, 0, 0), aco, .006) for a in (-1, 1) for b in (-1, 1)]
+# a placa da marca é feita no Three.js (js/sub.js: placa), para a letra ficar nítida de lado
 texto('2-B', (-.80, .41, 2.02), (-1, 0, 0), (0, 0, 1), .10, tinta, F)
 # frente: anteparo com vão alto (a câmera começa perto dele)
 caixa((0, L + .02, 2.40), (2.2, .08, .5), creme, .01)

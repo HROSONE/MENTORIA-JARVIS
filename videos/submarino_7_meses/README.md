@@ -26,3 +26,6 @@ node passos.js teste                              # instante em que cada pé apo
 - Pele perto da lâmpada estoura: a luz das sondas passa por um ombro suave.
 - Pálpebra e orelha brancas = falta de sombra própria no rosto. O cabelo não conta como quem faz sombra, senão a testa fica dentada.
 - Desfoque: juntar cor + oclusão + distância numa imagem só antes (0,49 s para 0,32 s por quadro).
+- Ponto branco no vão do braço = luminária do compartimento de trás. Quando um pixel estoura e a causa não é óbvia, lançar um raio (THREE.Raycaster) nesse pixel e ler o nome do material, em vez de adivinhar.
+- Placa com letra: usar `placa()` de `js/sub.js` (imagem com mipmap e anisotropia). Letra modelada em 3D some quando vista de lado.
+- Ator em piso elevado: a janela de rastreio do acúmulo temporal conta a partir do pé dele (`POS.ator(pé, peito)`), senão a cabeça fica com imagem dupla.
