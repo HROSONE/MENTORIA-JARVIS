@@ -1,0 +1,826 @@
+[
+{
+"i": 0,
+"parte": "Abertura",
+"diz": "Como é que 140 pessoas passam sete meses trancadas numa máquina de metal, debaixo d’água, sem enlouquecer?",
+"fala": "Como é que cento e quarenta pessoas passam sete meses trancadas numa máquina de metal, debaixo d'água, sem enlouquecer?",
+"antes": 0.55,
+"jeito": ""
+},
+{
+"i": 1,
+"parte": "Abertura",
+"diz": "Imagina acordar, tomar café, trabalhar, almoçar e dormir... sem ver se lá fora é dia ou noite. Sem ver o céu. Sem sentir o vento. Sem poder pegar o celular e ligar pra alguém da sua família.",
+"fala": "Imagina acordar, tomar café, trabalhar, almoçar e dormir... sem ver se lá fora é dia ou noite. Sem ver o céu. Sem sentir o vento. Sem poder pegar o celular e ligar pra alguém da sua família.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 2,
+"parte": "Abertura",
+"diz": "Isso aconteceu mesmo. Um submarino britânico voltou pra casa em novembro de 2026, depois de uns sete meses no mar.",
+"fala": "Isso aconteceu mesmo. Um submarino britânico voltou pra casa em novembro de dois mil e vinte e seis, depois de uns sete meses no mar.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 3,
+"parte": "Abertura",
+"diz": "Agora imagina que você tá lá dentro.",
+"fala": "Agora imagina que você tá lá dentro.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 4,
+"parte": "Abertura",
+"diz": "A escotilha fecha em cima da sua cabeça.",
+"fala": "A escotilha fecha em cima da sua cabeça.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 5,
+"parte": "Abertura",
+"diz": "E nessa hora você perde sete coisas.",
+"fala": "E nessa hora você perde sete coisas.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 6,
+"parte": "Abertura",
+"diz": "O ar. A água. A comida. O dia. O seu canto. O lugar onde você tá.",
+"fala": "O ar. A água. A comida. O dia. O seu canto. O lugar onde você tá.",
+"antes": 0.2,
+"jeito": "rápido"
+},
+{
+"i": 7,
+"parte": "Abertura",
+"diz": "E a sétima você perde... e não fica sabendo que perdeu.",
+"fala": "E a sétima você perde... e não fica sabendo que perdeu.",
+"antes": 0.2,
+"jeito": "devagar"
+},
+{
+"i": 8,
+"parte": "Abertura",
+"diz": "Só que tem uma pessoa a bordo que sabe. E ela não vai te contar.",
+"fala": "Só que tem uma pessoa a bordo que sabe. E ela não vai te contar.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 9,
+"parte": "1. Uma cidade debaixo d’água",
+"diz": "A primeira coisa que você percebe é que aquilo funciona como uma cidade pequena. Tem quem cozinha, quem conserta, quem cuida dos doentes, quem cuida do motor. E ninguém sai pra resolver nada. A torneira quebrou?",
+"fala": "A primeira coisa que você percebe é que aquilo funciona como uma cidade pequena. Tem quem cozinha, quem conserta, quem cuida dos doentes, quem cuida do motor. E ninguém sai pra resolver nada. A torneira quebrou?",
+"antes": 0.55,
+"jeito": ""
+},
+{
+"i": 10,
+"parte": "1. Uma cidade debaixo d’água",
+"diz": "Conserta ali mesmo.",
+"fala": "Conserta ali mesmo.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 11,
+"parte": "1. Uma cidade debaixo d’água",
+"diz": "Só que é uma cidade fechada. Com mais de cem pessoas puxando o mesmo ar.",
+"fala": "Só que é uma cidade fechada. Com mais de cem pessoas puxando o mesmo ar.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 12,
+"parte": "1. Uma cidade debaixo d’água",
+"diz": "Abrir uma janela?",
+"fala": "Abrir uma janela?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 13,
+"parte": "1. Uma cidade debaixo d’água",
+"diz": "Debaixo d’água, não é uma ideia muito boa.",
+"fala": "Debaixo d'água, não é uma ideia muito boa.",
+"antes": 0.2,
+"jeito": "sorrindo"
+},
+{
+"i": 14,
+"parte": "1. Uma cidade debaixo d’água",
+"diz": "Então de onde vem o ar?",
+"fala": "Então de onde vem o ar?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 15,
+"parte": "1. Uma cidade debaixo d’água",
+"diz": "Da água.",
+"fala": "Da água.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 16,
+"parte": "1. Uma cidade debaixo d’água",
+"diz": "Eles limpam a água do mar e passam eletricidade nela. Dali sai o oxigênio. E outra máquina vai limpando o ar que vocês já usaram.",
+"fala": "Eles limpam a água do mar e passam eletricidade nela. Dali sai o oxigênio. E outra máquina vai limpando o ar que vocês já usaram.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 17,
+"parte": "1. Uma cidade debaixo d’água",
+"diz": "Ou seja, enquanto você vê este vídeo, tem gente respirando o mar.",
+"fala": "Ou seja, enquanto você vê este vídeo, tem gente respirando o mar.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 18,
+"parte": "1. Uma cidade debaixo d’água",
+"diz": "Só não espera cheirinho de praia. É muita gente, em pouco espaço, por meses. O ar é pesado. E sabe o que é pior? Seu nariz se acostuma.",
+"fala": "Só não espera cheirinho de praia. É muita gente, em pouco espaço, por meses. O ar é pesado. E sabe o que é pior? Seu nariz se acostuma.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 19,
+"parte": "1. Uma cidade debaixo d’água",
+"diz": "Mas se até o ar sai da água... quanta água sobra pra você?",
+"fala": "Mas se até o ar sai da água... quanta água sobra pra você?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 20,
+"parte": "2. O banho mais rápido da sua vida",
+"diz": "Água não devia ser problema, né? Você tá cercado dela. A máquina tira o sal, e pronto, água doce.",
+"fala": "Água não devia ser problema, né? Você tá cercado dela. A máquina tira o sal, e pronto, água doce.",
+"antes": 0.55,
+"jeito": ""
+},
+{
+"i": 21,
+"parte": "2. O banho mais rápido da sua vida",
+"diz": "Então dá pra tomar aquele banho demorado? Dez segundos.",
+"fala": "Então dá pra tomar aquele banho demorado? Dez segundos.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 22,
+"parte": "2. O banho mais rápido da sua vida",
+"diz": "Acabou o banho.",
+"fala": "Acabou o banho.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 23,
+"parte": "2. O banho mais rápido da sua vida",
+"diz": "Você molha o corpo, fecha a água, passa sabonete e enxágua correndo. É assim que um marinheiro britânico conta. É banho em velocidade de competição.",
+"fala": "Você molha o corpo, fecha a água, passa sabonete e enxágua correndo. É assim que um marinheiro britânico conta. É banho em velocidade de competição.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 24,
+"parte": "2. O banho mais rápido da sua vida",
+"diz": "Em casa, a gente deixa a água cair e fica pensando na vida. Lá embaixo, não dá tempo nem de começar a pensar.",
+"fala": "Em casa, a gente deixa a água cair e fica pensando na vida. Lá embaixo, não dá tempo nem de começar a pensar.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 25,
+"parte": "2. O banho mais rápido da sua vida",
+"diz": "Mas por que economizar, se tem um mar inteiro lá fora?",
+"fala": "Mas por que economizar, se tem um mar inteiro lá fora?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 26,
+"parte": "2. O banho mais rápido da sua vida",
+"diz": "Porque fazer água faz barulho. E esse submarino depende de ninguém escutar ele.",
+"fala": "Porque fazer água faz barulho. E esse submarino depende de ninguém escutar ele.",
+"antes": 0.2,
+"jeito": "voz baixa"
+},
+{
+"i": 27,
+"parte": "2. O banho mais rápido da sua vida",
+"diz": "Agora pensa comigo. O ar vem do mar. A água vem do mar. O motor nuclear passa anos sem abastecer. Então por que ele precisa voltar um dia?",
+"fala": "Agora pensa comigo. O ar vem do mar. A água vem do mar. O motor nuclear passa anos sem abastecer. Então por que ele precisa voltar um dia?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 28,
+"parte": "3. Onde fica a comida?",
+"diz": "Por causa do almoço.",
+"fala": "Por causa do almoço.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 29,
+"parte": "3. Onde fica a comida?",
+"diz": "Não dá pra parar num supermercado. O que entrou no porto é o que tem.",
+"fala": "Não dá pra parar num supermercado. O que entrou no porto é o que tem.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 30,
+"parte": "3. Onde fica a comida?",
+"diz": "E onde você guarda comida pra mais de cem pessoas, por meses, num lugar apertado? Olha pro chão.",
+"fala": "E onde você guarda comida pra mais de cem pessoas, por meses, num lugar apertado? Olha pro chão.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 31,
+"parte": "3. Onde fica a comida?",
+"diz": "É lata. Eles forram o corredor de lata, e você passa a viagem andando em cima da janta.",
+"fala": "É lata. Eles forram o corredor de lata, e você passa a viagem andando em cima da janta.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 32,
+"parte": "3. Onde fica a comida?",
+"diz": "E conforme vocês comem, o chão desce.",
+"fala": "E conforme vocês comem, o chão desce.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 33,
+"parte": "3. Onde fica a comida?",
+"diz": "É quase um calendário. Em vez de riscar os dias na parede, você olha pro chão e vê quanto falta. Então fica de olho nesse chão.",
+"fala": "É quase um calendário. Em vez de riscar os dias na parede, você olha pro chão e vê quanto falta. Então fica de olho nesse chão.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 34,
+"parte": "3. Onde fica a comida?",
+"diz": "No começo ainda tem fruta, verdura, leite fresco. Em poucas semanas, acaba. Daí pra frente é congelado e lata.",
+"fala": "No começo ainda tem fruta, verdura, leite fresco. Em poucas semanas, acaba. Daí pra frente é congelado e lata.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 35,
+"parte": "3. Onde fica a comida?",
+"diz": "E é aí que o cozinheiro vira a pessoa mais importante do submarino.",
+"fala": "E é aí que o cozinheiro vira a pessoa mais importante do submarino.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 36,
+"parte": "3. Onde fica a comida?",
+"diz": "Imagina. Meses longe de casa, aquele ar pesado... e de repente, cheiro de pão. Pão quente, que acabou de sair do forno.",
+"fala": "Imagina. Meses longe de casa, aquele ar pesado... e de repente, cheiro de pão. Pão quente, que acabou de sair do forno.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 37,
+"parte": "3. Onde fica a comida?",
+"diz": "Por um minuto, você quase esquece que tá no meio do oceano.",
+"fala": "Por um minuto, você quase esquece que tá no meio do oceano.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 38,
+"parte": "3. Onde fica a comida?",
+"diz": "E nesse dia chega um papel pra você. É da sua irmã.",
+"fala": "E nesse dia chega um papel pra você. É da sua irmã.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 39,
+"parte": "3. Onde fica a comida?",
+"diz": "Uma vez por semana, a família pode mandar uma mensagem curtinha. Você lê. Mas não pode responder. Nem um “oi”.",
+"fala": "Uma vez por semana, a família pode mandar uma mensagem curtinha. Você lê. Mas não pode responder. Nem um oi.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 40,
+"parte": "3. Onde fica a comida?",
+"diz": "“O pai consertou o portão. A Mel comeu meu chinelo. Tá tudo bem por aqui.”",
+"fala": "O pai consertou o portão. A Mel comeu meu chinelo. Tá tudo bem por aqui.",
+"antes": 0.2,
+"jeito": "voz baixa"
+},
+{
+"i": 41,
+"parte": "3. Onde fica a comida?",
+"diz": "Você lê umas cinco vezes, dobra e guarda. Agora, só semana que vem.",
+"fala": "Você lê umas cinco vezes, dobra e guarda. Agora, só semana que vem.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 42,
+"parte": "3. Onde fica a comida?",
+"diz": "Semana que vem... Peraí. Que dia é hoje?",
+"fala": "Semana que vem... Peraí. Que dia é hoje?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 43,
+"parte": "4. Como saber se é dia ou noite?",
+"diz": "O relógio continua funcionando. Quem se perde é o seu corpo.",
+"fala": "O relógio continua funcionando. Quem se perde é o seu corpo.",
+"antes": 0.55,
+"jeito": ""
+},
+{
+"i": 44,
+"parte": "4. Como saber se é dia ou noite?",
+"diz": "Não tem sol pra te acordar. Não tem noite pra te dar sono. E são seis horas de trabalho, seis de descanso, mais seis, mais seis. Sábado, domingo, Natal. Você acorda e não sabe se vai tomar café ou jantar.",
+"fala": "Não tem sol pra te acordar. Não tem noite pra te dar sono. E são seis horas de trabalho, seis de descanso, mais seis, mais seis. Sábado, domingo, Natal. Você acorda e não sabe se vai tomar café ou jantar.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 45,
+"parte": "4. Como saber se é dia ou noite?",
+"diz": "Então como é que eles sentem a semana passar?",
+"fala": "Então como é que eles sentem a semana passar?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 46,
+"parte": "4. Como saber se é dia ou noite?",
+"diz": "Pelo prato.",
+"fala": "Pelo prato.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 47,
+"parte": "4. Como saber se é dia ou noite?",
+"diz": "Nos submarinos britânicos, tem curry? É quarta. Peixe com batata? Sexta. Carne assada? Domingo.",
+"fala": "Nos submarinos britânicos, tem curry? É quarta. Peixe com batata? Sexta. Carne assada? Domingo.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 48,
+"parte": "4. Como saber se é dia ou noite?",
+"diz": "Tem gente que conta a viagem assim: faltam sete sextas de peixe pra voltar pra casa.",
+"fala": "Tem gente que conta a viagem assim: faltam sete sextas de peixe pra voltar pra casa.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 49,
+"parte": "4. Como saber se é dia ou noite?",
+"diz": "E quando não tem trabalho? Baralho, videogame, livro. Tem até campeonato de minigolfe pelo corredor.",
+"fala": "E quando não tem trabalho? Baralho, videogame, livro. Tem até campeonato de minigolfe pelo corredor.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 50,
+"parte": "4. Como saber se é dia ou noite?",
+"diz": "O chão já desceu um bom pedaço. E você tá cansado. Só que descansar onde, com esse monte de gente?",
+"fala": "O chão já desceu um bom pedaço. E você tá cansado. Só que descansar onde, com esse monte de gente?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 51,
+"parte": "5. Onde você dorme?",
+"diz": "Aqui, ficar sozinho é luxo.",
+"fala": "Aqui, ficar sozinho é luxo.",
+"antes": 0.55,
+"jeito": ""
+},
+{
+"i": 52,
+"parte": "5. Onde você dorme?",
+"diz": "Seu quarto tem até nove pessoas. As camas ficam uma em cima da outra, em três andares.",
+"fala": "Seu quarto tem até nove pessoas. As camas ficam uma em cima da outra, em três andares.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 53,
+"parte": "5. Onde você dorme?",
+"diz": "E de seu mesmo? Um colchão e uma cortina.",
+"fala": "E de seu mesmo? Um colchão e uma cortina.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 54,
+"parte": "5. Onde você dorme?",
+"diz": "Uma cortina. É só isso que separa você do resto do mundo.",
+"fala": "Uma cortina. É só isso que separa você do resto do mundo.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 55,
+"parte": "5. Onde você dorme?",
+"diz": "Mas ela é sagrada. Fechou, ninguém mexe com você. Um marinheiro chama a cama dele de máquina do tempo: você deita, fecha o olho, e quando acorda, a viagem andou mais um pouco.",
+"fala": "Mas ela é sagrada. Fechou, ninguém mexe com você. Um marinheiro chama a cama dele de máquina do tempo: você deita, fecha o olho, e quando acorda, a viagem andou mais um pouco.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 56,
+"parte": "5. Onde você dorme?",
+"diz": "É ali, com a cortina fechada, que você abre o papel desta semana.",
+"fala": "É ali, com a cortina fechada, que você abre o papel desta semana.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 57,
+"parte": "5. Onde você dorme?",
+"diz": "“Choveu demais. O pai mandou dizer que o time dele ganhou. Tá tudo bem por aqui.”",
+"fala": "Choveu demais. O pai mandou dizer que o time dele ganhou. Tá tudo bem por aqui.",
+"antes": 0.2,
+"jeito": "voz baixa"
+},
+{
+"i": 58,
+"parte": "5. Onde você dorme?",
+"diz": "Você ri. Baixinho. Porque ali, bater porta ou derrubar ferramenta não é só falta de educação. O barulho corre longe na água, e alguém pode ouvir.",
+"fala": "Você ri. Baixinho. Porque ali, bater porta ou derrubar ferramenta não é só falta de educação. O barulho corre longe na água, e alguém pode ouvir.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 59,
+"parte": "5. Onde você dorme?",
+"diz": "Um ex-comandante resumiu assim: 70 por cento é tédio, 30 por cento é adrenalina pura.",
+"fala": "Um ex-comandante resumiu assim: setenta por cento é tédio, trinta por cento é adrenalina pura.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 60,
+"parte": "5. Onde você dorme?",
+"diz": "E a adrenalina chega numa noite, quando um colega seu acorda gritando de dor.",
+"fala": "E a adrenalina chega numa noite, quando um colega seu acorda gritando de dor.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 61,
+"parte": "5. Onde você dorme?",
+"diz": "E agora? Não dá pra chamar a ambulância e esperar na porta.",
+"fala": "E agora? Não dá pra chamar a ambulância e esperar na porta.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 62,
+"parte": "5. Onde você dorme?",
+"diz": "Opera ali mesmo. Só nos submarinos nucleares franceses, um almirante conta umas cem cirurgias com anestesia geral. E num submarino americano, a mesa onde os oficiais almoçam pode virar mesa de operação.",
+"fala": "Opera ali mesmo. Só nos submarinos nucleares franceses, um almirante conta umas cem cirurgias com anestesia geral. E num submarino americano, a mesa onde os oficiais almoçam pode virar mesa de operação.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 63,
+"parte": "5. Onde você dorme?",
+"diz": "Mas espera. Não era mais fácil subir e pedir ajuda?",
+"fala": "Mas espera. Não era mais fácil subir e pedir ajuda?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 64,
+"parte": "6. Por que eles não podem simplesmente subir?",
+"diz": "Porque subir é mostrar onde você tá.",
+"fala": "Porque subir é mostrar onde você tá.",
+"antes": 0.55,
+"jeito": "voz baixa"
+},
+{
+"i": 65,
+"parte": "6. Por que eles não podem simplesmente subir?",
+"diz": "Esse submarino carrega armas nucleares. O trabalho dele é ficar escondido, pra ninguém ter coragem de atacar o país dele. Por isso o banho curto. Por isso o silêncio. Por isso ninguém sobe.",
+"fala": "Esse submarino carrega armas nucleares. O trabalho dele é ficar escondido, pra ninguém ter coragem de atacar o país dele. Por isso o banho curto. Por isso o silêncio. Por isso ninguém sobe.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 66,
+"parte": "6. Por que eles não podem simplesmente subir?",
+"diz": "E onde você tá?",
+"fala": "E onde você tá?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 67,
+"parte": "6. Por que eles não podem simplesmente subir?",
+"diz": "Pergunta pro colega da cama de baixo. Ele não sabe. Pergunta pro cozinheiro. Também não. Só um punhado de oficiais sabe.",
+"fala": "Pergunta pro colega da cama de baixo. Ele não sabe. Pergunta pro cozinheiro. Também não. Só um punhado de oficiais sabe.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 68,
+"parte": "6. Por que eles não podem simplesmente subir?",
+"diz": "O resto tenta adivinhar pelo frio. Você encosta a mão no metal. Tá gelado. Será que a gente foi pro norte?",
+"fala": "O resto tenta adivinhar pelo frio. Você encosta a mão no metal. Tá gelado. Será que a gente foi pro norte?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 69,
+"parte": "6. Por que eles não podem simplesmente subir?",
+"diz": "É uma das poucas pistas que você tem.",
+"fala": "É uma das poucas pistas que você tem.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 70,
+"parte": "6. Por que eles não podem simplesmente subir?",
+"diz": "E enquanto você tá ali, com a mão na parede, o mundo continua lá em cima. Sua família trabalha, viaja, faz aniversário, passa por problema.",
+"fala": "E enquanto você tá ali, com a mão na parede, o mundo continua lá em cima. Sua família trabalha, viaja, faz aniversário, passa por problema.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 71,
+"parte": "6. Por que eles não podem simplesmente subir?",
+"diz": "Chega mais um papel.",
+"fala": "Chega mais um papel.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 72,
+"parte": "6. Por que eles não podem simplesmente subir?",
+"diz": "“Tô dormindo uns dias na casa da mãe. A Mel veio junto. Tá tudo bem por aqui.”",
+"fala": "Tô dormindo uns dias na casa da mãe. A Mel veio junto. Tá tudo bem por aqui.",
+"antes": 0.2,
+"jeito": "voz baixa"
+},
+{
+"i": 73,
+"parte": "6. Por que eles não podem simplesmente subir?",
+"diz": "Você dobra, guarda, deita, puxa a cortina. E aí vem um pensamento que não deixa você dormir.",
+"fala": "Você dobra, guarda, deita, puxa a cortina. E aí vem um pensamento que não deixa você dormir.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 74,
+"parte": "6. Por que eles não podem simplesmente subir?",
+"diz": "Se eles sabem onde a gente tá e não contam... o que mais eles sabem?",
+"fala": "Se eles sabem onde a gente tá e não contam... o que mais eles sabem?",
+"antes": 0.2,
+"jeito": "devagar"
+},
+{
+"i": 75,
+"parte": "7. A notícia que pode esperar",
+"diz": "Um dia você pisa e estranha. Não tem mais lata embaixo do seu pé.",
+"fala": "Um dia você pisa e estranha. Não tem mais lata embaixo do seu pé.",
+"antes": 0.55,
+"jeito": ""
+},
+{
+"i": 76,
+"parte": "7. A notícia que pode esperar",
+"diz": "O submarino tá voltando pra casa.",
+"fala": "O submarino tá voltando pra casa.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 77,
+"parte": "7. A notícia que pode esperar",
+"diz": "Todo mundo sorri mais. Tem gente se arrumando. Daqui a pouco a escotilha abre.",
+"fala": "Todo mundo sorri mais. Tem gente se arrumando. Daqui a pouco a escotilha abre.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 78,
+"parte": "7. A notícia que pode esperar",
+"diz": "Só que falta uma coisa.",
+"fala": "Só que falta uma coisa.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 79,
+"parte": "7. A notícia que pode esperar",
+"diz": "E alguém encosta no seu ombro. “O comandante quer falar com você.”",
+"fala": "E alguém encosta no seu ombro. O comandante quer falar com você.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 80,
+"parte": "7. A notícia que pode esperar",
+"diz": "Isso aconteceu de verdade. Em 1993, com um francês chamado Dominique Salles. Ele era o segundo no comando de um submarino nuclear. Sessenta dias no mar.",
+"fala": "Isso aconteceu de verdade. Em mil novecentos e noventa e três, com um francês chamado Dominique Salles. Ele era o segundo no comando de um submarino nuclear. Sessenta dias no mar.",
+"antes": 1.1,
+"jeito": ""
+},
+{
+"i": 81,
+"parte": "7. A notícia que pode esperar",
+"diz": "Enquanto ele trabalhava lá embaixo, o pai dele morreu.",
+"fala": "Enquanto ele trabalhava lá embaixo, o pai dele morreu.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 82,
+"parte": "7. A notícia que pode esperar",
+"diz": "E só contaram quando a missão acabou.",
+"fala": "E só contaram quando a missão acabou.",
+"antes": 0.2,
+"jeito": "devagar"
+},
+{
+"i": 83,
+"parte": "7. A notícia que pode esperar",
+"diz": "Essa é a sétima coisa. A notícia ruim de casa.",
+"fala": "Essa é a sétima coisa. A notícia ruim de casa.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 84,
+"parte": "7. A notícia que pode esperar",
+"diz": "A sua mensagem passa por outras mãos antes de chegar na sua. Se vem coisa grave, quem fica sabendo é o comandante. E ele pode segurar até o fim. Porque você não tem como largar tudo e voltar.",
+"fala": "A sua mensagem passa por outras mãos antes de chegar na sua. Se vem coisa grave, quem fica sabendo é o comandante. E ele pode segurar até o fim. Porque você não tem como largar tudo e voltar.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 85,
+"parte": "7. A notícia que pode esperar",
+"diz": "Só ia poder deitar atrás daquela cortina, com aquilo na cabeça.",
+"fala": "Só ia poder deitar atrás daquela cortina, com aquilo na cabeça.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 86,
+"parte": "7. A notícia que pode esperar",
+"diz": "Agora volta nos papéis da sua irmã.",
+"fala": "Agora volta nos papéis da sua irmã.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 87,
+"parte": "7. A notícia que pode esperar",
+"diz": "No primeiro, o pai consertou o portão. No segundo, o pai mandou recado do time. E no terceiro?",
+"fala": "No primeiro, o pai consertou o portão. No segundo, o pai mandou recado do time. E no terceiro?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 88,
+"parte": "7. A notícia que pode esperar",
+"diz": "Ele não aparece. E ela tava dormindo na casa da mãe.",
+"fala": "Ele não aparece. E ela tava dormindo na casa da mãe.",
+"antes": 1.1,
+"jeito": ""
+},
+{
+"i": 89,
+"parte": "7. A notícia que pode esperar",
+"diz": "Pode não ser nada. Mas você leu “tá tudo bem” e foi dormir. Eu também ia.",
+"fala": "Pode não ser nada. Mas você leu tá tudo bem e foi dormir. Eu também ia.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 90,
+"parte": "7. A notícia que pode esperar",
+"diz": "E sabe o que mais me pegou nessa história? Anos depois, o Salles virou comandante. A pessoa que recebeu a pior notícia só no fim agora era quem decidia o que os outros iam saber.",
+"fala": "E sabe o que mais me pegou nessa história? Anos depois, o Salles virou comandante. A pessoa que recebeu a pior notícia só no fim agora era quem decidia o que os outros iam saber.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 91,
+"parte": "7. A notícia que pode esperar",
+"diz": "Dava pra esperar que fosse fazer diferente.",
+"fala": "Dava pra esperar que fosse fazer diferente.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 92,
+"parte": "7. A notícia que pode esperar",
+"diz": "E não fez.",
+"fala": "E não fez.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 93,
+"parte": "7. A notícia que pode esperar",
+"diz": "A explicação dele é mais ou menos esta: se a pessoa não pode fazer nada, é melhor que não saiba de nada.",
+"fala": "A explicação dele é mais ou menos esta: se a pessoa não pode fazer nada, é melhor que não saiba de nada.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 94,
+"parte": "Encerramento",
+"diz": "E então a escotilha abre.",
+"fala": "E então a escotilha abre.",
+"antes": 0.55,
+"jeito": "devagar"
+},
+{
+"i": 95,
+"parte": "Encerramento",
+"diz": "Você vê o céu. Sente o vento. E lembra do cheiro lá de dentro? Agora é o ar aqui de fora, limpinho, que parece fedido.",
+"fala": "Você vê o céu. Sente o vento. E lembra do cheiro lá de dentro? Agora é o ar aqui de fora, limpinho, que parece fedido.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 96,
+"parte": "Encerramento",
+"diz": "Você olha pra longe. Pela primeira vez em meses, tem um longe pra olhar. É melhor até ficar uns dias sem dirigir, porque o seu olho desacostumou.",
+"fala": "Você olha pra longe. Pela primeira vez em meses, tem um longe pra olhar. É melhor até ficar uns dias sem dirigir, porque o seu olho desacostumou.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 97,
+"parte": "Encerramento",
+"diz": "Respirar. Tomar banho. Comer. Dormir. Saber onde você tá. Aqui em cima, a gente nem percebe que tem tudo isso.",
+"fala": "Respirar. Tomar banho. Comer. Dormir. Saber onde você tá. Aqui em cima, a gente nem percebe que tem tudo isso.",
+"antes": 0.6,
+"jeito": ""
+},
+{
+"i": 98,
+"parte": "Encerramento",
+"diz": "E eu acho que o mais difícil lá embaixo não é ficar sem ver o sol. É saber que a vida de quem você ama continua aqui em cima... e só descobrir como ela foi quando a missão acaba.",
+"fala": "E eu acho que o mais difícil lá embaixo não é ficar sem ver o sol. É saber que a vida de quem você ama continua aqui em cima... e só descobrir como ela foi quando a missão acaba.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 99,
+"parte": "Encerramento",
+"diz": "Você conseguiria?",
+"fala": "Você conseguiria?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 100,
+"parte": "Encerramento",
+"diz": "Antes de embarcar, um tripulante britânico pode dizer que tipo de notícia aceita receber lá embaixo. E você? Ia querer saber na hora, sem poder fazer nada? Ou só no fim?",
+"fala": "Antes de embarcar, um tripulante britânico pode dizer que tipo de notícia aceita receber lá embaixo. E você? Ia querer saber na hora, sem poder fazer nada? Ou só no fim?",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 101,
+"parte": "Encerramento",
+"diz": "E faz uma coisa por mim. Manda um “tá tudo bem por aí?” pra alguém da sua casa.",
+"fala": "E faz uma coisa por mim. Manda um tá tudo bem por aí? pra alguém da sua casa.",
+"antes": 0.2,
+"jeito": ""
+},
+{
+"i": 102,
+"parte": "Encerramento",
+"diz": "Você pode ler a resposta hoje.",
+"fala": "Você pode ler a resposta hoje.",
+"antes": 0.6,
+"jeito": ""
+}
+]
