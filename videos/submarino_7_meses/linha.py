@@ -23,7 +23,10 @@ C = [  # nome, cena, início
  ('f1', 'f1', ini(51) - .02), ('f2_1', 'f2&n=1', ini(53) - .02), ('f2_2', 'f2&n=2', ini(54) - .02), ('f2_3', 'f2&n=3', pal(55, 'ninguém') - .06),
  ('f4_1', 'f4&n=1', ini(56) - .02), ('f4_2', 'f4&n=2', ini(57) - .02), ('f4_3', 'f4&n=3', ini(58) - .02), ('f5', 'f5', pal(58, 'porque') - .04), ('c5_3', 'c5&n=3', pal(58, 'o', 1) - .04), ('f6', 'f6', ini(59) - .02), ('f7', 'f7', ini(60) - .02),
  ('f8', 'f8', ini(61) - .02), ('f9_1', 'f9&n=1', ini(62) - .02), ('f9_2', 'f9&n=2', pal(62, 'e') - .04), ('f9_3', 'f9&n=3', ini(63) - .02),
- ('FIM', 'f9', ini(64) - .02)]
+ ('g1', 'g1', ini(64) - .02), ('g2', 'g2', ini(65) - .02), ('g3_1', '=c2_1', pal(65, 'por') - .04), ('g3_2', '=f5', pal(65, 'por', 1) - .04), ('g3_3', '=a7', pal(65, 'por', 2) - .04),
+ ('g4_1', 'g4&n=1', ini(66) - .02), ('g4_2', 'g4&n=2', ini(67) - .02), ('g4_3', 'g4&n=3', pal(67, 'pergunta', 1) - .04), ('g5', 'g5', pal(67, 'só') - .04), ('g6_1', 'g6&n=1', ini(68) - .02), ('g6_2', 'g6&n=2', pal(68, 'será') - .06),
+ ('g7_1', 'g7&n=1', ini(70) - .02), ('g7_2', 'g7&n=2', pal(70, 'o') - .06), ('g8_1', 'f4&n=1&p=2', ini(71) - .02), ('g8_2', 'g8&n=1', ini(72) - .02), ('g8_3', 'd12&n=1&p=2', ini(73) - .02), ('g8_4', 'g8&n=2', pal(73, 'deita') - .10), ('g9', 'g9', pal(73, 'e') - .04),
+ ('FIM', 'g9', ini(75) - .02)]
 q = lambda t: round(t * FPS)
 O = []
 for k, (n, c, a) in enumerate(C[:-1]):
@@ -68,6 +71,17 @@ for k, (n, c, a) in enumerate(C[:-1]):
     if n == 'f9_1': x += m(pal(62, 'umas'), pal(62, 'anestesia'))
     if n == 'f9_2': x += m(pal(62, 'mesa'), pal(62, 'almoçam'), pal(62, 'virar'), pal(62, 'operação'))
     if n == 'f9_3': x += m(pal(63, 'subir') - .15)
+    if n == 'g2': x += m(pal(65, 'escondido'))
+    if c[0] == '=': x = next(o['q'] for o in O if o['n'] == c[1:]) + '&limpa=1&desde=' + {'g3_1': '2.70', 'g3_2': '1.10', 'g3_3': '3.00'}[n]
+    if n == 'g4_2': x += m(pal(67, 'não'))
+    if n == 'g4_3': x += m(pal(67, 'também'))
+    if n == 'g5': x += m(pal(67, 'sabe', 1))
+    if n == 'g6_1': x += m(pal(68, 'encosta'), pal(68, 'gelado'))
+    if n == 'g6_2': x += m(pal(69, 'pistas'))
+    if n == 'g7_2': x += m(pal(70, 'trabalha'), pal(70, 'viaja'), pal(70, 'aniver'), pal(70, 'passa'))
+    if n == 'g8_3': x += m(pal(73, 'dobra'), pal(73, 'guarda'), pal(73, 'deita') + .4)
+    if n == 'g8_4': x += m(pal(73, 'puxa'))
+    if n == 'g9': x += m(pal(74, 'sabem'), pal(74, 'o', 1) - .1)
     O.append({'n': n, 'f0': f0, 'nq': f1 - f0, 'q': x})
 json.dump({'respiro': RESPIRO, 'cenas': O}, open('linha.json', 'w'), indent=0)
 for o in O: print(o['n'], f"{o['f0']/FPS:.2f}", f"{o['nq']/FPS:.2f}s", o['q'])

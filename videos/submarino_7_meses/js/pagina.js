@@ -5,7 +5,7 @@ import { ATORES } from '../../cinco_casos/js/gente.js';
 import { fluir } from '../../biblioteca3d/animacoes/fluido.js';
 import { sombra } from './sub.js';
 const Q = new URLSearchParams(location.search), POS = criarPos(renderer, scene, cam); await document.fonts.load('700 60px "Barlow Condensed"', 'AÇ'); await document.fonts.load('600 60px "Barlow Condensed"', 'AÇ'); for (const f of ['Special Elite', 'Courier Prime', 'Anton']) await document.fonts.load(`60px "${f}"`, 'AÇ').catch(() => 0);
-const M = await import(`../cenas/${Q.get('cena') || 'teste'}.js`), C = await M.montar({ POS, Q }), quadro = ATORES.length ? fluir(ATORES, C.quadro, C.dur) : C.quadro;
+const M = await import(`../cenas/${Q.get('cena') || 'teste'}.js`), C = await M.montar({ POS, Q }); if (Q.get('desde')) { /* lembrança: o mesmo plano, começando do meio */ const d = +Q.get('desde'), q0 = C.quadro, t0 = C.tela, s0 = C.subs; C.quadro = t => q0(t + d); if (t0) C.tela = Q.get('limpa') ? null : (x, t) => t0(x, t + d); if (typeof s0 === 'function') C.subs = t => s0(t + d); } const quadro = ATORES.length ? fluir(ATORES, C.quadro, C.dur) : C.quadro;
 const TELA = document.createElement('canvas');   // letreiros por cima (1920x1080), só nas cenas que têm C.tela(ctx, t)
 let ultimo = -9; async function pintar(t) { if (Math.abs(t - ultimo - 1 / 24) > .002 && Q.get('junta') !== '0') { POS.corte(); for (let k = 0; k < +(Q.get('aquece') || 8); k++) await um(t); } ultimo = t; await um(t); }
 async function um(t) { comecar(renderer); await quadro(t); scene.updateMatrixWorld(true); marca('pose'); if (C.foco) { sombra(C.foco(), C.atores, C.sombra ?? .82); POS.ator(C.foco(), C.peito?.()); } marca('sombra'); POS.desenhar(); if (Q.get('crono')) console.log('TEMPOS', t, TEMPOS.join(' | ')); }
