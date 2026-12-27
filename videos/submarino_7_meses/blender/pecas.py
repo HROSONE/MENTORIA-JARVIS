@@ -53,6 +53,8 @@ def roda(p, perfil, eixo, m, lados=32, nome='roda', ang=2 * math.pi):
         for r, h in perfil: v.append(Vector(p) + d * r + z * h)
     for k in range(lados):
         for i in range(n - 1): a, b = k * n + i, ((k + 1) % q) * n + i; f.append((a, b, b + 1, a + 1))
+    # face para fora: a área com sinal do perfil diz o sentido (perfil descendo = virado para dentro; o assador jogaria fora)
+    if sum((perfil[i][0] + perfil[i + 1][0]) / 2 * (perfil[i + 1][1] - perfil[i][1]) for i in range(n - 1)) < 0: f = [q[::-1] for q in f]
     o = novo(nome, v, f, m); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); e = o.modifiers.new('e', 'EDGE_SPLIT'); e.split_angle = math.radians(38); return o
 def toro(p, R, r, eixo, m, lados=28, sub=10): return roda(p, [(R + r * math.cos(2 * math.pi * i / sub), r * math.sin(2 * math.pi * i / sub)) for i in range(sub + 1)], eixo, m, lados, 'toro')
 def parafuso(p, eixo, m, r=.009): return roda(p, [(0, r * .75), (r * .7, r * .7), (r, r * .35), (r, 0)], eixo, m, 6, 'paraf')
