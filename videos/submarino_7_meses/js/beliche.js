@@ -7,6 +7,7 @@ export const LEITO = { x: -.70, topo: .945, cab: -.67, pe: -2.38, frente: -.368,
 export async function beliche({ vira = -.55, manta = 0x34507c, ate = -.24, braco = 'l', quem = 'marujo' } = {}) { const C = await abrir('assets/quarto9'), D = await tripulante(quem); const k = ATORES.indexOf(D); if (k >= 0) ATORES.splice(k, 1);
   const cama = new THREE.Group(); cama.position.set(LEITO.x, LEITO.topo - .545, -1.42); cama.rotation.y = Math.PI; scene.add(cama);
   const B = deitar(D, cama, { vira, larg: .60, aba: 0, abaFim: 0, fim: .94, ate, braco, cor: manta, nCab: 0, corTrav: 0xd4d6d4, zCab: -.70 });
+  D.grupo.traverse(o => { if (o.isMesh && (o === D.fios || o.material.name === 'cabelo')) { o.material.specularIntensity = .12; o.material.roughness = .8; } });
   for (const m of B.trav) { m.material.envMapIntensity = .25; ilumina(m.material, 'sonda'); m.castShadow = m.receiveShadow = false; }
   const c = cortina(1.86, .50); c.position.set(LEITO.frente, 1.375, -.47); c.rotation.y = Math.PI / 2; scene.add(c); sala(C, [cama, c]); luz(C, 1, 0); const lamp = k => { for (const n in C.malhas) if (/^luzcama/.test(C.malhas[n].material.name)) C.malhas[n].material.emissiveIntensity = (C.malhas[n].material.userData.forca || 16) * k; };
   return { C, D, lamp, cama, B, cortina: c, atores: [cama, c], olho: () => D.pos('head') }; }
