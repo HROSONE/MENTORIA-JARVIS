@@ -1,0 +1,60 @@
+{
+ "nome": "colega_a",
+ "descricao": "Colega do submarino: uns 42 anos, corpulento, barba por fazer",
+ "corpo": {
+  "genero": 1,
+  "idade": 42,
+  "musculo": 0.55,
+  "peso": 0.66,
+  "altura": 0.5
+ },
+ "pele": {
+  "textura": "middleage_lightskinned_male_diffuse",
+  "tom": [
+   1.02,
+   0.98,
+   0.95
+  ],
+  "barba": 0.85,
+  "rugosidade": 0.45
+ },
+ "olhos": [
+  0.3,
+  0.34,
+  0.36
+ ],
+ "roupa": {
+  "suit": "male_casualsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.15,
+    0.18,
+    0.275
+   ],
+   "baixo": [
+    0.115,
+    0.135,
+    0.195
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "short04",
+  "cor": [
+   0.17,
+   0.12,
+   0.08
+  ]
+ },
+ "sobrancelha": "eyebrow009",
+ "sapatos": {
+  "tipo": "shoes06",
+  "cor": [
+   0.04,
+   0.04,
+   0.045
+  ]
+ }
+}
