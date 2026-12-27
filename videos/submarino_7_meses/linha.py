@@ -20,7 +20,10 @@ C = [  # nome, cena, início
  ('d12_1', 'd12&n=1', ini(41) - .04), ('d12_2', 'd12&n=2', ini(42) - .04), ('e1', 'e1', ini(43) - .02),
  ('e2_1', 'e2&n=1', ini(44) - .02), ('e2_2', 'e2&n=2', pal(44, 'são') - .30), ('e2_3', 'e2&n=3', pal(44, 'seis', 1) - .06), ('e2_4', 'e2&n=4', pal(44, 'mais') - .04), ('e2_5', 'e2&n=5', pal(44, 'mais', 1) - .04), ('e2_6', 'e2&n=6', pal(44, 'sábado') - .06),
  ('e3_1', 'e3&n=1', pal(44, 'você') - .04), ('e3_2', 'e3&n=2', ini(45) - .02), ('e3_3', 'e3&n=3', ini(47) - .10), ('e3_4', 'e3&n=4', ini(48) - .02), ('e4_1', 'e4&n=1', ini(49) - .04), ('e4_2', 'e4&n=2', pal(49, 'tem', 1) - .06), ('e5', 'e5', ini(50) - .02),
- ('FIM', 'e5', ini(51) - .02)]
+ ('f1', 'f1', ini(51) - .02), ('f2_1', 'f2&n=1', ini(53) - .02), ('f2_2', 'f2&n=2', ini(54) - .02), ('f2_3', 'f2&n=3', pal(55, 'ninguém') - .06),
+ ('f4_1', 'f4&n=1', ini(56) - .02), ('f4_2', 'f4&n=2', ini(57) - .02), ('f4_3', 'f4&n=3', ini(58) - .02), ('f5', 'f5', pal(58, 'porque') - .04), ('c5_3', 'c5&n=3', pal(58, 'o', 1) - .04), ('f6', 'f6', ini(59) - .02), ('f7', 'f7', ini(60) - .02),
+ ('f8', 'f8', ini(61) - .02), ('f9_1', 'f9&n=1', ini(62) - .02), ('f9_2', 'f9&n=2', pal(62, 'e') - .04), ('f9_3', 'f9&n=3', ini(63) - .02),
+ ('FIM', 'f9', ini(64) - .02)]
 q = lambda t: round(t * FPS)
 O = []
 for k, (n, c, a) in enumerate(C[:-1]):
@@ -50,8 +53,21 @@ for k, (n, c, a) in enumerate(C[:-1]):
     if n == 'e3_2': x += m(ini(46) + .35)
     if n == 'e3_3': x += m(pal(47, 'curry'), pal(47, 'quarta'), pal(47, 'peixe'), pal(47, 'sexta'), pal(47, 'carne'), pal(47, 'domingo'))
     if n == 'e4_1': x += m(pal(49, 'baralho'), pal(49, 'videogame'), pal(49, 'livro'))
-    if n == 'e4_2': x += m(pal(49, 'corredor') - .30)
+    if n == 'e4_2': x += m(pal(49, 'corredor') - .70)
     if n == 'e5': x += m(pal(50, 'você'), pal(50, 'cansado'), pal(50, 'gente'))
+    if n == 'f1': x += m(pal(52, 'nove'), pal(52, 'uma'), pal(52, 'três'))
+    if n == 'f2_1': x += m(pal(53, 'colchão'), pal(53, 'cortina'))
+    if n == 'f2_2': x += m(pal(54, 'só'), pal(54, 'resto'), pal(55, 'fechou'))
+    if n == 'f2_3': x += m(pal(55, 'máquina'), pal(55, 'deita'), pal(55, 'fecha'), pal(55, 'acorda'))
+    if n == 'f4_2': x += m(pal(57, 'ganhou'))
+    if n == 'f4_3': x += m(pal(58, 'baixinho'))
+    if n == 'f5': x += m(pal(58, 'derrubar'), pal(58, 'só'))
+    if n == 'c5_3': x += '&m=.10,9'
+    if n == 'f6': x += m(pal(59, '70'), pal(59, 'tédio'), pal(59, '30'), pal(59, 'adrenalina'), pal(59, 'pura'))
+    if n == 'f7': x += m(pal(60, 'noite'), pal(60, 'acorda'), pal(60, 'gritando'))
+    if n == 'f9_1': x += m(pal(62, 'umas'), pal(62, 'anestesia'))
+    if n == 'f9_2': x += m(pal(62, 'mesa'), pal(62, 'almoçam'), pal(62, 'virar'), pal(62, 'operação'))
+    if n == 'f9_3': x += m(pal(63, 'subir') - .15)
     O.append({'n': n, 'f0': f0, 'nq': f1 - f0, 'q': x})
 json.dump({'respiro': RESPIRO, 'cenas': O}, open('linha.json', 'w'), indent=0)
 for o in O: print(o['n'], f"{o['f0']/FPS:.2f}", f"{o['nq']/FPS:.2f}s", o['q'])
