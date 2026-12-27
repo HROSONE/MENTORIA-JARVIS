@@ -135,7 +135,7 @@ Tamanho: GPG grande plano geral · PG geral · PM médio · CL close · PD detal
 | i7 | Você conseguiria?… NA HORA ou NO FIM | As duas respostas, uma de cada lado da escotilha | simétrico | clara e escura | para ler |
 | i8 | Manda um "tá tudo bem por aí?"… ler a resposta hoje | Celular na mão, a mensagem vai e chega "digitando…" | PV | janela de casa | fim |
 
-**Total: 80 planos.** Tempos calculados com a sua fala (3,05 palavras por segundo, sem pausas) e acertados pela sua voz.
+**Total: 85 planos.** Tempos calculados com a sua fala (3,05 palavras por segundo, sem pausas) e acertados pela sua voz.
 
 ## 3. O que já existe e o que falta
 | Precisa | Situação |
