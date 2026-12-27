@@ -337,3 +337,12 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Peso:** no reflexo e a mais de 75 m a parede não lê relevo nem sujeira; `juntar()` une as peças de carros e postes (727 → 554 desenhos). Mesmo assim o quadro custa ~1,5x o da versão anterior; no toque o limite é 30 quadros.
 - **Memória:** `dispose()` do material não solta as texturas que estão em `uniforms`, nem ossos, nem o ambiente (PMREM). `_limpa()` solta tudo na troca de gráfico e ao sair (de 148 texturas acumuladas para 0). Conferir com `renderer.info.memory`.
 - Gráfico escolhido fica em `localStorage` (`hryz-esquina-grafico`) e o jogo não baixa sozinho o que o jogador escolheu.
+
+## Visual de cinema na cidade inteira (27/12)
+- Tudo mora em `jogo/cidade_cinema.js`; `cidade.js` só troca a roupa dos materiais (`usarCinema`) e `jogo.js` escolhe o céu e a luz (`climaCinema`). **Leve não usa nada disso e não baixa nenhum arquivo novo.** `&semcinema` na URL volta ao visual antigo para comparar.
+- **Níveis:** Médio = fotos de 512 e céu, sem espelho nem acabamento; Alto = relevo, espelho no chão molhado e brilho; Ultra = espelho maior e sombra de contato.
+- **Peso medido aqui (sem GPU, só vale a proporção):** Médio ~1,3 a 1,45x o visual antigo, Alto ~1,7x no seco e ~2x na chuva.
+- **Telha, grama e parede são reconhecidas pela cor do vértice.** Tronco marrom caía na regra da telha: a cor viva (`c0.r > .36`) separa os dois. Para achar a regra culpada, pintar `diffuseColor` com a decisão (`t_dbg.js`) em vez de adivinhar.
+- **Câmera dentro da copa:** a folha entre a câmera e o personagem some em pontinhos (`SOME`), sem transparência de verdade.
+- **Espelho:** ao desenhar o reflexo, tirar a própria textura do espelho dos uniforms (senão o WebGL acusa erro 1282).
+- **Comentário `//` no meio de uma linha comprida desliga o resto dela.** Já derrubou a troca de céu inteira sem nenhum erro no console.

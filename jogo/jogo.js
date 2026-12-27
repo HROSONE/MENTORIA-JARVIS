@@ -62,6 +62,7 @@ import { HistoriaPortal } from './historia_portal.js';
 import { ArmazemCampanha, TelaCampanha, faseCampanha, criteriosPorTempo } from './campanha.js';
 import { ORIGEM_MARTE_SOLO } from './superficie_marte.js';
 import { ORIGEM as ORIGEM_LUA } from './lua.js';
+import { Cinema, refletir } from './cidade_cinema.js';
 
 const BASE_BIB = './videos/biblioteca3d';
 const clamp01 = x => Math.min(1, Math.max(0, x));
@@ -387,7 +388,8 @@ const QUALIDADES = {
     rainN: 700, minimapInterval: 0.06,
   },
 };
-const ORDEM_QUAL = ['leve', 'medio', 'alto'];
+QUALIDADES.ultra = { ...QUALIDADES.alto, id: 'ultra', rotulo: 'Ultra', pixelRatio: 2, viewDist: 260, camFar: 360, fogNear: 150, fogFar: 340, rainN: 900 };   // o Alto com mais nitidez, espelho melhor e sombra de contato
+const ORDEM_QUAL = ['leve', 'medio', 'alto', 'ultra'], ALTO = q => q.id === 'alto' || q.id === 'ultra';
 
 // Sombra de contato radial leve (evita que personagem/objetos pareçam flutuando mesmo com shadowMap desligado!)
 let _texSombraBlob = null;
@@ -1117,7 +1119,7 @@ export async function iniciarJogo() {
   addEventListener('keydown', desbloquearSom, { passive: true });
 
   let toastTimer = null;
-  let pausado = false, limiteQps = 60, economia = false, ultimoQuadro = 0, douradoAgora = 0; const corTmp = new THREE.Color();
+  let pausado = false, limiteQps = 60, economia = false, ultimoQuadro = 0, douradoAgora = 0, supMarte = null, _modoInteriorAtivo = false; const corTmp = new THREE.Color();
   function mostrarToast(msg) {
     elToast.textContent = msg;
     elToast.classList.add('visivel');
@@ -1159,8 +1161,18 @@ export async function iniciarJogo() {
   const camera = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, 0.4, qualAtual.camFar);
 
   // Céu gradiente leve com sol/lua (1 draw call)
-  const ceu = criarCeuLeve();
+  const ceu = criarCeuLeve(), ceuSimples = ceu.mesh; ceu.mesh = new THREE.Group(); ceu.mesh.name = 'Ceu'; ceu.mesh.add(ceuSimples);
   scene.add(ceu.mesh);
+  // Visual de cinema da cidade (Médio, Alto e Ultra): jogo/cidade_cinema.js
+  let cinema = null, cineOk = false; const emCinema = () => cineOk && qualAtual.pbr;
+  async function ligarCinema(q) {
+    if (!q.pbr || Q.has('semcinema')) { cineOk = false; ceuSimples.visible = true; if (cinema) cinema.mesh.visible = false; return; }
+    try { cinema ??= new Cinema(renderer); if (cinema.mesh.parent !== ceu.mesh) ceu.mesh.add(cinema.mesh); await cinema.preparar(q.id); if (qualAtual !== q) return; cineOk = true; await cinema.clima(ehNoite ? 'noite' : ehChuva ? 'chuva' : 'dia', 0); }
+    catch (e) { console.warn('cinema', e); cineOk = false; }
+    ceuSimples.visible = !cineOk; if (cinema) cinema.mesh.visible = cineOk;
+  }
+  /** céu, névoa e reflexos do momento */
+  function climaCinema(k = 0) { const c = cinema; c.clima(ehNoite ? 'noite' : ehChuva ? 'chuva' : 'dia', k).then(r => { if (!r || !emCinema() || lua.ativa || supMarte?.ativa || _modoInteriorAtivo) return; scene.environment = r.env; if (scene.fog?.isFog) c.nevoa(scene.fog.color, renderer.toneMappingExposure); if (scene.background?.isColor) scene.background.copy(scene.fog.color); }); }
 
   // Fumaça leve de drift
   const fumacaDrift = criarFumacaDrift(scene);
@@ -1221,6 +1233,7 @@ export async function iniciarJogo() {
     onProgresso: (f, txt) => atualizarProgresso(0.05 + f * 0.72, txt),
   });
 
+  await ligarCinema(qualAtual); if (cineOk) cidade.usarCinema(cinema);
   function aplicarClima() {
     if (lua.ativa) return;                                                          // na Lua não há clima (ver ambienteLua)
     const fundo = ehNoite ? 0x0e1833 : (ehChuva ? 0x7c92a6 : 0xc5dff4);             // névoa sincronizada com o horizonte do céu
@@ -1241,6 +1254,9 @@ export async function iniciarJogo() {
     fillSun.color.setHex(ehNoite ? 0x3b5998 : (ehChuva ? 0x8ea3b8 : 0x93c5fd));
     fillSun.intensity = qualAtual.fillLight ? (ehNoite ? 0.32 : (ehChuva ? 0.35 : 0.58)) : 0;
 
+    if (emCinema()) {                                                               // a curva de filme do Three já clareia 1,67 vez; a do acabamento não
+      const k = ehNoite || ehChuva ? 0 : douradoAgora; if (k) { sun.color.lerp(corTmp.setHex(0xffa25c), k); hemi.color.lerp(corTmp.setHex(0xcfc4e0), k); } hemi.intensity *= ehNoite ? .62 : ehChuva ? .75 : .62 - .30 * k; fillSun.intensity *= .5; sun.intensity = ehNoite ? 1.0 : ehChuva ? .55 : 3.6 + .6 * k; renderer.toneMappingExposure = cinema.acab ? (ehNoite ? 2.1 : ehChuva ? 1.75 : 1.5 - .10 * k) : (ehNoite ? 1.35 : ehChuva ? .98 : .98 - .06 * k); climaCinema(k);
+    }
     cidade.alternarNoite(ehNoite);
     cidade.alternarChuva(ehChuva);
     if (!Q.has('semluz')) luzPintada.definir(ehNoite).then(() => { snapSombra = true; });
@@ -1431,7 +1447,6 @@ export async function iniciarJogo() {
   const PAD = { x: 590, z: 520, ry: -Math.PI / 2 };
   const lua = criarFaseLua({ scene, base: BASE_BIB, padX: PAD.x, padZ: PAD.z, padRy: PAD.ry });
   let marte = null;
-  let supMarte = null;
   const alturaChao = (x, z) => supMarte?.ativa
     ? supMarte.altura(x, z)
     : (lua.ativa ? (marte?.alturaPadMarte(x, z) ?? lua.altura(x, z)) : (lua.alturaPad(x, z) ?? terreno?.altura(x, z) ?? null));
@@ -2526,7 +2541,7 @@ export async function iniciarJogo() {
     if (!trexState.inst) return;
     trexState.inst.definirQualidade({
       pbr: qualAtual.pbr,
-      sombra: qualAtual.sombras && qualAtual.id === 'alto',
+      sombra: qualAtual.sombras && ALTO(qualAtual),
     });
   }
 
@@ -2541,7 +2556,7 @@ export async function iniciarJogo() {
     trexState._prom = criarTrex({
       url: `${BASE_BIB}/animais/trex/trex.glb`,
       pbr: qualAtual.pbr,
-      sombra: qualAtual.sombras && qualAtual.id === 'alto',
+      sombra: qualAtual.sombras && ALTO(qualAtual),
     }).then(inst => {
       trexState.inst = inst;
       trexState.carregado = true;
@@ -2757,7 +2772,6 @@ export async function iniciarJogo() {
     }
   }
 
-  let _modoInteriorAtivo = false;
   function sincronizarModoInterior(emInt, forcar = false) {
     const ativo = !!emInt;
     if (!forcar && ativo === _modoInteriorAtivo) return;
@@ -2782,6 +2796,7 @@ export async function iniciarJogo() {
       entry.inst.obj.traverse(m => { if (m.isMesh) m.castShadow = sombPers; });
     }
     if (ativo) {
+      if (emCinema()) { renderer.toneMappingExposure = ehNoite ? 1.42 : 1.06; scene.environment = obterAmbiente(ehNoite); }   // as salas têm luz própria
       if (scene.background?.isColor) scene.background.setHex(0x0f172a);
       else scene.background = new THREE.Color(0x0f172a);
       if (scene.fog?.isFog) {
@@ -2810,7 +2825,7 @@ export async function iniciarJogo() {
   function ajustarSombra() {
     const pintada = luzPintada.tem && !lua.ativa && !supMarte?.ativa, q = qualAtual, m = `${q.id}${pintada}`; luzPintada.forca(pintada ? 1 : 0);
     if (m === modoSombra) return; modoSombra = m; snapSombra = true; cidade.sombraFixaViva(!pintada);
-    const res = pintada ? (q.id === 'alto' ? 1024 : 512) : (q.sombraRes || 1024), c = sun.shadow.camera; raioSombra = pintada ? (q.id === 'alto' ? 18 : 12) : q.sombraRaio;
+    const res = pintada ? (ALTO(q) ? 1024 : 512) : (q.sombraRes || 1024), c = sun.shadow.camera; raioSombra = pintada ? (ALTO(q) ? 18 : 12) : q.sombraRaio;
     if (sun.shadow.mapSize.x !== res) { sun.shadow.mapSize.set(res, res); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     c.left = c.bottom = -raioSombra; c.right = c.top = raioSombra; c.updateProjectionMatrix();
   }
@@ -2852,6 +2867,7 @@ export async function iniciarJogo() {
     rainGeo.setDrawRange(0, Math.min(RAIN_N, q.rainN) * 2);
     cidade.aplicarQualidade(q);
     lua.aplicarQualidade(q);
+    ligarCinema(q).then(() => { if (qualAtual !== q || lua.ativa || supMarte?.ativa || _modoInteriorAtivo) { if (cineOk && qualAtual === q) cidade.usarCinema(cinema); return; } if (cineOk) cidade.usarCinema(cinema); aplicarClima(); });
     aplicarClima();
     if (_modoInteriorAtivo) sincronizarModoInterior(true, true);
 
@@ -3968,6 +3984,7 @@ export async function iniciarJogo() {
     if (ehNoite || ehChuva) { if (douradoAgora) { douradoAgora = 0; aplicarClima(); } return; }
     const k = vida2.auto ? dourado(vida2.hora) : 0; if (Math.abs(k - douradoAgora) < 0.02) return; douradoAgora = k;
     const M = (c, a, b) => c.setHex(a).lerp(corTmp.setHex(b), k);
+    if (emCinema()) { aplicarClima(); return; }
     M(sun.color, 0xffe8c6, 0xffbe84); M(hemi.color, 0xdcecff, 0xe9dbe0); M(scene.fog.color, 0xc5dff4, 0xf3cdb0); if (scene.background?.isColor) scene.background.copy(scene.fog.color);
     ceu.dourar(k);
   }
@@ -4974,11 +4991,11 @@ export async function iniciarJogo() {
           snapSombra = false;
         }
       }
-      renderer.render(scene, camera);
+      if (emCinema() && !emInterior && !lua.ativa && !supMarte.ativa && ceu.mesh.visible) cinema.desenhar(scene, camera, dt, renderer.toneMappingExposure, camModo === 1 ? 0 : Math.hypot(camera.position.x - (jogador.veiculo?.x ?? jogador.x), camera.position.y - (jogador.y + 1), camera.position.z - (jogador.veiculo?.z ?? jogador.z)) - .5); else renderer.render(scene, camera);
     }
     tremor *= Math.max(0, 1 - dt * 6);
     // cidade viva, garagem e música
-    vida2.passarHora(dt); if ((tHora -= dt) <= 0) { tHora = 2; if (modo === 'jogo') aplicarHora(); }
+    vida2.passarHora(dt); if ((tHora -= dt) <= 0) { tHora = 2; if (modo === 'jogo') aplicarHora(); if (emCinema() && cinema.nivel?.espelho) for (const o of [...veiculos.map(v => v.obj), jogador.obj, ...cachePers.values()].map(o => o?.inst?.obj || o)) if (o && !o.userData.refl) { o.userData.refl = true; refletir(o); } }
     const vj = jogador.veiculo, fj = vj || jogador; vida2.atualizar(dt, { x: fj.x, z: fj.z, livre: passeioLivre(), noVeiculo: !!vj });
     garagem.atualizar(dt, tTotal, { x: fj.x, y: vj ? (vj.y || 0) : jogador.y, z: fj.z, vel: Math.abs(vj ? vj.vel : (velAbs || 0)), veiculo: vj, ativo: modo === 'jogo' && !emInteriorAgora() && !supMarte.ativa && camModo !== 1 });
     if ((tGar += dt) > 0.12) { musica.atualizar(tGar, climaMusical(), som.mudo, document.body.classList.contains('ia-em-conversa')); tGar = 0; document.body.classList.toggle('tem-arma', armas.possui.size > 0); document.body.classList.toggle('fase-propria', !!(fases.corrida?.ativa || fases.chefe?.ativa || fases.obra?.ativa || fases.descobertas?.ativa)); }
@@ -4990,7 +5007,7 @@ export async function iniciarJogo() {
   // Aparelho que não segura: depois de ~6 s abaixo de 38 qps JÁ no piso de resolução, o jogo desce uma qualidade sozinho (e no Leve passa a 30 qps fixos:
   // 30 estáveis são mais suaves e esquentam menos que 35 oscilando). Mexer na qualidade à mão dá 15 s de folga e volta aos 60 qps.
   let janelasRuins = 0, semAutoAte = 0, proximoQuadro = 0, eraPalco = false; const NITIDEZ_PALCO = 1.75;       // no palco da sala só há um modelo na tela: dá para desenhar bem nítido
-  const PISO_PR = { leve: 0.6, medio: 0.75, alto: 0.85 };
+  const PISO_PR = { leve: 0.6, medio: 0.75, alto: 0.85, ultra: 1 };
   function loop(agora = performance.now()) {
     requestAnimationFrame(loop);
     if (pausado) return;

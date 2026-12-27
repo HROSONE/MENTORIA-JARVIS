@@ -13,7 +13,7 @@ export function texRuido(n = 256) {
 
 const PASTA = './jogo/esquina/', imagem = async u => { const i = new Image(); i.src = PASTA + u; await i.decode(); return i; };
 /** corta uma folha de quadros iguais e empilha numa textura em camadas (paredes, chão e salas) */
-function camadas(i, col, lin, T, repete) {
+export function camadas(i, col, lin, T, repete) {
   const c = document.createElement('canvas'); c.width = c.height = T; const g = c.getContext('2d', { willReadFrequently: true }), w = i.width / col, h = i.height / lin, n = col * lin, d = new Uint8Array(T * T * 4 * n); g.imageSmoothingQuality = 'high';
   for (let k = 0; k < n; k++) { g.drawImage(i, (k % col) * w, Math.floor(k / col) * h, w, h, 0, 0, T, T); d.set(g.getImageData(0, 0, T, T).data, k * T * T * 4); }
   const t = new THREE.DataArrayTexture(d, T, T, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = repete ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = repete ? 8 : 2; t.needsUpdate = true; return t;
@@ -132,13 +132,13 @@ export function vestirHeroi(m, U) {
 /** câmera espelhada no chão */
 export class Reflexo {
   constructor(tam, tipo) { this.rt = new THREE.WebGLRenderTarget(tam[0], tam[1], { type: tipo, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter }); this.cam = new THREE.PerspectiveCamera(); this.m = new THREE.Matrix4(); this.p = new THREE.Plane(); }
-  render(r, cena, c, uEsp = null) {
+  render(r, cena, c, uEsp = null, camada = 0) {
     const k = this.cam, w = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld), rot = new THREE.Matrix4().extractRotation(c.matrixWorld), al = new THREE.Vector3(0, 0, -1).applyMatrix4(rot).add(w), up = new THREE.Vector3(0, 1, 0).applyMatrix4(rot);
     k.position.set(w.x, -w.y, w.z); al.y *= -1; up.y *= -1; k.up.copy(up); k.lookAt(al); k.near = c.near; k.far = c.far; k.updateMatrixWorld(); k.projectionMatrix.copy(c.projectionMatrix); k.projectionMatrixInverse.copy(c.projectionMatrixInverse);
     this.m.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(k.projectionMatrix).multiply(k.matrixWorldInverse);
     // só o que está acima do chão entra no espelho
     const pl = this.p.set(new THREE.Vector3(0, 1, 0), -.02).applyMatrix4(k.matrixWorldInverse), cp = new THREE.Vector4(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant), e = k.projectionMatrix.elements, q = new THREE.Vector4((Math.sign(cp.x) + e[8]) / e[0], (Math.sign(cp.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); cp.multiplyScalar(2 / cp.dot(q)); e[2] = cp.x; e[6] = cp.y; e[10] = cp.z + 1; e[14] = cp.w;
-    k.layers.set(0); if (uEsp) uEsp.value = 1; r.setRenderTarget(this.rt); r.clear(); r.render(cena, k); if (uEsp) uEsp.value = 0; r.setRenderTarget(null);
+    k.layers.set(camada); if (uEsp) uEsp.value = 1; r.setRenderTarget(this.rt); r.clear(); r.render(cena, k); if (uEsp) uEsp.value = 0; r.setRenderTarget(null);
   }
   dispose() { this.rt.dispose(); }
 }
