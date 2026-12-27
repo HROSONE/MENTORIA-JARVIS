@@ -16,7 +16,7 @@ for x in (-1.32, -.66, .66, 1.32):
     for s in (-.055, .055): [reb(x + s, .10 + k * .085) for k in range(25)]
 for z in (.62, 1.98): [reb(-1.24 + k * .078, z) for k in range(33) if min(abs(-1.24 + k * .078 - q) for q in (-1.32, -.66, .66, 1.32)) > .08]; caixa((0, yc(z) - .002, z + .022), (3.6, .003, .004), m.cinza, 0)
 # tampa cega: aro grosso, disco liso e 12 parafusos. É só parede.
-tN = Vector((0, -1, .31 * .38 / 1.1)).normalized(); tU = Vector((1, 0, 0)).cross(tN); tU = tU if tU.z > 0 else -tU; c = Vector((0, yc(1.48), 1.48)) + tN * .010; roda(c, [(0, .022), (.215, .022), (.222, .016), (.226, .010), (.262, .010), (.262, .040), (.270, .046), (.326, .046), (.334, .038), (.334, -.03)], tN, casc, 72, 'tampa cega')
+zs = (1.15, 1.81); inc = (yc(zs[1]) - yc(zs[0])) / (zs[1] - zs[0]); tN = Vector((0, -1, inc)).normalized(); afora = max(0, max((yc(1.48) + inc * (z - 1.48)) - yc(z) for z in (1.15, 1.3, 1.48, 1.65, 1.81))); tU = Vector((1, 0, 0)).cross(tN); tU = tU if tU.z > 0 else -tU; c = Vector((0, yc(1.48), 1.48)) + tN * (.006 + afora); print('TAMPAO inclinação', round(inc, 3), 'afora', round(afora, 4)); roda(c, [(0, .022), (.215, .022), (.222, .016), (.226, .010), (.262, .010), (.262, .040), (.270, .046), (.326, .046), (.334, .038), (.334, -.03)], tN, casc, 72, 'tampa cega')
 for k in range(12): a = 2 * math.pi * (k + .5) / 12; parafuso(c + Vector((1, 0, 0)) * (math.cos(a) * .298) + tU * (math.sin(a) * .298) + tN * .046, tN, m.aco, .017)
 # canos rente ao teto e um cabo; plaquinha
 for z, r, q in ((2.10, .035, m.creme), (2.02, .016, m.latao)): cano([(-1.8, yc(z) - .16, z), (1.8, yc(z) - .16, z)], r, q, 16); [caixa((x, yc(z) - .10, z), (.03, .16, .03), m.aco, .004) for x in (-1.32, -.66, .66, 1.32)]
