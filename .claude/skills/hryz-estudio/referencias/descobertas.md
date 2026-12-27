@@ -346,3 +346,10 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Câmera dentro da copa:** a folha entre a câmera e o personagem some em pontinhos (`SOME`), sem transparência de verdade.
 - **Espelho:** ao desenhar o reflexo, tirar a própria textura do espelho dos uniforms (senão o WebGL acusa erro 1282).
 - **Comentário `//` no meio de uma linha comprida desliga o resto dela.** Já derrubou a troca de céu inteira sem nenhum erro no console.
+
+## Carro na calçada e poderes do Kael (27/12)
+- **Pneu "cortado":** eram dois defeitos. O carro ficava sempre em y = 0 (afundava 15 cm na calçada) e o asfalto e a sombra de contato, com `polygonOffset` negativo, eram pintados por cima da base do pneu. Agora `cidade.alturaPiso(x, z)` lê a altura num mapa de 96 x 96 por ladrilho e `assentar(v, dt)` (jogo.js) inclina o veículo pela altura embaixo de cada roda. As rodas usam um clone do material com `polygonOffset` -1/-1 (kit.js, `api()`).
+- **Arena, golpe comum:** `cad` é a velocidade e `forca` é quanto do ataque entra em cada golpe. Para acelerar sem desequilibrar, subir um e baixar o outro. `c.livre` (só jogador) deixa socar sem alvo (`_noAr`); `pedeBate` guarda o toque rápido até o golpe sair.
+- **Blocos novos:** `laser` (feixe contínuo que gira devagar até o alvo) e `lanca` com `arranca` (tira o chão, ergue, joga). Desenho em `jogo/arena_poderes.js`; braços apontados por `Ator._aponta` por cima da animação.
+- **Objeto na frente do herói:** precisa de `renderOrder` acima de 2, senão a silhueta de raio X aparece através dele.
+- **Teste da arena dentro do jogo:** `lib.js` deixa o laço pausado; chamar `__jogo.pausar(false)` antes da foto, senão aparece a cidade.
