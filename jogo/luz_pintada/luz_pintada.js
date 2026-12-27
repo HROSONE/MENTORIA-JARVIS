@@ -24,6 +24,8 @@ function corDoCeu({ sol, zenite, horizonte, chao }) {
 const ceus = new Map();
 /** cor do céu usada pelos materiais simples nas qualidades Média e Alta; null apaga (na Leve a luz geral já é mais forte) */
 export function definirCeu(cfg) { U.lpMin.value = cfg ? 0 : 0.6; if (!cfg) { for (const k of ['lpCima', 'lpLado', 'lpBaixo']) U[k].value.setRGB(0, 0, 0); return; } const id = JSON.stringify(cfg); if (!ceus.has(id)) ceus.set(id, corDoCeu(cfg)); const [a, b, c] = ceus.get(id); U.lpCima.value.setRGB(...a); U.lpLado.value.setRGB(...b); U.lpBaixo.value.setRGB(...c); }
+/** o mesmo, com as cores já medidas numa foto do céu */
+export function definirCeuCores(cima, lado, baixo) { U.lpMin.value = 0; U.lpCima.value.setRGB(...cima); U.lpLado.value.setRGB(...lado); U.lpBaixo.value.setRGB(...baixo); }
 const VERT_DEF = 'varying vec3 vLpP; varying vec3 vLpN;';
 const VERT = `
 { vec4 lpW = vec4(transformed, 1.0); vec3 lpN = objectNormal;

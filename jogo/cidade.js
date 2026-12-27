@@ -13,7 +13,8 @@ import { Kit, TILE, CALCADA, ESCALA_VEICULO } from '../videos/biblioteca3d/cidad
 import { Personagem } from '../videos/biblioteca3d/personagens/elenco/elenco.js';
 import { instalarAnimacoesUniversal } from '../videos/biblioteca3d/animacoes/universal.js';
 
-import { quarteirao, edificio, Lote, VAO, cor as corLin } from './quarteiroes.js';
+import { quarteirao, edificio, Lote, VAO, cor as corLin, folhasNaCopa } from './quarteiroes.js';
+import { NIVEIS, vestirFachada, vestirSolido, vestirCopa, criarFolhas } from './cidade_cinema.js';
 import { casa, Moradias } from './moradias.js';
 import { construirCondominio } from './condominio.js';
 import { iniciarTexturas } from './texturas.js';
@@ -180,10 +181,10 @@ function criarTexturaPadrao(tipo) {
 }
 
 // Prepara cópia não-indexada de `geo` com (position, normal, uv, color) em espaço de mundo
-function prepararGeoMesclavel(srcGeo, worldMat, corOverride) {
+function prepararGeoMesclavel(srcGeo, worldMat, corOverride, comUv = false) {
   const g = srcGeo.index ? srcGeo.toNonIndexed() : srcGeo.clone();
   for (const attr of Object.keys(g.attributes)) {
-    if (attr !== 'position' && attr !== 'normal' && attr !== 'color') g.deleteAttribute(attr);
+    if (attr !== 'position' && attr !== 'normal' && attr !== 'color' && !(comUv && attr === 'uv')) g.deleteAttribute(attr);
   }
   g.applyMatrix4(worldMat);
   if (!g.attributes.normal) g.computeVertexNormals();
@@ -210,7 +211,7 @@ function prepararGeoMesclavel(srcGeo, worldMat, corOverride) {
       uvs[i * 2 + 1] = py * uvEsc;
     }
   }
-  g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  if (!comUv) g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 
   const prevCor = g.attributes.color;
   const cores = new Float32Array(count * 3);
@@ -406,6 +407,8 @@ export async function construirCidade({
     selvaChao: new THREE.MeshLambertMaterial({ vertexColors: true, map: texSelva, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),
     selvaVeg:  new THREE.MeshLambertMaterial({ vertexColors: true, map: texSelva }),
     agua:      new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 120, specular: 0x8ae6e0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    copa:      new THREE.MeshLambertMaterial({ vertexColors: true }),                 // miolo das copas
+    folhas:    new THREE.MeshLambertMaterial({ vertexColors: true }),                 // cartões de folha: só aparecem no visual de cinema
     fachada:   new THREE.MeshLambertMaterial({ name: 'fachada', vertexColors: true, map: texFachada, emissive: 0x000000, emissiveMap: texFachadaLuz }),
   };
   const MAT_MEDIO = {}; let chaoMatMedio = null;                                     // Média e Alta (preenchido no fim da construção)
@@ -445,7 +448,7 @@ export async function construirCidade({
   }
 
   function alternarChuva(molhado) {
-    const mudou = estadoChuva !== molhado; estadoChuva = molhado; if (mudou && cfgQual?.pbr) for (const m of malhasMescladas) if (m.balde === 'asfalto') m.mesh.material = molhado ? MAT_PBR.asfalto : MAT_MEDIO.asfalto;   // rua molhada volta a refletir
+    const mudou = estadoChuva !== molhado; estadoChuva = molhado; if (mudou && cfgQual?.pbr && !cinema) for (const m of malhasMescladas) if (m.balde === 'asfalto') m.mesh.material = molhado ? MAT_PBR.asfalto : MAT_MEDIO.asfalto;   // rua molhada volta a refletir
     MAT_LAMBERT.asfalto.color.setHex(molhado ? 0x9aa4b0 : 0xffffff);
     MAT_PBR.asfalto.color.setHex(molhado ? 0x9ca6b2 : 0xffffff);
     MAT_PBR.asfalto.roughness = molhado ? 0.24 : 0.82;
@@ -554,6 +557,8 @@ export async function construirCidade({
         name: m.name || '',
         balde,
       });
+      if (balde === 'fosco' && /^Folha(?!Palma)/.test(mat.name || '')) subs.push({ name: 'Folhas', geometry: folhasNaCopa(m.geometry, new THREE.Color(1, 1, 1), /Pinho/.test(mat.name) ? 3.4 : 2.6, /Pinho/.test(mat.name) ? .8 : 1.15), material: mat, localMatrix, balde: 'folhas' });
+      if (balde === 'fosco' && /^Folha(?!Palma)/.test(mat.name || '')) { const s = subs.find(s => s.geometry === m.geometry && s.balde === 'fosco'), g = m.geometry.clone(), n = g.attributes.position.count, u = new Float32Array(n * 2); for (let i = 0; i < n; i++) u[i * 2] = /Pinho/.test(mat.name) ? .16 : .30; g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); s.geometry = g; s.balde = 'copa'; }
     });
     const localBox = new THREE.Box3().setFromObject(root);
     const raiz = root.children[0];
@@ -590,6 +595,31 @@ export async function construirCidade({
   }
 
   const itensEstaticos = [];
+  // ALTURA DO PISO: cada ladrilho do chão vira um mapinha de alturas (rua 0, calçada 0,15), para carro e moto subirem no meio-fio em vez de afundar
+  const PISO = new Map(), mapasPiso = new Map(), NP = 96;
+  function mapaPiso(key) {
+    let M = mapasPiso.get(key); if (M) return M; const tpl = templates.get(key); if (!tpl) return null;
+    M = new Float32Array(NP * NP); mapasPiso.set(key, M); const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), q = NP / TILE;
+    for (const s of tpl.subs) {
+      if (s.balde === 'folhas' || s.balde === 'copa') continue; const g = s.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count, v = (V, i) => V.fromBufferAttribute(P, I ? I.getX(i) : i).applyMatrix4(s.localMatrix);
+      for (let t = 0; t + 2 < n; t += 3) {
+        v(A, t); v(B, t + 1); v(C, t + 2); const alto = Math.max(A.y, B.y, C.y); if (alto > .32 || alto < .02 || alto - Math.min(A.y, B.y, C.y) > .05) continue;
+        const det = (B.z - C.z) * (A.x - C.x) + (C.x - B.x) * (A.z - C.z); if (Math.abs(det) < 1e-5) continue;
+        const i0 = Math.max(0, Math.floor((Math.min(A.x, B.x, C.x) + TILE / 2) * q)), i1 = Math.min(NP - 1, Math.floor((Math.max(A.x, B.x, C.x) + TILE / 2) * q)), j0 = Math.max(0, Math.floor((Math.min(A.z, B.z, C.z) + TILE / 2) * q)), j1 = Math.min(NP - 1, Math.floor((Math.max(A.z, B.z, C.z) + TILE / 2) * q));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          const x = (i + .5) / q - TILE / 2, z = (j + .5) / q - TILE / 2, a = ((B.z - C.z) * (x - C.x) + (C.x - B.x) * (z - C.z)) / det, b = ((C.z - A.z) * (x - C.x) + (A.x - C.x) * (z - C.z)) / det;
+          if (a >= -.001 && b >= -.001 && a + b <= 1.001) M[j * NP + i] = Math.max(M[j * NP + i], alto);
+        }
+      }
+    }
+    return M;
+  }
+  /** altura do chão da cidade em (x, z): 0 na rua, 0,15 na calçada e nos quarteirões */
+  function alturaPiso(x, z) {
+    const gx = Math.round(x / TILE), gz = Math.round(z / TILE), p = PISO.get(gx + ',' + gz); if (!p) return 0; const M = mapaPiso(p.key); if (!M) return 0;
+    const lx = x - gx * TILE, lz = z - gz * TILE, a = p.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), px = lx * c - lz * s, pz = lx * s + lz * c, q = NP / TILE;
+    return M[Math.min(NP - 1, Math.max(0, Math.floor((pz + TILE / 2) * q))) * NP + Math.min(NP - 1, Math.max(0, Math.floor((px + TILE / 2) * q)))];
+  }
   const avioesParados = [];
   const trafegoDefs = [];
 
@@ -617,6 +647,7 @@ export async function construirCidade({
     const nomeBase = ehFlor ? 'chao-grama' : nome;
     const key = solicitarTemplateKit(nomeBase);
     if (lados) rot = kit.rotacaoPara(nomeBase, lados);
+    PISO.set(gx + ',' + gz, { key, rot: ((rot % 360) + 360) % 360 });
     itensEstaticos.push({
       key,
       x: gx * TILE, y: 0, z: gz * TILE,
@@ -1090,10 +1121,11 @@ export async function construirCidade({
   for (const n of novos) {
     const c = n.caixa, g0 = (n.fachada || n.volumes).p, ch = c ? obterChunk((c.minX + c.maxX) / 2, (c.minZ + c.maxZ) / 2) : null; colisores.push(...n.colisores);
     if (c && c.maxY > 6) oclusores.push({ minX: c.minX + 0.4, maxX: c.maxX - 0.4, minZ: c.minZ + 0.4, maxZ: c.maxZ - 0.4, maxY: c.maxY - 1.1 });
-    for (const [lote, balde, fino] of [[n.fachada, 'fachada'], [n.volumes, 'fosco'], [n.volumes?.fino, 'fosco', true]]) { if (!lote || lote.vazio) continue; const h = ch || obterChunk(g0[0], g0[2]), sTag = fino ? 'nunca' : 'principal', mKey = `${fino ? 'f' : 0}#${balde}#${sTag}`; let bk = h.mesclas.get(mKey); if (!bk) h.mesclas.set(mKey, bk = { decor: !!fino, fino, balde, sombra: sTag, geos: [] }); const g = lote.geometria(); bk.geos.push(balde === 'fachada' ? g : prepararGeoMesclavel(g, semGiro, null)); }
+    for (const [lote, balde, fino] of [[n.fachada, 'fachada'], [n.volumes, 'fosco'], [n.volumes?.fino, 'fosco', true], [n.volumes?.folhas, 'folhas'], [n.volumes?.fino?.folhas, 'folhas', true], [n.volumes?.copa, 'copa'], [n.volumes?.fino?.copa, 'copa', true]]) { if (!lote || lote.vazio) continue; const h = ch || obterChunk(g0[0], g0[2]), sTag = fino || balde === 'folhas' ? 'nunca' : 'principal', mKey = `${fino ? 'f' : 0}#${balde}#${sTag}`; let bk = h.mesclas.get(mKey); if (!bk) h.mesclas.set(mKey, bk = { decor: !!fino, fino, balde, sombra: sTag, geos: [] }); const g = lote.geometria(); bk.geos.push(balde === 'fachada' || balde === 'folhas' || balde === 'copa' ? g : prepararGeoMesclavel(g, semGiro, null)); }
   }
   novos.length = 0;
 
+  for (const p of PISO.values()) mapaPiso(p.key);
   for (const item of itensEstaticos) {
     const tpl = templates.get(item.key);
     if (!tpl) continue;
@@ -1155,14 +1187,14 @@ export async function construirCidade({
       }
 
       if (balde) {
-        const sTag = (balde === 'asfalto' || balde === 'luz' || balde === 'vidro' || balde === 'semaforoLuz') ? 'nunca' : (item.sombra === 'principal' ? 'principal' : 'nunca');
+        const sTag = (balde === 'asfalto' || balde === 'folhas' || balde === 'luz' || balde === 'vidro' || balde === 'semaforoLuz') ? 'nunca' : (item.sombra === 'principal' ? 'principal' : 'nunca');
         const mKey = `${dTag}#${balde}#${sTag}`;
         let bucket = ch.mesclas.get(mKey);
         if (!bucket) {
           bucket = { decor: item.decor, balde, sombra: sTag, geos: [] };
           ch.mesclas.set(mKey, bucket);
         }
-        bucket.geos.push(prepararGeoMesclavel(sub.geometry, tmpWorldMat, corOverride));
+        bucket.geos.push(prepararGeoMesclavel(sub.geometry, tmpWorldMat, corOverride, balde === 'folhas' || balde === 'copa'));
       } else {
         const ehPlaca = /^(Letreiro|Placa)/i.test(sub.name || sub.material?.name || '');
         const sTagInst = ehPlaca ? 'nunca' : (item.sombra === 'principal' ? 'principal' : 'nunca');
@@ -1528,7 +1560,7 @@ export async function construirCidade({
       mesh.matrixAutoUpdate = false;
       mesh.updateMatrix();
       (bucket.fino ? ch.finoGroup : bucket.decor ? ch.decorGroup : ch.group).add(mesh);
-      malhasMescladas.push({ mesh, balde: bucket.balde });
+      malhasMescladas.push({ mesh, balde: bucket.balde, fino: !!(bucket.fino || bucket.decor) });
 
       if (bucket.sombra === 'principal') { malhasSombraPrincipal.push(mesh); chSombraP.push(mesh); }
       else if (bucket.sombra === 'detalhe') { malhasSombraDetalhe.push(mesh); chSombraD.push(mesh); }
@@ -1628,7 +1660,7 @@ export async function construirCidade({
   }
 
   // Halos noturnos em 1 única draw call
-  let halosPoints = null;
+  let halosPoints = null, pocasLuz = null;
   if (haloCoords.length) {
     const hGeo = new THREE.BufferGeometry();
     hGeo.setAttribute('position', new THREE.Float32BufferAttribute(haloCoords, 3));
@@ -1646,6 +1678,11 @@ export async function construirCidade({
     halosPoints.matrixAutoUpdate = false;
     halosPoints.updateMatrix();
     mundo.add(halosPoints);
+    // luz dos postes no chão (só à noite; uma única malha para a cidade toda)
+    const P = [], N = [], T = []; for (let i = 0; i < haloCoords.length; i += 3) { const [x, y, z] = haloCoords.slice(i, i + 3); if (y < 3) continue; const r = y * .72; for (const [a, b] of [[-1, -1], [-1, 1], [1, 1], [-1, -1], [1, 1], [1, -1]]) { P.push(x + a * r, .175, z + b * r); N.push(0, 1, 0); T.push(a, b); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2));
+    pocasLuz = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, uniforms: { k: { value: 1 } }, vertexShader: 'varying vec2 v; varying float d; void main(){ v = uv; vec4 p = modelViewMatrix * vec4(position, 1.0); d = -p.z; gl_Position = projectionMatrix * p; }', fragmentShader: 'varying vec2 v; varying float d; uniform float k; void main(){ float l = length(v), f = pow(max(0.0, 1.0 - l * l), 2.2) * smoothstep(120.0, 70.0, d); gl_FragColor = vec4(vec3(1.0, .74, .42) * f * .15 * k, 1.0);\n#include <colorspace_fragment>\n}' }));
+    pocasLuz.name = 'LuzDosPostes'; pocasLuz.visible = false; pocasLuz.matrixAutoUpdate = false; mundo.add(pocasLuz);
   }
 
   // Trânsito vivo na rodovia
@@ -1883,20 +1920,32 @@ export async function construirCidade({
     chunksVisiveis = vis;
   }
 
+  // visual de cinema (jogo/cidade_cinema.js): um jogo de materiais para cada nível de gráfico, feito só quando é usado
+  const roupas = new Map(), NO_ESPELHO = new Set(['fachada', 'fosco', 'luz', 'vidro', 'semaforoLuz', 'folhas']); let cinema = null;
+  function vestido(id) {
+    const N = NIVEIS[id] || NIVEIS.alto; if (roupas.has(N)) return roupas.get(N); const v = {};
+    v.fachada = pintar(vestirFachada(copiaSimples(MAT_LAMBERT.fachada, 0), N), true); v.fachada.name = 'fachada'; v.fachada.emissive.setHex(0xffffff);
+    v.fosco = pintar(vestirSolido(copiaSimples(MAT_LAMBERT.fosco, 0), N), true); v.asfalto = pintar(vestirSolido(copiaSimples(MAT_LAMBERT.asfalto, 0), N, 'asfalto'), true); v.asfalto.color.setHex(0xffffff); v.folhas = pintar(criarFolhas(N), true); v.copa = pintar(vestirCopa(copiaSimples(MAT_LAMBERT.copa, 0)), true);
+    v.chao = vestirSolido(copiaSimples(chaoMatLeve, 0), N, 'grama'); { const a = v.chao.onBeforeCompile; v.chao.onBeforeCompile = (s, r) => { a(s, r); s.fragmentShader = s.fragmentShader.replace('void main() {', 'void main() {\n  if (vCi.x > 140.7 && vCi.x < 219.3 && vCi.z > -29.3 && vCi.z < 14.3) discard;'); }; } pintar(v.chao, true);
+    roupas.set(N, v); return v;
+  }
+  function usarCinema(c) { cinema = c; aplicarQualidade({}); }
+
   let fixaViva = true;                                                               // false: a sombra dos prédios vem pintada, só os enfeites pequenos projetam na hora
   function sombraFixaViva(v) { fixaViva = v; for (const ch of chunks) { ch._shP = ch._shD = null; if (!v) for (const m of [...ch.sombraPrincipal, ...ch.sombraDetalhe]) m.castShadow = false; } }
   function aplicarQualidade(q) {
     cfgQual = { ...cfgQual, ...q };
-    const mats = !cfgQual.pbr ? MAT_LAMBERT : { ...MAT_PBR, ...MAT_MEDIO, ...(estadoChuva ? { asfalto: MAT_PBR.asfalto } : {}) };
+    const cine = cfgQual.pbr && cinema ? vestido(cfgQual.id) : null;
+    const mats = cine ? { ...MAT_PBR, ...MAT_MEDIO, ...cine } : !cfgQual.pbr ? MAT_LAMBERT : { ...MAT_PBR, ...MAT_MEDIO, ...(estadoChuva ? { asfalto: MAT_PBR.asfalto } : {}) };
     for (let i = 0; i < malhasMescladas.length; i++) {
       const m = malhasMescladas[i];
-      m.mesh.material = mats[m.balde];
+      m.mesh.material = mats[m.balde] || MAT_LAMBERT[m.balde]; if (m.balde === 'folhas') m.mesh.visible = !!cine; if (cine && NO_ESPELHO.has(m.balde) && !m.fino) m.mesh.layers.enable(1);
     }
     for (let i = 0; i < malhasInstanciadas.length; i++) {
       const it = malhasInstanciadas[i];
       it.inst.material = cfgQual.pbr ? it.matMedio : it.matLeve;
     }
-    const matChao = cfgQual.pbr ? chaoMatMedio : chaoMatLeve;
+    const matChao = cine ? cine.chao : cfgQual.pbr ? chaoMatMedio : chaoMatLeve;
     for (let i = 0; i < chaoTiles.length; i++) chaoTiles[i].mesh.material = matChao;
 
     const aniso = cfgQual.anisotropy || (cfgQual.pbr ? 8 : 2);
@@ -1932,9 +1981,9 @@ export async function construirCidade({
   function alternarNoite(ligada) {
     const cor = ligada ? 0x2c4a2a : 0x6ba649;
     chaoMatLeve.color.setHex(cor);
-    chaoMatPbr.color.setHex(cor); chaoMatMedio.color.setHex(cor);
+    chaoMatPbr.color.setHex(cor); chaoMatMedio.color.setHex(cor); for (const v of roupas.values()) v.chao.color.setHex(cor);
     aplicarEstadoLuzes(ligada);
-    if (halosPoints) halosPoints.visible = ligada;
+    if (halosPoints) { halosPoints.visible = ligada; halosPoints.layers.enable(1); halosPoints.material.opacity = cinema?.acab && cfgQual.pbr ? .26 : .9; } if (pocasLuz) pocasLuz.visible = ligada && !!cinema && !!cfgQual.pbr;
   }
 
   // ---- pedestres atingidos (poderes do Kael): o 1º acerto assusta e empurra, o 2º derruba
@@ -2045,6 +2094,7 @@ export async function construirCidade({
   return {
     kit,
     mundo,
+    alturaPiso,
     colisores,
     oclusores,
     consultarColisores,
@@ -2052,7 +2102,7 @@ export async function construirCidade({
     moradias,
     alternarNoite,
     alternarChuva,
-    aplicarQualidade, sombraFixaViva,
+    aplicarQualidade, usarCinema, sombraFixaViva,
     atualizar,
     cullarCamera,
     npcs,

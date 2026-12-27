@@ -66,3 +66,6 @@ biblioteca3d/sons/commons/*.ogg
 biblioteca3d/sons/commons/*.mp3
 biblioteca3d/sons/commons/*.wav
 *.blend1
+# luz crua do RAIO para montar com o fundo
+*.lin
+marte_volta/midia/

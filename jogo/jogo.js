@@ -62,6 +62,7 @@ import { HistoriaPortal } from './historia_portal.js';
 import { ArmazemCampanha, TelaCampanha, faseCampanha, criteriosPorTempo } from './campanha.js';
 import { ORIGEM_MARTE_SOLO } from './superficie_marte.js';
 import { ORIGEM as ORIGEM_LUA } from './lua.js';
+import { Cinema, refletir } from './cidade_cinema.js';
 
 const BASE_BIB = './videos/biblioteca3d';
 const clamp01 = x => Math.min(1, Math.max(0, x));
@@ -387,7 +388,8 @@ const QUALIDADES = {
     rainN: 700, minimapInterval: 0.06,
   },
 };
-const ORDEM_QUAL = ['leve', 'medio', 'alto'];
+QUALIDADES.ultra = { ...QUALIDADES.alto, id: 'ultra', rotulo: 'Ultra', pixelRatio: 2, viewDist: 260, camFar: 360, fogNear: 150, fogFar: 340, rainN: 900 };   // o Alto com mais nitidez, espelho melhor e sombra de contato
+const ORDEM_QUAL = ['leve', 'medio', 'alto', 'ultra'], ALTO = q => q.id === 'alto' || q.id === 'ultra';
 
 // Sombra de contato radial leve (evita que personagem/objetos pareçam flutuando mesmo com shadowMap desligado!)
 let _texSombraBlob = null;
@@ -893,7 +895,7 @@ function criarViaturaP71Otimizada(modoCompleto = false) {
   geoPneu.dispose(); geoAro.dispose(); geoCalota.dispose();
   const geoRodaUnica = mergeGeometries([gpCol, gaCol, gcCol], false);
   gpCol.dispose(); gaCol.dispose(); gcCol.dispose();
-  const matRoda = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 65, specular: 0x55606e });
+  const matRoda = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 65, specular: 0x55606e, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 
   for (const r of p71.rodas) {
     while (r.pivo.children.length) r.pivo.remove(r.pivo.children[0]);
@@ -1117,7 +1119,7 @@ export async function iniciarJogo() {
   addEventListener('keydown', desbloquearSom, { passive: true });
 
   let toastTimer = null;
-  let pausado = false, limiteQps = 60, economia = false, ultimoQuadro = 0, douradoAgora = 0; const corTmp = new THREE.Color();
+  let pausado = false, limiteQps = 60, economia = false, ultimoQuadro = 0, douradoAgora = 0, supMarte = null, _modoInteriorAtivo = false; const corTmp = new THREE.Color();
   function mostrarToast(msg) {
     elToast.textContent = msg;
     elToast.classList.add('visivel');
@@ -1159,8 +1161,18 @@ export async function iniciarJogo() {
   const camera = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, 0.4, qualAtual.camFar);
 
   // Céu gradiente leve com sol/lua (1 draw call)
-  const ceu = criarCeuLeve();
+  const ceu = criarCeuLeve(), ceuSimples = ceu.mesh; ceu.mesh = new THREE.Group(); ceu.mesh.name = 'Ceu'; ceu.mesh.add(ceuSimples);
   scene.add(ceu.mesh);
+  // Visual de cinema da cidade (Médio, Alto e Ultra): jogo/cidade_cinema.js
+  let cinema = null, cineOk = false; const emCinema = () => cineOk && qualAtual.pbr;
+  async function ligarCinema(q) {
+    if (!q.pbr || Q.has('semcinema')) { cineOk = false; ceuSimples.visible = true; if (cinema) cinema.mesh.visible = false; return; }
+    try { cinema ??= new Cinema(renderer); if (cinema.mesh.parent !== ceu.mesh) ceu.mesh.add(cinema.mesh); await cinema.preparar(q.id); if (qualAtual !== q) return; cineOk = true; await cinema.clima(ehNoite ? 'noite' : ehChuva ? 'chuva' : 'dia', 0); }
+    catch (e) { console.warn('cinema', e); cineOk = false; }
+    ceuSimples.visible = !cineOk; if (cinema) cinema.mesh.visible = cineOk;
+  }
+  /** céu, névoa e reflexos do momento */
+  function climaCinema(k = 0) { const c = cinema; c.clima(ehNoite ? 'noite' : ehChuva ? 'chuva' : 'dia', k).then(r => { if (!r || !emCinema() || lua.ativa || supMarte?.ativa || _modoInteriorAtivo) return; scene.environment = r.env; if (scene.fog?.isFog) c.nevoa(scene.fog.color, renderer.toneMappingExposure); if (scene.background?.isColor) scene.background.copy(scene.fog.color); }); }
 
   // Fumaça leve de drift
   const fumacaDrift = criarFumacaDrift(scene);
@@ -1221,6 +1233,7 @@ export async function iniciarJogo() {
     onProgresso: (f, txt) => atualizarProgresso(0.05 + f * 0.72, txt),
   });
 
+  await ligarCinema(qualAtual); if (cineOk) cidade.usarCinema(cinema);
   function aplicarClima() {
     if (lua.ativa) return;                                                          // na Lua não há clima (ver ambienteLua)
     const fundo = ehNoite ? 0x0e1833 : (ehChuva ? 0x7c92a6 : 0xc5dff4);             // névoa sincronizada com o horizonte do céu
@@ -1241,6 +1254,9 @@ export async function iniciarJogo() {
     fillSun.color.setHex(ehNoite ? 0x3b5998 : (ehChuva ? 0x8ea3b8 : 0x93c5fd));
     fillSun.intensity = qualAtual.fillLight ? (ehNoite ? 0.32 : (ehChuva ? 0.35 : 0.58)) : 0;
 
+    if (emCinema()) {                                                               // a curva de filme do Three já clareia 1,67 vez; a do acabamento não
+      const k = ehNoite || ehChuva ? 0 : douradoAgora; if (k) { sun.color.lerp(corTmp.setHex(0xffa25c), k); hemi.color.lerp(corTmp.setHex(0xcfc4e0), k); } hemi.intensity *= ehNoite ? .62 : ehChuva ? .75 : .62 - .30 * k; fillSun.intensity *= .5; sun.intensity = ehNoite ? 1.0 : ehChuva ? .55 : 3.6 + .6 * k; renderer.toneMappingExposure = cinema.acab ? (ehNoite ? 2.1 : ehChuva ? 1.75 : 1.5 - .10 * k) : (ehNoite ? 1.35 : ehChuva ? .98 : .98 - .06 * k); climaCinema(k);
+    }
     cidade.alternarNoite(ehNoite);
     cidade.alternarChuva(ehChuva);
     if (!Q.has('semluz')) luzPintada.definir(ehNoite).then(() => { snapSombra = true; });
@@ -1389,7 +1405,7 @@ export async function iniciarJogo() {
           // versão leve (Lambert) só para o que não acende: lâmpadas, faróis e giroflex mantêm o material emissivo do modelo
           if (mat.isMeshStandardMaterial && !(mat.emissive && mat.emissive.getHex() !== 0)) {
             m.userData.matPbr = mat;
-            m.userData.matLeve = new THREE.MeshLambertMaterial({ color: mat.color.clone(), vertexColors: !!mat.vertexColors, map: mat.map || null, transparent: mat.transparent, opacity: mat.opacity, side: mat.side, depthWrite: mat.depthWrite });
+            m.userData.matLeve = new THREE.MeshLambertMaterial({ color: mat.color.clone(), vertexColors: !!mat.vertexColors, map: mat.map || null, transparent: mat.transparent, opacity: mat.opacity, side: mat.side, depthWrite: mat.depthWrite, polygonOffset: mat.polygonOffset, polygonOffsetFactor: mat.polygonOffsetFactor, polygonOffsetUnits: mat.polygonOffsetUnits });
             if (!qualAtual.pbr) m.material = m.userData.matLeve;
           }
         }
@@ -1431,11 +1447,11 @@ export async function iniciarJogo() {
   const PAD = { x: 590, z: 520, ry: -Math.PI / 2 };
   const lua = criarFaseLua({ scene, base: BASE_BIB, padX: PAD.x, padZ: PAD.z, padRy: PAD.ry });
   let marte = null;
-  let supMarte = null;
   const alturaChao = (x, z) => supMarte?.ativa
     ? supMarte.altura(x, z)
     : (lua.ativa ? (marte?.alturaPadMarte(x, z) ?? lua.altura(x, z)) : (lua.alturaPad(x, z) ?? terreno?.altura(x, z) ?? null));
   const efeitos = new Efeitos(scene);
+  for (const v of veiculos) if (!v.apenasMarte && !v.maquina && alturaChao(v.x, v.z) == null) assentar(v);   // os parados também ficam em cima da calçada
   let entulho = 0;                                                                 // terra despejada fora do canteiro (vira monte a cada 3 m³)
   function despejarTerra(x, z, m3, r = 1.2) {
     if (terreno?.dentro(x, z)) { terreno.depositar(x, z, m3, r); return; }
@@ -2365,6 +2381,16 @@ export async function iniciarJogo() {
     return (v.contorno = { L, C, meio, pts });
   }
   /** anda (dx, dz) sem atravessar parede; devolve a posição, se encostou e para que lado a parede empurra (nx, nz) */
+  /** assenta o veículo no chão da cidade: lê a altura embaixo de cada roda (rua, calçada) e inclina o carro. dt = 0 assenta na hora */
+  function assentar(v, dt = 0) {
+    if (!v.apoios) { const rd = (v.api?.rodas || []).map(r => [r.pivo?.position.x ?? r.x ?? 0, r.pivo?.position.z ?? r.z ?? 0]), c = v.raio * .65; v.apoios = rd.length >= 4 ? rd : v.moto ? [[0, .69], [0, -.685]] : [[.75, c], [-.75, c], [.75, -c], [-.75, -c]]; }
+    const cs = Math.cos(v.ry), sn = Math.sin(v.ry), S = { f: [0, 0, 0], t: [0, 0, 0], e: [0, 0, 0], d: [0, 0, 0] }, zs = v.apoios.map(a => a[1]), zm = (Math.min(...zs) + Math.max(...zs)) / 2;
+    for (const [x, z] of v.apoios) { const h = cidade.alturaPiso(v.x + x * cs + z * sn, v.z - x * sn + z * cs); for (const k of [z > zm ? 'f' : 't', x > 0 ? 'e' : 'd']) { S[k][0] += h; S[k][1]++; S[k][2] += k === 'f' || k === 't' ? z : x; } }
+    const m = (k, i = 0) => S[k][1] ? S[k][i] / S[k][1] : 0, hf = m('f'), ht = m('t'), dz = m('f', 2) - m('t', 2), dx = m('e', 2) - m('d', 2);
+    const incX = dz > .3 ? Math.atan((hf - ht) / dz) : 0, incZ = dx > .3 ? Math.atan((m('e') - m('d')) / dx) : 0, y = hf - Math.tan(incX) * m('f', 2), k = dt ? 1 - Math.exp(-dt * 18) : 1;
+    v.pisoY = (v.pisoY || 0) + (y - (v.pisoY || 0)) * k; v.pisoX = (v.pisoX || 0) + (-incX - (v.pisoX || 0)) * k; v.pisoZ = (v.pisoZ || 0) + (incZ - (v.pisoZ || 0)) * k;
+    if (!dt) { v.obj.position.y = v.pisoY; v.obj.rotation.set(v.pisoX, v.ry, v.pisoZ, 'YXZ'); }
+  }
   function moverVeiculo(v, dx, dz) {
     if (lua.ativa || supMarte?.ativa) { const c = resolverColisoes(v.x + dx, v.z + dz, v.raio); return { ...c, nx: 0, nz: 0 }; }
     const f = formaVeic(v), sn = Math.sin(v.ry), cs = Math.cos(v.ry), passos = Math.max(1, Math.ceil(Math.hypot(dx, dz) / (f.L * 0.7)));
@@ -2526,7 +2552,7 @@ export async function iniciarJogo() {
     if (!trexState.inst) return;
     trexState.inst.definirQualidade({
       pbr: qualAtual.pbr,
-      sombra: qualAtual.sombras && qualAtual.id === 'alto',
+      sombra: qualAtual.sombras && ALTO(qualAtual),
     });
   }
 
@@ -2541,7 +2567,7 @@ export async function iniciarJogo() {
     trexState._prom = criarTrex({
       url: `${BASE_BIB}/animais/trex/trex.glb`,
       pbr: qualAtual.pbr,
-      sombra: qualAtual.sombras && qualAtual.id === 'alto',
+      sombra: qualAtual.sombras && ALTO(qualAtual),
     }).then(inst => {
       trexState.inst = inst;
       trexState.carregado = true;
@@ -2742,7 +2768,7 @@ export async function iniciarJogo() {
       const v = jogador.veiculo;
       v.x = pt.x; v.z = pt.z; v.ry = pt.ang; v.vel = 0; v.steer = 0;
       v.obj.position.set(v.x, 0, v.z);
-      v.obj.rotation.set(0, v.ry, 0);
+      assentar(v);
     } else {
       const [lx, lz] = lugarLivre(pt.x, pt.z, 0.45);
       jogador.x = lx; jogador.z = lz; jogador.y = CALCADA; jogador.vy = 0; jogador.ry = pt.ang;
@@ -2757,7 +2783,6 @@ export async function iniciarJogo() {
     }
   }
 
-  let _modoInteriorAtivo = false;
   function sincronizarModoInterior(emInt, forcar = false) {
     const ativo = !!emInt;
     if (!forcar && ativo === _modoInteriorAtivo) return;
@@ -2782,6 +2807,7 @@ export async function iniciarJogo() {
       entry.inst.obj.traverse(m => { if (m.isMesh) m.castShadow = sombPers; });
     }
     if (ativo) {
+      if (emCinema()) { renderer.toneMappingExposure = ehNoite ? 1.42 : 1.06; scene.environment = obterAmbiente(ehNoite); }   // as salas têm luz própria
       if (scene.background?.isColor) scene.background.setHex(0x0f172a);
       else scene.background = new THREE.Color(0x0f172a);
       if (scene.fog?.isFog) {
@@ -2810,7 +2836,7 @@ export async function iniciarJogo() {
   function ajustarSombra() {
     const pintada = luzPintada.tem && !lua.ativa && !supMarte?.ativa, q = qualAtual, m = `${q.id}${pintada}`; luzPintada.forca(pintada ? 1 : 0);
     if (m === modoSombra) return; modoSombra = m; snapSombra = true; cidade.sombraFixaViva(!pintada);
-    const res = pintada ? (q.id === 'alto' ? 1024 : 512) : (q.sombraRes || 1024), c = sun.shadow.camera; raioSombra = pintada ? (q.id === 'alto' ? 18 : 12) : q.sombraRaio;
+    const res = pintada ? (ALTO(q) ? 1024 : 512) : (q.sombraRes || 1024), c = sun.shadow.camera; raioSombra = pintada ? (ALTO(q) ? 18 : 12) : q.sombraRaio;
     if (sun.shadow.mapSize.x !== res) { sun.shadow.mapSize.set(res, res); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     c.left = c.bottom = -raioSombra; c.right = c.top = raioSombra; c.updateProjectionMatrix();
   }
@@ -2852,6 +2878,7 @@ export async function iniciarJogo() {
     rainGeo.setDrawRange(0, Math.min(RAIN_N, q.rainN) * 2);
     cidade.aplicarQualidade(q);
     lua.aplicarQualidade(q);
+    ligarCinema(q).then(() => { if (qualAtual !== q || lua.ativa || supMarte?.ativa || _modoInteriorAtivo) { if (cineOk && qualAtual === q) cidade.usarCinema(cinema); return; } if (cineOk) cidade.usarCinema(cinema); aplicarClima(); });
     aplicarClima();
     if (_modoInteriorAtivo) sincronizarModoInterior(true, true);
 
@@ -3802,6 +3829,7 @@ export async function iniciarJogo() {
       { id: 'cidade', nome: 'Hryz City', desc: 'A cidade inteira: eventos, veículos, curiosidades e missões.', icone: '🏙️', img: `${MINI}/mapa-cidade.webp`, fundo: `${FUNDO}/cidade.webp`, cor: '#38bdf8', tags: ['Mundo aberto', 'Eventos ao vivo', 'Carros para dirigir'], pers: 'jovem_a', local: 'praca', fase: 'jovem_a' },
       { id: 'pista', nome: 'Pista de corrida', desc: 'Protótipo HRYZ em três pistas com rampas, looping e parafuso. Quatro carros, três voltas.', icone: '🏁', img: `${MINI}/mapa-pista.webp`, fundo: `${FUNDO}/pista.webp`, cor: '#ff8a2a', tags: ['Looping', 'Rampas', '3 pistas'], especial: true, fase: 'pista' },
       { id: 'arena', nome: 'Arena HRYZ', desc: 'Heróis contra heróis, 3 contra 3, visto de cima. Derrube as torres e o núcleo inimigo.', icone: '⚔️', img: `${MINI}/mapa-arena.webp`, fundo: `${FUNDO}/arena.webp`, cor: '#43b4ff', tags: ['3 contra 3', 'Poderes', 'Top, Mid e Bot'], especial: true, fase: 'arena' },
+      { id: 'esquina', nome: 'Tempo parado', desc: 'Uma vitrine explode na avenida. Pare o tempo, tire as pessoas de perto e volte o relógio se errar.', icone: '⏱️', img: `${MINI}/mapa-esquina.webp`, fundo: `${FUNDO}/esquina.webp`, cor: '#ff9a3d', tags: ['Parar o tempo', 'Voltar o tempo', 'Visual de cinema'], especial: true, fase: 'esquina' },
       { id: 'lua', nome: 'Lua', desc: 'Base lunar, pouca gravidade e a nave que leva até Marte.', icone: '🌙', img: `${MINI}/mapa-lua.webp`, fundo: `${FUNDO}/lua.webp`, cor: '#a9c4ff', tags: ['Baixa gravidade', 'Base lunar'], pers: 'astronauta', local: 'lua', fase: 'astronauta' },
       { id: 'marte', nome: 'Marte', desc: 'Desça pela atmosfera, pouse entre as montanhas e terraforme o planeta.', icone: '🪐', img: `${MINI}/mapa-marte.webp`, fundo: `${FUNDO}/marte.webp`, cor: '#ff8a5c', tags: ['Voo e pouso', 'Terraformação'], pers: 'astronauta', local: 'marte', fase: 'astronauta' },
       { id: 'selva', nome: 'Selva do T. rex', desc: 'Enfrente o Rei da Selva numa luta em 3 etapas.', icone: '🦖', img: `${MINI}/mapa-selva.webp`, fundo: `${FUNDO}/selva.webp`, cor: '#8ee05a', pos: '8%', tags: ['Chefe em 3 etapas', 'Ponto fraco'], pers: 'kael', local: 'selva', fase: 'kael' },
@@ -3829,7 +3857,7 @@ export async function iniciarJogo() {
     em3D: palcoDaSala,
     aoJogar: async esc => {
       if (esc.mapa === 'pista') return abrirPista();
-      if (esc.mapa === 'arena') return abrirArena();
+      if (esc.mapa === 'arena') return abrirArena(); if (esc.mapa === 'esquina') return abrirEsquina();
       await aplicarEscolha(esc);
       sala.fechar();
       modo = 'jogo';
@@ -3891,13 +3919,13 @@ export async function iniciarJogo() {
       }
     },
     aoRever: () => { sala.fechar(); iniciarAbertura(); },
-    estrelas: id => { const f = faseCampanha(['pista', 'arena'].includes(id) ? id : obterFaseDef(id).id); return f && !f.livre ? campanha.fase(f.id).estrelas : null; },
-    criterios: id => { const f = id && faseCampanha(['pista', 'arena'].includes(id) ? id : obterFaseDef(id).id); if (!f || f.livre) return []; const d = campanha.fase(f.id); return (f.criterios || []).map((texto, i) => ({ texto, ok: !!d.crit?.[i] })); },
+    estrelas: id => { const f = faseCampanha(['pista', 'arena', 'esquina'].includes(id) ? id : obterFaseDef(id).id); return f && !f.livre ? campanha.fase(f.id).estrelas : null; },
+    criterios: id => { const f = id && faseCampanha(['pista', 'arena', 'esquina'].includes(id) ? id : obterFaseDef(id).id); if (!f || f.livre) return []; const d = campanha.fase(f.id); return (f.criterios || []).map((texto, i) => ({ texto, ok: !!d.crit?.[i] })); },
   });
   telaCampanha = new TelaCampanha(campanha, {
-    img: pers => ['pista', 'arena'].includes(pers) ? `${MINI}/mapa-${pers}.webp` : `${MINI}/pers-${pers}.webp`,
+    img: pers => ['pista', 'arena', 'esquina'].includes(pers) ? `${MINI}/mapa-${pers}.webp` : `${MINI}/pers-${pers}.webp`,
     aoJogar: async pers => {
-      if (pers === 'arena') return abrirArena();
+      if (pers === 'arena') return abrirArena(); if (pers === 'esquina') return abrirEsquina();
       if (pers === 'pista') return abrirPista();                               // "Jogar" num cartão da campanha: escolhe o personagem e começa a fase dele
       if (modo === 'jogo') entrarSala();
       sala.escolher('pers', pers);
@@ -3967,6 +3995,7 @@ export async function iniciarJogo() {
     if (ehNoite || ehChuva) { if (douradoAgora) { douradoAgora = 0; aplicarClima(); } return; }
     const k = vida2.auto ? dourado(vida2.hora) : 0; if (Math.abs(k - douradoAgora) < 0.02) return; douradoAgora = k;
     const M = (c, a, b) => c.setHex(a).lerp(corTmp.setHex(b), k);
+    if (emCinema()) { aplicarClima(); return; }
     M(sun.color, 0xffe8c6, 0xffbe84); M(hemi.color, 0xdcecff, 0xe9dbe0); M(scene.fog.color, 0xc5dff4, 0xf3cdb0); if (scene.background?.isColor) scene.background.copy(scene.fog.color);
     ceu.dourar(k);
   }
@@ -4016,6 +4045,16 @@ export async function iniciarJogo() {
       if (sala.aberta) sala.fechar(); else entrarSalaSemAbrir(); modo = 'arena'; await arena.entrar();
     } catch (e) { console.warn('arena', e); mostrarToast('Não deu para abrir a arena. Confira a internet e tente de novo.'); if (arena?.ativa) arena.sair(); else if (modo !== 'sala') entrarSala(); } finally { abrindoArena = false; sala.ocupado(false); }
   }
+  /** Esquina de cinema (o Kael para o tempo): cena separada, só baixa quando a pessoa escolhe */
+  let esquina = null, abrindoEsquina = false;
+  async function abrirEsquina() {
+    if (abrindoEsquina || esquina?.ativa) return; abrindoEsquina = true; sala.ocupado(true); som.desbloquear();
+    try {
+      if (!esquina) { const { Esquina } = await import('./esquina.js'); esquina = new Esquina({ renderer, ctxAudio: () => som.ctx, mudo: () => som.mudo, qualidade: () => qualAtual.id, economia: () => economia, toque: () => document.body.classList.contains('modo-touch') || matchMedia('(pointer: coarse)').matches,
+        nitidez: pr => { prAtual = Math.min(devicePixelRatio, pr); renderer.setPixelRatio(prAtual); janelasRuins = 0; semAutoAte = performance.now() + 6000; }, aoSair: () => { prAtual = Math.min(devicePixelRatio, qualAtual.pixelRatio); renderer.setPixelRatio(prAtual); ceu.mesh.visible = true; entrarSala(); } }); }
+      if (sala.aberta) sala.fechar(); else entrarSalaSemAbrir(); modo = 'esquina'; await esquina.entrar();
+    } catch (e) { console.warn('esquina', e); mostrarToast('Não deu para abrir a esquina. Confira a internet e tente de novo.'); if (esquina?.ativa) esquina.sair(); else if (modo !== 'sala') entrarSala(); } finally { abrindoEsquina = false; sala.ocupado(false); }
+  }
   function entrarSalaSemAbrir() { entrarSala(); sala.fechar(); }
   /** automático → dia → noite → automático */
   function ciclarHora() {
@@ -4064,6 +4103,7 @@ export async function iniciarJogo() {
     if (pid === 'policial' && !Q.has('semmissao')) missao.iniciar();
     else if (pid && !ehCao() && pid !== 'policial') fases.iniciar(pid);
   }
+  else if (Q.has('esquina')) { entrarSala(); abrirEsquina(); }
   else if (Q.has('sala')) entrarSala();
   else iniciarAbertura();
   // Baixa o T. rex em segundo plano logo após o jogo abrir para estar pronto ao visitar a Selva
@@ -4101,6 +4141,7 @@ export async function iniciarJogo() {
   function passo(dtFixo = null, semRender = false) {
     const dtReal = dtFixo ?? Math.min(relogio.getDelta(), 0.05);
     const noPalco = modo === 'sala' && palco.ativo && sala.aberta; if (noPalco !== eraPalco) { eraPalco = noPalco; prAtual = Math.min(devicePixelRatio, noPalco ? NITIDEZ_PALCO : qualAtual.pixelRatio); renderer.setPixelRatio(prAtual); janelasRuins = boasSeguidas = 0; }      // antes da arena e da pista, para a nitidez do palco nunca vazar para elas
+    if (esquina?.ativa) { esquina.atualizar(dtReal); musica.atualizar(dtReal, null, som.mudo, false); if (!semRender && esquina.pronto) esquina.render(); return; }
     if (arena?.ativa) {                                                          // Arena HRYZ: outra cena, outra câmera
       arena.atualizar(dtReal); musica.atualizar(dtReal, arena.estado === 'jogo' ? 'tensao' : null, som.mudo, arena.pausada);
       if (!semRender && arena.pronto) renderer.render(arena.scene, arena.camera); return;
@@ -4321,14 +4362,15 @@ export async function iniciarJogo() {
         const enc = encostoVeic(v, o); if (!enc) continue;
         const { nx, nz, sob } = enc, mv = v.raio * v.raio * (v.maquina ? 3 : 1), mo = o.raio * o.raio * (o.maquina ? 3 : 1);
         v.x += nx * sob * mo / (mv + mo); v.z += nz * sob * mo / (mv + mo);
-        o.x -= nx * sob * mv / (mv + mo); o.z -= nz * sob * mv / (mv + mo); o.obj.position.x = o.x; o.obj.position.z = o.z;
+        o.x -= nx * sob * mv / (mv + mo); o.z -= nz * sob * mv / (mv + mo); o.obj.position.x = o.x; o.obj.position.z = o.z; if (!o.maquina && alturaChao(o.x, o.z) == null) assentar(o);
         const imp = Math.abs(v.vel * (Math.sin(v.ry) * -nx + Math.cos(v.ry) * -nz));
         if (imp > 3) { v.dano?.(imp * 1.4); o.dano?.(imp * 1.8 * mv / (mv + mo) * 2); if (imp > 9) vida.dano((imp - 9) * 1.4, 'batida'); }
         v.vel *= imp > 3 ? -0.3 : 0.9;
       }
 
       v.dist += v.vel * dt;
-      v.obj.position.set(v.x, (alturaChao(v.x, v.z) ?? 0.03) - 0.03, v.z);       // no canteiro a máquina desce no buraco / sobe no monte
+      const hTer = alturaChao(v.x, v.z); if (hTer == null) assentar(v, dt); else v.pisoY = v.pisoX = v.pisoZ = 0;
+      v.obj.position.set(v.x, hTer == null ? v.pisoY : hTer - 0.03, v.z);       // no canteiro a máquina desce no buraco / sobe no monte
       v.obj.rotation.set(0, v.ry, 0, 'YXZ');
       if (v.moto) {
         // moto: inclina para dentro da curva (ângulo de equilíbrio atan(v·ω/g)), levanta um pouco a frente ao acelerar e afunda ao frear
@@ -4337,7 +4379,7 @@ export async function iniciarJogo() {
         v.incl += (alvo - v.incl) * Math.min(1, dt * 5);
         const arfagem = gas > 0.1 && v.vel > 1 && v.vel < 25 ? -0.035 * gas : (gas < -0.1 && v.vel > 2 ? 0.03 : 0);
         v.arf = (v.arf || 0) + (arfagem - (v.arf || 0)) * Math.min(1, dt * 6);
-        v.obj.rotation.z = -v.incl * (1 - clamp01(v.grau * 1.5)); v.obj.rotation.x = v.arf - v.grau + v.babalu;
+        v.obj.rotation.z = -v.incl * (1 - clamp01(v.grau * 1.5)); v.obj.rotation.x = v.arf - v.grau + v.babalu + (v.pisoX || 0);
         // grau gira em volta do pneu de trás, babalu em volta do da frente: o contato com o chão fica parado
         const sc = v.sombraChao ?? (v.sombraChao = v.obj.getObjectByName('sombraChao') || null); if (sc) sc.visible = v.grau + v.babalu < 0.04;   // a sombra de contato não inclina junto
         const piv = v.grau > 1e-3 ? -0.685 : (v.babalu > 1e-3 ? 0.69 : 0);
@@ -4353,8 +4395,8 @@ export async function iniciarJogo() {
         const g2 = v.gasS || 0, pitchAlvo = (g2 > 0.1 && v.vel > -0.5 ? -0.022 * g2 : (g2 < -0.1 && v.vel > 2 ? -0.04 * g2 : 0));
         v.rolS = (v.rolS || 0) + (rollAlvo - (v.rolS || 0)) * Math.min(1, dt * 7);
         v.arfS = (v.arfS || 0) + (pitchAlvo - (v.arfS || 0)) * Math.min(1, dt * 7);
-        v.obj.rotation.z = v.rolS;
-        v.obj.rotation.x = v.arfS;
+        v.obj.rotation.z = v.rolS + (v.pisoZ || 0);
+        v.obj.rotation.x = v.arfS + (v.pisoX || 0);
       }
 
       // ferramentas da máquina de obra: 1/2 primeiro eixo, 3/4 segundo, 5/6 terceiro, 7/8 quarto (no celular: ▲ ▼ e o eixo escolhido)
@@ -4408,7 +4450,7 @@ export async function iniciarJogo() {
           if (!piloto.aplicar(inst, v.obj, v.api.pontos)) inst.obj.visible = false;
         } else inst.obj.visible = false;
       }
-      focoX = v.x; focoY = (alturaChao(v.x, v.z) ?? 0) + (v.focoAlt ?? (v.moto ? 1.15 : 1.3)); focoZ = v.z; focoYaw = v.ry;
+      focoX = v.x; focoY = (alturaChao(v.x, v.z) ?? v.pisoY ?? 0) + (v.focoAlt ?? (v.moto ? 1.15 : 1.3)); focoZ = v.z; focoYaw = v.ry;
       velAbs = Math.abs(v.vel);
 
       const kmh = Math.round(velAbs * 3.6);
@@ -4807,7 +4849,7 @@ export async function iniciarJogo() {
       snapCam = false; camOffOk = false;
       if (jogador.veiculo) {
         const v = jogador.veiculo;
-        const vyBase = alturaChao(v.x, v.z) ?? 0;
+        const vyBase = alturaChao(v.x, v.z) ?? v.pisoY ?? 0;
         // olhar livre dentro do veículo (arrastar): até ~130° para os lados; soltou, a câmera volta a olhar para a frente
         if (!arrastando && tempoSemMouse > 1.4) { camYaw += anguloDiff(camYaw, v.ry) * Math.min(1, dt * 4); camPitchFP *= Math.max(0, 1 - dt * 3); }
         const yawO = v.ry + Math.max(-2.3, Math.min(2.3, anguloDiff(v.ry, camYaw)));
@@ -4961,11 +5003,11 @@ export async function iniciarJogo() {
           snapSombra = false;
         }
       }
-      renderer.render(scene, camera);
+      if (emCinema() && !emInterior && !lua.ativa && !supMarte.ativa && ceu.mesh.visible) cinema.desenhar(scene, camera, dt, renderer.toneMappingExposure, camModo === 1 ? 0 : Math.hypot(camera.position.x - (jogador.veiculo?.x ?? jogador.x), camera.position.y - (jogador.y + 1), camera.position.z - (jogador.veiculo?.z ?? jogador.z)) - .5); else renderer.render(scene, camera);
     }
     tremor *= Math.max(0, 1 - dt * 6);
     // cidade viva, garagem e música
-    vida2.passarHora(dt); if ((tHora -= dt) <= 0) { tHora = 2; if (modo === 'jogo') aplicarHora(); }
+    vida2.passarHora(dt); if ((tHora -= dt) <= 0) { tHora = 2; if (modo === 'jogo') aplicarHora(); if (emCinema() && cinema.nivel?.espelho) for (const o of [...veiculos.map(v => v.obj), jogador.obj, ...cachePers.values()].map(o => o?.inst?.obj || o)) if (o && !o.userData.refl) { o.userData.refl = true; refletir(o); } }
     const vj = jogador.veiculo, fj = vj || jogador; vida2.atualizar(dt, { x: fj.x, z: fj.z, livre: passeioLivre(), noVeiculo: !!vj });
     garagem.atualizar(dt, tTotal, { x: fj.x, y: vj ? (vj.y || 0) : jogador.y, z: fj.z, vel: Math.abs(vj ? vj.vel : (velAbs || 0)), veiculo: vj, ativo: modo === 'jogo' && !emInteriorAgora() && !supMarte.ativa && camModo !== 1 });
     if ((tGar += dt) > 0.12) { musica.atualizar(tGar, climaMusical(), som.mudo, document.body.classList.contains('ia-em-conversa')); tGar = 0; document.body.classList.toggle('tem-arma', armas.possui.size > 0); document.body.classList.toggle('fase-propria', !!(fases.corrida?.ativa || fases.chefe?.ativa || fases.obra?.ativa || fases.descobertas?.ativa)); }
@@ -4977,12 +5019,12 @@ export async function iniciarJogo() {
   // Aparelho que não segura: depois de ~6 s abaixo de 38 qps JÁ no piso de resolução, o jogo desce uma qualidade sozinho (e no Leve passa a 30 qps fixos:
   // 30 estáveis são mais suaves e esquentam menos que 35 oscilando). Mexer na qualidade à mão dá 15 s de folga e volta aos 60 qps.
   let janelasRuins = 0, semAutoAte = 0, proximoQuadro = 0, eraPalco = false; const NITIDEZ_PALCO = 1.75;       // no palco da sala só há um modelo na tela: dá para desenhar bem nítido
-  const PISO_PR = { leve: 0.6, medio: 0.75, alto: 0.85 };
+  const PISO_PR = { leve: 0.6, medio: 0.75, alto: 0.85, ultra: 1 };
   function loop(agora = performance.now()) {
     requestAnimationFrame(loop);
     if (pausado) return;
     // Ritmo firme: o próximo quadro tem hora marcada, então o intervalo não oscila (em tela de 60 Hz desenha 1 a cada 2; em 120 Hz, 1 a cada 4)
-    const naArena = modo === 'arena' && arena?.pronto ? arena.limites : null, alvoQps = naArena?.qps || limiteQps, falta = 1000 / alvoQps; if (agora < proximoQuadro - 4) return;
+    const naArena = modo === 'arena' && arena?.pronto ? arena.limites : modo === 'esquina' && esquina?.pronto ? esquina.limites : null, alvoQps = naArena?.qps || limiteQps, falta = 1000 / alvoQps; if (agora < proximoQuadro - 4) return;
     proximoQuadro = agora - proximoQuadro > falta ? agora + falta : proximoQuadro + falta;
     const dtq = ultimoQuadro ? agora - ultimoQuadro : 16.7; ultimoQuadro = agora;
     passo();
@@ -4996,9 +5038,9 @@ export async function iniciarJogo() {
       else if (boasSeguidas >= 3 && prAtual < teto) { novo = Math.min(teto, prAtual + 0.06); boasSeguidas = 0; }
       if (Math.abs(novo - prAtual) > 0.01) { prAtual = novo; renderer.setPixelRatio(prAtual); }
       const sofrendo = qps < limiteQps * 0.64 && prAtual <= piso + 0.01 && modo === 'jogo' && !abertura.ativa && !lua.cineAtiva && !balacam.ativa && missao.estado !== 'intro';
-      const pesado = naArena && arena.estado === 'jogo' && !arena.pausada && qps < alvoQps * 0.72 && prAtual <= piso + 0.01;
+      const naEsq = modo === 'esquina', pesado = naArena && (naEsq || arena.estado === 'jogo' && !arena.pausada) && qps < alvoQps * 0.72 && prAtual <= piso + 0.01;
       janelasRuins = sofrendo || pesado ? janelasRuins + 1 : 0;
-      if (pesado && janelasRuins >= 3 && agora > semAutoAte) { janelasRuins = 0; semAutoAte = agora + 8000; const m = arena.aliviar(); if (m) arena.aviso('', m, 2.2); }
+      if (pesado && janelasRuins >= 3 && agora > semAutoAte) { janelasRuins = 0; semAutoAte = agora + 8000; const m = (naEsq ? esquina : arena).aliviar(); if (m && !naEsq) arena.aviso('', m, 2.2); }
       if (!naArena && janelasRuins >= 3 && agora > semAutoAte) {
         janelasRuins = 0; semAutoAte = agora + 8000;
         const i = ORDEM_QUAL.indexOf(qualAtual.id);
@@ -5010,7 +5052,7 @@ export async function iniciarJogo() {
   window.__jogo = {
     pausar: v => { pausado = v; },
     palco: () => palco, entrarSala: () => entrarSala(), persInst: () => persAtual?.inst, animar: (n, o) => tocarAcao(n, 0, { forcar: true, ...o }), listaVeiculos: () => veiculos, formaVeic: id => formaVeic(veiculos.find(v => v.id === id)), lodVeic: () => lodVeic,
-    vidaUrbana: () => vida2, pista: () => autodromo, arena: () => arena, abrirArena: () => abrirArena(), abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
+    vidaUrbana: () => vida2, pista: () => autodromo, arena: () => arena, abrirArena: () => abrirArena(), esquina: () => esquina, abrirEsquina: () => abrirEsquina(), abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
     pers: async id => { const i = PERSONAGENS_DEF.findIndex(d => d.id === id); if (i >= 0) await carregarPersonagem(i); return persAtual.def.id; },
     poderes: () => ({ ativo: poderes.ativo, segurando: !!poderes.segurando, voando: poderes.voando.length, rombos: poderes.rombos.length, detritos: poderes.detritos.length, y: +jogador.y.toFixed(2), noChao: jogador.noChao, vida: vida.hp,
       npcs: (cidade.npcs || []).map(n => ({ x: +n.p.obj.position.x.toFixed(1), z: +n.p.obj.position.z.toFixed(1), vis: n.p.obj.visible, acertos: n.acertos || 0, morto: !!n.morto })),
@@ -5025,6 +5067,7 @@ export async function iniciarJogo() {
     veiculo: id => veiculos.find(v => v.id === id),
     missao, loja, interiores, npcsIA, escolaFisica: npcsIA?.escolaFisica, escolaMaterias: npcsIA?.escolaMaterias, hospitalPlantao: npcsIA?.hospitalPlantao, danoJogador: n => vida.dano(n), configIA: ConfigIA, audioIA: motorAudioIA, abrirConfigIA, fecharConfigIA,
     balacam, marte, supMarte, supMarteInfo: () => supMarte.info(), historia, historiaInfo: () => historia.info(), fasesObj: fases, mira: () => ({ ...mira }),
+    frota: () => veiculos,
     persVisivel: () => !!persAtual?.inst?.obj?.visible,
     persAtualId: () => persAtual?.def?.id || null,
     fases: () => fases.estado(),

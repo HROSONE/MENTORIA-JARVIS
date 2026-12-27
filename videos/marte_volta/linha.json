@@ -1,0 +1,1228 @@
+{
+"fim": 535.6,
+"planos": [
+{
+"k": "seq",
+"t0": 0,
+"src": "esp",
+"ini": 0,
+"fps": 30,
+"t1": 2.55
+},
+{
+"k": "seq",
+"t0": 2.55,
+"src": "esp",
+"ini": 345,
+"fps": 30,
+"tr": "clarao",
+"t1": 4.62
+},
+{
+"k": "seq",
+"t0": 4.62,
+"src": "n6",
+"ini": 62,
+"t1": 8.18
+},
+{
+"k": "seq",
+"t0": 8.18,
+"src": "esp",
+"ini": 150,
+"fps": 30,
+"vel": 2.2,
+"tr": "chicote",
+"t1": 10.55
+},
+{
+"k": "seq",
+"t0": 10.55,
+"src": "m_mala",
+"ini": 0,
+"t1": 14.45
+},
+{
+"k": "g",
+"t0": 14.45,
+"g": "tanque",
+"t1": 17.05
+},
+{
+"k": "foto",
+"t0": 17.05,
+"f": "deserto",
+"de": [
+0.3,
+0.55,
+0.52
+],
+"ate": [
+0.62,
+0.5,
+0.46
+],
+"t1": 19.72
+},
+{
+"k": "foto",
+"t0": 19.72,
+"f": "curiosity",
+"de": [
+0.66,
+0.4,
+0.42
+],
+"ate": [
+0.66,
+0.36,
+0.34
+],
+"t1": 20.8
+},
+{
+"k": "g",
+"t0": 20.8,
+"g": "conta",
+"tr": "chicote",
+"t1": 24.85
+},
+{
+"k": "seq",
+"t0": 24.85,
+"src": "k0",
+"ini": 0,
+"t1": 29.18
+},
+{
+"k": "g",
+"t0": 29.18,
+"g": "calend",
+"tr": "chicote",
+"t1": 33.0
+},
+{
+"k": "g",
+"t0": 33.0,
+"g": "pista",
+"t1": 50.05
+},
+{
+"k": "seq",
+"t0": 50.05,
+"src": "m_campo",
+"ini": 0,
+"tr": "chicote",
+"t1": 61.05
+},
+{
+"k": "seq",
+"t0": 61.05,
+"src": "esp",
+"ini": 40,
+"fps": 30,
+"tr": "clarao",
+"t1": 62.66
+},
+{
+"k": "g",
+"t0": 62.66,
+"g": "mira",
+"t1": 72.88
+},
+{
+"k": "g",
+"t0": 72.88,
+"g": "alinha",
+"tr": "fusao",
+"t1": 81.62
+},
+{
+"k": "g",
+"t0": 81.62,
+"g": "porta",
+"modo": "ciclo",
+"t1": 86.12
+},
+{
+"k": "seq",
+"t0": 86.12,
+"src": "m_onibus",
+"ini": 0,
+"tr": "chicote",
+"t1": 92.95
+},
+{
+"k": "seq",
+"t0": 92.95,
+"src": "base",
+"ini": 0,
+"filtro": "brightness(1.55) contrast(.96)",
+"zoom": [
+1.0,
+1.12
+],
+"foco": [
+0.5,
+0.7
+],
+"t1": 97.68
+},
+{
+"k": "g",
+"t0": 97.68,
+"g": "porta",
+"modo": "agora",
+"t1": 101.86
+},
+{
+"k": "g",
+"t0": 101.86,
+"g": "tres",
+"t1": 105.05
+},
+{
+"k": "foto",
+"t0": 105.05,
+"f": "gemeas1",
+"de": [
+0.42,
+0.55,
+0.9
+],
+"ate": [
+0.52,
+0.5,
+0.74
+],
+"t1": 109.55
+},
+{
+"k": "foto",
+"t0": 109.55,
+"f": "ng1",
+"de": [
+0.5,
+0.8,
+1.0
+],
+"ate": [
+0.5,
+0.22,
+1.0
+],
+"reto": 1,
+"t1": 111.5
+},
+{
+"k": "foto",
+"t0": 111.5,
+"f": "ng2",
+"de": [
+0.5,
+0.62,
+1.0
+],
+"ate": [
+0.5,
+0.3,
+0.8
+],
+"t1": 113.42
+},
+{
+"k": "g",
+"t0": 113.42,
+"g": "gemeas",
+"tr": "chicote",
+"t1": 119.38
+},
+{
+"k": "foto",
+"t0": 119.38,
+"f": "gemeas2",
+"de": [
+0.5,
+0.43,
+1.0
+],
+"ate": [
+0.6,
+0.47,
+0.66
+],
+"t1": 123.38
+},
+{
+"k": "g",
+"t0": 123.38,
+"g": "plano",
+"t1": 127.35
+},
+{
+"k": "seq",
+"t0": 127.35,
+"src": "qua",
+"ini": 0,
+"tr": "fusao",
+"t1": 139.35
+},
+{
+"k": "seq",
+"t0": 139.35,
+"src": "sobe",
+"ini": 6,
+"treme": 5,
+"filtro": "brightness(1.4)",
+"zoom": [
+1.1,
+1.2
+],
+"foco": [
+0.5,
+0.75
+],
+"t1": 141.05
+},
+{
+"k": "seq",
+"t0": 141.05,
+"src": "cab",
+"ini": 0,
+"t1": 151.45
+},
+{
+"k": "seq",
+"t0": 151.45,
+"src": "esp",
+"ini": 0,
+"fps": 30,
+"t1": 155.65
+},
+{
+"k": "seq",
+"t0": 155.65,
+"src": "esp",
+"ini": 126,
+"fps": 30,
+"vel": 0.8,
+"t1": 159.12
+},
+{
+"k": "seq",
+"t0": 159.12,
+"src": "m_bici",
+"ini": 0,
+"tr": "chicote",
+"t1": 163.92
+},
+{
+"k": "g",
+"t0": 163.92,
+"g": "lua",
+"tr": "chicote",
+"t1": 165.78
+},
+{
+"k": "seq",
+"t0": 165.78,
+"src": "esp",
+"ini": 165,
+"fps": 30,
+"vel": 1.35,
+"t1": 169.72
+},
+{
+"k": "seq",
+"t0": 169.72,
+"src": "n1",
+"ini": 0,
+"t1": 183.14
+},
+{
+"k": "foto",
+"t0": 183.14,
+"f": "comida",
+"de": [
+0.5,
+0.55,
+0.95
+],
+"ate": [
+0.46,
+0.48,
+0.74
+],
+"t1": 186.18
+},
+{
+"k": "g",
+"t0": 186.18,
+"g": "agua",
+"tr": "chicote",
+"t1": 195.62
+},
+{
+"k": "seq",
+"t0": 195.62,
+"src": "n2",
+"ini": 0,
+"t1": 198.2
+},
+{
+"k": "g",
+"t0": 198.2,
+"g": "osso",
+"tr": "chicote",
+"t1": 205.2
+},
+{
+"k": "seq",
+"t0": 205.2,
+"src": "esteira",
+"ini": 0,
+"t1": 208.6
+},
+{
+"k": "seq",
+"t0": 208.6,
+"src": "esteira2",
+"ini": 0,
+"t1": 210.52
+},
+{
+"k": "foto",
+"t0": 210.52,
+"f": "mir",
+"de": [
+0.5,
+0.5,
+0.98
+],
+"ate": [
+0.55,
+0.47,
+0.3
+],
+"t1": 215.95
+},
+{
+"k": "g",
+"t0": 215.95,
+"g": "dias",
+"tr": "fusao",
+"t1": 222.28
+},
+{
+"k": "seq",
+"t0": 222.28,
+"src": "m_poli",
+"ini": 0,
+"tr": "chicote",
+"t1": 230.92
+},
+{
+"k": "g",
+"t0": 230.92,
+"g": "audios",
+"tr": "fusao",
+"t1": 243.55
+},
+{
+"k": "seq",
+"t0": 243.55,
+"src": "n3",
+"ini": 0,
+"vel": 0.98,
+"t1": 251.05
+},
+{
+"k": "g",
+"t0": 251.05,
+"g": "luz",
+"tr": "fusao",
+"t1": 257.62
+},
+{
+"k": "g",
+"t0": 257.62,
+"g": "longe",
+"tr": "fusao",
+"t1": 260.62
+},
+{
+"k": "seq",
+"t0": 260.62,
+"src": "n4",
+"ini": 0,
+"t1": 265.46
+},
+{
+"k": "seq",
+"t0": 265.46,
+"src": "edl_capsula",
+"ini": 34,
+"aviso": "animação da Nasa",
+"t1": 267.5
+},
+{
+"k": "seq",
+"t0": 267.5,
+"src": "edl_fogo",
+"ini": 4,
+"aviso": "animação da Nasa",
+"t1": 269.66
+},
+{
+"k": "g",
+"t0": 269.66,
+"g": "socorro",
+"tr": "chicote",
+"t1": 278.0
+},
+{
+"k": "seq",
+"t0": 278.0,
+"src": "k3",
+"ini": 0,
+"t1": 283.75
+},
+{
+"k": "seq",
+"t0": 283.75,
+"src": "edl_paraq",
+"ini": 60,
+"aviso": "animação da Nasa",
+"t1": 285.65
+},
+{
+"k": "seq",
+"t0": 285.65,
+"src": "real_chao",
+"ini": 0,
+"vel": 1.4,
+"t1": 287.9
+},
+{
+"k": "seq",
+"t0": 287.9,
+"src": "real_cabo",
+"ini": 6,
+"t1": 289.98
+},
+{
+"k": "seq",
+"t0": 289.98,
+"src": "real_perto",
+"ini": 0,
+"vel": 1.0,
+"zoom": [
+1.8,
+1.86
+],
+"foco": [
+1.0,
+0.62
+],
+"t1": 291.9
+},
+{
+"k": "foto",
+"t0": 291.9,
+"f": "guindaste",
+"de": [
+0.44,
+0.52,
+0.92
+],
+"ate": [
+0.44,
+0.55,
+0.7
+],
+"t1": 294.3
+},
+{
+"k": "g",
+"t0": 294.3,
+"g": "pesada",
+"tr": "chicote",
+"t1": 301.75
+},
+{
+"k": "foto",
+"t0": 301.75,
+"f": "encosta",
+"de": [
+0.36,
+0.6,
+0.66
+],
+"ate": [
+0.33,
+0.42,
+0.58
+],
+"t1": 306.0
+},
+{
+"k": "seq",
+"t0": 306.0,
+"src": "esp",
+"ini": 352,
+"fps": 30,
+"tr": "fusao",
+"t1": 308.28
+},
+{
+"k": "seq",
+"t0": 308.28,
+"src": "n4",
+"ini": 68,
+"treme": 4,
+"t1": 310.15
+},
+{
+"k": "seq",
+"t0": 310.15,
+"src": "edl_fogo",
+"ini": 40,
+"treme": 6,
+"aviso": "animação da Nasa",
+"t1": 310.95
+},
+{
+"k": "seq",
+"t0": 310.95,
+"src": "real_paraq",
+"ini": 60,
+"t1": 311.75
+},
+{
+"k": "seq",
+"t0": 311.75,
+"src": "edl_cai",
+"ini": 6,
+"aviso": "animação da Nasa",
+"t1": 312.2
+},
+{
+"k": "seq",
+"t0": 312.2,
+"src": "edl_motor",
+"ini": 40,
+"treme": 5,
+"aviso": "animação da Nasa",
+"t1": 312.75
+},
+{
+"k": "seq",
+"t0": 312.75,
+"src": "edl_poeira",
+"ini": 40,
+"treme": 4,
+"aviso": "animação da Nasa",
+"t1": 313.68
+},
+{
+"k": "seq",
+"t0": 313.68,
+"src": "m_pousou",
+"ini": 0,
+"tr": "clarao",
+"t1": 317.62
+},
+{
+"k": "seq",
+"t0": 317.62,
+"src": "m_pisa",
+"ini": 0,
+"t1": 319.95
+},
+{
+"k": "seq",
+"t0": 319.95,
+"src": "m_pulo",
+"ini": 0,
+"vel": 0.97,
+"t1": 323.95
+},
+{
+"k": "seq",
+"t0": 323.95,
+"src": "m_tarde",
+"ini": 0,
+"tr": "fusao",
+"t1": 327.0
+},
+{
+"k": "seq",
+"t0": 327.0,
+"src": "m_terra_por",
+"ini": 0,
+"tr": "chicote",
+"t1": 330.72
+},
+{
+"k": "seq",
+"t0": 330.72,
+"src": "m_azul",
+"ini": 0,
+"tr": "chicote",
+"t1": 339.6
+},
+{
+"k": "g",
+"t0": 339.6,
+"g": "pontinho",
+"fs": [
+"terra_ceu"
+],
+"t1": 346.4
+},
+{
+"k": "g",
+"t0": 346.4,
+"g": "mergulho",
+"fs": [
+"terra_ceu",
+"seq:m_bici:36",
+"seq:k1:40",
+"seq:k3:60",
+"seq:m_campo:72",
+"seq:k2:150",
+"seq:qua:200"
+],
+"t1": 353.05
+},
+{
+"k": "seq",
+"t0": 353.05,
+"src": "m_rosto",
+"ini": 0,
+"tr": "fusao",
+"t1": 355.9
+},
+{
+"k": "seq",
+"t0": 355.9,
+"src": "m_pedra",
+"ini": 0,
+"t1": 359.6
+},
+{
+"k": "seq",
+"t0": 359.6,
+"src": "m_volta",
+"ini": 10,
+"t1": 360.45
+},
+{
+"k": "seq",
+"t0": 360.45,
+"src": "n6",
+"ini": 0,
+"t1": 366.72
+},
+{
+"k": "g",
+"t0": 366.72,
+"g": "sumiu",
+"tr": "chicote",
+"t1": 378.68
+},
+{
+"k": "g",
+"t0": 378.68,
+"g": "porta",
+"modo": "fechada",
+"tr": "fusao",
+"t1": 385.62
+},
+{
+"k": "g",
+"t0": 385.62,
+"g": "linhaT",
+"tr": "chicote",
+"t1": 397.05
+},
+{
+"k": "seq",
+"t0": 397.05,
+"src": "n5",
+"ini": 0,
+"tr": "fusao",
+"vel": 0.975,
+"t1": 408.02
+},
+{
+"k": "g",
+"t0": 408.02,
+"g": "solmeio",
+"tr": "chicote",
+"t1": 417.9
+},
+{
+"k": "seq",
+"t0": 417.9,
+"src": "m_so",
+"ini": 0,
+"tr": "fusao",
+"t1": 422.28
+},
+{
+"k": "foto",
+"t0": 422.28,
+"f": "rastro",
+"de": [
+0.18,
+0.6,
+0.44
+],
+"ate": [
+0.6,
+0.55,
+0.44
+],
+"reto": 1,
+"tr": "fusao",
+"t1": 425.72
+},
+{
+"k": "foto",
+"t0": 425.72,
+"f": "curiosity",
+"de": [
+0.64,
+0.5,
+0.3
+],
+"ate": [
+0.6,
+0.46,
+0.84
+],
+"t1": 430.45
+},
+{
+"k": "foto",
+"t0": 430.45,
+"f": "selfie1",
+"de": [
+0.5,
+0.42,
+0.98
+],
+"ate": [
+0.42,
+0.32,
+0.66
+],
+"tr": "fusao",
+"t1": 434.52
+},
+{
+"k": "foto",
+"t0": 434.52,
+"f": "samfoto",
+"de": [
+0.5,
+0.5,
+0.98
+],
+"ate": [
+0.8,
+0.18,
+0.5
+],
+"t1": 436.7
+},
+{
+"k": "g",
+"t0": 436.7,
+"g": "sam",
+"t1": 442.3
+},
+{
+"k": "foto",
+"t0": 442.3,
+"f": "selfie2",
+"de": [
+0.62,
+0.44,
+0.52
+],
+"ate": [
+0.5,
+0.5,
+1.0
+],
+"sobre": "festa",
+"tr": "fusao",
+"t1": 451.0
+},
+{
+"k": "foto",
+"t0": 451.0,
+"f": "selfie3",
+"de": [
+0.62,
+0.4,
+0.5
+],
+"ate": [
+0.6,
+0.42,
+0.62
+],
+"t1": 455.05
+},
+{
+"k": "foto",
+"t0": 455.05,
+"f": "noite",
+"de": [
+0.42,
+0.42,
+0.98
+],
+"ate": [
+0.48,
+0.46,
+0.66
+],
+"filtro": "brightness(1.35)",
+"sobre": "bateria",
+"t1": 458.78
+},
+{
+"k": "seq",
+"t0": 458.78,
+"src": "m_olha",
+"ini": 0,
+"tr": "fusao",
+"t1": 460.32
+},
+{
+"k": "g",
+"t0": 460.32,
+"g": "solsai",
+"t1": 467.5
+},
+{
+"k": "seq",
+"t0": 467.5,
+"src": "k1",
+"ini": 0,
+"vel": 0.985,
+"tr": "fusao",
+"t1": 475.45
+},
+{
+"k": "foto",
+"t0": 475.45,
+"f": "postal",
+"de": [
+0.58,
+0.55,
+0.98
+],
+"ate": [
+0.68,
+0.62,
+0.66
+],
+"tr": "preto",
+"t1": 479.9
+},
+{
+"k": "foto",
+"t0": 479.9,
+"f": "roda",
+"de": [
+0.4,
+0.45,
+0.95
+],
+"ate": [
+0.62,
+0.42,
+0.62
+],
+"t1": 484.45
+},
+{
+"k": "foto",
+"t0": 484.45,
+"f": "curiosity",
+"de": [
+0.63,
+0.4,
+0.36
+],
+"ate": [
+0.6,
+0.44,
+0.6
+],
+"t1": 488.18
+},
+{
+"k": "foto",
+"t0": 488.18,
+"f": "encosta",
+"de": [
+0.3,
+0.55,
+0.6
+],
+"ate": [
+0.345,
+0.405,
+0.52
+],
+"tr": "fusao",
+"t1": 493.0
+},
+{
+"k": "seq",
+"t0": 493.0,
+"src": "m_noite",
+"ini": 0,
+"tr": "fusao",
+"t1": 499.3
+},
+{
+"k": "foto",
+"t0": 499.3,
+"f": "postal",
+"de": [
+0.45,
+0.4,
+0.95
+],
+"ate": [
+0.72,
+0.6,
+0.5
+],
+"tr": "fusao",
+"t1": 503.0
+},
+{
+"k": "seq",
+"t0": 503.0,
+"src": "m_volta",
+"ini": 0,
+"tr": "fusao",
+"t1": 505.6
+},
+{
+"k": "seq",
+"t0": 505.6,
+"src": "n7",
+"ini": 0,
+"vel": 0.975,
+"t1": 512.55
+},
+{
+"k": "seq",
+"t0": 512.55,
+"src": "m_sobe",
+"ini": 0,
+"tr": "clarao",
+"t1": 515.9
+},
+{
+"k": "seq",
+"t0": 515.9,
+"src": "vsai",
+"ini": 4,
+"fps": 30,
+"t1": 519.1
+},
+{
+"k": "g",
+"t0": 519.1,
+"g": "volta",
+"tr": "fusao",
+"t1": 521.6
+},
+{
+"k": "seq",
+"t0": 521.6,
+"src": "vche",
+"ini": 4,
+"fps": 30,
+"tr": "fusao",
+"t1": 524.9
+},
+{
+"k": "seq",
+"t0": 524.9,
+"src": "k2",
+"ini": 0,
+"tr": "fusao",
+"t1": 535.6
+}
+],
+"titulos": [
+{
+"t0": 8.5,
+"t1": 10.5,
+"txt": "DE 6 A 9 MESES",
+"sub": "só a ida",
+"tipo": "termo"
+},
+{
+"t0": 17.4,
+"t1": 19.7,
+"txt": "NENHUMA PESSOA",
+"sub": "jamais pisou em Marte",
+"tipo": "termo"
+},
+{
+"t0": 27.75,
+"t1": 29.2,
+"txt": "O DIA DE SAIR",
+"sub": "parte 1",
+"tipo": "termo",
+"estilo": "manchete"
+},
+{
+"t0": 79.4,
+"t1": 81.6,
+"txt": "A CADA 26 MESES",
+"sub": "dois anos e pouco",
+"tipo": "termo"
+},
+{
+"t0": 96.0,
+"t1": 97.7,
+"txt": "JANELA DE LANÇAMENTO",
+"sub": "",
+"tipo": "termo",
+"estilo": "maquina"
+},
+{
+"t0": 107.2,
+"t1": 109.4,
+"txt": "ESCAPADE",
+"sub": "as gêmeas da Nasa",
+"tipo": "termo",
+"estilo": "maquina"
+},
+{
+"t0": 110.0,
+"t1": 112.6,
+"txt": "NOVEMBRO DE 2025",
+"sub": "saíram um ano antes",
+"tipo": "termo"
+},
+{
+"t0": 166.6,
+"t1": 169.6,
+"txt": "DE 6 A 9 MESES",
+"sub": "quase uma gravidez",
+"tipo": "termo"
+},
+{
+"t0": 206.6,
+"t1": 208.6,
+"txt": "2 HORAS POR DIA",
+"sub": "todo santo dia",
+"tipo": "termo"
+},
+{
+"t0": 213.2,
+"t1": 215.8,
+"txt": "VALERI POLIAKOV",
+"sub": "médico e cosmonauta russo",
+"tipo": "termo",
+"estilo": "maquina"
+},
+{
+"t0": 229.0,
+"t1": 230.8,
+"txt": "“DÁ PRA IR PRA MARTE”",
+"sub": "",
+"tipo": "termo",
+"estilo": "maquina"
+},
+{
+"t0": 265.7,
+"t1": 267.5,
+"txt": "QUASE 20 MIL KM/H",
+"sub": "",
+"tipo": "termo"
+},
+{
+"t0": 267.75,
+"t1": 269.65,
+"txt": "7 MINUTOS",
+"sub": "pra parar",
+"tipo": "termo",
+"estilo": "manchete"
+},
+{
+"t0": 287.0,
+"t1": 289.8,
+"txt": "7 MINUTOS DE TERROR",
+"sub": "",
+"tipo": "termo",
+"estilo": "manchete"
+},
+{
+"t0": 332.7,
+"t1": 335.9,
+"txt": "PÔR DO SOL AZUL",
+"sub": "foto de verdade do robô Curiosity",
+"tipo": "termo"
+},
+{
+"t0": 426.7,
+"t1": 429.9,
+"txt": "CURIOSITY",
+"sub": "em Marte desde 2012",
+"tipo": "termo",
+"estilo": "manchete"
+},
+{
+"t0": 431.2,
+"t1": 434.2,
+"txt": "1 ANO EM MARTE",
+"sub": "5 de agosto de 2013",
+"tipo": "termo"
+},
+{
+"t0": 453.2,
+"t1": 455.0,
+"txt": "UMA VEZ SÓ",
+"sub": "no primeiro ano",
+"tipo": "termo",
+"estilo": "manchete"
+},
+{
+"t0": 480.6,
+"t1": 484.0,
+"txt": "FEITO PRA 2 ANOS",
+"sub": "já passou de 14",
+"tipo": "termo"
+},
+{
+"t0": 485.2,
+"t1": 488.0,
+"txt": "RECORDE",
+"sub": "o que mais tempo trabalhou no chão de Marte",
+"tipo": "termo",
+"estilo": "manchete"
+},
+{
+"t0": 533.2,
+"t1": 535.4,
+"txt": "HRYZ ANIMATION",
+"sub": "",
+"tipo": "termo"
+}
+]
+}

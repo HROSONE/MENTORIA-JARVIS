@@ -303,3 +303,57 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Caça ao quadro estragado:** comparar cada quadro com o anterior e o seguinte; valor alto pode ser movimento rápido de verdade (galinha bicando, página virando), então olhar antes de refazer.
 - **Título nunca em cima do que a pessoa precisa ler** (bilhete, relógio). Ver o filme montado inteiro em folhas de miniaturas pega isso rápido.
 - **Só um trabalho pesado extra por vez** ao lado da fila (4 núcleos, 16 GB).
+- **Foto panorâmica como cenário 3D (Marte, 26/12):** projetar o panorama a partir do ponto e da altura (2 m) da câmera do robô num chão plano, com parede e céu ao longe, dá chão real nítido (64 pontos por grau) por quase nada de render. A câmera virtual fica perto desse ponto e entre 1,1 e 1,5 m de altura: mais baixo que isso, as pedras da foto achatam. O sol do 3D segue a sombra das pedras da foto.
+- **ShadowMaterial tapa o que vem depois:** pôr `depthWrite: false`, senão pegadas e decalques logo acima do chão somem.
+- **Roupa grossa sem costurar:** soma lisa de cápsulas em volta dos ossos (campo de distância) + marching cubes dá traje fechado, com gomos nas juntas, em 10 s (`traje_espacial/malha.py`).
+- **Olho com branco embaixo parece susto:** baixar o olhar uns 0,1 rad com `criarOlhar` resolve; não usar `eye-opened-up` em close.
+- **Planeta sem malha (26/12/2026):** para Terra e Marte vistos do espaço, calcular raio contra esfera num triângulo que cobre a tela (`marte_volta/js/planeta.js`) dá borda perfeita e ar de verdade por ~0,2 s por quadro em 960x540; malha + textura serrilha na borda. O triângulo fica na profundidade 1 e é desenhado depois da nave, que o tapa de graça.
+- **Nuvens reais:** a mesma Terra da Nasa com nuvens menos a sem nuvens (SVS 3615) devolve só as nuvens. O mosaico de Marte da Viking tem cor reforçada (manchas azuis): recolorir pelo brilho.
+- **`.exr` da Nasa (DWA):** o OpenCV não abre; o Blender abre e salva em `.npy` (`marte_volta/exr_npy.py`).
+- **Objeto no RAIO + fundo no Three.js (26/12, nave de Marte)**: o RAIO ilumina só a nave (`SEM_FUNDO=1 LINEAR=1`, planeta como céu para refletir) e o Three.js desenha planeta e estrelas com a silhueta em preto; as duas luzes cruas são somadas antes da cor final. 0,75 s por quadro em 1080p, com sombra e reflexo de verdade. A máscara preta tem de ser `DoubleSide`, senão tampa virada para dentro fica transparente.
+- **Som de cena espacial (26/12)**: duas versões reprovadas pelo dono: (1) só zumbido e motor abafado; (2) orquestra "Titan" com gravações reais esticadas e filtradas. O que fazer: efeitos prontos e nítidos em velocidade normal (whoosh, foguete, impacto, nave passando; Mixkit), cada um com o PICO cravado no movimento, e mandar a cena com várias trilhas numeradas para ele escolher. Celular não toca abaixo de ~200 Hz: conferir a energia de 420 Hz a 9 kHz. Ao comparar trilhas, medir se a música aparece sob os efeitos (senão todas soam iguais).
+
+## Visual de cinema no jogo (esquina "Tempo parado", 26/12)
+- Arquivos: `jogo/esquina.js` (controle, câmera, poderes, tela), `esquina_mundo.js` (rua), `esquina_vista.js` (céu, chão molhado, brilho), `esquina_som.js`. Abre direto com `?esquina`.
+- **O mundo é função do relógio T:** posição de carro, pessoa, caco, fogo e chuva é calculada de T, nunca acumulada. Parar = não mexer em T; voltar = diminuir T. O som segue junto (`playbackRate` = velocidade do relógio; para trás usa o áudio invertido).
+- **O que mais mudou a cara:** reflexo de verdade no asfalto (segunda câmera embaixo do chão, borrada na vertical), janela que decide sozinha se está acesa, brilho em 6 níveis, curva ACES e fogo com tufos calculados em volume (`jogo/esquina/gerar_tufos.py`). Com sombra só em volta do herói.
+- A matriz ACES no GLSL é `mat3(...) * x`; ao contrário a imagem fica verde e rosa. `pow` de número negativo vira ponto preto: usar `max(0.0, ...)`.
+- Teste rápido sem carregar a cidade: página só com a `Esquina` (modelo em `t_esq.js`: T, par, posição e câmera por argumento).
+
+## Filme longo misto: montagem e revisão (Marte, 26/12/2026)
+- **Montar em blocos** (`marte_volta/monta.js`): 45 blocos de 12 s, cada um só começa quando os quadros das cenas dele existem. Corrigir uma cena = apagar só os blocos dela (12 s cada, não o filme inteiro).
+- **Conferir o tamanho das cenas antes** (`planos.py` avisa `CURTA`): cena com menos quadros do que o plano pede deixa o bloco esperando para sempre, sem erro na tela.
+- **Fila que espera outra com `pgrep -f nome` pode achar a si mesma** e nunca começar: esperar por arquivo de marca (`.luz`), não por nome de processo. O mesmo vale para `pkill -f`, que mata o próprio comando.
+- **Revisar com uma folha do filme inteiro (1 quadro a cada 1,5 s com o tempo escrito):** foi ela que mostrou o canto preto de uma foto, a Terra na janela na chegada a Marte e duas naves sobrepostas.
+- **Tremida de lançamento:** gerar a cena tremendo pouco. Se passou do ponto, `estabiliza` por tomada tira o excesso sem renderizar de novo.
+- **Mão perto da câmera:** se o antebraço aponta para a lente, a mão parece colada no cotovelo. Melhor deixar o braço solto ou virar o antebraço de lado. Mudou o gesto, recalcular a camisa (apagar o `.pc2`).
+- **Repetição na voz: nunca confiar só no Whisper.** Ele apaga gaguejo e frase dobrada do texto ("a Terra... a Terra corre..." sai uma vez só). Conferir a voz FINAL com o wav2vec2 literal (`tempo.py`), que escreve cada palavra dita. No vídeo de Marte isso achou 12 repetições já entregues ao dono.
+- **Corrigir a voz com o filme pronto** (`marte_volta/cortes2.py` + `refaz.js` + `junta2.py`): corte seco na voz em número inteiro de quadros e a imagem do desenho/foto acelera de leve para alcançar. Só 940 de 12.525 quadros foram refeitos.
+
+## Esquina mais realista, câmera lenta e agarrar por botão (27/12)
+- **Fotos no lugar de cor lisa:** céu fotografado em webp com faixa alta (`e = raiz(c/(1+c))`), 6 materiais numa textura em camadas (`sampler2DArray`) e **salas atrás do vidro** (interior mapping com 12 salas feitas no Cycles). Geradores em `jogo/esquina/gerar_*.py`; fontes da Poly Haven (CC0).
+- **Gente:** versão leve dos realistas (`gerar_gente.py`, ~1,4 MB cada). A decimação faz a bota furar a calça: encolher o cano da bota antes de reduzir.
+- **Colo:** a pessoa fica à frente do peito e reclinada, e os braços do Kael vão até as costas e os joelhos dela com `dobra()` (IK de dois ossos). Nunca prender a pessoa na mão: ela entra no peito.
+- **Peso:** no reflexo e a mais de 75 m a parede não lê relevo nem sujeira; `juntar()` une as peças de carros e postes (727 → 554 desenhos). Mesmo assim o quadro custa ~1,5x o da versão anterior; no toque o limite é 30 quadros.
+- **Memória:** `dispose()` do material não solta as texturas que estão em `uniforms`, nem ossos, nem o ambiente (PMREM). `_limpa()` solta tudo na troca de gráfico e ao sair (de 148 texturas acumuladas para 0). Conferir com `renderer.info.memory`.
+- Gráfico escolhido fica em `localStorage` (`hryz-esquina-grafico`) e o jogo não baixa sozinho o que o jogador escolheu.
+
+## Visual de cinema na cidade inteira (27/12)
+- Tudo mora em `jogo/cidade_cinema.js`; `cidade.js` só troca a roupa dos materiais (`usarCinema`) e `jogo.js` escolhe o céu e a luz (`climaCinema`). **Leve não usa nada disso e não baixa nenhum arquivo novo.** `&semcinema` na URL volta ao visual antigo para comparar.
+- **Níveis:** Médio = fotos de 512 e céu, sem espelho nem acabamento; Alto = relevo, espelho no chão molhado e brilho; Ultra = espelho maior e sombra de contato.
+- **Peso medido aqui (sem GPU, só vale a proporção):** Médio ~1,3 a 1,45x o visual antigo, Alto ~1,7x no seco e ~2x na chuva.
+- **Telha, grama e parede são reconhecidas pela cor do vértice.** Tronco marrom caía na regra da telha: a cor viva (`c0.r > .36`) separa os dois. Para achar a regra culpada, pintar `diffuseColor` com a decisão (`t_dbg.js`) em vez de adivinhar.
+- **Câmera dentro da copa:** a folha entre a câmera e o personagem some em pontinhos (`SOME`), sem transparência de verdade.
+- **Espelho:** ao desenhar o reflexo, tirar a própria textura do espelho dos uniforms (senão o WebGL acusa erro 1282).
+- **Comentário `//` no meio de uma linha comprida desliga o resto dela.** Já derrubou a troca de céu inteira sem nenhum erro no console.
+
+## Carro na calçada e poderes do Kael (27/12)
+- **Pneu "cortado":** eram dois defeitos. O carro ficava sempre em y = 0 (afundava 15 cm na calçada) e o asfalto e a sombra de contato, com `polygonOffset` negativo, eram pintados por cima da base do pneu. Agora `cidade.alturaPiso(x, z)` lê a altura num mapa de 96 x 96 por ladrilho e `assentar(v, dt)` (jogo.js) inclina o veículo pela altura embaixo de cada roda. As rodas usam um clone do material com `polygonOffset` -1/-1 (kit.js, `api()`).
+- **Arena, golpe comum:** `cad` é a velocidade e `forca` é quanto do ataque entra em cada golpe. Para acelerar sem desequilibrar, subir um e baixar o outro. `c.livre` (só jogador) deixa socar sem alvo (`_noAr`); `pedeBate` guarda o toque rápido até o golpe sair.
+- **Blocos novos:** `laser` (feixe contínuo que gira devagar até o alvo) e `lanca` com `arranca` (tira o chão, ergue, joga). Desenho em `jogo/arena_poderes.js`; braços apontados por `Ator._aponta` por cima da animação.
+- **Objeto na frente do herói:** precisa de `renderOrder` acima de 2, senão a silhueta de raio X aparece através dele.
+- **Teste da arena dentro do jogo:** `lib.js` deixa o laço pausado; chamar `__jogo.pausar(false)` antes da foto, senão aparece a cidade.
+- **Tiro que não parava:** o toque guardado (`pedeBate`) só era apagado se a recarga já tivesse acabado; tocando durante a recarga, ele se renovava a cada golpe. Agora vale para um golpe só (`recPede`), e todo `touchend` sem dedos na tela solta o botão. Teste: `t_preso.js` (três toques em 0,2 s e depois 4 s sem tocar = zero golpes).
+- **Kael de perto e de longe:** `corpo` na ficha troca tiro por soco quando o alvo está colado. Sem ninguém à vista, o botão soca o ar em vez de atirar.
+- **Passivas:** campo `passiva` na ficha (`combo`, `embalo`, `couraca`), regras em `arena_regras.js` (`_soco`, `_cad`, `pontos`). Herói novo precisa de uma. Empurrão = `u.joga`, que respeita paredes.
+- **Câmera da arena:** deslizar segue o dedo (para cima olha para cima), com velocidade e inversão nos ajustes (`sens`, `desliza`).

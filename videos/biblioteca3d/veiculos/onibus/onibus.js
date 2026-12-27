@@ -31,7 +31,7 @@ export function criar(opc = {}) {
   const zf = zb1 + 0.005;
   for (const s of [1, -1]) add(K.caixa(1.00, 0.80, 0.02, mats.vidro, 0.04, [s * 0.53, 2.25, zf]));
   add(K.caixa(0.05, 0.84, 0.03, mats.plastico, 0, [0, 2.25, zf + 0.005]));
-  const letreiro = (z, tras) => K.decalFace(z, -0.85, 0.85, 2.72, 3.02, (g, w, h) => { g.fillStyle = '#111'; g.font = `900 ${Math.round(h * 0.72)}px ${K.FONTE}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SCHOOL BUS', w / 2, h / 2 + 3); }, 400, tras);
+  const letreiro = (z, tras) => K.decalFace(z, -0.85, 0.85, 2.72, 3.02, (g, w, h) => { g.fillStyle = '#111'; g.font = `900 ${Math.round(h * 0.72)}px ${K.FONTE}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(opc.letreiro || 'SCHOOL BUS', w / 2, h / 2 + 3); }, 400, tras);
   add(letreiro(zf + 0.003, false));
   const adv = (x, y, z, cor, n) => { const c = K.cabecaLuz(0.20, 0.20, cor, mats.cromo, [x, y, z], n); add(c.grupo); return c.mat; };
   for (const s of [1, -1]) {
@@ -65,7 +65,7 @@ export function criar(opc = {}) {
   add(K.decalFace(zt - 0.003, -1.20, 1.20, 0.80, 2.68, (g, w, h, Xx, Y) => {
     g.strokeStyle = '#111'; g.lineWidth = 6; g.strokeRect(Xx(0.42), Y(2.55), Xx(-0.42) - Xx(0.42), Y(1.05) - Y(2.55));
     g.fillStyle = '#1a1d22'; g.fillRect(Xx(0.36), Y(2.48), Xx(-0.36) - Xx(0.36), Y(1.92) - Y(2.48));
-    g.fillStyle = '#111'; g.font = `900 ${Math.round(0.11 * 300)}px ${K.FONTE}`; g.textAlign = 'center'; g.fillText('EMERGENCY DOOR', w / 2, Y(1.78));
+    g.fillStyle = '#111'; g.font = `900 ${Math.round(0.11 * 300)}px ${K.FONTE}`; g.textAlign = 'center'; g.fillText(opc.emergencia || 'EMERGENCY DOOR', w / 2, Y(1.78));
     g.fillRect(0, Y(1.25), w, 0.10 * 300); g.fillRect(0, Y(1.61), w, 0.10 * 300);
   }, 300, true));
   for (const s of [1, -1]) {

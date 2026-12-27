@@ -21,6 +21,11 @@ MF=6 <trabalho>/raio <pasta> <saida> <de> <ate> 1920 1080 1                     
 Precisa de g++, dos cabeçalhos do Embree 4.4 e do OIDN 2.3 (`<trabalho>/inc`), do pacote `embreex` do pip (traz o `libembree4`) e do Blender (traz o `libOpenImageDenoise`).
 `rtcore_config.h` e `config.h` são gerados na instalação oficial; aqui foram escritos à mão com as mesmas versões.
 
+- `SEM_FUNDO=1`: o céu ilumina e reflete, mas não aparece. Com `LINEAR=1` sai a luz crua sobre preto, pronta para somar a um fundo feito em outro motor (exemplo: `marte_volta/nave_raio.py` + `espaco.js`, parâmetro `raio=`). O fundo precisa ter a silhueta do objeto recortada em preto, dos dois lados das faces.
+- `TEXMAX=4096` no `prepara.py`: textura grande sem reduzir (o padrão é 2048 e borra letra de perto).
+- **Nunca esconder um objeto com escala quase zero**: a densidade da textura é medida no primeiro quadro, e ela fica borrada o filme inteiro. Esconder longe (embaixo do chão) ou começar o render no corte em que ele aparece.
+- Objeto que se move inteiro: deixar parado e mover a câmera; a memória entre quadros fica perfeita.
+
 ## O que ele calcula
 | Parte | Como |
 |---|---|
@@ -75,3 +80,6 @@ Medido na pista de 6 quadros em 1280x720, contra o motor de antes, com a mesma e
 - **Acabamento em paralelo (`acaba.h`)**: limpar, somar com o quadro anterior e gravar acontecem enquanto o próximo já é traçado.
 - **Não valeu**: tinybvh, pacotes de raios em luz espalhada, Embree com outras opções, pano com menos qualidade (a roupa atravessou o corpo). O custo por raio está perto do teto; ainda há espaço em traçar menos raios.
 - **Fila**: `nice` não separa comandos nesta máquina (sched_autogroup); usar `echo 19 > /proc/$$/autogroup`. O pano usa um núcleo só: rodar 2 a 3 preparadores ao mesmo tempo, com trava por cena.
+
+### Vidro fino na frente de um rosto (capacete, janela)
+A memória entre quadros seguia a superfície do vidro: o rosto atrás dele, quando se mexia, virava um borrão (olhos e sobrancelhas sumiam). Agora o primeiro raio atravessa vidro fino (`cristal_100_*`) e a memória segue o que está atrás. Vidro grosso ou água (`cristal_133_*` etc.) continua como antes.

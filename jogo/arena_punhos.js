@@ -24,6 +24,8 @@ export class Punhos {
   soca(h, y, alcance) {
     for (let par = 0; par < 2; par++) this.L.forEach((M, i) => { const lado = i ? 1 : -1, a = this.k++ * 2.39996, r = .25 + .75 * Math.sqrt((this.k * .618) % 1); if (M.v.length >= MAX) M.v.shift(); M.v.push({ h, t: -par * .05, dx: lado * .3 + Math.cos(a) * r * .8, dy: Math.sin(a) * r * .6, fim: alcance * (.72 + .28 * ((this.k * .37) % 1)), gira: (Math.random() - .5) * .5, tam: 1.4 + Math.random() * .4, y }); });
   }
+  /** um punho só, grande (4º golpe do Kael) */
+  um(h, y, alcance, tam) { const M = this.L[0]; if (M.v.length >= MAX) M.v.shift(); M.v.push({ h, t: 0, dx: 0, dy: 0, fim: alcance, gira: 0, tam, y }); }
   desenhar(dt, altura) {
     const o = this.o; for (const M of this.L) { M.v = M.v.filter(s => (s.t += dt) < VIDA && s.h.vivo); M.im.count = M.v.length; M.v.forEach((s, i) => { const k = Math.max(0, s.t) / VIDA, vai = k < .45 ? 1 - (1 - k / .45) ** 3 : 1 - ((k - .45) / .55) ** 2 * .45, h = s.h, ry = Math.atan2(h.rx, h.rz), z = .55 + (s.fim - .55) * vai, ab = 1 - .45 * vai, dx = s.dx * (1.1 - .45 * vai), e = s.t < 0 ? 0 : s.tam * (k < .12 ? .5 + k / .24 : k > .7 ? 1 - (k - .7) * 1.6 : 1); o.position.set(h.x + h.rx * z + h.rz * dx, altura(h.x, h.z) + (h.alto || 0) + s.y + s.dy, h.z + h.rz * z - h.rx * dx); o.rotation.set(-s.dy * .16 * ab, ry + dx * .10, s.gira, 'YXZ'); o.scale.setScalar(e); o.updateMatrix(); M.im.setMatrixAt(i, o.matrix); }); M.im.instanceMatrix.needsUpdate = true; }
   }

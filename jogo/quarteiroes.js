@@ -20,7 +20,7 @@ export const sorteio = s => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 
 /** junta quadrados e caixas numa geometria só: posição, normal, uv e cor */
 export class Lote {
   /** separa = true: miudezas (grades, vasos, flores) vão para this.fino, que o jogo só mostra de perto */
-  constructor(separa = false) { this.p = []; this.n = []; this.u = []; this.c = []; this.fino = separa ? new Lote() : null; }
+  constructor(separa = false) { this.p = []; this.n = []; this.u = []; this.c = []; this.fino = separa ? new Lote() : null; this.folhas = null; this.copa = null; }
   tri(a, b, c, nx, ny, nz, cor) { for (const k of [a, b, c]) { this.p.push(k[0], k[1], k[2]); this.n.push(nx, ny, nz); this.c.push(cor.r, cor.g, cor.b); this.u.push(0, 0); } }
   quad(a, b, c, d, nx, ny, nz, uv, cor) {
     for (const k of [a, b, c, a, c, d]) { this.p.push(k[0], k[1], k[2]); this.n.push(nx, ny, nz); this.c.push(cor.r, cor.g, cor.b); }
@@ -42,11 +42,28 @@ export class Lote {
     if (this.fino && r < 0.46) return this.fino.moita(x, y, z, r, cor, rnd, ach);
     const g = new THREE.IcosahedronGeometry(1, r < 0.44 ? 0 : 1).toNonIndexed(), p = g.attributes.position, h = new Map(), o = [0, 0, 0, 0], v = [];
     for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(2)},${p.getY(i).toFixed(2)},${p.getZ(i).toFixed(2)}`; let f = h.get(k); if (!f) h.set(k, f = 0.86 + rnd() * 0.3); v.push([p.getX(i) * f, p.getY(i) * f, p.getZ(i) * f]); }
-    const c = new THREE.Color(); for (let i = 0; i < v.length; i += 3) for (let j = 0; j < 3; j++) { const q = v[i + j], l = Math.hypot(...q) || 1; this.p.push(x + q[0] * r, y + q[1] * r * ach, z + q[2] * r); this.n.push(q[0] / l, q[1] / l, q[2] / l); c.copy(cor).multiplyScalar(0.72 + 0.34 * (q[1] * 0.5 + 0.5)); this.c.push(c.r, c.g, c.b); this.u.push(0, 0); }
+    const m = r, K = r < 6 ? (this.copa ??= new Lote()) : this; if (r < 6) copaDeFolhas(this.folhas ??= new Lote(), x, y, z, r, cor, ach);     // o miolo vai à parte: no visual de cinema ele encolhe (uv.x) e escurece, e as folhas ficam por fora
+    const c = new THREE.Color(); for (let i = 0; i < v.length; i += 3) for (let j = 0; j < 3; j++) { const q = v[i + j], l = Math.hypot(...q) || 1; K.p.push(x + q[0] * r, y + q[1] * r * ach, z + q[2] * r); K.n.push(q[0] / l, q[1] / l, q[2] / l); c.copy(cor).multiplyScalar(0.72 + 0.34 * (q[1] * 0.5 + 0.5)); K.c.push(c.r, c.g, c.b); K.u.push(m * .42, 0); }
     g.dispose();
   }
   geometria() { const g = new THREE.BufferGeometry(); for (const [k, a, n] of [['position', this.p, 3], ['normal', this.n, 3], ['uv', this.u, 2], ['color', this.c, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); return g; }
   get vazio() { return !this.p.length; }
+}
+let sf = 1; const aF = () => { sf = (sf * 16807) % 2147483647; return sf / 2147483647; };        // sorteio próprio: não mexe na posição de nada da cidade
+/** um cartão com tufo de folhas (jogo/cidade_nova/ramos.webp, 2 x 2 tufos). p: centro; n: lado de fora da copa (a luz é a da copa inteira, por isso não aparece "papel") */
+export function cartaoFolha(L, p, n, t, cor, k = 1) {
+  const a = aF() * 6.28, e = aF() * 1.1 - .2, f = new THREE.Vector3(n.x + (aF() - .5) * 1.5, n.y * .7 + (aF() - .5) * 1.0, n.z + (aF() - .5) * 1.5).normalize(), u = new THREE.Vector3(Math.cos(a), e, Math.sin(a)).cross(f).normalize(), v = new THREE.Vector3().crossVectors(f, u), q = Math.floor(aF() * 4), u0 = (q & 1) * .5 + .004, v0 = (q >> 1) * .5 + .004, d = .492, h = t / 2;
+  const P = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const w = [p.x + (u.x * i + v.x * j) * h, p.y + (u.y * i + v.y * j) * h, p.z + (u.z * i + v.z * j) * h], m = new THREE.Vector3(n.x + (u.x * i + v.x * j) * .35, n.y + .25 + (u.y * i + v.y * j) * .35, n.z + (u.z * i + v.z * j) * .35).normalize(); return { w, m, t: [u0 + (i + 1) / 2 * d, v0 + (j + 1) / 2 * d], c: k * (.80 + .30 * (n.y * .5 + .5) + (aF() - .5) * .08) }; });
+  for (const i of [0, 1, 2, 0, 2, 3]) { const c = P[i]; L.p.push(...c.w); L.n.push(c.m.x, c.m.y, c.m.z); L.u.push(...c.t); L.c.push(cor.r * c.c, cor.g * c.c, cor.b * c.c); }
+}
+function copaDeFolhas(L, x, y, z, r, cor, ach) {
+  const N = r < .2 ? 3 : r < .46 ? 8 : r < 1 ? 15 : 24, n = new THREE.Vector3(), p = new THREE.Vector3(); for (let i = 0; i < N; i++) { const h = 1 - 1.75 * (i + .5) / N, a = i * 2.39996 + x * 3.1 + z, s = Math.sqrt(Math.max(0, 1 - h * h)); n.set(Math.cos(a) * s, h, Math.sin(a) * s); p.set(x + n.x * r * .80, y + n.y * r * ach * .80, z + n.z * r * .80); cartaoFolha(L, p, n, r * (N > 6 ? 1.12 : 1.35) * (.85 + aF() * .4), cor); }
+}
+/** cobre de folhas a copa de um modelo pronto (as árvores do kit) */
+export function folhasNaCopa(geo, cor, porM2 = 1.5, tam = .95) {
+  const g = geo.index ? geo.toNonIndexed() : geo, P = g.attributes.position, L = new Lote(), A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), n = new THREE.Vector3(), p = new THREE.Vector3(); let resto = .5;
+  for (let i = 0; i < P.count; i += 3) { A.fromBufferAttribute(P, i); B.fromBufferAttribute(P, i + 1); C.fromBufferAttribute(P, i + 2); n.crossVectors(p.copy(B).sub(A), C.clone().sub(A)); const area = n.length() / 2; if (area < 1e-6) continue; n.normalize(); resto += area * porM2; while (resto >= 1) { resto--; let a = aF(), b = aF(); if (a + b > 1) { a = 1 - a; b = 1 - b; } p.copy(A).addScaledVector(B.clone().sub(A), a).addScaledVector(C.clone().sub(A), b).addScaledVector(n, .10); cartaoFolha(L, p, n, tam * (.8 + aF() * .5), cor); } }
+  return L.geometria();
 }
 export const cor = (h, k = 1) => new THREE.Color(h).multiplyScalar(k);
 export const uvCel = (est, col, v0 = 0, v1 = 1, u0 = 0, u1 = 1) => [(col + u0) * CEL + INS, (est + v0) * CEL + INS, (col + u1) * CEL - INS, (est + v1) * CEL - INS];
