@@ -10,6 +10,14 @@ Three.js + modelos do Blender. **A luz é calculada uma vez** no Blender e fica 
 - `js/tripulante.js`: ator com uniforme (carcela, bolsos e tarja HRYZ ANIMATION desenhados na camisa) e sombra própria (`biblioteca3d/personagens/realistas/sombra_propria.py`).
 - `js/pagina.js` + `cenas/*.js`: cada cena devolve `{ dur, quadro(t), atores, foco() }`. Pós em `avenida_tres/js/motor.js`.
 
+- `blender/base.py`: materiais e peças comuns das salas. Salas: `rancho`, `controle`, `chuveiro`, `escotilha`, `comandante`, `tubos`, `quarto9`. Casas da família: `casa.py` (`sala`, `mae`, `portao`, `banheiro`).
+- `blender/fora.py`: submarino por fora, 150 m. `blender/corte.py`: casa de bonecas com 13 salas; `blender/capa.py`: metade da frente do casco, que some.
+- `blender/mini.py` + `js/povo.js`: tripulante de 3 mil triângulos; os clipes viram quadros prontos e são desenhados por instância (34 pessoas na casa de bonecas).
+- `js/corte.js`: `montarCorte()`, `C.acende('cozinha', 1)` liga uma sala de cada vez.
+- `js/mar.js`: `fundo()` (névoa, raios, cáustica, partículas), `tona()` (ondas, espuma no casco, esteira, céu de foto), `submarino({ caustica, algas, some })`.
+- `js/objetos.js`: os três papéis da irmã (`brilho` acende "pai", `dobra`), pão, pratos, frutas, cesta, caneca, ponteiros, porta do forno, tampa da escotilha, cortina, vapor.
+- `cenas/ver.js`, `objs.js`, `vercorte.js`, `vermar.js`: só para conferir. `cenas/a1.js`: abertura.
+
 ## Rodar
 ```
 blender -b --python blender/corredor.py -- corredor.blend
@@ -29,3 +37,7 @@ node passos.js teste                              # instante em que cada pé apo
 - Ponto branco no vão do braço = luminária do compartimento de trás. Quando um pixel estoura e a causa não é óbvia, lançar um raio (THREE.Raycaster) nesse pixel e ler o nome do material, em vez de adivinhar.
 - Placa com letra: usar `placa()` de `js/sub.js` (imagem com mipmap e anisotropia). Letra modelada em 3D some quando vista de lado.
 - Ator em piso elevado: a janela de rastreio do acúmulo temporal conta a partir do pé dele (`POS.ator(pé, peito)`), senão a cabeça fica com imagem dupla.
+- Peça redonda com perfil desenhado de cima para baixo fica com a face para dentro e o assador a joga fora (sumiram botões e relógios). `roda()` agora vira sozinha.
+- Parede desenhada duas vezes no mesmo lugar sai preta na luz gravada: uma divisória, um dono.
+- A luz gravada entra pelo caminho do reflexo: sem `scene.environment` a sala fica preta. Luz de fora (sol do mar) é zerada dentro das salas.
+- Mexer em `location` e ler `matrix_world` logo depois, sem `view_layer.update()`, devolve zero: o sofá desabou por isso.

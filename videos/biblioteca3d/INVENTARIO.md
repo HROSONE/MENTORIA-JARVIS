@@ -148,3 +148,6 @@ Depois de criar um elemento 3D novo (cenário, prop, personagem), mova o código
 ## Cabine da nave de Marte (Blender, por script)
 `videos/marte_volta/blender/cabine.py`: `monta()` (paredes acolchoadas, armários, janelão com a Terra, painel com telas HRYZ, janelas redondas, escotilha), `banco()`, `traje(A)` (veste o traje espacial no ator de cinema: tira a mochila, esconde o corpo por baixo e alisa a axila), `cintos(ped)`, `solta(pos)` (bagageiro). Texturas: `tex_cabine.py`. Uso pronto em `cenas_cabine.py`.
 - **Mãe do Henrizinho com cabelo de fios e rosto que se mexe (Blender)** — `videos/marte_volta/blender/mae.py`: `mae(K, pos, giro)` (rabo de cavalo que cai nas costas, pele e olhos castanhos) e `rosto(M, sorri, sobe, boca, pisca, aperta)` para as expressões. Casa por fora com porta que abre, cozinha e calendário: `cenas_casa.py`.
+
+## Submarino nuclear (Three.js com luz gravada no Blender)
+`videos/submarino_7_meses/`: corredor com chão de latas, sete salas por dentro, submarino por fora (150 m, com ou sem algas), **casa de bonecas com 13 salas** e tripulação leve, **mar por cima e por baixo** (`js/mar.js`), casas da família (sala, sala da mãe, portão, banheiro), comida e objetos de mão (`js/objetos.js`). Tripulantes `marujo`, `colega_a`, `colega_b` em `biblioteca3d/personagens/realistas/`. Como usar: `README.md` da pasta.

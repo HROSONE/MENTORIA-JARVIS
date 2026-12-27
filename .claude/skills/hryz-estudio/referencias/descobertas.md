@@ -357,3 +357,5 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Kael de perto e de longe:** `corpo` na ficha troca tiro por soco quando o alvo está colado. Sem ninguém à vista, o botão soca o ar em vez de atirar.
 - **Passivas:** campo `passiva` na ficha (`combo`, `embalo`, `couraca`), regras em `arena_regras.js` (`_soco`, `_cad`, `pontos`). Herói novo precisa de uma. Empurrão = `u.joga`, que respeita paredes.
 - **Câmera da arena:** deslizar segue o dedo (para cima olha para cima), com velocidade e inversão nos ajustes (`sens`, `desliza`).
+- **Multidão leve em vídeo (`submarino_7_meses/js/povo.js`):** personagem de 3 mil triângulos, clipe "fotografado" quadro a quadro ao abrir e desenhado por instância. A casa de bonecas inteira, com 34 pessoas, desenhou em 0,15 a 0,26 s por quadro (1600×900), sem contar o acabamento.
+- **Luz gravada no Blender para Three.js (`submarino_7_meses/blender/assa.py`):** por vértice e por grupo de lâmpadas, com grade de sondas para o que se mexe. Uma sala leva de 30 s a 2 min para assar e depois não custa nada no render.
