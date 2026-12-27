@@ -26,7 +26,14 @@ C = [  # nome, cena, início
  ('g1', 'g1', ini(64) - .02), ('g2', 'g2', ini(65) - .02), ('g3_1', '=c2_1', pal(65, 'por') - .04), ('g3_2', '=f5', pal(65, 'por', 1) - .04), ('g3_3', '=a7', pal(65, 'por', 2) - .04),
  ('g4_1', 'g4&n=1', ini(66) - .02), ('g4_2', 'g4&n=2', ini(67) - .02), ('g4_3', 'g4&n=3', pal(67, 'pergunta', 1) - .04), ('g5', 'g5', pal(67, 'só') - .04), ('g6_1', 'g6&n=1', ini(68) - .02), ('g6_2', 'g6&n=2', pal(68, 'será') - .06),
  ('g7_1', 'g7&n=1', ini(70) - .02), ('g7_2', 'g7&n=2', pal(70, 'o') - .06), ('g8_1', 'f4&n=1&p=2', ini(71) - .02), ('g8_2', 'g8&n=1', ini(72) - .02), ('g8_3', 'd12&n=1&p=2', ini(73) - .02), ('g8_4', 'g8&n=2', pal(73, 'deita') - .10), ('g9', 'g9', pal(73, 'e') - .04),
- ('FIM', 'g9', ini(75) - .02)]
+ ('h1', 'h1', ini(75) - .02), ('h2_1', 'h2&n=1', ini(76) - .02), ('h2_2', 'h2&n=2', ini(77) - .02), ('h2_3', 'h2&n=3', pal(77, 'tem') - .03), ('h2_4', 'h2&n=4', pal(77, 'daqui') - .02),
+ ('h3_1', 'h3&n=1', ini(78) - .02), ('h3_2', 'h3&n=2', ini(79) - .02), ('h4_1', 'h4&n=1', ini(80) - .02), ('h4_2', 'h4&n=2', pal(80, 'com') - .03), ('h5_1', 'h4&n=3', pal(80, '60') - .04),
+ ('h5_2', 'g7&n=2&vazia=1', pal(81, 'o') - .10), ('h6', 'h4&n=4', ini(82) - .02), ('h7', 'h3&n=1&papel=1', ini(83) - .02), ('h8_1', 'h8&n=1', ini(84) - .02), ('h8_2', 'h4&n=5', pal(84, 'e') - .04), ('h8_3', 'h8&n=2', pal(84, 'porque') - .04),
+ ('h9', 'h9&n=1', ini(85) - .02), ('h10', 'h9&n=2', ini(86) - .02), ('h11', 'g8&n=3', ini(88) - .02), ('h12', 'h9&n=3', ini(89) - .02), ('h13_1', 'h4&n=6', ini(90) - .02), ('h13_2', 'h4&n=7', pal(90, 'anos') - .04), ('h13_3', 'h4&n=8', pal(90, 'pessoa') - .36), ('h13_4', 'h4&n=5&ang=1', ini(91) - .02), ('h14', 'h14', ini(93) - .02),
+ ('i1', 'i1', ini(94) - .02), ('i2_1', 'i2&n=1', pal(95, 'sente') - .05), ('i2_2', 'i2&n=2', pal(95, 'e') - .04), ('i3', 'i2&n=3', ini(96) - .02), ('i4', 'i2&n=4', pal(96, 'é') - .04),
+ ('i5_1', '=i2_2', ini(97) - .02), ('i5_2', '=c2_8', pal(97, 'tomar') - .06), ('i5_3', '=g7_2', pal(97, 'comer') - .06), ('i5_4', '=g8_2', pal(97, 'dormir') - .06), ('i5_5', '=d11', pal(97, 'saber') - .06), ('i5_6', 'g7&n=2&largo=1', pal(97, 'aqui') - .06),
+ ('i6_1', 'i6&n=2', ini(98) - .02), ('i6_2', 'i6&n=3', pal(98, 'é', 1) - .04), ('i6_3', 'i2&n=5', pal(98, 'só') - .24), ('i7_1', '=a2', ini(99) - .02), ('i7_2', 'i7&n=1', ini(100) - .02), ('i7_3', 'i7&n=2', pal(100, 'você') - .26), ('i8', 'i8', ini(101) - .02),
+ ('FIM', 'i8', T(505.79) + 2.2)]
 q = lambda t: round(t * FPS)
 O = []
 for k, (n, c, a) in enumerate(C[:-1]):
@@ -72,7 +79,7 @@ for k, (n, c, a) in enumerate(C[:-1]):
     if n == 'f9_2': x += m(pal(62, 'mesa'), pal(62, 'almoçam'), pal(62, 'virar'), pal(62, 'operação'))
     if n == 'f9_3': x += m(pal(63, 'subir') - .15)
     if n == 'g2': x += m(pal(65, 'escondido'))
-    if c[0] == '=': x = next(o['q'] for o in O if o['n'] == c[1:]) + '&limpa=1&desde=' + {'g3_1': '2.70', 'g3_2': '1.10', 'g3_3': '3.00'}[n]
+    if c[0] == '=': x = next(o['q'] for o in O if o['n'] == c[1:]) + '&limpa=1&desde=' + {'g3_1': '2.70', 'g3_2': '1.10', 'g3_3': '3.00', 'i5_1': '0.35', 'i5_2': '1.20', 'i5_3': '4.15', 'i5_4': '1.50', 'i5_5': '1.60', 'i7_1': '0.75'}[n]
     if n == 'g4_2': x += m(pal(67, 'não'))
     if n == 'g4_3': x += m(pal(67, 'também'))
     if n == 'g5': x += m(pal(67, 'sabe', 1))
@@ -82,6 +89,25 @@ for k, (n, c, a) in enumerate(C[:-1]):
     if n == 'g8_3': x += m(pal(73, 'dobra'), pal(73, 'guarda'), pal(73, 'deita') + .4)
     if n == 'g8_4': x += m(pal(73, 'puxa'))
     if n == 'g9': x += m(pal(74, 'sabem'), pal(74, 'o', 1) - .1)
+    if n == 'h1': x += m(pal(75, 'pisa'), pal(75, 'estranha'))
+    if n == 'h3_1': x += m(pal(78, 'coisa'))
+    if n == 'h3_2': x += m(pal(79, 'ombro') - .12, pal(79, 'comandante'))
+    if n == 'h4_1': x += m(pal(80, '1993'))
+    if n == 'h5_2': x = x.replace('vazia=1', f"vazia={pal(81, 'morreu') - f0 / FPS:.2f}")
+    if n == 'h7': x += m(pal(83, 'sétima'))
+    if n == 'h8_1': x += m(pal(84, 'outras'), pal(84, 'sua', 1), pal(84, 'grave'), pal(84, 'comandante'))
+    if n == 'h8_2': x += m(pal(84, 'fim'))
+    if n == 'h10': x += m(pal(87, 'pai'), pal(87, 'pai', 1), pal(87, 'terceiro'))
+    if n == 'h12': x += m(pal(89, 'foi'))
+    if n == 'h13_4': x += m(pal(92, 'fez'))
+    if n == 'h14': x += m(pal(93, 'melhor'), ini(94) - 1.2)
+    if n == 'i1': x += m(pal(94, 'abre') - .2, pal(95, 'céu'))
+    if n == 'i2_2': x += m(pal(95, 'parece'))
+    if n == 'i3': x += m(pal(96, 'longe', 1))
+    if n == 'i4': x += m(pal(96, 'porque'))
+    if n == 'i7_2': x += m(pal(100, 'tipo'), pal(100, 'aceita'))
+    if n == 'i7_3': x += m(pal(100, 'na'), pal(100, 'ou') + .15)
+    if n == 'i8': x += m(pal(101, 'tá'), pal(101, 'sua'), pal(102, 'resposta'))
     O.append({'n': n, 'f0': f0, 'nq': f1 - f0, 'q': x})
 json.dump({'respiro': RESPIRO, 'cenas': O}, open('linha.json', 'w'), indent=0)
 for o in O: print(o['n'], f"{o['f0']/FPS:.2f}", f"{o['nq']/FPS:.2f}s", o['q'])
