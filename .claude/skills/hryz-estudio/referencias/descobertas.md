@@ -359,3 +359,7 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Câmera da arena:** deslizar segue o dedo (para cima olha para cima), com velocidade e inversão nos ajustes (`sens`, `desliza`).
 - **Multidão leve em vídeo (`submarino_7_meses/js/povo.js`):** personagem de 3 mil triângulos, clipe "fotografado" quadro a quadro ao abrir e desenhado por instância. A casa de bonecas inteira, com 34 pessoas, desenhou em 0,15 a 0,26 s por quadro (1600×900), sem contar o acabamento.
 - **Luz gravada no Blender para Three.js (`submarino_7_meses/blender/assa.py`):** por vértice e por grupo de lâmpadas, com grade de sondas para o que se mexe. Uma sala leva de 30 s a 2 min para assar e depois não custa nada no render.
+- **Sala inteira preta no Three.js = NaN.** Uma normal zerada no modelo basta: entra na fotografia do reflexo (PMREM) e contamina tudo. Conferir `normal` com comprimento zero ao abrir o cenário.
+- **Caneta e dedo na tela:** pose pronta de mão nunca encosta no lugar certo. Calcular o ponto da pinça (ou a ponta do indicador) depois da pose e mover a mão até ele cair no alvo, em 4 passos (`submarino_7_meses/js/gestos.js`: `caneta`, `tocaDedo`).
+- **Plano de quem olha (celular na mão):** esconder cabelo e olhos e reduzir o osso da cabeça, senão a câmera fica dentro dela.
+- **Narração pelo ElevenLabs:** o dono aprovou a voz do Rafael; gerar em blocos, medir cada palavra e só então prender as cenas.

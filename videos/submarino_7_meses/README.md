@@ -41,3 +41,19 @@ node passos.js teste                              # instante em que cada pé apo
 - Parede desenhada duas vezes no mesmo lugar sai preta na luz gravada: uma divisória, um dono.
 - A luz gravada entra pelo caminho do reflexo: sem `scene.environment` a sala fica preta. Luz de fora (sol do mar) é zerada dentro das salas.
 - Mexer em `location` e ler `matrix_world` logo depois, sem `view_layer.update()`, devolve zero: o sofá desabou por isso.
+- Triângulo sem área grava normal (0,0,0) e vira NaN; a fotografia do reflexo espalha o NaN e a sala inteira sai **preta** (aconteceu no prédio). `abrir()` troca a normal zero por "para cima".
+- `Math.pow` de número levemente negativo também dá NaN: sempre `Math.max(0, x)`.
+- Parar a fila: matar a árvore inteira (`xargs` e `node` ficam órfãos se só o pai morrer) e nunca subir duas filas juntas.
+
+## Gestos (`js/gestos.js`)
+- `sentar(D, t, { chao })`: `chao` é a altura do piso em andar alto, senão a perna procura o térreo.
+- `caneta(D, l, alvo, { d, t })`: a caneta passa pela pinça e pela curva entre polegar e indicador, e a **ponta** encosta no alvo (a mão é que se ajusta).
+- `tocaDedo(D, l, alvo, ...)`: indicador esticado encosta na tela ou no botão, os outros recolhidos.
+- Mão que segura celular: dedos para a **direita** da tela (mão esquerda), palma atrás, indicador esticado; conferir de que lado cada mão entra no quadro antes de afinar a pose.
+- `seguraFolha`, `agarra`, `pega`, `leva`, `fixa`: folha com dedos atrás e polegar na frente, cilindro sem furar, ponto de pega, alvo do pulso, pé preso.
+
+## Do roteiro ao arquivo final
+1. `linha.py`: prende cada plano às palavras (`palavras.json`) e escreve `linha.json`. `=nome` repete um plano já feito (`desde`, `limpa=1`).
+2. `./fila.sh pasta nomes...`: dois renders por vez, continua de onde parou, `.ok` quando o plano fecha.
+3. `som.py saida.wav --trilha echoes`: voz, um efeito por ação (partes 1 a 8 e fecho) e trilha baixa; `--so-efeitos` para conferir.
+4. `monta.py pasta som.wav video.mp4`.

@@ -151,3 +151,4 @@ Depois de criar um elemento 3D novo (cenário, prop, personagem), mova o código
 
 ## Submarino nuclear (Three.js com luz gravada no Blender)
 `videos/submarino_7_meses/`: corredor com chão de latas, sete salas por dentro, submarino por fora (150 m, com ou sem algas), **casa de bonecas com 13 salas** e tripulação leve, **mar por cima e por baixo** (`js/mar.js`), casas da família (sala, sala da mãe, portão, banheiro), comida e objetos de mão (`js/objetos.js`). Tripulantes `marujo`, `colega_a`, `colega_b` em `biblioteca3d/personagens/realistas/`. Como usar: `README.md` da pasta.
+prédio de quatro andares em corte (escritório, corredor, festa, sala com chuva), sala da mãe, frente de casa com portão, banheiro, cais com faixa e bandeirinhas, celular com conversa animada (`cenas/i8.js`), ficha com caneta (`cenas/i7.js`), quepe, galões e gaveta com chave (`js/oficial.js`).
