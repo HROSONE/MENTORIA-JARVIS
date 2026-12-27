@@ -1,0 +1,60 @@
+{
+ "nome": "cozinheiro",
+ "descricao": "Cozinheiro do submarino: uns 42 anos, mais largo, camisa branca de cozinha, calça azul-marinho (touca e avental no Three.js)",
+ "corpo": {
+  "genero": 1,
+  "idade": 42,
+  "musculo": 0.55,
+  "peso": 0.66,
+  "altura": 0.5
+ },
+ "pele": {
+  "textura": "young_darkskinned_male_diffuse",
+  "tom": [
+   1.0,
+   0.98,
+   0.96
+  ],
+  "barba": 0.3,
+  "rugosidade": 0.45
+ },
+ "olhos": [
+  0.14,
+  0.09,
+  0.06
+ ],
+ "roupa": {
+  "suit": "male_casualsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.86,
+    0.86,
+    0.84
+   ],
+   "baixo": [
+    0.115,
+    0.135,
+    0.195
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "short01",
+  "cor": [
+   0.03,
+   0.027,
+   0.025
+  ]
+ },
+ "sobrancelha": "eyebrow009",
+ "sapatos": {
+  "tipo": "shoes06",
+  "cor": [
+   0.04,
+   0.04,
+   0.045
+  ]
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "nome": "marujo_banho",
+ "descricao": "O marujo no chuveiro: só de calção, sem sapato",
+ "corpo": {
+  "genero": 1,
+  "idade": 28,
+  "musculo": 0.58,
+  "peso": 0.46,
+  "altura": 0.52
+ },
+ "pele": {
+  "textura": "young_lightskinned_male_diffuse",
+  "tom": [
+   1.0,
+   0.965,
+   0.935
+  ],
+  "barba": 0.45,
+  "rugosidade": 0.45
+ },
+ "olhos": [
+  0.24,
+  0.17,
+  0.1
+ ],
+ "roupa": {
+  "suit": "male_casualsuit01",
+  "manga": "longa",
+  "perna": "curta",
+  "cores": {
+   "cima": [
+    0.15,
+    0.18,
+    0.275
+   ],
+   "baixo": [
+    0.115,
+    0.135,
+    0.195
+   ]
+  },
+  "so_calca": true
+ },
+ "cabelo": {
+  "tipo": "short02",
+  "cor": [
+   0.1,
+   0.07,
+   0.05
+  ]
+ },
+ "sobrancelha": "eyebrow001"
+}

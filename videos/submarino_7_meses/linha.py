@@ -12,7 +12,11 @@ C = [  # nome, cena, início
  ('a1', 'a1', 0), ('a2', 'a2', pal(0, 'sem') - .05),
  ('a3_1', 'a3&n=1', ini(1)), ('a3_2', 'a3&n=2', pal(1, 'tomar') - .08), ('a3_3', 'a3&n=3', pal(1, 'trabalhar') - .08), ('a3_4', 'a3&n=4', pal(1, 'almoçar') - .08), ('a3_5', 'a3&n=5', pal(1, 'dormir') - .10),
  ('a4', 'a4', pal(1, 'sem') - .05), ('a5', 'a5', pal(1, 'sem', 3) - .05), ('a6', 'a6', ini(2)), ('a7', 'a7', ini(3)), ('a9', 'a9', ini(5) - .02), ('a11', 'a11', ini(8) - .02), ('b1', 'b1', ini(9)),
- ('b2', 'b2', ini(10) - .02), ('b3', 'b3', ini(11) - .02), ('b4', 'b4', ini(12) - .02), ('b5', 'b5', ini(14) - .02), ('b6', 'b6', pal(16, 'outra') - .30), ('b7', 'b7', ini(17) - .02), ('b8', 'b8', ini(18) - .02), ('c1', 'c1', ini(19) - .02)]
+ ('b2', 'b2', ini(10) - .02), ('b3', 'b3', ini(11) - .02), ('b4', 'b4', ini(12) - .02), ('b5', 'b5', ini(14) - .02), ('b6', 'b6', pal(16, 'outra') - .30), ('b7', 'b7', ini(17) - .02), ('b8', 'b8', ini(18) - .02), ('c1_1', 'c1&n=1', ini(19) - .02), ('c1_2', 'c1&n=2', ini(20) - .02), ('c1_3', 'c1&n=3', pal(20, 'máquina') - .22),
+ ('c2_1', 'c2&n=1', ini(21) - .02), ('c2_2', 'c2&n=2', ini(23) - .02), ('c2_3', 'c2&n=3', pal(23, 'fecha') - .08), ('c2_4', 'c2&n=4', pal(23, 'passa') - .04), ('c2_5', 'c2&n=5', pal(23, 'enx') - .10), ('c2_6', 'c2&n=6', pal(23, 'é') - .03),
+ ('c2_8', 'c2&n=8', ini(24) - .02), ('c2_7', 'c2&n=7', pal(24, 'lá') - .05), ('c5_1', 'c5&n=1', ini(25) - .02), ('c5_2', 'c5&n=2', ini(26) - .02), ('c6', 'c6', ini(27) - .02), ('d1', 'd1', ini(28) - .02),
+ ('d2_1', 'd2&n=1', ini(30) - .02), ('d2_2', 'd2&n=2', pal(30, 'olha') - .10), ('d2_3', 'd2&n=3', pal(31, 'eles') - .10), ('d3_1', 'd3&n=1', ini(32) - .04), ('d3_2', 'd3&n=2', ini(33) - .04), ('d3_3', 'd3&n=3', pal(33, 'você') - .04), ('d5', 'd5', ini(34) - .02),
+ ('d6_1', 'd6&n=1', ini(35) - .04), ('d6_2', 'd6&n=2', ini(36) - .06), ('d6_3', 'd6&n=3', pal(36, 'repente') - .12), ('d6_4', 'd6&n=4', pal(36, 'pão', 1) - .08), ('d6_5', 'd6&n=5', ini(37) - .02), ('d9', 'd9', ini(38) - .02)]
 q = lambda t: round(t * FPS)
 O = []
 for k, (n, c, a) in enumerate(C[:-1]):
@@ -23,6 +27,13 @@ for k, (n, c, a) in enumerate(C[:-1]):
     if n == 'b1': x += m(pal(9, 'cidade'), pal(9, 'cozinha'), pal(9, 'conserta'), pal(9, 'doentes'), pal(9, 'motor'), pal(9, 'ninguém'), pal(9, 'torneira'))
     if n == 'b5': x += m(ini(15), ini(16), pal(16, 'eletricidade'), pal(16, 'oxigênio'))
     if n == 'b8': x += m(pal(18, 'praia'), pal(18, 'muita'), pal(18, 'pesado'), pal(18, 'sabe'), pal(18, 'nariz'), pal(18, 'acostuma'))
+    if n == 'c1_3': x += m(pal(20, 'tira'), pal(20, 'água', 1))
+    if n == 'c2_1': x += m(pal(21, '10'), ini(22) - .05)
+    if n == 'c2_7': x += f'&corta={pal(24, "não") - f0 / FPS:.2f}'
+    if n == 'c5_2': x += m(pal(26, 'barulho') - .1, pal(26, 'ninguém') + .1)
+    if n == 'd2_2': x += '&olha=.45'
+    if n == 'd5': x += m(pal(34, 'fruta'), pal(34, 'verdura'), pal(34, 'leite'), pal(34, 'semanas'), pal(34, 'acaba'), pal(34, 'congelado'), pal(34, 'lata'))
+    if n == 'c6': x += m(pal(27, 'ar'), pal(27, 'água'), pal(27, 'motor'), pal(27, 'por'), pal(27, 'dia') - .3)
     if n == 'b4': x += f'&abre={ini(12) - f0 / FPS + .55:.2f}&fecha={pal(13, "ideia") - f0 / FPS:.2f}'
     O.append({'n': n, 'f0': f0, 'nq': f1 - f0, 'q': x})
 json.dump({'respiro': RESPIRO, 'cenas': O}, open('linha.json', 'w'), indent=0)

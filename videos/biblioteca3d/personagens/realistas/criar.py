@@ -134,6 +134,7 @@ def proxy(caminho_mhclo, nome, mat, roupa=None, corte=None):
             cb = np.array(sorted(set(i for (vs, _), g in zip(base_F, base_G) if g == 'body' for i in vs))); idx = idx.copy(); w = np.array(w, float).copy()
             for i in mud: j = cb[np.argmin(np.linalg.norm(V[cb] - Pn[i], axis=1))]; idx[i] = [j, j, j]; w[i] = [1, 0, 0]
         Pv = Pn
+        if roupa.get('so_calca'): yc = centro('joint-pelvis')[1] + .35; Fp = [f for f in Fp if Pv[f[0]][:, 1].max() < yc]; esconder = {i for i in esconder if V[i][1] < yc - .25}   # sem camisa (banho): fica só o calção
     else: esconder = info['delete']
     apagar.update(esconder)
     return criar_malha(nome, Pv, [vs for vs, _ in Fp], [[VTp[t] for t in ts] for _, ts in Fp], refs=(idx, w), mat=mat)

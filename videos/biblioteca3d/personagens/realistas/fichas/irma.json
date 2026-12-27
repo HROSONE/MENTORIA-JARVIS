@@ -1,0 +1,59 @@
+{
+ "nome": "irma",
+ "descricao": "Irmã do marujo (submarino): uns 22 anos, blusa mostarda e calça jeans, cabelo castanho comprido",
+ "corpo": {
+  "genero": 0,
+  "idade": 22,
+  "peso": 0.45,
+  "altura": 0.5
+ },
+ "pele": {
+  "textura": "young_lightskinned_female_diffuse",
+  "tom": [
+   1.02,
+   0.98,
+   0.97
+  ],
+  "rugosidade": 0.48,
+  "sardas": 40
+ },
+ "olhos": [
+  0.24,
+  0.17,
+  0.1
+ ],
+ "roupa": {
+  "suit": "female_casualsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "cores": {
+   "cima": [
+    0.8,
+    0.56,
+    0.2
+   ],
+   "baixo": [
+    0.2,
+    0.28,
+    0.42
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "long01",
+  "cor": [
+   0.17,
+   0.11,
+   0.07
+  ]
+ },
+ "sobrancelha": "eyebrow006",
+ "sapatos": {
+  "tipo": "shoes02",
+  "cor": [
+   0.8,
+   0.78,
+   0.74
+  ]
+ }
+}
