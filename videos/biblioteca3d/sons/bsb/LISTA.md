@@ -268,3 +268,9 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 3576 | Birds in the city 2 | 240 s | sozinho_no_mundo |
 | 3589 | Anvil 1 | 33 s | sozinho_no_mundo |
 | 3590 | Anvil 2 | 22 s | sozinho_no_mundo |
+| 2205 | Cracking ice #1 | 2 s | mulher_congelada: gelo do rosto e do vidro |
+| 2207 | Cracking ice #3 | 1 s | mulher_congelada: gelo estourando |
+| 3363 | Several quick steps in the snow | 30 s | mulher_congelada: neve da queda |
+| 2890 | Steps in the snow | 56 s | mulher_congelada: passos na neve |
+| 1121 | Broken Christmas Ball | 1,5 s | mulher_congelada: ponta da agulha quebrando |
+| 2371 | Screeching Tires #4 | 7 s | mulher_congelada: carro derrapando (abafado pela neve) |
