@@ -1,6 +1,6 @@
 ---
 name: hryz-estudio
-description: Guia completo do projeto MENTORIA-JARVIS (canal Hryz Animation + jogo Hryz City). Use ao criar ou mexer em vídeos (Shorts 2D em SVG ou 3D em Three.js), renderizar quadros, montar MP4, criar modelos (Blender por script, elenco de personagens em Python, veículos procedurais em Three.js), mexer no jogo Hryz City (jogo/), ou quando precisar saber como o projeto é feito, quais tecnologias usa, o jeito mais rápido de fazer algo e as descobertas já feitas (ex.: render 20x mais rápido com Mesa llvmpipe).
+description: Guia completo do projeto MENTORIA-JARVIS (canal Hryz Animation + jogo Hryz City). Use ao criar ou mexer em vídeos (Shorts 2D em SVG ou 3D em Three.js ou no motor RAIO), renderizar quadros, montar MP4, criar modelos (Blender por script, elenco de personagens em Python, veículos procedurais em Three.js), mexer no jogo Hryz City (jogo/), ou quando precisar saber como o projeto é feito, quais tecnologias usa, o jeito mais rápido de fazer algo e as descobertas já feitas (ex.: render 20x mais rápido com Mesa llvmpipe).
 ---
 
 # Estúdio Hryz: como o projeto funciona
@@ -17,6 +17,7 @@ Antes de qualquer vídeo, as regras do dono valem acima de tudo: `CLAUDE.md`, `v
 | Quero… | Onde / como | Detalhes |
 |---|---|---|
 | Fazer um Short 3D | pasta nova `videos/<nome>/` com `index.html` + `js/cena.js` usando `videos/core/` | [videos-3d.md](referencias/videos-3d.md) |
+| Fazer um Short 3D rápido no motor RAIO (receita aprovada: câmera que nunca repete, legenda de 1–2 palavras) | copiar `videos/raio_cabeca/` (`linha.py`, `blender/`, `fila.sh`, `som.py`, `monta.py`) | [short-3d-raio.md](referencias/short-3d-raio.md) |
 | Renderizar rápido (sem GPU) | `node render.js --trabalhadores 2` (o `core/harness.js` já usa Mesa llvmpipe) | [render-rapido.md](referencias/render-rapido.md) |
 | Montar o MP4 | `bash montar.sh <quadros> <som.wav> <saida.mp4>` (~16–20 MB) | [videos-3d.md](referencias/videos-3d.md) |
 | Fazer um Short 2D | `videos/svg/<nome>/` (página SVG + `render_svg.js`) | DIRETRIZES §9 |

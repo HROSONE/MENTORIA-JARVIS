@@ -1,0 +1,64 @@
+# Short 3D rápido no RAIO (receita aprovada pelo dono)
+
+Origem: o Short "o homem que segurou o espirro", feito no Claude Duet e aprovado pelo dono em 28/12/2026 (21,2 s, 1080×1920, 30 quadros por segundo, 15 cenas, voz dele, efeitos sonoros, sem música).
+**O projeto-modelo deste repositório é `videos/raio_cabeca/`** (mesmas regras, código que roda aqui). Se essa pasta não existir na sua cópia, ela (e o `BRILHO_CABELO` e o `pacote/` do RAIO) ainda está na branch `ccr-e37b66ae-ouzs0h`: `git fetch origin ccr-e37b66ae-ouzs0h && git checkout FETCH_HEAD -- videos/raio_cabeca videos/biblioteca3d/raio videos/biblioteca3d/personagens/realistas`. Itens marcados com (D) vieram do Duet e não foram repetidos aqui: conferir antes de tratar como regra.
+
+## Regras do dono
+- Edição: "tem que ser rápido e com zoom in out giro, etc. Nunca nada fica parado e os efeitos não podem ser iguais em sequência".
+- Legenda: "poucas palavras por vez tipo uma ou duas".
+- Cenário (dito para aquele vídeo): "somente no fundo azul gradeado e só depois trazer o cenário".
+- Motor: RAIO (`videos/biblioteca3d/raio`).
+- Vídeos em geral: "tem que usar o máximo de imagens e videos reais possíveis e 3D so quando necessário". Esta receita vale para Short em 3D.
+- Não mudar palavra nenhuma do texto. A mão, a roupa e o objeto nunca se atravessam.
+
+## Ordem do trabalho
+1. **Voz:** tirar repetição e pausa (cerca de 0,09 s entre frases) e achar o início e o fim de cada palavra.
+2. **Plano de cenas:** cada cena nasce de uma frase, com tempo e movimento de câmera (`decupagem.md`). Os tempos ficam em `linha.json`, gerado por `linha.py`: trocar a voz só muda esse arquivo.
+3. **Teste de uns 4 s** para o dono aprovar, se ele não tiver pedido a versão completa.
+4. **Cenas no Blender** (`blender/base.py` + `cenas_*.py`), rascunho de poucos quadros por cena, zoom em cabeça, mãos, barra da roupa e placas.
+5. **Render** com `fila.sh cena:q0:q1 …` (retoma de onde parou e exporta a próxima cena enquanto desenha a atual).
+6. **`som.py`**, depois **`monta.py`** (cortes, clarão, legenda, som) e conferência.
+
+## Câmera
+- Cenas de 1 a 2 s (até 4 s quando a frase é longa). Nunca dois movimentos iguais seguidos. Ordem usada no aprovado: zoom para dentro, giro, zoom para fora, passa de lado, sobe, zoom para dentro, giro, zoom para fora, desce, giro, zoom para fora, desce, passa de lado, zoom para dentro, giro.
+- Começa rápido e desacelera: `sai(x,p)=1-(1-x)**p`, p de 2 a 2,4. Inclinar de −16 a 9 graus e mudar a lente (36 a 50 mm).
+- Com a câmera quase parada, o corpo treme, respira ou pisca. Nenhum trecho congelado.
+- Impacto: tremor que some rápido (`0.0055*exp(-7*t)` metros).
+- O que a fala diz precisa estar **dentro do quadro na hora da palavra** (a placa LIGADA saía de quadro quando acendia).
+- O final termina no enquadramento do começo (loop).
+
+## Cortes e legenda
+- Borrão nos 3 quadros de cada lado do corte (190, 95 e 38 px), do tipo do movimento que vem: lado, vertical, zoom ou giro.
+- Clarão branco de 0,12 s só nos grandes impactos (força 0,35 a 0,45), no máximo uns três por vídeo.
+- Legenda: `biblioteca3d/fontes/Anton.ttf`, 150 px, maiúsculas, contorno branco de 15 px, sombra suave, centro em y=1345, largura até 90%. Azul-marinho (18,48,102); palavra forte em vermelho (214,28,40).
+- Entra em 3 quadros: escala 0,62 → 1,08 → 1,0 e cresce até 1,03; inclina 2 graus, alternando o lado. Tudo já está em `monta.py`.
+- Palavra e ação no mesmo quadro: a boca fecha quando ele diz "fechou".
+
+## Visual
+- Estúdio azul-claro com grade branca de 25 cm (fina) e 1 m (grossa), grade também nas laterais para o giro, HRYZ ANIMATION na parede, inteira e sem espelhar.
+- Raio X: o mesmo corpo em vidro azul com a anatomia por dentro (`anatomia()` e `cristal()` em `raio_cabeca/blender/base.py`).
+- Antes de cortar cérebro e crânio ao meio, fundir em peça lisa (remesh de 2,4 mm e 1,3 mm); sem isso saem estilhaços. (D)
+- Garganta e rasgo: não existem na anatomia; tubos ao longo do caminho do ar, fundidos e cortados ao meio, e o rasgo é um corte booleano que cresce: [garganta.py](short-raio/garganta.py). (D)
+- Mão apertando o nariz: busca automática da pose (polegar e indicador nos dois lados, sem entrar no rosto): [pinca.py](short-raio/pinca.py). (D)
+- Ar: 170 a 230 bolinhas com posição calculada pelo tempo. (D)
+- Os dois códigos dependem do `base.py` do Duet (classe `Pessoa`), que não está aqui: servem de ponto de partida, não rodam sozinhos.
+- Hospital: `videos/sozinho_no_mundo/blender/glb/` (cama e suporte) com parede, janela e monitor por código; pronto em `raio_cabeca/blender/cenas_d.py`.
+- Figurante com cabelo pintado: só de costas ou desfocado.
+
+## RAIO
+- `MF=3 raio <dados> <saida> q0 q1 1080 1920 1`: 2 a 3 s por quadro com a máquina livre. Rascunho com `MF=2`.
+- `BRILHO_CABELO=.45` quando a luz principal fica atrás da câmera (senão a nuca parece careca).
+- O motor aplica a curva `agx.lut` (feita por `biblioteca3d/raio/faz_lut.py`). O Duet passa a cor do fundo pela conta inversa, senão o azul sai lavado (D); aqui o azul foi acertado à mão nas cores de `raio_cabeca/blender/base.py`, conferindo no quadro pronto.
+- Instalar em outra máquina: `biblioteca3d/raio/pacote/`. Compilando à mão, um processador diferente pode pedir `-mavx512bf16 -mamx-tile -mamx-bf16 -mamx-int8`. (D)
+
+## Som (sem música)
+- Só som gravado: `biblioteca3d/sons/oga/`, BigSoundBank e efeitos já baixados. O Duet também usou sopros e batidas gerados por código; aqui o dono já reclamou de som gerado, então preferir gravação.
+- Sopro curto 0,20 s antes de cada corte, sempre com som ou tom diferente. Grave nos impactos. Sem subida de tensão.
+- A voz sempre acima dos efeitos. Pico final perto de −0,7 a −0,9 dB.
+
+## Conferir antes de entregar
+- Folha de quadros do vídeo inteiro e outra mais fechada dos primeiros 5 s.
+- Nenhum trecho parado, nenhum movimento repetido em sequência, legenda legível e batendo com a ação, final igual ao começo.
+- Zoom em mãos, olhos, cabelo por trás, roupa e marca; quadros seguidos para achar tremido.
+- Dizer ao dono o que não deu para checar, como ouvir o som.
+- Descrição com o crédito da anatomia: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japan.

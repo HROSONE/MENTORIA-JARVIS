@@ -376,3 +376,13 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Vídeo do jogo com som:** trocar `A.som` por um registrador de (tempo, som, volume) e montar com os pedaços de `arena.ogg`.
 - **Trocar um herói por outro é decisão do dono:** o Ben entrou no lugar do Kael e teve de voltar. Herói novo entra ao lado dos outros.
 
+## Short do raio (28/12)
+- **Short vertical no RAIO:** 1080x1920 com MF=3 sai a 2,3 s por quadro aqui; 30 s de vídeo dão uns 40 minutos. `raiox`, inchaço e rugas são cenas gêmeas com a mesma câmera, misturadas na montagem (`raio_cabeca/monta.py`): bem mais barato que material animado.
+- **Cabelo escuro que fica loiro** sob luz forte: `CABELO=r,g,b` (linear) no motor; .017,.0095,.006 é castanho-escuro, .07,.066,.062 é grisalho.
+- **Forma nova por cima de roupa ou corpo já encolhido:** copiar a forma Basis para a chave nova, senão ela nasce da malha crua e a pele rasga a roupa.
+- **Olho fechado em close:** conferir sempre com zoom. Cílio preso no triângulo errado fica para trás como uma pinta preta (`conserta_cilios.py`).
+- **Lençol sobre o corpo:** grade com altura por raio (corpo e cama), alisada mantendo o máximo (`lencol()` em `raio_cabeca/blender/cenas_d.py`). O raio tem que sair de bem acima, senão nasce dentro do peito e abre um buraco.
+- **Nuca clara, parece careca:** com luz grande atrás da câmera o reflexo dos fios estoura. `BRILHO_CABELO=.45` no motor (padrão 2). E medir a altura do fio a partir do couro cabeludo, nunca do centro da cabeça (`baixa_topete.py` afundava 84 mil pontos no crânio).
+- **Barra do paletó atravessada pela coxa:** `saia()` em `raio_cabeca/blender/base.py` (Shrinkwrap OUTSIDE numa cópia escondida da calça, só na barra).
+- **Figurante com cabelo pintado** (`colega_a`, `professora`) não aguenta ficar ao lado do ator de cinema de frente: usar de costas e desfocado, por cima do ombro.
+- **Conferir a miniatura não basta:** ampliar cabeça por trás, mãos, barra da roupa e placas antes de soltar o render final.
