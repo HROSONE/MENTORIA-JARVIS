@@ -85,10 +85,10 @@ def c11(cache):
     t0 = K.quadro('m0', .46, .25, K.tela('luz_m0', TX + 'mon_reto.png', 1.7), (0, .033, 1.735)); t1 = K.quadro('m1', .46, .25, K.tela('luz_m1', TX + 'mon_bate.png', 1.7), (0, .033, 1.735)); K.some(t0, [(0, 1), (ba + 2, 0)]); K.some(t1, [(0, 0), (ba + 2, 1)])
     camera(N11, lambda u: orb((0, 0, 1.35), lerp(64, -6, sm(u)), lerp(.42, .96, sm(u)), lerp(-.10, .02, sm(u))), lambda u: V(0, 0, lerp(1.335, 1.40, sm(u))), lambda u: lerp(46, 58, sm(u)), foco=lambda u: lerp(.38, .90, sm(u)), ab=11, inclina=lambda u: lerp(12, -4, sm(u)))
 N12 = n_('c12')
-def medicos(N, L, forma, reacao=None):
+def medicos(N, L, forma, reacao=None, braco=(9, 8, 22)):
     out = []
     for i, (n, x, y, g, cb) in enumerate(L):
-        B = K.Gente(n, (x, y, 0), g, cores={'roupa': (2.7, 2.95, 3.15, 1.0)}); touca_mascara(B); B.gravar(0, N - 1, lambda t, B=B, x=x, y=y, g=g, i=i, cb=cb: (B.em_pe(t, (x, y), g, frente=5, cabeca=tuple(np.array(cb) + np.array(forma(t, i))), vivo=.7), [B.solto(l, abre=9, frente=8, dobra=22) for l in 'lr'])); out.append(B)
+        B = K.Gente(n, (x, y, 0), g, cores={'roupa': (2.7, 2.95, 3.15, 1.0)}); touca_mascara(B); B.gravar(0, N - 1, lambda t, B=B, x=x, y=y, g=g, i=i, cb=cb: (B.em_pe(t, (x, y), g, frente=5, cabeca=tuple(np.array(cb) + np.array(forma(t, i))), vivo=.7), [B.solto(l, abre=braco[0], frente=braco[1], dobra=braco[2]) for l in 'lr'])); out.append(B)
     return out
 def touca_mascara(B):
     """touca e máscara cirúrgica feitas sob medida: raios de fora para dentro medem a cabeça em repouso e o pano fica por cima, preso ao osso da cabeça"""
@@ -162,5 +162,5 @@ def c14(cache):
         for l, s_ in LADOS: A.braco(l, L(.30 + .02 * math.sin(t * 8 + s_), s_ * (.17 + .02 * math.sin(t * 6)), 1.13 + .05 * math.sin(t * 7.5 + s_ * 1.4)), atuar.un(L.E * s_ * .7 - Z3 * .8), atuar.un(L.F * .75 + Z3 * .55 + L.E * s_ * .2), atuar.un(-L.E * s_ * .5 + Z3 * .75 - L.F * .2), pose='solta', ombro=2)
         A.M = mistura(A, Ma, A.M, u)
     some_malha(A, 'sapatos'); leito(A, N14, sobe=1, baixa=lambda f: 1 + 3 * math.sin(f * .21), vira=lambda f: 9 * math.sin(f * .13), extra=ext); caras(A, [(0, x_(sobe=.4)), (fa + 10, x_(sobe=.55, abre=.15)), (fa + 20, x_(sobe=.2, aperta=.15)), (N14 - 1, x_(sobe=.5))]); fala(A, 4, N14 - 1, 7, 1.0, sorri=.5); piscadas = [A.cara(f, pisca=v) if False else None for f, v in ()]; A.estado(0, 0, 0); [A.olhar(f, V(-1.4, y, 1.35)) for f, y in ((0, -.5), (fa + 12, -.4), (fa + 20, .6), (N14 - 1, .1))]; A.ligar(); bpy.context.scene.frame_set(0); BR.lencol(A, x0=-.1, x1=1.40, teto=1.045)
-    medicos(N14, (('cientista', 1.12, -.70, 150, (8, 14, 0)), ('professora', 1.15, .70, 30, (8, -14, 0))), lambda t, i: (-5 * sm((t * 30 - fa - 4) / 10), 5 * math.sin(t * 3 + i), 6 * sm((t * 30 - fa) / 14) * (1 - 2 * i))); cab = A.arm.matrix_world @ A.arm.pose.bones['head'].head; K.luz('p14', 'area', (.2, -.6, 2.0), 20, (1, .95, .88), tuple(cab), .7); w = lambda u: sm((u - (me_ + 7) / N14) / .20)
+    medicos(N14, (('cientista', 1.12, -.70, 150, (8, 14, 0)), ('professora', 1.15, .70, 30, (8, -14, 0))), lambda t, i: (-5 * sm((t * 30 - fa - 4) / 10), 5 * math.sin(t * 3 + i), 6 * sm((t * 30 - fa) / 14) * (1 - 2 * i)), braco=(5, -7, 12)); cab = A.arm.matrix_world @ A.arm.pose.bones['head'].head; K.luz('p14', 'area', (.2, -.6, 2.0), 20, (1, .95, .88), tuple(cab), .7); w = lambda u: sm((u - (me_ + 7) / N14) / .20)
     camera(N14, lambda u: V(lerp(lerp(1.52, 1.66, u * 2), lerp(.62, -.08, sm((u - .46) / .54)), w(u)), lerp(-.16, lerp(-.42, .05, u), w(u)), lerp(1.92, 1.36, w(u))), lambda u: V(lerp(2.3, cab.x, w(u)), 0, lerp(2.02, cab.z - .10 - .10 * sm((u - .5) / .5), w(u))), lambda u: lerp(33, 37, w(u)), ab=9, inclina=lambda u: lerp(10, -3, w(u)))

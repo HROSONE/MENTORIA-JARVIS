@@ -52,6 +52,9 @@ Origem: o Short "o homem que segurou o espirro", feito no Claude Duet e aprovado
 - **Lençol e coberta (`blender/cama.py`, `lencol`):** com a pessoa sentada, passar `teto=` um pouco acima da cintura; sem isso o pano sobe pelo peito até o rosto. Conferir joelho e dedos furando o pano.
 - **Avental de hospital:** a camiseta com a textura `bata.webp`; esconder os sapatos com `some_malha(A, 'sapatos')`.
 - **Almofada:** malha com barriga no meio e quinas em ponta (`travesseiro` em `cenas_d.py`); uma caixa arredondada parece placa.
+- **Rabo de cavalo de frente:** cabelo preso some atrás da cabeça e a pessoa parece raspada. `rabo_na_frente(A)` (em `mulher_congelada/blender/base.py`) traz o rabo por cima do ombro; `colado=True` quando ela está deitada de lado.
+- **Figurante de hospital:** `touca_mascara(B)` (em `cenas_c.py`) faz touca e máscara sob medida para qualquer `Gente`; resolve cabelo de peruca e rosto sem expressão. Braços soltos com `frente` negativo, senão a mão entra no colchão.
+- **Neve perto da lente:** `neve_caindo(..., livre=, quadros=)` tira os flocos que cruzam a linha entre a câmera e o rosto (um floco tapava o olho por um quadro).
 - **Coerência entre cenas:** monitor, relógio e luz contam a história junto com a fala (o monitor marca 8 congelada e 72 acordada).
 
 ## RAIO

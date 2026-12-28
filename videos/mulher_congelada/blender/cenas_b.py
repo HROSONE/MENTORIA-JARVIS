@@ -107,7 +107,7 @@ N9 = n_('c9')
 @E.cena('c9', N9)
 def c9(cache):
     """seis horas em segundos: a lua corre, a neve cobre, os olhos continuam abertos; amanhece"""
-    s = varanda(forca=.35, fc=.55); A = moca(tex='degelo', neve=True); A.gravar(0, N9 - 1, lambda t: deitada(A, 1, 0), pre=0, segura=0); A.cara(0, eye_left_opened_up=.4, eye_right_opened_up=.4, mouth_open=.12, eyebrows_left_inner_up=.35, eyebrows_right_inner_up=.35); ab = pal('c9', 'abertos'); A.estado(0, 1, 0); A.estado(4, .85, 0); A.estado(int(N9 * .5), 0, 0); A.olhar(0, V(3.5, -.7, .75)); A.ligar(); bpy.context.scene.frame_set(0); ol = (D.objects['olhoE_piv'].matrix_world.translation + D.objects['olhoD_piv'].matrix_world.translation) / 2; print('OLHO9', ol)
+    s = varanda(forca=.35, fc=.55); A = moca(tex='degelo', neve=True, colado=True); A.gravar(0, N9 - 1, lambda t: deitada(A, 1, 0), pre=0, segura=0); A.cara(0, eye_left_opened_up=.4, eye_right_opened_up=.4, mouth_open=.12, eyebrows_left_inner_up=.35, eyebrows_right_inner_up=.35); ab = pal('c9', 'abertos'); A.estado(0, 1, 0); A.estado(4, .85, 0); A.estado(int(N9 * .5), 0, 0); A.olhar(0, V(3.5, -.7, .75)); A.ligar(); bpy.context.scene.frame_set(0); ol = (D.objects['olhoE_piv'].matrix_world.translation + D.objects['olhoD_piv'].matrix_world.translation) / 2; print('OLHO9', ol)
     a = set(D.objects); geada(A, forca=1.0); fios_gelo(A); [K.some(o, [(0, 0), (12 + 9 * i, 1)]) for i, o in enumerate(o for o in D.objects if o not in a)]
     # a neve cresce em cima dela, hora por hora
     from mathutils.bvhtree import BVHTree; dg = bpy.context.evaluated_depsgraph_get(); BV = []
@@ -118,8 +118,9 @@ def c9(cache):
         if h[0] and h[1].z > .25 and h[0].z > .05 and ((V(*h[0]) - ol).length > .115 or r.random() < .05): pts.append(h[0][:]); nn.append(h[1][:])
     pts, nn = np.array(pts), np.array(nn); mn = m_neve(); H = 6
     for i in range(H): k = np.arange(len(pts)) % H == i; o = cristais(f'coberta{i}', pts[k] + np.array([0, 0, .0016 * i]), nn[k], .0027, mn, r, .9); K.some(o, [(0, 0), (int((i + .6) * N9 / H * .9), 1)])
-    neve_caindo((ol.x + .3, ol.y), 1700, 2.6, 1.5, 3.4, (1.6, .4), .0034)
+    olho_cam = lambda u: ol + V(lerp(1.15, .30, sai(u, 1.5)), lerp(.62, .07, sm(u)), lerp(.42, .07, sm(u)))
+    neve_caindo((ol.x + .3, ol.y), 1700, 2.6, 1.5, 3.4, (1.6, .4), .0034, livre=lambda f: (olho_cam(min(1, f / (N9 - 1))), ol), quadros=N9)
     L = K.luz('lua_m', 'area', (3, 3, 3), 150, (.60, .77, 1), tuple(ol), 1.0, reflete=False); Lq = K.luz('aurora', 'area', (3.4, 1.2, .9), 0, (1, .76, .62), tuple(ol), 1.6, reflete=False)
     for f in range(N9): u = f / (N9 - 1); a_ = math.radians(lerp(80, -38, u)); p = ol + V(1.4 + 1.2 * math.cos(a_), 3.4 * math.sin(a_), 1.0 + 2.2 * math.cos(a_)); L.location = p; L.rotation_mode = 'QUATERNION'; L.rotation_quaternion = (ol - p).to_track_quat('-Z', 'Y'); L.keyframe_insert('location', frame=f); L.keyframe_insert('rotation_quaternion', frame=f)
-    K.energia(Lq, [(0, 0), (int(N9 * .62), 0), (N9 - 1, 62)]); K.energia(L, [(0, 150), (int(N9 * .7), 160), (N9 - 1, 200)])
-    camera(N9, lambda u: ol + V(lerp(1.15, .30, sai(u, 1.5)), lerp(.62, .07, sm(u)), lerp(.42, .07, sm(u))), lambda u: ol + V(0, lerp(.16, .0, sm(u)), lerp(-.02, -.012, u)), lambda u: lerp(34, 50, sm(u)), ab=9, inclina=lambda u: lerp(4, -22, sm(u)))
+    K.energia(Lq, [(0, 0), (int(N9 * .62), 0), (N9 - 1, 100)]); K.energia(L, [(0, 150), (int(N9 * .7), 160), (N9 - 1, 200)])
+    camera(N9, olho_cam, lambda u: ol + V(0, lerp(.16, .0, sm(u)), lerp(-.02, -.012, u)), lambda u: lerp(34, 50, sm(u)), ab=9, inclina=lambda u: lerp(4, -22, sm(u)))
