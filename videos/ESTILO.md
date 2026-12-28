@@ -109,3 +109,36 @@ Material lido: a narração completa de "How Stitches Work" (253 milhões de vis
 ## Metas de retenção (dono do canal)
 Só viralizam quando ≥75% continuam assistindo (rejeição ≤ ~20%); a meta é manter "continuaram assistindo" sempre acima de 80%. Medir cada vídeo contra isso (Envolvimento → Engajamento dos espectadores) e registrar aqui o que mudou.
 Referência de 12/11: campainha 67,1%, soldados 60,1% (2 h), elevador 57,9%. Hipóteses: gancho em afirmação (usar pergunta/promessa em até 2 s), recompensa tarde (levar o método/revelação para ~0:15), vídeos longos (preferir 40–45 s).
+
+## Ritmo que prende em vídeo longo (estudo do MrBeast, 27/12; pedido do dono depois do submarino)
+O dono achou "7 meses num submarino" lento, sem envolvimento e chato, e o vídeo começou mal. Fontes lidas: o [manual de produção vazado](https://gwern.net/doc/economics/advertising/2024-mrbeast-howtosucceedinmrbeastproduction.pdf) (a assessoria dele não comentou a autenticidade), a [contagem de cortes da Tubefilter](https://www.tubefilter.com/2024/03/04/mrbeast-editing-style-number-of-cuts-per-video/) e a [entrevista de Mario Joos](https://vidpros.com/retention-editing-what-you-can-learn-from-mario-joos/), que foi estrategista de retenção dele.
+
+**O que ele faz de verdade**
+- **Não é cortar feito louco.** Em 2023, um vídeo dele tinha 38 cortes por minuto; em 2024, 23, e ele pediu para os outros largarem o estilo acelerado. O que prende é a velocidade da **novidade que faz a história andar** (Joos), não a do corte.
+- **0:00 a 1:00** é onde mais gente sai. Entregar na hora o que o título prometeu, com o que há de mais interessante na frente.
+- **1:00 a 3:00**: parar de prometer e mostrar. Progressão acelerada: num vídeo de semanas na mata, os 3 primeiros minutos já cobrem **vários dias**, não só o primeiro.
+- **3:00 e 6:00**: uma "reconquista", um momento de impressionar que só este vídeo tem.
+- **3:00 a 6:00**: o conteúdo mais empolgante e simples, com trocas rápidas de cena. Explicação longa só depois dos 6:00.
+- **Escada**: cada etapa maior que a anterior (fogos de 1 dólar até o recorde mundial). O melhor fica para o fim e o fim é **abrupto**, sem despedida.
+
+**Onde o submarino errou (medido)**
+- 17 cortes por minuto no total, mas só **4 entre 0:30 e 1:00**, com dois planos de mais de 11 s.
+- Lista em ordem lógica (ar, água, comida...): cada item recomeçava do zero e nada piorava. A melhor história (a notícia escondida, 1993) só apareceu em **6:14**.
+- Sem personagem com vontade própria, sem prazo, sem risco: "você" só observa.
+- Som quase sem variação (2,9 LU): uma trilha só, sem silêncio nem susto.
+
+**Regras para o próximo vídeo longo**
+1. **Roteiro em batidas antes da voz.** Tabela com: tempo, o que MUDA, a pergunta que abre, a que fecha. Uma mudança real a cada **10 a 15 s**. Batida que só explica sai ou vira ação.
+2. **Personagem que quer algo, com prazo e risco** visível na tela (contador, barra, dia X de Y).
+3. **Primeiro minuto:** 0-3 s a cena mais forte do vídeo inteiro; até 10 s a promessa; até 30 s a primeira consequência ruim. A melhor história é **plantada** aqui e só se resolve no fim.
+4. **Até 3:00, pelo menos três saltos** (dia 1, dia 9, dia 40), nunca um dia inteiro contado em ordem.
+5. **3:00 e 6:00 têm cena grande**, escolhida e orçada no render antes das outras.
+6. **Escada:** ordenar do mais leve ao mais pesado. Trocar "e também" por "por isso" ou "só que".
+7. **Limites de plano:** até 0:30, média de 2,5 s e máximo de 4 s; até 1:00, média de 3 s e máximo de 5 s; depois, média de 4 s e máximo de 7 s. Dentro do plano, algo muda a cada 2 s. Conferir com `python3 core/ritmo.py pasta` **antes do render**.
+8. **Respiro é ferramenta:** um plano longo só logo depois de um impacto, nunca dois seguidos.
+9. **Som conta a história:** trilha muda a cada virada, silêncio de meio segundo antes da revelação, efeito forte na batida. Continua valendo: trilha baixa sob a voz e sem "tensão subindo".
+10. **Rosto reage** em toda batida (medo, alívio, riso). Rosto neutro por mais de 3 s é cena morta.
+11. **Título e capa antes do roteiro**, e o primeiro plano tem que ser a cena da capa.
+
+Os números das regras 1, 3, 7 e 10 são metas nossas, para testar, não números do MrBeast. Depois de cada vídeo, anotar aqui a retenção em 0:30, 1:00, 3:00 e 6:00.
+

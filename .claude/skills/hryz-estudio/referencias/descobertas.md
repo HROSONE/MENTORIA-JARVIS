@@ -357,3 +357,22 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Kael de perto e de longe:** `corpo` na ficha troca tiro por soco quando o alvo está colado. Sem ninguém à vista, o botão soca o ar em vez de atirar.
 - **Passivas:** campo `passiva` na ficha (`combo`, `embalo`, `couraca`), regras em `arena_regras.js` (`_soco`, `_cad`, `pontos`). Herói novo precisa de uma. Empurrão = `u.joga`, que respeita paredes.
 - **Câmera da arena:** deslizar segue o dedo (para cima olha para cima), com velocidade e inversão nos ajustes (`sens`, `desliza`).
+- **Multidão leve em vídeo (`submarino_7_meses/js/povo.js`):** personagem de 3 mil triângulos, clipe "fotografado" quadro a quadro ao abrir e desenhado por instância. A casa de bonecas inteira, com 34 pessoas, desenhou em 0,15 a 0,26 s por quadro (1600×900), sem contar o acabamento.
+- **Luz gravada no Blender para Three.js (`submarino_7_meses/blender/assa.py`):** por vértice e por grupo de lâmpadas, com grade de sondas para o que se mexe. Uma sala leva de 30 s a 2 min para assar e depois não custa nada no render.
+- **Sala inteira preta no Three.js = NaN.** Uma normal zerada no modelo basta: entra na fotografia do reflexo (PMREM) e contamina tudo. Conferir `normal` com comprimento zero ao abrir o cenário.
+- **Caneta e dedo na tela:** pose pronta de mão nunca encosta no lugar certo. Calcular o ponto da pinça (ou a ponta do indicador) depois da pose e mover a mão até ele cair no alvo, em 4 passos (`submarino_7_meses/js/gestos.js`: `caneta`, `tocaDedo`).
+- **Plano de quem olha (celular na mão):** esconder cabelo e olhos e reduzir o osso da cabeça, senão a câmera fica dentro dela.
+- **Narração pelo ElevenLabs:** o dono aprovou a voz do Rafael; gerar em blocos, medir cada palavra e só então prender as cenas.
+- **Ritmo se confere antes do render:** `python3 videos/core/ritmo.py videos/pasta` lê a `linha.json`, mede cortes por minuto e aponta plano comprido. Regras em `videos/ESTILO.md`, "Ritmo que prende em vídeo longo".
+- **Personagem 3D a partir de folha de 4 vistas:** gerar corpo de frente, corpo de costas e cabeça em separado, juntar por campo de distância e pintar projetando a própria folha. Pele e cabelo se decidem pela direção da superfície: a vista de lado manda na orelha, a de frente manda nas pontas. Passo a passo em `biblioteca3d/personagens/ben/README.md`.
+- **Cabeça baixa no Idle:** acontece quando os ossos da coluna do personagem ficam inclinados na pose de descanso; o retarget compensa e curva o corpo. Alinhar as juntas da coluna na vertical resolve.
+- **`enxugar.py` estraga rosto pintado** (a redução deforma a textura dos olhos). Reduzir a malha antes e assar a textura de novo.
+
+## Arena: corrente do Ben (28/12)
+- **InstancedMesh que muda todo quadro + mapa de sombras fixo (`autoUpdate = false`): `castShadow = false`.** Com sombra ligada, o three r160 atualizou os elos um quadro atrasado e ainda deixaria sombra parada no chão.
+- **Nome sobre o herói** tem de ser refeito quando muda o herói, não só o nível (os times agora são sorteados).
+- **Quarto herói na escolha:** a lista empurrava o botão Batalhar para fora em 740x360. Linha do meio `minmax(0,1fr)` e lista com rolagem: cabe qualquer quantidade.
+- **Corrente que não atravessa o corpo:** girar num plano ao lado do braço esticado (não em volta do corpo); arremesso por cima desvia para o lado do braço enquanto está atrás.
+- **Vídeo do jogo com som:** trocar `A.som` por um registrador de (tempo, som, volume) e montar com os pedaços de `arena.ogg`.
+- **Trocar um herói por outro é decisão do dono:** o Ben entrou no lugar do Kael e teve de voltar. Herói novo entra ao lado dos outros.
+

@@ -1,0 +1,3 @@
+import { THREE, scene, cam, V, olhar } from '../../cinco_casos/js/util3d.js'; import { submarino, fundo, tona, SOME } from '../js/mar.js';
+export async function montar({ POS, Q }) { const n = k => Q.get(k).split(',').map(Number), cima = Q.get('m') === 'tona', M = cima ? await tona({ casco: { x0: -68, x1: 73, r: 5.2 }, vel: +(Q.get('vel') || 0), k: .6 }) : fundo(); const s = await submarino(cima ? { algas: .9 } : { caustica: 2.2 }); if (cima) s.position.y = -3.1; scene.add(s);
+  return { dur: 4, atores: [], quadro: t => { M.quadro(t); olhar(V(...n('cam')), V(...n('al')), +(Q.get('f') || 34)); cam.near = .3; cam.far = 3000; cam.updateProjectionMatrix(); POS.lente({ foco: 60, abertura: 0, brilho: .05, ao: cima ? .6 : .3, expo: +(Q.get('expo') || 1.4) }); } }; }

@@ -27,9 +27,17 @@ Infantaria (lâmina e escudo), Atirador (duas armas), Canhão de cerco (80% mais
 |---|---|---|---|---|
 | Guerreiro HRYZ | Guerreiro | Investida que atordoa | Escudo de plasma | Impacto orbital |
 | Kael | Abençoado | Rajada rubra em linha | Pulo celeste | Rocha do destino |
+| Ben | Acorrentador | Três correntes (cai de cima, reta, girando) | Gancho (puxão reto ou meia-lua) | Tormenta de correntes |
 | Velocista | Ataque rápido | Corte relâmpago (11 m na direção escolhida; deixa uma marca por 4,5 s, apertar de novo volta até ela) | Saraivada (2 s de socos, 10 por segundo) | Ciclone (gira 2,6 s, suga e bate) |
 
 **Herói novo = uma ficha** em `arena_herois.js` (vida, ataque, velocidade e 3 habilidades montadas de blocos: avanço, linha, salto, pedra, escudo, rápido…), o modelo leve em `videos/biblioteca3d/personagens/arena/` (feito com `enxugar.py`: até 18 mil triângulos, uma textura só), os gestos em `GESTOS` (`arena_atores.js`) e 3 ícones em `ICONE` (`arena.js`). Faltam o arqueiro, o atirador e os outros que o dono vai mandar.
+
+### A corrente branca do Ben (pedido do dono, 28/12)
+- **Regras** em `arena_regras.js`: `_fio` (3 formas em sequência, `cargas` na ficha), `gancho` (`_anda_gancho` e `_decide`), `tormenta` e a passiva `_correnteViva`. Desenho em `arena_corrente.js` (elos em `InstancedMesh`, sai sempre da mão direita).
+- **Gancho:** enrosca em torre, núcleo, muro, cerca, herói ou monstro (robô só apanha). Preso: apertar de novo vai reto; com direção para o lado (arrasto do botão, direcional ou WASD) vai em meia-lua; segurando o botão dá a volta inteira; apertar no ar solta. Sem escolha em 1,2 s, vai reto. Errou: espera pela metade.
+- **Passiva:** só enche correndo; não provoca torre nem acorda monstro da selva.
+- **Times:** com 4 heróis ou mais, os outros dois do time e os três rivais são sorteados.
+- **Testes:** `node jogo/testes/ben.test.mjs` (cada poder em números) e `arena.test.mjs`.
 
 ## Controles
 - Celular: direcional à esquerda; à direita, ataque (mira sozinho; **tocar num inimigo, torre ou núcleo escolhe o alvo**), 3 habilidades (toque = mira automática; arrastar = mirar), purificar e voltar à base. **Arrastar a metade direita da tela olha em volta** e tocar ou arrastar no minimapa mostra o lugar; ao soltar, a câmera espera 1,3 s e volta para o herói (na hora, se ele andar).

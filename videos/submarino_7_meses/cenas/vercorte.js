@@ -1,0 +1,3 @@
+import { THREE, scene, cam, V, olhar } from '../../cinco_casos/js/util3d.js'; import { luz, U } from '../js/sub.js'; import { montarCorte } from '../js/corte.js';
+export async function montar({ POS, Q }) { scene.background = new THREE.Color(0x03141f); const C = await montarCorte(); luz(C, 1.6, 0); U.amb.value.set(.16, .30, .38); U.amb2.value.set(.05, .10, .14); const n = k => Q.get(k).split(',').map(Number); if (Q.get('so')) { C.acende('*', .06); Q.get('so').split(',').forEach(x => C.acende(x, 1)); }
+  return { dur: 4, atores: [], quadro: t => { C.quadro(t); olhar(V(...n('cam')), V(...n('al')), +(Q.get('f') || 30)); cam.near = .1; cam.far = 300; cam.updateProjectionMatrix(); POS.lente({ foco: 30, abertura: 0, brilho: .045, ao: .8, expo: 2.7 }); } }; }

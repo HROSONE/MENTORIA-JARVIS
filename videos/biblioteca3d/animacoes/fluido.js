@@ -24,8 +24,8 @@ function gauss(L, s) {
   const n = L.length, d = L[0].length; return L.map((_, i) => { const o = new Array(d).fill(0); for (let j = -r; j <= r; j++) { const a = L[clamp(i + j, 0, n - 1)], k = K[j + r] / S; for (let c = 0; c < d; c++) o[c] += a[c] * k; } return o; });
 }
 /** segue o alvo com mola de 2ª ordem: atrasa ~2z/w segundos, passa um pouco e assenta */
-function mola(L, w, z, dt) {
-  const d = L[0].length, x = L[0].slice(), v = new Array(d).fill(0), sub = 2, h = dt / sub, O = [];
+function mola(L, w, z, dt) { // passos menores quando a mola é dura (mola < 1): com 2 passos ela explodia e a cabeça virava para trás
+  const d = L[0].length, x = L[0].slice(), v = new Array(d).fill(0), sub = Math.max(2, Math.ceil(w * dt / .5)), h = dt / sub, O = [];
   for (let i = 0; i < L.length; i++) { for (let k = 0; k < sub; k++) for (let c = 0; c < d; c++) { const a = w * w * (L[i][c] - x[c]) - 2 * z * w * v[c]; v[c] += a * h; x[c] += v[c] * h; } O.push(x.slice()); } return O;
 }
 // [frequência (rad/s), amortecimento] por osso: quanto mais longe do tronco, mais atrasa

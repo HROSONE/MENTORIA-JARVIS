@@ -1,0 +1,3 @@
+// instantes em que cada pé apoia: node passos.js cena [nome do ator em C]
+const { abrir } = require('../core/harness'), [, , cena, k = 'D'] = process.argv;
+(async () => { const { p, fechar } = await abrir(__dirname, `index.html?cena=${cena}&w=64&h=36`, 64, 36); console.log(JSON.stringify(await p.evaluate(async k => { const { C, scene } = window.__ab, D = C[k], o = [], h = { l: [], r: [] }; for (let t = 0; t < C.dur; t += 1 / 24) { await C.quadro(t); scene.updateMatrixWorld(true); for (const l of 'lr') h[l].push(D.pos('ball_' + l).y); } for (const l of 'lr') { const m = Math.min(...h[l]); h[l].forEach((y, i) => { if (i && y < m + .012 && h[l][i - 1] >= m + .012) o.push([+(i / 24).toFixed(2), l]); }); } return o.sort((a, b) => a[0] - b[0]); }, k))); await fechar(); })();
