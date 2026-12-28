@@ -178,7 +178,7 @@ def montar():
     rp = O['roupa']; me = rp.data; uv = me.uv_layers[0].data; cam_f = np.array([np.mean([uv[i].uv[1] for i in p.loop_indices]) > 0.596 for p in me.polygons])
     def parte(nome, quer):
         o = rp.copy(); o.data = rp.data.copy(); o.name = nome; link(o); o.shape_key_clear() if o.data.shape_keys else None; bm = bmesh.new(); bm.from_mesh(o.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[f for f in bm.faces if cam_f[f.index] != quer], context='FACES'); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bm.to_mesh(o.data); bm.free(); return o
-    calca = parte('calca', False); bpy.data.objects.remove(rp); PESOS = json.load(open(os.path.join(D, 'rigs/standard/weights.game_engine.json')))['weights']; PW = {}
+    CUECA = bool(FICHA['roupa'].get('cueca')); calca = parte('calca', False); bpy.data.objects.remove(rp); PESOS = json.load(open(os.path.join(D, 'rigs/standard/weights.game_engine.json')))['weights']; PW = {}
     for osso, lst in PESOS.items():
         for vi, w in lst: PW.setdefault(vi, {})[osso] = w
     # ---- camiseta feita a partir do corpo: superfície afastada da pele, alisada, com decote, mangas e barra cortados por plano
@@ -229,6 +229,32 @@ def montar():
         a_, b_ = [np.array(x) for x in ax_[l]]; ax = (b_ - a_) / np.linalg.norm(b_ - a_); h = (cw - a_) @ ax; perto_ = np.linalg.norm((cw - a_) - h[:, None] * ax, axis=1) < 0.12; em_ = np.where(perto_, np.minimum(em_, np.abs(h - 0.012)), em_); sg_ = 1 if a_[0] > 0 else -1
         tor = (h < 0.012) & (cw[:, 0] * sg_ > 0.03); yl = float(np.median(cw[tor & (cw[:, 2] < ombro_z - 0.12) & (cw[:, 0] * sg_ > 0.08)][:, 1])) if (tor & (cw[:, 2] < ombro_z - 0.12) & (cw[:, 0] * sg_ > 0.08)).any() else 0
         em_ = np.where(tor & (cw[:, 2] < ombro_z - 0.05) & (np.abs(cw[:, 0]) > 0.06), np.minimum(em_, np.abs(cw[:, 1] - yl)), em_); em_ = np.where(tor & (cw[:, 2] > ombro_z - 0.02), np.minimum(em_, np.abs(cw[:, 1] - (a_[1] - 0.006))), em_)
+    if CUECA:                                                                          # cueca boxer: casca lisa em volta do quadril, com elástico na cintura (textura cueca.webp, uv em volta do corpo)
+        bpy.data.objects.remove(calca); bm = bmesh.new(); bm.from_mesh((lambda m_: (m_.from_pydata(B.tolist(), [], fb), m_)[1])(bpy.data.meshes.new('t2'))); bm.verts.ensure_lookup_table(); idl = bm.verts.layers.int.new('base'); [v.__setitem__(idl, i) for i, v in enumerate(bm.verts)]
+        cox = {l: (Vector(osso0('thigh_' + l)), Vector(osso0('calf_' + l))) for l in 'lr'}; bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces or dono(v[idl]).startswith(('clavicle', 'upperarm', 'lowerarm', 'hand', 'index', 'middle', 'ring', 'pinky', 'thumb', 'calf', 'foot', 'ball')) or abs(v.co.x) > .27 or v.co.z > quadril + .22 or v.co.z < quadril - .34], context='VERTS'); bm.normal_update(); P0_ = {v: v.co.copy() for v in bm.verts}; N0_ = {v: v.normal.copy() for v in bm.verts}; F_ = .0045
+        for v in bm.verts: v.co = P0_[v] + N0_[v] * F_
+        for q_ in range(14):
+            n_ = {v: sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) for v in bm.verts if not v.is_boundary}
+            for v, c_ in n_.items():
+                v.co = v.co.lerp(c_, .5); f_ = (v.co - P0_[v]).dot(N0_[v]) - F_ * .8
+                if f_ < 0: v.co -= N0_[v] * f_
+        corta(Vector((0, 0, quadril + .085)), Vector((0, .10, 1)).normalized())
+        for l in 'lr':
+            a_, b_ = cox[l]; ax = (b_ - a_).normalized(); pl = a_ + (b_ - a_) * .40; sg_ = 1 if a_.x > 0 else -1; geo = {f for f in bm.faces if all(v.co.x * sg_ > 0 and v.co.z < quadril - .06 for v in f.verts)}; geo = list(geo) + list({e for f in geo for e in f.edges}) + list({v for f in geo for v in f.verts}); bmesh.ops.bisect_plane(bm, geom=geo, dist=1e-6, plane_co=pl, plane_no=ax, clear_outer=True)
+        bmesh.ops.subdivide_edges(bm, edges=[e for e in bm.edges if e.calc_length() > .012], cuts=1, use_grid_fill=True); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); mu_ = bpy.data.meshes.new('calca'); bm.to_mesh(mu_); bm.free(); calca = link(bpy.data.objects.new('calca', mu_)); [setattr(p, 'use_smooth', True) for p in mu_.polygons]; cu = co_de(mu_); VGu = {}
+        for i, c_ in enumerate(cu):
+            ps = {}
+            for _, j_, d_ in kb_.find_n(Vector(c_), 4):
+                for o_, w in PW[j_].items(): ps[o_] = ps.get(o_, 0) + w / (d_ + 1e-3)
+            tt = sum(ps.values())
+            for o_, w in ps.items():
+                if w / tt > .01: VGu.setdefault(o_, calca.vertex_groups.get(o_) or calca.vertex_groups.new(name=o_)).add([i], w / tt, 'REPLACE')
+        m = calca.modifiers.new('rig', 'ARMATURE'); m.object = arm; m.use_deform_preserve_volume = True; uv_ = mu_.uv_layers.new(name='UV'); zt, zb = cu[:, 2].max(), cu[:, 2].min(); yc_ = float(osso0('pelvis')[1])
+        for p in mu_.polygons:
+            an = [math.atan2(cu[v][0], -(cu[v][1] - yc_)) / (2 * math.pi) for v in p.vertices]; an = [a_ + 1 if max(an) - min(an) > .5 and a_ < 0 else a_ for a_ in an]
+            for li, v, a_ in zip(p.loop_indices, p.vertices, an): uv_.data[li].uv = (a_ + .5, (cu[v][2] - zb) / (zt - zb) * .98 + .01)
+        calca.data.materials.append(bpy.data.materials.new('cueca')); diz('CUECA', len(cu), 'vértices', 'altura', round(float(zt - zb), 3))
+    if 'sapatos' not in O: ms_ = bpy.data.meshes.new('sapatos'); pz_ = osso0('pelvis'); ms_.from_pydata([tuple(pz_), tuple(pz_ + [1e-4, 0, 0]), tuple(pz_ + [0, 1e-4, 0])], [], [(0, 1, 2)]); ms_.uv_layers.new(name='UV'); O['sapatos'] = link(bpy.data.objects.new('sapatos', ms_)); O['sapatos'].vertex_groups.new(name='pelvis').add([0, 1, 2], 1, 'REPLACE'); m = O['sapatos'].modifiers.new('rig', 'ARMATURE'); m.object = arm      # descalço: um triângulo escondido no lugar
     dg, db = geodesica(mc, topo_), geodesica(mc, barras); atributo(mc, 'gola_d', dg); atributo(mc, 'barra_d', db); atributo(mc, 'costura_d', em_); atributo(mc, 'rest', cw); cg = cw[topo_].mean(0); GUARDA['peito'] = np.array([0.0, osso0('spine_03')[2]]); GUARDA['peito'][1] = ombro_z - float(FICHA['roupa'].get('estampa', {}).get('desce', 0.040))
     vb = camisa.vertex_groups.new(name='bainha'); pn = camisa.vertex_groups.new(name='pino')
     for i in range(len(cw)):
@@ -271,7 +297,11 @@ def montar():
             if n_.endswith('_c'): s = o.modifiers.new('sub', 'SUBSURF'); s.levels = s.render_levels = 1
     diz('olhos')
     # ---- cabelo
-    cb = FICHA.get('fio', {}); Pt, contorno = (cabelo_rabo if cb.get('corte') == 'rabo' else cabelo)(V, F, G, gr, D, OM, kk, Ch, orelhas, int(arg('fios', 80000)), rng, float(arg('bagunca', 0))); na_cabeca(curvas('cabelo', mundo(Pt), 0.000050, mat=mat_fio('cabelo', cb.get('melanina', 0.76), cb.get('ruivo', 0.24), 0.32, 0.42, 0.40))); diz('cabelo', len(Pt))
+    cb = FICHA.get('fio', {}); Pt, contorno = (cabelo_rabo if cb.get('corte') == 'rabo' else cabelo)(V, F, G, gr, D, OM, kk, Ch, orelhas, int(arg('fios', 80000)), rng, float(arg('bagunca', 0)))
+    if cb.get('corte') == 'raspado':                                                   # máquina baixa: a mesma raiz, fio de 3 a 6 mm em pé, um pouco enrolado
+        r0 = Pt[:, 0]; n0 = r0 - Ch; n0 /= np.linalg.norm(n0, axis=1)[:, None]; K_ = Pt.shape[1]; u_ = np.linspace(0, 1, K_); cp_ = rng.uniform(.030, .058, len(r0)) * float(cb.get('comp', 1)); t1 = np.cross(n0, rng.normal(size=n0.shape)); t1 /= np.linalg.norm(t1, axis=1)[:, None]; t2 = np.cross(n0, t1); g_ = rng.uniform(4, 8, len(r0))[:, None] * u_[None]; ra_ = (.010 * cp_ / .045)[:, None] * np.sin(u_ * np.pi * .8)[None]
+        Pt = r0[:, None] + n0[:, None] * (u_[None, :, None] * cp_[:, None, None]) + t1[:, None] * (ra_ * np.cos(g_))[..., None] + t2[:, None] * (ra_ * np.sin(g_))[..., None]
+    na_cabeca(curvas('cabelo', mundo(Pt), 0.000050, mat=mat_fio('cabelo', cb.get('melanina', 0.76), cb.get('ruivo', 0.24), 0.32, 0.42, 0.40))); diz('cabelo', len(Pt))
     # ---- pelos presos na pele: cada raiz guarda o triângulo e o fio gira junto com ele (sobrancelha, cílios, penugem)
     cz = B[tri].mean(1); rosto = tri[(cz[:, 2] > olho_w[2] - 0.17) & (cz[:, 1] < Ch[2] * -.1 + 0.02)]; ce = B[rosto].mean(1)
     def prende(Pw):

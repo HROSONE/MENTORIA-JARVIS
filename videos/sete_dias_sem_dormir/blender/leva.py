@@ -19,7 +19,7 @@ def calca_lisa(o):
         d = np.array(o.matrix_world @ v.co) - m; k = max(0, min(1, (.095 - abs(d @ e)) / .045)) * max(0, min(1, (.17 - abs(d[2] + .02)) / .06))
         if k > 0: g.add([v.index], float(k), 'REPLACE')
     x = o.modifiers.new('liso', 'SMOOTH'); x.factor, x.iterations, x.vertex_group = .5, 40, 'liso'; i = max(j for j, y in enumerate(o.modifiers) if y.type != 'SUBSURF' and y.name != 'liso'); o.modifiers.move(len(o.modifiers) - 1, i + 1)
-[calca_lisa(o) for o in D.objects if o.type == 'MESH' and o.name.startswith('calca')]
+[calca_lisa(o) for o in D.objects if o.type == 'MESH' and o.name.startswith('calca') and not o.get('sem_liso')]
 MALHAS = [m for m in ('corpo', 'camiseta', 'calca', 'sapatos', 'dentes', 'lingua', 'mucosa', 'olhoD_g', 'olhoD_c', 'olhoE_g', 'olhoE_c', 'olhoD_f', 'olhoE_f') if m in D.objects]; MENINO = 'corpo' in D.objects; VIVAS = [o.name for o in D.objects if o.type == 'MESH' and o.get('viva')]; BASE = len(MALHAS); MALHAS += VIVAS; FIOS = dict(cabelo=(1, 6), sobrancelha=(1, 5), cilio=(1, 6)) if MENINO else {}; ATOR = set(MALHAS) | set(FIOS) | {'penugem', 'esqueleto', 'colisor', 'mira', 'olhoD_piv', 'olhoE_piv'}
 uvc = np.fromfile((bpy.context.scene.get('ator_tex') or AQUI + '/../three/ator') + '/camiseta_uv.bin', np.float32).reshape(-1, 2); me = D.objects['camiseta'].data if MENINO else None
 if MENINO and 'UV' not in me.uv_layers and len(me.loops) == len(uvc): me.uv_layers.new(name='UV').data.foreach_set('uv', uvc.ravel())
@@ -64,6 +64,12 @@ cab0 = np.array(arm.matrix_world @ arm.pose.bones['head'].matrix) if MENINO else
 for nm, (pula, np_) in FIOS.items():
     if MENINO and nm == 'cabelo': _c = D.objects[nm].data; _k = len(_c.points) // len(_c.curves); np_ = _k if _k > 20 else np_                    # fio comprido (rabo de cavalo) precisa de todos os pontos, senão corta caminho por dentro da cabeça
     A = fio(nm, pula, np_, cab0); fb.append(A.tobytes()); fi.append(dict(nome=nm, fios=A.shape[0], pontos=np_, o=p0)); p0 += A.nbytes
+def no_osso(o):
+    """peça presa a um osso (capacete, garrafa): o esqueleto sai da cena antes do .glb, então o lugar dela vai também no primeiro quadro"""
+    while o: 
+        if o.parent_type == 'BONE': return True
+        o = o.parent
+    return False
 open(sai + '/fios.bin', 'wb').write(b''.join(fb)); mov = {}; ant = {}; OBJ = [o for o in D.objects if o.type in ('MESH', 'CURVE') and o.name not in ATOR and not o.get('viva')]
 # DIV=2: 60 quadros por segundo de verdade (a cena continua escrita em 30; os quadros saem numerados de 0 a 2n-1)
 for q in ([int(x) for x in os.environ['QUADROS'].split(',')] if os.environ.get('QUADROS') else range(de * DIV, (ate + 1) * DIV if DIV > 1 else ate + 1, passo)):
@@ -77,7 +83,7 @@ for q in ([int(x) for x in os.environ['QUADROS'].split(',')] if os.environ.get('
         if o.name.startswith('led_') or (o.name.startswith('tela_') and 'on' in o): r['led'][o.name] = float(o.evaluated_get(dg).get('on', 0))
     for o in OBJ:
         w = [round(x, 5) for l in o.evaluated_get(dg).matrix_world for x in l]
-        if ant.get(o.name) != w: ant[o.name] = w; q > de * DIV and r['obj'].__setitem__(o.name, w)
+        if ant.get(o.name) != w: ant[o.name] = w; (q > de * DIV or no_osso(o)) and r['obj'].__setitem__(o.name, w)
         if o.hide_render: r['some'].append(o.name)
     if s.world and s.world.node_tree:                                                          # céu: imagem, força, cor e giro (quarto.ceu)
         nt = s.world.node_tree; mt = next((x for x in nt.nodes if x.type == 'MATH'), None); mx = next((x for x in nt.nodes if x.type == 'MIX'), None); mp = next((x for x in nt.nodes if x.type == 'MAPPING'), None); im = next((x.image for x in nt.nodes if x.type == 'TEX_ENVIRONMENT' and x.image), None)

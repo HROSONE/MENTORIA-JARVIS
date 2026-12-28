@@ -1,0 +1,91 @@
+{
+ "nome": "nemo",
+ "descricao": "O mergulhador de resgate do Short da bolha de ar: uns 40 anos, barba. Personagem original",
+ "corpo": {
+  "genero": 1,
+  "idade": 40,
+  "musculo": 0.62,
+  "peso": 0.54,
+  "altura": 0.62,
+  "etnia": {
+   "caucasian": 1.0,
+   "african": 0.0,
+   "asian": 0.0
+  },
+  "ajustes": {
+   "head/head-square": 0.3,
+   "chin/chin-width-incr": 0.3,
+   "nose/nose-hump-incr": 0.25,
+   "ears/l-ear-wing-decr": 0.3,
+   "ears/r-ear-wing-decr": 0.3,
+   "eyes/l-eye-scale-incr": 0.15,
+   "eyes/r-eye-scale-incr": 0.15
+  }
+ },
+ "pele": {
+  "textura": "middleage_lightskinned_male_diffuse",
+  "tom": [
+   1,
+   0.92,
+   0.86
+  ],
+  "palidez": 0,
+  "rugosidade": 0.45,
+  "barba": 0.95,
+  "sardas": 0,
+  "olheiras": 0.1
+ },
+ "olhos": [
+  0.22,
+  0.34,
+  0.42
+ ],
+ "roupa": {
+  "suit": "male_casualsuit04",
+  "manga": "curta",
+  "perna": "bermuda",
+  "original": true,
+  "tingir": [
+   0.9,
+   0.9,
+   0.9
+  ],
+  "cores": {
+   "cima": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "baixo": [
+    0.2,
+    0.3,
+    0.6
+   ]
+  },
+  "bracos_inteiros": true,
+  "corpo_inteiro": true,
+  "cueca": true,
+  "manga_cinema": 0.74,
+  "cor_tecido": [
+   0.82,
+   0.83,
+   0.84
+  ]
+ },
+ "cabelo": {
+  "tipo": "short02",
+  "cor": [
+   0.25,
+   0.16,
+   0.09
+  ]
+ },
+ "sobrancelha": "eyebrow001",
+ "dias": "davi_dias.npz",
+ "pelos": "davi_pelos.npz",
+ "fio": {
+  "melanina": 0.72,
+  "ruivo": 0.2,
+  "corte": "raspado"
+ }
+}

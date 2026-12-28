@@ -1,0 +1,94 @@
+{
+ "nome": "okoro",
+ "descricao": "O cozinheiro do Short da bolha de ar: uns 30 anos, pele negra, cabelo raspado, só de cueca. Personagem original, não copia o homem real",
+ "corpo": {
+  "genero": 1,
+  "idade": 31,
+  "musculo": 0.58,
+  "peso": 0.56,
+  "altura": 0.54,
+  "etnia": {
+   "caucasian": 0.0,
+   "african": 1.0,
+   "asian": 0.0
+  },
+  "ajustes": {
+   "head/head-round": 0.25,
+   "nose/nose-scale-horiz-incr": 0.1,
+   "mouth/mouth-lowerlip-volume-incr": 0.15,
+   "eyes/l-eye-scale-incr": 0.2,
+   "eyes/r-eye-scale-incr": 0.2,
+   "cheek/l-cheek-bones-incr": 0.2,
+   "cheek/r-cheek-bones-incr": 0.2,
+   "ears/l-ear-wing-decr": 0.3,
+   "ears/r-ear-wing-decr": 0.3,
+   "chin/chin-width-incr": 0.2
+  }
+ },
+ "pele": {
+  "textura": "young_darkskinned_male_diffuse",
+  "tom": [
+   1,
+   1,
+   1
+  ],
+  "palidez": 0,
+  "rugosidade": 0.45,
+  "barba": 0.35,
+  "sardas": 0,
+  "olheiras": 0.1
+ },
+ "olhos": [
+  0.1,
+  0.06,
+  0.035
+ ],
+ "roupa": {
+  "suit": "male_casualsuit04",
+  "manga": "curta",
+  "perna": "bermuda",
+  "original": true,
+  "tingir": [
+   0.9,
+   0.9,
+   0.9
+  ],
+  "cores": {
+   "cima": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "baixo": [
+    0.2,
+    0.3,
+    0.6
+   ]
+  },
+  "bracos_inteiros": true,
+  "corpo_inteiro": true,
+  "cueca": true,
+  "manga_cinema": 0.74,
+  "cor_tecido": [
+   0.82,
+   0.83,
+   0.84
+  ]
+ },
+ "cabelo": {
+  "tipo": "short02",
+  "cor": [
+   0.03,
+   0.025,
+   0.022
+  ]
+ },
+ "sobrancelha": "eyebrow001",
+ "dias": "davi_dias.npz",
+ "pelos": "davi_pelos.npz",
+ "fio": {
+  "melanina": 0.98,
+  "ruivo": 0.2,
+  "corte": "raspado"
+ }
+}
