@@ -3,7 +3,7 @@ import json
 P = json.load(open('voz/palavras.json')); W = P['P']; FPS = 30
 def acha(frase, k=0):
     f = frase.lower().split(); L = [w[0].lower().strip('.,') for w in W]; return [i for i in range(len(L)) if L[i:i + len(f)] == f][k]
-C = [('c1', 0)] + [(f'c{k + 2}', acha(f)) for k, f in enumerate(('e o morto', 'era o', 'ele tava', 'quando o', 'parou de', 'os outros', 'pra ele', 'ele ficou', 'com uma', 'aí mandaram', 'um deles', 'e a mão', 'sabe o', 'virou mergulhador', 'e o vídeo'))]
+C = [('c1', 0)] + [(f'c{k + 2}', acha(f)) for k, f in enumerate(('e o morto', 'era o', 'ele tava', 'quando o', 'parou de', 'os outros', 'pra ele', 'ele ficou', 'com uma', 'aí mandaram', 'um deles', 'e a mão', 'sabe o', 'virou um', 'e o vídeo'))]
 ini = [max(0, W[i][1] - .06) if i else 0 for _, i in C]; q = [round(t * FPS) for t in ini] + [round(P['dur'] * FPS)]
 out = {c: dict(q0=q[k], n=q[k + 1] - q[k], t0=q[k] / FPS, w={}) for k, (c, _) in enumerate(C)}
 for k, (c, i) in enumerate(C):

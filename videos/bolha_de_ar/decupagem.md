@@ -17,3 +17,6 @@
 | c14 | Sabe o que o Harrison faz hoje? | Convés, orbita até o rosto sorrindo |
 | c15 | Virou mergulhador | O capacete desce e trava na cabeça dele |
 | c16 | E o vídeo disso rodou o mundo, porque... | Telas saem voando da Terra; uma vem até a câmera e emenda em c1 |
+
+## Versão com a voz do dono (28/12)
+Narração dele, com uma repetição tirada ("Era o Harrison, cozi... era o Harrison, cozinheiro"). Legenda: "Virou **um** mergulhador", como ele falou. Troca com `core/troca_voz.py`, sem renderizar de novo, em 2K 60 qps.
