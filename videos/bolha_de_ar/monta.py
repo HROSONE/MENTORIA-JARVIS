@@ -6,8 +6,8 @@ from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 AQ = os.path.dirname(os.path.abspath(__file__)); F, SOM, SAI = sys.argv[1:4]; W, H = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (1080, 1920); K = W / 1080; FPS = 30
 J = json.load(open(AQ + '/linha.json')); C = J['cenas']; ORD = list(C); TOT = J['total']; Q0, Q1 = (int(sys.argv[6]), int(sys.argv[7])) if len(sys.argv) > 7 else (0, TOT); FT = AQ + '/../biblioteca3d/fontes/Anton.ttf'; NAVY, VERM = (18, 48, 102), (214, 28, 40)
-CORTE = dict(c2='zoom', c3='d', c4='x', c5='zoom', c6='y', c7='x', c8='d', c9='zoom', c10='giro', c11='x', c12='y', c13='giro', c14='d', c15='x', c16='zoom')          # nunca o mesmo borrão duas vezes seguidas
-FORTE = {'congelou', 'dura', 'tábua', 'acordou', 'conversando', '19', 'caiu', 'vala', '30', 'negativos', '3', 'porta', 'seis', 'horas', 'abertos', 'agulha', 'quebrava', 'oito', 'cortar', 'pernas', 'esquentaram', 'falando', 'bolhas', 'gelo'}; COLA = {'a', 'e', 'o', 'os', 'as', 'um', 'uma', 'numa', 'num', 'do', 'de', 'da', 'na', 'no', 'nos', 'que', 'com', 'até', 'já', 'só', 'mais', 'bem', 'pra', 'E', 'O', 'Os', 'Só', 'No', 'Aí', 'ela', 'Ela', 'não', '3', '30', '19', 'seis'}
+CORTE = dict(c2='zoom', c3='y', c4='x', c5='giro', c6='y', c7='zoom', c8='d', c9='x', c10='zoom', c11='y', c12='zoom', c13='giro', c14='x', c15='d', c16='zoom')          # nunca o mesmo borrão duas vezes seguidas
+FORTE = {'morto', 'apertou', 'mão', 'cozinheiro', 'cueca', 'virou', 'afundou', 'cabeça', '30', '11', 'morreram', 'bolha', 'ar', 'três', 'coca', 'corpos', 'puxou', 'mergulhador', 'mundo'}; COLA = {'a', 'e', 'o', 'os', 'um', 'uma', 'de', 'da', 'do', 'dos', 'no', 'na', 'pra', 'só', 'com', 'ele', 'dela', 'era', 'tava', 'os'}
 sm = lambda x: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, x)))
 def legendas():
     L = []
@@ -35,14 +35,15 @@ def borra(a, tipo, f):
     return ac / N
 def le(c, f):
     im = Image.open(f'{F}/{c}/f{f:05d}.jpg').convert('RGB'); return np.asarray(im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)).astype(np.float32)
-CLARO = {'c9': 1.25}
+CLARO = {}
 def quadro(i):
     c = next(n for n in reversed(ORD) if C[n]['q0'] <= i); f = i - C[c]['q0']; n = C[c]['n']
     a = le(c, f)
-    if c in CLARO: a = 255 * (a / 255) ** (1 / (1 + (CLARO[c] - 1) * min(1, f / (n * .6))))          # clareia aos poucos o close na neve à noite
+    if c in CLARO: a = 255 * (a / 255) ** (1 / (1 + (CLARO[c] - 1) * min(1, f / (n * .6))))          # clareia aos poucos uma cena escura
     for s, tp in CORTE.items():
         q = C[s]['q0']; d = i - q if i >= q else q - 1 - i
         if d < 3: a = borra(a, tp, (170, 85, 34)[d])
+    if i >= TOT - 4: k = (i - TOT + 5) / 5; a = a * (1 - k) + le(ORD[0], 0) * k                          # emenda: a tela que chega vira o primeiro quadro
     im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
     for j, (t, x, y, forte) in enumerate(LEG):
         if x <= i < y:

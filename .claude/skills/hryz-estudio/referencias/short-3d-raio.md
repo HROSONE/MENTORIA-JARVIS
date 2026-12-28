@@ -82,3 +82,14 @@ Só renderizar outra vez se o dono pedir. Não apagar os quadros de um vídeo an
 - Zoom em mãos, olhos, cabelo por trás, roupa e marca; quadros seguidos para achar tremido.
 - Dizer ao dono o que não deu para checar, como ouvir o som.
 - Descrição com o crédito da anatomia: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japan.
+
+### Mar, navio e mãos (projeto `videos/bolha_de_ar/`)
+- **Fundo do mar:** `mar.dentro()` monta tudo. O truque da luz é uma folha de placas opacas perto da superfície (cada placa é a célula de um ponto que anda) com um sol bem pequeno (`angle = .0035`): o sol passa pelas frestas e desenha as linhas de luz na areia e no casco. Vista de baixo, a mesma folha é a superfície brilhando.
+- **Folha `luz_*` não faz sombra:** para o truque acima, o material tem que ser comum.
+- **Céu:** o motor só lê `.hdr` RLE de 1024×512. Fora disso o fundo sai preto.
+- **Água num quarto visto em corte:** com índice 1,33 as paredes viram espelho torto. Use `agua_dentro(z, ior=100)` (vidro fino) no corte e 1,33 só quando a câmera está dentro do quarto. Ponha uma lâmpada embaixo da água, senão a parte molhada do corpo fica preta.
+- **Lâmpada que apaga:** o nome do OBJETO tem que começar com `tela_` (e não só o material).
+- **Mão que segura:** `pega(A, lado, raio)` fecha primeiro as três juntas ao mesmo tempo até encostar e depois cada uma sozinha. Fechar uma junta por vez deixa os dedos retos, com cara de garra.
+- **Aperto de mãos entre dois atores:** só um pode ter pele completa por cena; o outro vira malha com `so_malha()`. O ator de pele completa tem que ser criado PRIMEIRO, para as peças ficarem com o nome `corpo`.
+- **Roupa curta furada:** se a pele aparece no pano, apague só as FACES da pele escondida (`encolhe()` em `base.py`); os pontos ficam e a numeração não muda.
+- **Confira os pés e os cabos de luz:** a viga do teto virou chão na cabine virada e atravessava o pé dele. Só apareceu com zoom.

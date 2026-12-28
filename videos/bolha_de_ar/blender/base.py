@@ -3,7 +3,7 @@ import bpy, os, sys, math, random, json, importlib.util, numpy as np, bmesh
 from mathutils import Vector, Matrix
 AQ = os.path.dirname(os.path.abspath(__file__)); _s = importlib.util.spec_from_file_location('base_gelo', AQ + '/../../mulher_congelada/blender/base.py'); BG = importlib.util.module_from_spec(_s); _s.loader.exec_module(BG); BR = BG.BR
 TX = AQ + '/tex/'; LI = json.load(open(AQ + '/../linha.json'))['cenas']; BR.LI = BG.LI = LI; BR.TX = TX; globals().update({k: v for k, v in vars(BG).items() if not k.startswith('_') and k not in ('AQ', 'TX', 'LI', 'ATOR', 'moca', 'jaqueta', 'ROSTOS', 'OLHO', 'PELE', 'G_')})
-OK_ = os.environ.get('OKENE', '/tmp/claude-0/s/667494073717/scratchpad/okene'); ATORES = dict(harrison=OK_ + '/ator/okoro_ator.blend', mergulhador=OK_ + '/ator/nemo_ator.blend'); PELE = lambda n: OK_ + '/tex/' + n; un = atuar.un
+OK_ = os.environ.get('OKENE', '/tmp/claude-0/s/667494073717/scratchpad/okene'); ATORES = dict(cozinheiro=OK_ + '/ator/vestido_ator.blend', harrison=OK_ + '/ator/okoro_ator.blend', mergulhador=OK_ + '/ator/nemo_ator.blend'); PELE = lambda n: OK_ + '/tex/' + n; un = atuar.un
 OH, OM = V(0, -.1325, 1.7576), V(0, -.1371, 1.7978)                                       # meio dos olhos em pé: Harrison e mergulhador
 def ossoT(A): return Matrix.Translation(Vector(A.pos0)) @ Matrix.Rotation(math.radians(A.giro), 4, 'Z')
 def recolhe(A, n):
@@ -19,11 +19,15 @@ def infla(A, d=.0028):
     for k in me.shape_keys.key_blocks:
         for i, p in enumerate(w): k.data[i].co = k.data[i].co + N_[i] * (d * p / e)
 def encolhe(A):
-    """a pele por baixo da cueca recua 11 mm: nunca fura o pano"""
-    o = A.O['corpo']; me = o.data; T = ossoT(A).inverted() @ o.matrix_world; e = o.matrix_world.to_scale().x; z = [(T @ v.co).z for v in me.vertices]; x = [abs((T @ v.co).x) for v in me.vertices]; w = [sm((a - .850) / .02) * sm((1.075 - a) / .02) * (b < .26) + 1.0 * sm((.085 - b) / .03) * sm((a - .815) / .02) * sm((.94 - a) / .04) for a, b in zip(z, x)]; N_ = [v.normal.copy() for v in me.vertices]
-    for k in me.shape_keys.key_blocks:
-        for i, p in enumerate(w):
-            if p > 0: k.data[i].co = k.data[i].co - N_[i] * (.011 * p / e)
+    """a pele por baixo da cueca recua (11 mm no quadril, 35% da grossura na coxa): nunca fura o pano"""
+    o = A.O['corpo']; me = o.data; W = ossoT(A).inverted() @ o.matrix_world; WI = W.inverted(); C0 = [W @ v.co for v in me.vertices]; e = o.matrix_world.to_scale().x; ei = {s_: [ossoT(A).inverted() @ Vector(A.P(f'{b}_{l}')) for b in ('thigh', 'calf')] for l, s_ in (('l', 1), ('r', -1))}; N_ = [v.normal.copy() for v in me.vertices]; D_ = {}
+    for i, c in enumerate(C0):
+        if abs(c.x) > .26 or not .84 < c.z < 1.08: continue
+        a, b = ei[1 if c.x > 0 else -1]; t = (c.z - a.z) / (b.z - a.z); x = a.lerp(b, t); k = sm((c.z - .848) / .022) * sm((.995 - c.z) / .05); d = -N_[i] * (.011 * sm((c.z - .850) / .02) * sm((1.075 - c.z) / .02) / e); alvo = W @ (me.vertices[i].co + d); alvo += V(x.x - c.x, x.y - c.y, 0) * .35 * k; D_[i] = WI @ alvo - me.vertices[i].co
+    for kb in me.shape_keys.key_blocks:
+        for i, d in D_.items(): kb.data[i].co = kb.data[i].co + d
+    import bmesh                                                                              # e a pele que nunca aparece sai de vez (só as faces: os pontos ficam, para não mudar a numeração)
+    bm = bmesh.new(); bm.from_mesh(me); esc = [i for i, c in enumerate(C0) if abs(c.x) < .22 and .868 - .034 * max(0, 1 - abs(c.x) / .13) < c.z < 1.055]; esc = set(esc); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v.index in esc for v in f.verts)], context='FACES_ONLY'); bm.to_mesh(me); bm.free()
 def colete(A):
     """a camiseta do ator vira o colete-arnês: sem mangas e mais afastado do corpo"""
     o = A.O['camiseta']; me = o.data; uvc = np.fromfile(bpy.context.scene['ator_tex'] + '/camiseta_uv.bin', np.float32); 'UV' in me.uv_layers or me.uv_layers.new(name='UV').data.foreach_set('uv', uvc); T = ossoT(A).inverted() @ o.matrix_world; N_ = [v.normal.copy() for v in me.vertices]; e = o.matrix_world.to_scale().x
@@ -95,8 +99,8 @@ def equipa(A):
 def pessoa(quem, pos=(0, 0, 0), giro=0, tex=None, roupa='cueca'):
     """roupa: 'cueca' | 'camisa' | 'mergulho'"""
     A = atuar.Ator(ATORES[quem], pos, giro); A.pos0 = pos; A.quem = quem; bpy.context.scene['ator_tex'] = PELE(tex or quem)
-    A.O['calca']['sem_liso'] = 1                                                             # a cueca já vem lisa: o alisador de calça afundava o pano na pele
-    if roupa in ('cueca', 'camisa'): encolhe(A)
+    if quem != 'cozinheiro': A.O['calca']['sem_liso'] = 1                                                             # a cueca já vem lisa: o alisador de calça afundava o pano na pele
+    if roupa == 'cueca': encolhe(A)
     if roupa == 'cueca': recolhe(A, 'camiseta')
     if roupa == 'mergulho': infla(A); colete(A); recolhe(A, 'calca'); bota(A); equipa(A)
     if roupa == 'camisa': o = A.O['camiseta']; [o.modifiers.remove(m) for m in list(o.modifiers) if m.type not in ('ARMATURE',)]; x = o.modifiers.new('alisa', 'CORRECTIVE_SMOOTH'); x.factor, x.iterations, x.smooth_type = .5, 14, 'LENGTH_WEIGHTED'
@@ -181,7 +185,10 @@ def fecha_em(A, l, caps, aberta, limites=((75, 95, 55),) * 4, polegar=.8, folga=
         t_ += .05; d0 = d1
     P['polegar'] = t_; print('POLEGAR', l, round(t_, 2), 'folga mm', round(d0 * 1000, 1), flush=True)
     for d, lim in zip(DD, limites):
-        for k in range(3):
+        while all(P[d][k] < lim[k] for k in range(3)):                                         # fecha as três juntas ao mesmo tempo até encostar...
+            P[d] = [P[d][k] + passo * lim[k] / 90 for k in range(3)]
+            if livre(d, 0) < folga: P[d] = [P[d][k] - passo * lim[k] / 90 for k in range(3)]; break
+        for k in (1, 2, 0):                                                                    # ...e depois cada uma sozinha
             while P[d][k] < lim[k]:
                 P[d][k] += passo
                 if livre(d, k) < folga: P[d][k] -= passo; break

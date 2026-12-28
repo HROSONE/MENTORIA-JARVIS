@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""SOM do Short da mulher congelada: voz + efeito GRAVADO em cada ação, sem música e sem subida de tensão (regras do dono). Tempos presos às palavras de linha.json.
+"""SOM do Short do homem na bolha de ar: voz + efeito GRAVADO em cada ação, sem música e sem subida de tensão (regras do dono). Tempos presos às palavras de linha.json.
 uso: som.py voz.wav saida.wav [so_efeitos]     efeitos: midia/fx (Mixkit) e biblioteca3d/sons (BigSoundBank e OpenGameArt), fora do Git"""
 import sys, os, json, subprocess, numpy as np
 AQ = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQ + '/../biblioteca3d/sons')
 from mesa import Mesa, ler, filtro, grave, SR
 import wave
-PASSO7 = .571
 J = json.load(open(AQ + '/linha.json')); C = J['cenas']; DUR = J['total'] / 30; T = lambda c, f=0: (C[c]['q0'] + f) / 30; fim = lambda c: (C[c]['q0'] + C[c]['n']) / 30
 def pal(c, p): return next((C[c]['q0'] + q) / 30 for w, q in C[c]['w'] if w.lower().strip('.,').startswith(p))
 def FX(n): return n if n.isdigit() else (f'{AQ}/midia/fx/{n}.mp3' if os.path.exists(f'{AQ}/midia/fx/{n}.mp3') else f'{AQ}/../biblioteca3d/sons/oga/{n}.ogg')
@@ -17,40 +16,35 @@ class M(Mesa):
     def leito(s, som, t, ate, alvo, ini=0, **k):
         a = ler(FX(som), ini); n = int((ate - t) * SR); e = min(int(.2 * SR), len(a) // 4); w = np.linspace(0, 1, e)[:, None] ** .5; c = a[e:].copy(); c[-e:] = c[-e:] * w[::-1] + a[:e] * w; a = np.concatenate([a[:len(a) - e], c[-e:]] + [c] * (1 + n // len(c)))[:n]; s.por(a, t, alvo - rms(filtro(a, k.get('lp'), k.get('hp'))), **{'ataque': .12, 'soltura': .15, **k})
 m = M(DUR)
-passo_neve = (.50, 1.75, 2.90, 4.15, 5.30)                                                                                    # onde cada pisada começa na gravação 2890
-def pisa(t, k, db=-21): m.pico('2890', t, db, .34, .06, ini=passo_neve[k % 5] - .25, ate_=.6, vel=1.0 + .06 * (k % 3 - 1), pan=.12 * (-1) ** k)
-def vento(c0, c1, db=-33, **k): m.leito('0146', T(c0), fim(c1), db, ini=k.pop('ini', 5), lp=k.pop('lp', 2600), **k)
-# 1 a 3. o rosto congelado estala no primeiro quadro; ela dura na tábua; o gelo estoura e ela fala
-m.pico('2205', .03, -7, .9, .02, ini=.5, espaco='sala'); m.pico('2207', pal('c1', 'congelou'), -12, .7, .02); m.leito('0147', 0, fim('c2'), -36, hp=250)
-m.pico('0518', pal('c2', 'dura'), -17, .8, .1, lp=3500); m.pico('2205', pal('c2', 'tábua'), -15, .7, .02, ini=1.0, vel=.85)
-m.pico('2207', pal('c3', 'acordou') + .02, -7, .8, .02); m.pico('1121', pal('c3', 'acordou') + .05, -15, .7, .02)
+def fundo(c0, c1, db=-33, ini=0, **k): m.leito('1446', T(c0), fim(c1), db, ini=ini, lp=330, **k); m.leito('0150', T(c0), fim(c1), db - 3, ini=ini + 1, lp=1700, **k)          # debaixo d'água: mar grave e bolhas distantes
+def bolhas_(t, db=-19, dur=.9, ini=5.6, vel=1.0, **k): m.pico('0150', t, db, dur, .05, ini=ini, ate_=1.2, vel=vel, lp=5200, **k)
+def respira(t, k, db=-22): m.pico('2195', t, db, 1.1, .5, ini=(2.8, 9.8, 15.4, 22.4)[k % 4] - .8, ate_=1.6, lp=1500, espaco='sala')                                                                 # respiração de dentro do capacete
+def onda(c0, c1, db=-32, **k): m.leito('1446', T(c0), fim(c1), db, ini=20, hp=120, **k)
+# 1 e 2. o fundo do mar, a mão mole, e o aperto
+fundo('c1', 'c2', -31); respira(T('c1', 14), 0, -20); respira(T('c1', 52), 1, -21); bolhas_(pal('c1', 'morto'), -20)
+q = pal('c2', 'apertou'); m.por(grave(48, .7, 6), q, -10); m.pico('metal_grill_quick_hit', q, -19, .3, .01, lp=2200); bolhas_(q + .06, -11, 1.3, 11.6, 1.1); m.pico('2195', q + .30, -14, .7, .12, ini=29.4, lp=1900, espaco='sala')
 # cortes: um sopro diferente em cada um
-for c, s_, a, op in (('c2', 'futuristic_zoom_move', -18, {'antes': .2, 'dur': .8}), ('c4', 'cinematic_whoosh_fast_transition', -13, {'pan': (-.6, .6)}), ('c5', 'meteor_whoosh', -16, {'antes': .22, 'dur': .8}), ('c6', 'slow_sweeping_swoosh', -18, {'antes': .4, 'dur': 1.1, 'vel': 1.3}), ('c7', 'cinematic_whoosh_fast_transition', -16, {'vel': .85, 'pan': (.6, -.6)}), ('c10', 'futuristic_sweep_pass_by', -15, {'antes': .35, 'dur': 1.0, 'pan': (.7, -.7)}), ('c11', 'light_ship_engine_flutter_whosh_by', -17, {'antes': .4, 'dur': .9}), ('c12', 'cinematic_whoosh_fast_transition', -16, {'vel': 1.25, 'pan': (-.5, .5)}), ('c13', 'slow_sweeping_swoosh', -17, {'antes': .4, 'dur': 1.4}), ('c15', 'cinematic_whoosh_fast_transition', -16, {'pan': (.6, -.6)}), ('c16', 'meteor_whoosh', -18, {'antes': .3, 'dur': .9, 'vel': .8})): m.pico(s_, T(c), a, **{'antes': .12, 'dur': .6, **op})
-m.pico('electric_switch', pal('c4', '19'), -15, .4, .01); m.leito('low_electricity_hum', pal('c4', '19'), fim('c4'), -40, lp=900)
-# 5. o carro vem, derrapa e cai na vala de neve
-q = pal('c5', 'caiu'); m.leito('0291', T('c5'), q + .25, -25, ini=1, lp=3200, pan=(-.2, .3), soltura=.3); m.pico('2371', q - .15, -20, 1.0, .5, ini=4.3, lp=1800, soltura=.3); m.pico('2452', q + .32, -9, 1.0, .02, lp=1500, vel=.7); m.pico('qubodupImpactMetal', q + .33, -17, .8, .01, lp=2400); m.pico('0148', q + .36, -24, .8, .02, lp=5000); m.por(grave(46, .6, 6), q + .30, -13)
-for k in range(3): m.pico('3363', q + .42 + k * .16, -21 - 2 * k, .5, .03, ini=(3.0, 6.6, 10.4)[k], ate_=.8)
-vento('c5', 'c5', -35, ini=2)
-# 6. o termômetro desce e o gelo cresce na placa
-vento('c6', 'c9', -31, ini=8); [m.pico(('2205', '2207')[k % 2], pal('c6', '30') + z, -20 + k, .5, .02, vel=1.2, pan=.2 * (-1) ** k) for k, z in enumerate((-.35, -.1, .15, .5))]; m.pico('0155', pal('c6', 'negativos'), -22, 1.3, .4, lp=3500)
-# 7 e 8. passos na neve, a queda diante da porta
-for k in range(int(C['c7']['n'] / 30 / PASSO7) + 1): (T('c7') + .22 + k * PASSO7 < fim('c7')) and pisa(T('c7') + .22 + k * PASSO7, k, -19)
-q = pal('c8', 'caiu')
-for k in range(2): pisa(T('c8') + .02 + k * .20, k, -20)
-m.pico('2453', q + .36, -10, .9, .02, lp=2200, vel=.8); m.pico('3363', q + .38, -14, .8, .03, ini=6.6, ate_=1.0); m.por(grave(48, .5, 7), q + .36, -17)
-# 9. seis horas em segundos: o relógio corre e o gelo fecha; 10. a agulha quebra
-[m.pico('0007', T('c9') + .12 * k, -27, .1, .01, ini=1.0, ate_=1.1, vel=1.5) for k in range(int(C['c9']['n'] / 30 / .12) - 3)]
-[m.pico(('2205', '2207')[k % 2], T('c9') + z, -19, .6, .02, vel=(.9, 1.15, 1.0)[k % 3], pan=.25 * (-1) ** k) for k, z in enumerate((.35, .95, 1.6, 2.2))]; m.pico('2207', pal('c9', 'abertos'), -14, .7, .02)
-q = pal('c10', 'quebrava') + 4 / 30; m.pico('0518', q - .45, -24, .45, .3, hp=900); m.pico('1121', q, -7, .7, .01, vel=1.5); m.pico('metal_grill_quick_hit', q + .01, -19, .25, .01, hp=1500); m.pico('1335', q + .30, -20, .5, .01, vel=1.3)
-# 11. uma única batida em toda a cena, e o bipe
-q = pal('c11', 'oito') + 3 / 30; m.pico('0243', q, -6, 1.2, .03, lp=1400, espaco='sala'); m.por(grave(50, .5, 7), q, -13); m.pico('2254', q + .02, -21, .25, .02, vel=.8, espaco='quarto', pan=.2); m.leito('low_electricity_hum', T('c11'), fim('c11'), -42, lp=600)
-# 12 a 14. o quarto, o calor chegando, o relógio, ela tagarelando
-for t in (T('c12', 10), T('c13', 6), T('c13', 40), T('c14', 30), T('c14', 58)): m.pico('2254', t, -28, .25, .02, vel=.8, espaco='quarto', pan=.35)
-m.por(grave(44, .8, 5), pal('c12', 'cortar'), -17); m.leito('2120', T('c13'), fim('c13'), -38, lp=1200, ataque=.5); m.pico('2205', T('c13', 16), -23, .8, .05, ini=.5, lp=5000)
-[m.pico('0007', T('c14') + .16 * k, -21, .12, .01, ini=1.0, ate_=1.1, vel=1.25) for k in range(5)]; m.pico('electric_switch', pal('c14', 'meio-dia') + .1, -22, .3, .01, hp=900); m.pico('cinematic_whoosh_fast_transition', pal('c14', 'meio-dia') + .30, -17, .6, .15, vel=1.1)
-# 15. em casa; 16. chaves na mão e o vidro que congela (emenda com o começo)
-m.pico('0445', pal('c16', 'pega') - .2, -21, .7, .05, ini=2, hp=700, pan=-.2); vento('c16', 'c16', -30, ini=20)
-[m.pico(('2205', '2207')[k % 2], pal('c16', 'gelo') + z, -21 + 1.2 * k, .7, .02, vel=(1.2, .95, 1.05, .9)[k % 4], pan=.3 * (-1) ** k) for k, z in enumerate((-1.1, -.55, -.05, .45, .95))]; m.pico('0243', pal('c16', 'porque') + .15, -17, .6, .03, lp=900)
+for c, s_, a, op in (('c3', 'slow_sweeping_swoosh', -17, {'antes': .4, 'dur': 1.1, 'vel': 1.3}), ('c4', 'cinematic_whoosh_fast_transition', -15, {'pan': (-.6, .6)}), ('c5', 'futuristic_sweep_pass_by', -17, {'antes': .3, 'dur': .9}), ('c7', 'futuristic_zoom_move', -19, {'antes': .2, 'dur': .8}), ('c9', 'cinematic_whoosh_fast_transition', -17, {'vel': .85, 'pan': (.6, -.6)}), ('c10', 'meteor_whoosh', -19, {'antes': .22, 'dur': .8}), ('c12', 'cinematic_tunnel_reverb_woosh', -18, {'antes': .3, 'dur': 1.0}), ('c14', 'slow_sweeping_swoosh', -17, {'antes': .4, 'dur': 1.0, 'vel': 1.5}), ('c15', 'cinematic_whoosh_fast_transition', -16, {'vel': 1.15, 'pan': (-.5, .5)}), ('c16', 'light_ship_engine_flutter_whosh_by', -18, {'antes': .3, 'dur': 1.0})): m.pico(s_, T(c), a, **op)
+# 3 e 4. o convés ao sol; o banheiro balançando
+onda('c3', 'c3', -29); m.pico('1204', pal('c3', 'cozinheiro'), -22, .5, .02, ini=3, ate_=.8)
+onda('c4', 'c4', -37, lp=600); m.leito('low_electricity_hum', T('c4'), fim('c4'), -43, lp=700); m.pico('0616', T('c4', 26), -23, 1.2, .3, ini=.0, ate_=1.6, lp=2600, espaco='sala')
+# 5. o barco vira: casco rangendo, pancada na água, engole
+onda('c5', 'c5', -26); q = pal('c5', 'virou'); m.pico('2355', q - .1, -14, 1.3, .4, vel=.6, lp=3000); m.pico('1519', q + .25, -9, 1.6, .03, vel=.6); m.por(grave(42, .8, 5), q + .25, -13); m.pico('1521', pal('c5', 'afundou') + .1, -11, 1.6, .05, vel=.7); bolhas_(fim('c5') - .25, -13, 1.2, 9.6, .8)
+# 6. descendo de cabeça para baixo, a régua, o baque no fundo
+fundo('c6', 'c8', -30, 4); [bolhas_(T('c6', f), -18, .9, (11.6, 15.6, 21.6)[k], .8, pan=.3 * (-1) ** k) for k, f in enumerate((6, 26, 44))]; m.pico('0616', T('c6', 30), -22, 1.4, .3, ini=25.5, ate_=2, vel=.6, lp=1500)
+q = pal('c6', '30'); m.pico('submarine_metal_impact', q + .2, -17, 1.6, .02, lp=1800); m.por(grave(38, .9, 5), q + .2, -17)
+# 7. as onze luzes apagam, uma a uma
+[m.pico('electric_switch', T('c7') + z, -21 + (k == 10) * 3, .3, .01, vel=1 - .02 * k, pan=.35 * (-1) ** k) for k, z in enumerate(np.linspace(.18, 1.02, 11))]
+# 8 a 10. a bolha de ar: água batendo na parede, respiração, relógio, garrafa
+q = pal('c8', 'bolha'); bolhas_(q, -15, 1.0, 15.6, 1.2); m.leito('0651', T('c8'), fim('c10'), -36, ini=5, lp=3400, espaco='sala'); [m.pico('2195', t, a, .9, .2, ini=i, ate_=1.2, hp=200, espaco='sala') for t, a, i in ((T('c8', 26), -21, 11.6), (T('c9', 30), -23, 18.6), (T('c9', 54), -23, 25.4))]
+[m.pico('0007', T('c9') + .17 * k, -26, .12, .01, ini=1.0, ate_=1.1, vel=1.3) for k in range(int(C['c9']['n'] / 30 / .17))]; m.pico('0651', T('c10', 4), -16, .6, .05, ini=7.4, ate_=1, espaco='sala'); m.pico('1335', T('c10', 14), -21, .5, .01, vel=.7, espaco='sala'); [m.pico('0150', T('c10', f), -20, .16, .02, ini=5.9 + k, ate_=.4, vel=.8, lp=1800) for k, f in enumerate((22, 27, 32))]
+# 11. mergulho; 12. a lanterna acha a mão; 13. o puxão
+m.pico('1520', T('c11', 1), -11, 1.1, .02, lp=4200); fundo('c11', 'c13', -31, 9); [bolhas_(T('c11', f), -18, .9, (9.6, 21.6, 11.6)[k], 1.0, pan=.3 * (-1) ** k) for k, f in enumerate((12, 34, 58))]; respira(T('c11', 44), 2, -21); respira(T('c12', 10), 3, -20); m.pico('electric_switch', T('c12', 3), -19, .3, .01); m.pico('0616', T('c12', 24), -24, 1.0, .3, ini=39.5, ate_=1.5, vel=.6, lp=1400)
+q = pal('c13', 'puxou'); m.por(grave(46, .8, 6), q, -9); bolhas_(q + .05, -10, 1.2, 21.6, 1.15); m.pico('cinematic_whoosh_deep_impact', q, -17, .8, .15, lp=2600); m.pico('2195', q + .22, -13, .7, .12, ini=29.4, lp=2000, espaco='sala')
+# 14 e 15. hoje, ao sol; o capacete trava
+onda('c14', 'c15', -30); q = pal('c15', 'mergulhador') + 1 / 30; m.pico('2414', q + .05, -14, .4, .02, ini=0, ate_=2); m.pico('metal_grill_quick_hit', q, -16, .35, .01, lp=3500); m.pico('2195', q + .30, -20, .4, .1, ini=11.6, lp=1500)
+# 16. as telas saem da Terra; a última chega na câmera (emenda com o começo)
+q = pal('c16', 'rodou'); [m.pico('cinematic_whoosh_fast_transition', q + z, -21, .5, .12, vel=v, pan=p) for z, v, p in ((-.1, 1.5, (-.7, .2)), (.14, 1.7, (.7, -.2)), (.36, 1.4, (-.4, .7)))]; m.pico('slow_sweeping_swoosh', fim('c16') - .1, -15, 1.2, .7, vel=1.1)
 fx = m.mix[:int(DUR * SR)]; v = ler(sys.argv[1])[:len(fx)]; v = np.pad(v, ((0, len(fx) - len(v)), (0, 0))); v = v * 10 ** ((-17.5 - rms(v[np.abs(v).max(1) > .01])) / 20)
 e = np.sqrt(np.convolve((v ** 2).mean(1), np.ones(int(.06 * SR)) / int(.06 * SR), 'same')); g = 1 - .42 * np.clip(e / .09, 0, 1)                        # o efeito abaixa um pouco enquanto a voz fala
 y = fx * g[:, None] + (0 if len(sys.argv) > 3 else v)

@@ -1,0 +1,68 @@
+"""rebocador, mar aberto, banheiro do navio (em pé ou de cabeça para baixo), objetos de mão"""
+from base import *
+import mar
+GLB = AQ + '/glb/'
+def traz(nome, loc=(0, 0, 0), giro=0, escala=1.0, mat=None):
+    a = set(D.objects); bpy.ops.import_scene.gltf(filepath=GLB + nome + '.glb'); nv = [o for o in D.objects if o not in a]
+    if mat: [(o.data.materials.clear(), o.data.materials.append(mat)) for o in nv if o.type == 'MESH']
+    return K.junta(nome, nv, loc, giro, escala)
+def ondas(x, y, t, f=1.0): return f * (.42 * np.sin(.16 * x + .05 * y - 1.0 * t) + .22 * np.sin(.10 * x - .30 * y - 1.4 * t + 1) + .10 * np.sin(.7 * x + .4 * y - 2.2 * t) + .055 * np.sin(-.9 * x + 1.3 * y - 2.9 * t + 2) + .028 * np.sin(2.3 * x + 1.7 * y - 4.1 * t) + .018 * np.sin(-3.1 * x + 2.6 * y - 4.9 * t + 1.3) + .010 * np.sin(6.1 * x - 4.7 * y - 6.5 * t))
+def oceano(z=0.0, cen=(0, 0), f=1.0, cor_=(8, 74, 118), r0=.6):
+    A_, N_a = 110, 176; r = r0 * (900 / r0) ** (np.arange(A_) / (A_ - 1)); a = np.linspace(0, 2 * np.pi, N_a, endpoint=False); X = np.concatenate([[0], (r[:, None] * np.cos(a)).ravel()]) + cen[0]; Y = np.concatenate([[0], (r[:, None] * np.sin(a)).ravel()]) + cen[1]; F_ = [(1 + (i) * N_a + j, 1 + (i + 1) * N_a + j, 1 + (i + 1) * N_a + (j + 1) % N_a, 1 + i * N_a + (j + 1) % N_a) for i in range(A_ - 1) for j in range(N_a)]; F_ = [t for q_ in F_ for t in ((q_[0], q_[1], q_[2]), (q_[0], q_[2], q_[3]))] + [(0, 1 + j, 1 + (j + 1) % N_a) for j in range(N_a)]; d = np.hypot(X - cen[0], Y - cen[1]); am = 1 / (1 + (d / 260) ** 2); am2 = np.where(d < 40, 1, 40 / np.maximum(d, 1))
+    def P(fr): t = fr / 30; h = ondas(X, Y, t, f); return np.stack([X, Y, z + h * am * np.minimum(1, am2 * 1.6)], 1)
+    o = viva('oceano', K.cor('oceano_m', cor_, .10, spec=.5), P(0), F_); [setattr(p, 'use_smooth', True) for p in o.data.polygons]; K.por_quadro(lambda fr: (o.data.vertices.foreach_set('co', P(fr).astype(np.float32).ravel()), o.data.update())); return o
+def ar_livre(sol=5.5, forca=.95, expo=0.0, giro=40, sol_dir=(-.45, .62, -.62)):
+    s = K.novo(.2, neblina=.0012, cor_neblina=(.50, .68, .86), ceu='kloofendal_48d_partly_cloudy_puresky', forca=forca, giro=giro, sol=sol, sol_cor=(1, .95, .86), sol_dir=sol_dir); s['expo'] = expo; E.AJUSTE[:] = [.25, 0, .0012, .50, .68, .86, .55, 1]; return s
+def convés(y0=11.0): r = traz('rebocador', (0, y0, -2.54), 180); K.quadro('nome_b', 3.0, 1.12, K.foto('placa_b', TX + 'placa.png', .5, .4), (0, y0 - 4.62, 2.25), (0, 0, 0)); return r
+# ---------------------------------------------------------------- banheiro
+BX, BY, BH = .95, 1.05, 2.25
+def banheiro(virado=False, frente=True, relogio=False):
+    """frente = True: falta a parede da câmera (y negativo). virado: tudo de cabeça para baixo (o piso vira teto)"""
+    r = q.vazio('banheiro'); v = q.PAI[0]; q.PAI[0] = r; br = q.mat('aco_b', rug=.45, tex=TX + 'aco_branco.png', escala=1.5, spec=.4); es = q.mat('aco_e', rug=.6, tex=TX + 'aco_escuro.png', escala=.8, spec=.4); az = q.mat('azulejo', rug=.35, tex=TX + 'azulejo.png', escala=.8, spec=.5); cr = q.mat('cromo_b', (206, 212, 218), .22, 1); e = .05
+    q.caixa('piso', (0, 0, -e / 2), (2 * BX + .2, 2 * BY + .1, e), az, bisel=0); q.caixa('teto_b', (0, 0, BH + e / 2), (2 * BX + .2, 2 * BY + .1, e), br, bisel=0); q.caixa('fundo_b', (0, BY + e / 2, BH / 2), (2 * BX + .2, e, BH), br, bisel=0); [q.caixa('lado_b', (s_ * (BX + e / 2), 0, BH / 2), (e, 2 * BY, BH), br, grao='y', bisel=0) for s_ in (-1, 1)]
+    [q.caixa('nervura', (x, BY - .02, BH / 2), (.05, .05, BH), es, bisel=.005) for x in (-BX + .03, BX - .03)]; [q.caixa('viga_b', (0, y, BH - .03), (2 * BX, .05, .07), es, bisel=.005) for y in ((-.7, -.30, .7) if virado else (-.7, 0, .7))]
+    p = K.junta('privada', []); a = set(D.objects); bpy.ops.import_scene.gltf(filepath=GLB + 'privada.glb'); nv = [o for o in D.objects if o not in a]; lou = K.cor('louca', (244, 246, 248), .16, spec=.6); [(o.data.materials.clear(), o.data.materials.append(lou)) for o in nv if o.type == 'MESH']; [setattr(o, 'parent', p) for o in nv if o.parent not in nv]; p.parent = r; p.location = (-.50, BY - .02, 0)
+    q.torno('cuba', [(0, -.10), (.10, -.10), (.17, -.06), (.20, 0), (.215, .012), (.225, 0), (.205, -.07), (.12, -.125), (0, -.13)], cr, 48, (.52, BY - .25, .86)); q.torno('coluna_p', [(.035, 0), (.035, .76)], cr, 24, (.52, BY - .25, 0)); q.caixa('mesa_p', (.52, BY - .04, .87), (.46, .08, .10), cr, bisel=.01); q.tubo('torneira', [(.52, BY - .06, .92), (.52, BY - .06, 1.06), (.52, BY - .10, 1.10), (.52, BY - .19, 1.09), (.52, BY - .20, 1.05)], .012, cr); [q.torno('reg_p', [(0, .03), (.022, .028), (.024, .01), (.012, 0)], cr, 16, (.52 + s_ * .10, BY - .06, .92)) for s_ in (-1, 1)]
+    q.caixa('espelho_m', (.52, BY - .012, 1.52), (.46, .024, .60), es, bisel=.008); q.caixa('espelho', (.52, BY - .027, 1.52), (.42, .006, .56), q.mat('espelho_', (236, 242, 246), .03, 1), bisel=0)
+    q.torno('vigia', [(.135, .02), (.14, -.02), (.175, -.03), (.19, -.01), (.19, .02)], cr, 48, (-.42, BY - .01, 1.62), (-math.pi / 2, 0, 0)); K.disco('vigia_v', .138, K.tela('tela_vigia', None, 1.0, (120, 206, 240)), (-.42, BY - .012, 1.62)); [q.torno('paraf', [(0, .008), (.010, .006), (.010, 0)], es, 10, (-.42 + .163 * math.cos(k), BY - .04, 1.62 + .163 * math.sin(k)), (math.pi / 2, 0, 0)) for k in np.arange(0, 6.2, math.pi / 4)]
+    for x, rr in ((-.80, .030), (-.70, .020), (.82, .026)): q.tubo('cano_b', [(x, BY - .06, .0), (x, BY - .06, BH - .16), (x, BY - .14, BH - .09), (x, -BY, BH - .09)], rr, D.materials.get('cano_a') or K.cor('cano_a', (236, 188, 44), .45))
+    lp_ = (-.52, -.05, BH - .11) if virado else (0, 0, BH - .11); q.torno('rolo', [(.02, -.05), (.055, -.05), (.055, .05), (.02, .05)], K.cor('papel_h', (246, 246, 244), .9), 32, (-BX + .10, BY - .42, .72), (0, math.pi / 2, 0)); q.torno('lamp_b', [(.05, .06), (.06, .02), (.06, 0)], es, 24, lp_); q.torno('lampada', [(0, -.07), (.035, -.06), (.048, -.02), (.048, 0)], K.tela('luz_banho', None, 7, (255, 244, 222)), 24, lp_)
+    if relogio:
+        RX, RZ = (0, 1.52) if relogio is True else relogio
+        q.torno('rel_aro', [(.150, 0), (.156, -.035), (.176, -.04), (.186, -.02), (.186, 0)], q.mat('latao', (214, 168, 84), .28, 1), 64, (RX, BY, RZ), (-math.pi / 2, 0, 0)); K.disco('rel_f', .155, K.foto('rel_m', TX + 'relogio.png', .4, .4), (RX, BY - .010, RZ))
+        for n, l_, w in (('pont_m', .125, .008), ('pont_h', .085, .013)): e_ = q.vazio(n); e_.parent = r; e_.location = (RX, BY - (.020 if n == 'pont_h' else .026), RZ); q.PAI[0] = e_; q.caixa(n + '_c', (0, 0, l_ / 2 - .015), (w, .004, l_ + .03), K.cor('pont_c', (190, 24, 30), .4) if 'pont_c' not in D.materials else D.materials['pont_c'], bisel=.001); q.PAI[0] = r
+    q.PAI[0] = v
+    if virado: r.location = (0, 0, BH); r.rotation_euler = (0, math.pi, 0)
+    return r
+def agua_dentro(z, cor_=(150, 214, 236), y0=-BY + .012, amp=.012, n=44, ior=133):
+    """bloco de água fechado que enche o quarto até a altura z; o tampo ondula"""
+    x = np.linspace(-BX + .004, BX - .004, n); y = np.linspace(y0, BY - .004, n); X, Y = np.meshgrid(x, y); I = lambda i, j: j * n + i; borda = [I(i, 0) for i in range(n)] + [I(n - 1, j) for j in range(1, n)] + [I(i, n - 1) for i in range(n - 2, -1, -1)] + [I(0, j) for j in range(n - 2, 0, -1)]; nb = len(borda); F_ = [t for j in range(n - 1) for i in range(n - 1) for t in ((I(i, j), I(i + 1, j), I(i + 1, j + 1)), (I(i, j), I(i + 1, j + 1), I(i, j + 1)))]; b0 = n * n; F_ += [t for k in range(nb) for t in ((borda[k], b0 + k, b0 + (k + 1) % nb), (borda[k], b0 + (k + 1) % nb, borda[(k + 1) % nb]))] + [(b0 + nb, b0 + (k + 1) % nb, b0 + k) for k in range(nb)]
+    def P(f): t = f / 30; h = amp * (np.sin(3.1 * X + 1.7 * Y - 2.2 * t) + .6 * np.sin(-5.3 * X + 4.1 * Y - 3.3 * t + 1) + .35 * np.sin(11 * X + 7 * Y - 5.1 * t) + .2 * np.sin(-17 * X + 13 * Y - 6.8 * t)); T = np.stack([X, Y, z + h], -1).reshape(-1, 3); B = T[borda].copy(); B[:, 2] = .004; return np.concatenate([T, B, [[0, (y0 + BY) / 2, .004]]])
+    o = viva('agua', K.cor(f'cristal_{ior}_agua', cor_, 0), P(0), F_); [setattr(p, 'use_smooth', k < 2 * (n - 1) ** 2) for k, p in enumerate(o.data.polygons)]; K.por_quadro(lambda f: (o.data.vertices.foreach_set('co', P(f).astype(np.float32).ravel()), o.data.update())); return o
+# ---------------------------------------------------------------- segurar um cabo
+def pega(A, l, raio, polegar=.9, ao_longo=.080):
+    """fecha a mão em volta de um cilindro de raio dado; devolve (pose, matriz do cabo em repouso: Z = lado do indicador, origem no meio da mão)"""
+    A.zera(); A.dedos(l, dict(index=(0, 4, 2), middle=(0, 4, 2), ring=(0, 4, 2), pinky=(0, 4, 2), polegar=.1)); h = A.P('hand_' + l); m = un(A.P('middle_01_' + l) - h); la = A.P('index_01_' + l) - A.P('pinky_01_' + l); la = un(la - m * (la @ m)); pa = np.cross(m, la) * (1 if l == 'l' else -1); c = h + m * ao_longo + pa * (raio + .0165)
+    P = fecha_em(A, l, [(c - la * .12, c + la * .12, raio)], dict(index=(0, 4, 2), middle=(0, 4, 2), ring=(0, 4, 2), pinky=(0, 4, 2), polegar=.1), limites=((85, 100, 65),) * 4, polegar=polegar); M = Matrix([[*map(float, r_)] for r_ in np.stack([pa, np.cross(la, pa), la], 1)]).to_4x4(); M.translation = Vector(c); return P, ossoT(A).inverted() @ M
+def mao_cabo(A, l, c, eixo, palma, raio, pose, cotovelo, ao_longo=.080, ombro=4):
+    """leva a mão até o cabo: c = ponto do cabo no meio da mão; eixo = para onde aponta o lado do indicador; palma = para onde olha a palma"""
+    a = un(np.asarray(eixo, float)); p = np.asarray(palma, float); p = un(p - a * (p @ a)); m = np.cross(a, p) * (1 if l == 'l' else -1); A.braco(l, np.asarray(c, float) - m * ao_longo - p * (raio + .0165), un(np.asarray(cotovelo, float)), m, p, pose=pose, ombro=ombro)
+def garrafa(cheia=.12):
+    """garrafa de vidro com refrigerante e rótulo do canal; origem na pega, gargalo para +Z"""
+    r = q.vazio('garrafa'); v = q.PAI[0]; q.PAI[0] = r; H = -.052; pf = [(0, .004), (.026, .002), (.031, .008), (.0325, .030), (.0285, .062), (.0285, .070), (.0325, .100), (.0325, .125), (.0280, .152), (.0170, .185), (.0135, .205), (.0132, .228), (.0150, .230), (.0150, .238), (.0125, .240)]; q.torno('g_vidro', [(a, b + H) for a, b in pf], K.cor('cristal_100_garrafa', (150, 206, 172), .0), 48)
+    me = D.meshes.new('g_rot'); n = 48; me.from_pydata([(.0329 * math.cos(2 * math.pi * i / n), .0329 * math.sin(2 * math.pi * i / n), z + H) for z in (.0995, .1255) for i in range(n + 1)], [], [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)]); u = me.uv_layers.new(name='UV'); [setattr(u.data[l_.index], 'uv', ((l_.vertex_index % (n + 1)) / n, l_.vertex_index // (n + 1))) for l_ in me.loops]; q.obj('g_rot', me, K.foto('rotulo', TX + 'rotulo.png', .4, .4), liso=True); q.PAI[0] = v; return r
+def concha():
+    r = q.vazio('concha'); v = q.PAI[0]; q.PAI[0] = r; cr = D.materials.get('cromo_c') or q.mat('cromo_c', (214, 218, 222), .2, 1); q.torno('c_cabo', [(0, -.07), (.008, -.068), (.009, -.05), (.009, .05), (.006, .07), (.0045, .22), (0, .222)], cr, 20); q.torno('c_cuia', [(0, -.032), (.022, -.028), (.036, -.014), (.040, .002), (.0385, .002), (.034, -.012), (.020, -.0255), (0, -.029)], cr, 40, (0, -.038, .235), (math.radians(65), 0, 0)); q.PAI[0] = v; return r
+def gorro(A):
+    g = traz('toque', escala=.285, mat=K.cor('pano_b', (248, 248, 246), .9, spec=.15)); t = D.objects.get('toque'); no_osso(A, g, 'head', Matrix.Translation(OH + V(0, .092, .150)) @ Matrix.Rotation(math.radians(-8), 4, 'X') @ Matrix.Scale(.31, 4)); return g
+def ponto(A, osso, p):
+    """onde está, na pose de agora, um ponto do corpo dado na posição de repouso (coordenadas do ator)"""
+    i = A.ix[osso]; w = ossoT(A) @ Vector(p); return (A.M[i] @ np.linalg.inv(A.R0[i]) @ np.array([*w, 1.]))[:3]
+def liquido(g, quanto=.35, n=28, m=16):
+    """o refrigerante fica na horizontal com a garrafa em qualquer posição; quanto(f) = parte cheia"""
+    H = -.052; Z_ = np.linspace(.008, .226, 60); PR = np.interp(Z_, [.002, .008, .030, .062, .070, .100, .125, .152, .185, .205, .228], [.022, .0285, .030, .026, .026, .030, .030, .0255, .0148, .0112, .0110]); th = np.linspace(0, 2 * np.pi, n, endpoint=False); vol = PR ** 2; V_ = vol.sum(); q_ = quanto if callable(quanto) else (lambda f: quanto)
+    def malha(f):
+        W = np.array(g.matrix_world); a = W[2, 2]; u = W[2, 0] * np.cos(th) + W[2, 1] * np.sin(th); hz = (Z_ + H)[None] * a + PR[None] * u[:, None] * .98; lo, hi = hz.min(), hz.max()
+        for _ in range(18): L = (lo + hi) / 2; c = ((hz < L) * vol[None]).sum() / n; lo, hi = (L, hi) if c < q_(f) * V_ else (lo, L)
+        ok = hz < L; i0 = np.where(ok.any(1), ok.argmax(1), 0); i1 = np.where(ok.any(1), 59 - ok[:, ::-1].argmax(1), 0); t = np.linspace(0, 1, m); zi = i0[None] * (1 - t[:, None]) + i1[None] * t[:, None]; zz = np.interp(zi, np.arange(60), Z_); rr = np.interp(zi, np.arange(60), PR); P = np.stack([rr * np.cos(th), rr * np.sin(th), zz + H], -1).reshape(-1, 3); P = np.concatenate([P, [[0, 0, P[:n, 2].mean()]], [[0, 0, P[-n:, 2].mean()]]]); return P @ W[:3, :3].T + W[:3, 3]
+    F_ = [t for i in range(m - 1) for j in range(n) for t in ((i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n), (i * n + j, (i + 1) * n + (j + 1) % n, (i + 1) * n + j))] + [(m * n, (j + 1) % n, j) for j in range(n)] + [(m * n + 1, (m - 1) * n + j, (m - 1) * n + (j + 1) % n) for j in range(n)]; bpy.context.view_layer.update(); o = viva('cola_l', K.cor('cola', (54, 20, 8), .10, spec=.6), malha(0), F_); bpy.app.handlers.frame_change_post.append(lambda sc, dg=None: (o.data.vertices.foreach_set('co', malha(sc.frame_current).astype(np.float32).ravel()), o.data.update())); return o
