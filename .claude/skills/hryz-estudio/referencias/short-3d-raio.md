@@ -70,6 +70,8 @@ Origem: o Short "o homem que segurou o espirro", feito no Claude Duet e aprovado
 Só renderizar outra vez se o dono pedir. Não apagar os quadros de um vídeo antes de ele aprovar a versão com a voz dele.
 
 ## Som (sem música)
+- **Raio, laser e feixe:** nada de chiado ou estalo elétrico contínuo (`static_electric_crackles`, `0134`): o dono achou "muito irritante" (28/12). Usar batida abafada + sopro grave (`feixe` e `batida` em `raio_cabeca/som.py`).
+- **Música só quando o dono pedir.** No Short do raio ele pediu clima de Halloween e "Sneak": Kevin MacLeod (CC BY 4.0, crédito obrigatório), uns 17 dB abaixo da voz. `MUSICA=arquivo,inicio,segundos` no `som.py`: trecho com número inteiro de compassos, ajustado à duração, emenda no loop; a música some no momento de silêncio da história.
 - Só som gravado: `biblioteca3d/sons/oga/`, BigSoundBank e efeitos já baixados. O Duet também usou sopros e batidas gerados por código; aqui o dono já reclamou de som gerado, então preferir gravação.
 - Sopro curto 0,20 s antes de cada corte, sempre com som ou tom diferente. Grave nos impactos. Sem subida de tensão.
 - A voz sempre acima dos efeitos. Pico final perto de −0,7 a −0,9 dB.
