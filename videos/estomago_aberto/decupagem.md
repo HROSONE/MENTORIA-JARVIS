@@ -13,3 +13,6 @@
 | e15 a e17 | O homem foi embora, teve 6 filhos e viveu até os 78 anos | Vai embora pela trilha; seis pares de botina; o rosto envelhece | por trás, lado, órbita |
 | e18 e e19 | Quando ele morreu... | Caixão fechado ao sol, moscas; o médico chega com o pote e recua | sobe e gira |
 | e20 | E foi assim que a ciência viu a digestão... | Corpo de vidro digerindo; o vidro vira pele e a câmera volta ao buraco | emenda com e1 |
+
+## Versão com a voz do dono (28/12)
+Narração dele, sem três trechos de tentativas repetidas ("O médico até lam...", "O homem foi embora..." duas vezes, "E foi assim que a ciência conseguiu..."). As legendas seguem a fala: "puxava de volta **só** pra ver" e "o corpo **dele**". Troca com `core/troca_voz.py`, sem renderizar de novo, em 2K 60 qps.
