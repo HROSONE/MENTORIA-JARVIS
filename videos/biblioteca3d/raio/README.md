@@ -72,6 +72,20 @@ Medido na cena a7, 1280x720, `MF=3`, processador livre: 2,3 s -> 1,9 s por quadr
 
 **Lição:** antes de trocar de biblioteca, medir o que o nosso próprio código refaz à toa. O ganho grande estava ali. Cuidado: resultado parado pode sair idêntico e a SEQUÊNCIA mudar; comparar quadros seguidos também.
 
+## Menos raios, mesma imagem (28/12)
+Medido em 1080x1920 no Short do raio (6 quadros seguidos, MF=3), com o erro calculado contra uma imagem de 30 a 45 amostras por ponto:
+
+| Cena | Antes | Agora | Erro antes / agora |
+|---|---|---|---|
+| estúdio de dia, corpo inteiro | 1,63 s | 1,17 s (28% menos) | 3,59 / 3,59 |
+| rosto à noite, muito cabelo | 2,23 s | 1,77 s (21% menos) | 2,04 / 2,04 |
+
+- **Limpeza rápida em qualquer largura (`limpa.h`)**: 1080 não é múltiplo de 16 e o vídeo em pé caía na limpeza lenta sem avisar. A borda agora é completada. Foi o maior ganho.
+- **Um raio a menos por ponto (`toca` + `pinta`)**: o raio que via o que tem no ponto era jogado fora e outro igual era solto para pintar. Agora ele já é a 1ª amostra (só com `MEMO=1`; com a memória ligada continua o caminho antigo).
+- **Lâmpada que quase não pesa no ponto (`FRACA`, 5%)**: a sombra dela é testada só de vez em quando, com o peso corrigido. `FRACA=0` desliga.
+- **Não valeu**: sorteio de raios combinado entre vizinhos (Sobol em ordem Z): mesma mancha, mais lento. O mesmo corte de lâmpada fraca no cabelo: 4% mais rápido e cabelo 5% mais ruidoso.
+- **Ao comparar**: uma cena pode sair com manchas em outros lugares sem estar pior. Rodar o motor antigo duas vezes para saber a variação dele e comparar os dois com a imagem de muitas amostras.
+
 ## Três frentes de velocidade (25/12): o que entrou e onde está o teto
 Medido na pista de 6 quadros em 1280x720, contra o motor de antes, com a mesma estabilidade entre quadros:
 
