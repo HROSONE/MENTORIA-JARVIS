@@ -17,7 +17,7 @@ class M(Mesa):
         a = ler(FX(som), ini); n = int((ate - t) * SR); e = min(int(.2 * SR), len(a) // 4); w = np.linspace(0, 1, e)[:, None] ** .5; c = a[e:].copy(); c[-e:] = c[-e:] * w[::-1] + a[:e] * w; a = np.concatenate([a[:len(a) - e], c[-e:]] + [c] * (1 + n // len(c)))[:n]; s.por(a, t, alvo - rms(filtro(a, k.get('lp'), k.get('hp'))), **{'ataque': .12, 'soltura': .15, **k})
 m = M(DUR)
 # 1. o raio na cabeça: estalo no primeiro quadro, zumbido e faísca enquanto o raio está aceso
-m.pico('static_electric_crackles', .03, -5, .6, .02, ini=1.2); m.pico('0134', .02, -7, .5, .01, ini=1.4, ate_=1.0); m.por(grave(58, .5, 7), 0, -12); m.leito('low_electricity_hum', 0, T('s1', 62), -25, ataque=.01, soltura=.2); m.leito('static_electric_crackles', .30, T('s1', 60), -31, hp=700, pan=.25); m.pico('futuristic_zoom_move', T('s1', 16), -17, 1.0, .15); m.pico('0134', T('s1', 60), -16, .3, .01, ini=2.2, ate_=.8, lp=5000)
+m.pico('static_electric_crackles', .03, -5, .6, .02, ini=1.2); m.pico('0134', .02, -7, .5, .01, ini=1.4, ate_=1.0); m.por(grave(58, .5, 7), 0, -12); m.leito('low_electricity_hum', 0, T('s1', C['s1']['n'] - 13), -25, ataque=.01, soltura=.2); m.leito('static_electric_crackles', .30, T('s1', C['s1']['n'] - 14), -31, hp=700, pan=.25); m.pico('futuristic_zoom_move', T('s1', 10), -17, 1.0, .15); m.pico('0134', T('s1', C['s1']['n'] - 14), -16, .3, .01, ini=2.2, ate_=.8, lp=5000)
 # cortes: um sopro diferente em cada um, com o ponto forte no corte
 for c, s, a, op in (('s2', 'cinematic_whoosh_fast_transition', -13, {'pan': (-.6, .6)}), ('s3', 'meteor_whoosh', -15, {'antes': .22, 'dur': .8}), ('s4', 'light_ship_engine_flutter_whosh_by', -15, {'antes': .4, 'dur': 1.0}), ('s5', 'cinematic_whoosh_fast_transition', -15, {'vel': 1.25, 'pan': (.6, -.6)}), ('s8', 'futuristic_sweep_pass_by', -14, {'antes': .35, 'dur': 1.1, 'pan': (.7, -.7)}), ('s9', 'cinematic_whoosh_fast_transition', -16, {'vel': .85}), ('s10', 'slow_sweeping_swoosh', -16, {'antes': .5, 'dur': 1.3, 'lp': 3500}), ('s11', 'meteor_whoosh', -16, {'vel': 1.2, 'antes': .2, 'dur': .8, 'pan': (-.5, .5)}), ('s12', 'cinematic_whoosh_deep_impact', -13, {'antes': .3, 'dur': 1.2}), ('s13', 'futuristic_sweep_pass_by', -15, {'vel': 1.15, 'antes': .3, 'dur': 1.0, 'pan': (-.7, .7)})): m.pico(s, T(c), a, **{'antes': .30, 'dur': .7, **op})
 # 3. passos no estúdio; 4. a máquina gigante aparece
@@ -30,7 +30,7 @@ m.pico('space_impact', pal('s6', 'clarão'), -9, 1.8, .02, lp=6000); m.por(grave
 m.leito('low_electricity_hum', T('s8', 14), fim('s8') - .1, -31); m.pico('0134', pal('s8', 'nuca'), -11, .45, .01, ini=1.4, ate_=1.0); m.pico('squish_03', pal('s8', 'nuca') + .02, -21, .4, .01, lp=2600); m.leito('static_electric_crackles', pal('s8', 'nuca'), pal('s8', 'nariz') + .2, -31, hp=600, pan=(.5, -.5)); m.pico('squish_02', pal('s8', 'cérebro') + .1, -22, .6, .05, lp=2200, vel=.7); m.pico('0134', pal('s8', 'nariz') - .05, -10, .4, .01, ini=2.2, ate_=.8, pan=-.4)
 # 9. coração; 10. a noite e o rosto que estica; 11 e 12. monitor
 for k in range(4): m.pico('0243', T('s9', 6) + k * .66, -19, .5, .03, lp=900)
-for k in range(5): m.pico('0243', T('s10', 14) + k * .78, -21, .5, .03, lp=700)
+for k in range(int((fim('s10') - T('s10', 14) - .3) / .78) + 1): m.pico('0243', T('s10', 14) + k * .78, -21, .5, .03, lp=700)
 for k, z in enumerate((.02, .36, .72)): m.pico(('squish_04', 'squish_05', 'squish_06')[k], pal('s10', 'inchou') + z, -19, .7, .08, vel=.55, lp=2400, pan=.15)
 m.pico('cinematic_whoosh_deep_impact', pal('s10', 'irreconhecível'), -15, 1.2, .25, lp=2500)
 t = T('s11', 4); k = 0

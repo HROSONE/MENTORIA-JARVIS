@@ -12,7 +12,7 @@ N1 = n_('s1')
 def s1(cache):
     s, M = gap(); A = homem(); em_pe(A, N1, vivo=0); caras(A, [(0, x_()), (N1 - 26, x_()), (N1 - 22, x_(abre=.5, sobe=.3)), (N1 - 16, x_(fecha=1)), (N1 - 11, x_(sobe=.4, abre=.3)), (N1 - 1, x_(sobe=.5, dentro=.3))]); A.estado(0, 0, .1); [A.olhar(f, V(.0, -3, OLHO)) for f in (0, N1 - 1)]; A.ligar(); cam_s1(N1); feixes_fora(M, N1)
 def feixes_fora(M, N, some=None):
-    a, b = NUCA - RUMO * 3.0, NARIZ + RUMO * 3.0; f = [feixe('fx_a', a, NUCA + RUMO * .10), feixe('fx_b', NARIZ, b)]; k = some or N - 24; [K.some(o, [(0, 1), (k, 0)]) for o in f]
+    a, b = NUCA - RUMO * 3.0, NARIZ + RUMO * 3.0; f = [feixe('fx_a', a, NUCA + RUMO * .10), feixe('fx_b', NARIZ, b)]; k = some or N - 20; [K.some(o, [(0, 1), (k, 0)]) for o in f]
     for n, p in (('gl_a', NUCA + V(.05, .10, 0)), ('gl_b', NARIZ + V(.05, -.10, 0))): L = K.luz(n, 'ponto', p, 1.6, (1, .62, .28), raio=.02); K.energia(L, [(0, 1.6), (k - 1, 1.6), (k, 0)])
 @E.cena('s1x', N1)
 def s1x(cache):
