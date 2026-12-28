@@ -153,3 +153,8 @@ Depois de criar um elemento 3D novo (cenário, prop, personagem), mova o código
 ## Submarino nuclear (Three.js com luz gravada no Blender)
 `videos/submarino_7_meses/`: corredor com chão de latas, sete salas por dentro, submarino por fora (150 m, com ou sem algas), **casa de bonecas com 13 salas** e tripulação leve, **mar por cima e por baixo** (`js/mar.js`), casas da família (sala, sala da mãe, portão, banheiro), comida e objetos de mão (`js/objetos.js`). Tripulantes `marujo`, `colega_a`, `colega_b` em `biblioteca3d/personagens/realistas/`. Como usar: `README.md` da pasta.
 prédio de quatro andares em corte (escritório, corredor, festa, sala com chuva), sala da mãe, frente de casa com portão, banheiro, cais com faixa e bandeirinhas, celular com conversa animada (`cenas/i8.js`), ficha com caneta (`cenas/i7.js`), quepe, galões e gaveta com chave (`js/oficial.js`).
+
+## Cientista Nilo (28/12, Short do raio na cabeça)
+- `personagens/realistas/cinema/nilo_ator.blend/.npz` + `nilo_tex/`: homem de 35 a 40 anos com rosto de cinema (mesmo sistema do Henrizinho), genérico de propósito (não parece com ninguém real). `nilo.glb` e `nilo_jaleco.glb`: versões leves, a segunda dá o jaleco branco, a camisa azul e a gravata vermelha (`fichas/nilo*.json`).
+- `videos/raio_cabeca/blender/base.py`: `raiox(A)` troca o corpo por um de vidro com crânio, dentes, vértebras e cérebro reais (BodyParts3D) alinhados ao rosto; `incha(A)` e `envelhece(A)` com texturas de `faz_rosto.py` (inchado, metade enrugada); máquina de ímãs, tubo e placa LIGADA/DESLIGADA.
+- `personagens/realistas/conserta_cilios.py`: tufo de cílios parado na pálpebra quando o olho fecha (rodar em todo ator novo feito com `ator.py`).

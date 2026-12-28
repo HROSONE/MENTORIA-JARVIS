@@ -2,6 +2,13 @@
 
 Calcula o caminho da luz direto no processador, sem placa de vídeo, sem Cycles e sem llvmpipe. Recebe a cena montada no Blender (pose, roupa, câmera, luzes) e devolve os quadros prontos.
 
+
+## Instalar em qualquer computador (28/12)
+`pacote/` é o RAIO pronto para usar, sem compilar nada: `bash pacote/instalar.sh` (Linux e nuvem) ou dois cliques em `pacote/instalar.bat` (Windows 10/11). Depois: `raio cena.blend [--rascunho | --final]`. Detalhes em `pacote/LEIA.md`.
+- O instalador confere o processador (AVX2) e o sistema, baixa Embree, Open Image Denoise e, se faltar, o Blender 4.2 com sha256 oficial, e só diz PRONTO depois de desenhar 2 quadros de prova. Medido aqui: 6 s com o Blender já instalado.
+- **Testado só no Linux.** O programa do Windows compila, mas nunca rodou num Windows de verdade.
+- `bash empacota.sh saida.zip` junta tudo num arquivo só para enviar. Mexeu no `raio.cpp`? Rode antes `compila.sh`.
+
 ## Como usar
 Comandos dados de dentro da pasta do vídeo (`videos/sete_dias_sem_dormir`, que tem o `blender/leva.py` e é o exemplo completo). As texturas do ator vêm de `three/ator` desse vídeo; para outro ator, `ATOR_TEX=<pasta>`.
 
