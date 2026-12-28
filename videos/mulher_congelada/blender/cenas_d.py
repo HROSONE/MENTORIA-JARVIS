@@ -17,13 +17,17 @@ def sala():
     al = q.caixa('almofada', (1.90, 0, 1.12), (.16, .62, .48), K.cor('almof', (96, 154, 196), .95), bisel=.075, seg=6); al.rotation_euler = (0, math.radians(24), 0)
     v = q.vazio('ab', (2.25, .98, .33)); q.PAI[0] = v; q.torno('ab_pe', [(0, .02), (.15, .02), (.16, 0), (.018, .03), (.014, 1.18), (0, 1.18)], ma, 40); q.torno('ab_cup', [(.20, 1.10), (.13, 1.40), (.125, 1.40), (.195, 1.10)], K.tela('luz_cupula', None, 3.2, (255, 206, 140)), 48); q.PAI[0] = None; K.luz('l_ab', 'ponto', (2.1, .90, 1.62), 20, (1, .72, .42), raio=.10)
     K.quadro('foto_p', .46, .34, K.foto('foto_p', TX + 'quadro_neve.png', .5), (X - .065, .55, 2.12), (0, 0, -90)); q.caixa('mold_f', (X - .056, .55, 2.12), (.016, .52, .40), ma, bisel=.006); K.luz('l_jan15', 'area', (2.4, jy, 2.0), 22, (.86, .94, 1), (.9, 0, .9), .9, reflete=False); K.luz('l_ench', 'area', (-.6, -1.3, 2.4), 46, (1, .93, .84), (1.0, 0, .95), 1.2, reflete=False); return s
+def travesseiro(nome, l, h, e, m, n=40):
+    """almofada fofa: barriga no meio, quinas em ponta e costura fina na borda (em pé no plano YZ)"""
+    u, v = np.meshgrid(np.linspace(-1, 1, n), np.linspace(-1, 1, n), indexing='ij'); g = np.clip((1 - u ** 4) * (1 - v ** 4), 0, 1) ** .55; r = np.random.default_rng(4); du, dv = 1 - .10 * (1 - v ** 2) * abs(u), 1 - .10 * (1 - u ** 2) * abs(v); Y_, Z_ = u * l / 2 * du, v * h / 2 * dv; ru = .006 * np.sin(u * 7 + v * 3) * g; i = np.arange(n * n).reshape(n, n); F = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4)
+    me = D.meshes.new(nome); me.from_pydata(np.concatenate([np.stack([-g * e - ru, Y_, Z_], -1).reshape(-1, 3), np.stack([g * e, Y_, Z_], -1).reshape(-1, 3)]).tolist(), [], F[:, ::-1].tolist() + (F + n * n).tolist()); return q.obj(nome, me, m, liso=True)
 @E.cena('c15', N15)
 def c15(cache):
     """dedos dos pés mexendo, só com bolhinhas; o foco sobe até o sorriso dela"""
     s = sala(); A = moca((1.36, 0, 0), -90, tex='normal', casaco=False); bata(A, 'malha_v.webp'); some_malha(A, 'calca', 'sapatos'); pe = pes(A, cor=(1.50, 1.03, .82, 1)); bo = pal('c15', 'bolhas')
     def mexe(L, t):
         for l, s_ in LADOS: a = math.radians(9 * math.sin(t * 9 + (s_ < 0) * .9) + 5 * math.sin(t * 5.3 + s_)); c, k = math.cos(a), math.sin(a); A.gira('ball_' + l, np.array([[c, 0, k], [0, 1, 0], [-k, 0, c]])); b = math.radians(3.5 * math.sin(t * 2.6 + s_)); c, k = math.cos(b), math.sin(b); A.gira('foot_' + l, np.array([[1, 0, 0], [0, c, -k], [0, k, c]]))
-    leito(A, N15, sobe=.72, baixa=lambda f: 6 + 2 * math.sin(f * .16), vira=lambda f: 5 * math.sin(f * .10), extra=mexe); caras(A, [(0, x_(sobe=.45, dentro=.2, mouth_corner_puller=.5)), (int(N15 * .6), x_(sobe=.5, dentro=.2, mouth_corner_puller=.6)), (N15 - 6, x_(sobe=.30, dentro=.30, aperta=.22, mouth_corner_puller=.72, mouth_open=.03))]); A.olhar(0, V(.5, 0, .85)); A.olhar(int(N15 * .62), V(.5, 0, .85)); A.olhar(int(N15 * .72), V(.55, .08, 1.58)); A.estado(0, 0, 0); A.ligar(); bpy.context.scene.frame_set(0)
+    leito(A, N15, sobe=.72, baixa=lambda f: 6 + 2 * math.sin(f * .16), vira=lambda f: 5 * math.sin(f * .10), extra=mexe); caras(A, [(0, x_(sobe=.12, dentro=.25, aperta=.12, mouth_corner_puller=.5)), (int(N15 * .6), x_(sobe=.12, dentro=.28, aperta=.18, mouth_corner_puller=.62)), (N15 - 6, x_(sobe=.18, dentro=.30, aperta=.24, mouth_corner_puller=.72, mouth_open=.03))]); A.olhar(0, V(.5, 0, .85)); A.olhar(int(N15 * .62), V(.5, 0, .85)); A.olhar(int(N15 * .72), V(.55, .08, 1.58)); A.estado(0, 0, 0); A.ligar(); bpy.context.scene.frame_set(0)
     bv, = arvore_bv(pe); mb = K.cor('bolha', (244, 196, 170), .10, spec=.8); mv = K.cor('bolha_borda', (232, 158, 142), .5); r = np.random.default_rng(8); Mb = lambda l: A.arm.matrix_world @ A.arm.pose.bones['ball_' + l].matrix; tot = 0
     for l, s_ in LADOS:
         b = A.arm.matrix_world @ A.arm.pose.bones['ball_' + l].head; M0 = Mb(l).inverted(); pts = []
@@ -38,7 +42,7 @@ def c15(cache):
     for f in range(N15):
         bpy.context.scene.frame_set(f)
         for o in BO: m = Mb(o['l']); o.rotation_mode = 'QUATERNION'; o.location = m @ V(*o['p']); o.rotation_quaternion = (m.to_3x3() @ V(*o['n'])).to_track_quat('Z', 'Y'); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_quaternion', frame=f)
-    bpy.context.scene.frame_set(0); lc = BR.lencol(A, x0=.84, x1=1.13, y=.50); colo = q.caixa('almofada_colo', (1.09, 0, .985), (.19, .60, .36), K.cor('almof_c', (232, 226, 214), .95), bisel=.088, seg=7); colo.rotation_euler = (0, math.radians(26), 0); lc.data.materials[0] = K.cor('manta', (92, 146, 188), .95); cab = A.arm.matrix_world @ A.arm.pose.bones['head'].head; dd = V(.50, 0, .87); w = lambda u: sm((u - .52) / .34)
+    bpy.context.scene.frame_set(0); lc = BR.lencol(A, x0=.84, x1=1.34, y=.50, folga=.020, teto=1.03); colo = travesseiro('almofada_colo', .44, .34, .090, K.cor('almof_c', (222, 158, 62), .95)); colo.location = (1.10, 0, .965); colo.rotation_euler = (0, math.radians(26), 0); lc.data.materials[0] = K.cor('manta', (92, 146, 188), .95); cab = A.arm.matrix_world @ A.arm.pose.bones['head'].head; dd = V(.50, 0, .87); w = lambda u: sm((u - .52) / .34)
     camera(N15, lambda u: V(lerp(.14, .58, w(u)) + .05 * u, lerp(lerp(.16, -.05, u), .10, w(u)), lerp(lerp(.90, .96, u), 1.60, w(u))), lambda u: V(lerp(dd.x, cab.x, w(u)), lerp(lerp(.07, -.03, u), 0, w(u)), lerp(dd.z, cab.z - .07, w(u))), lambda u: lerp(44, 54, w(u)), foco=lambda u: lerp(.36, cab.x - .60, w(u)), ab=10, inclina=lambda u: lerp(-9, 3, sm(u)))
 N16 = n_('c16')
 @E.cena('c16', N16)

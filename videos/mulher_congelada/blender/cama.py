@@ -10,7 +10,7 @@ def gf(H, sg):
     for e in (0, 1):
         g = (sg, sg)[e] if not isinstance(sg, tuple) else sg[e]; n = int(3 * g + 1); k = np.exp(-(np.arange(-n, n + 1) / g) ** 2 / 2); k /= k.sum(); P = np.pad(H, [(n, n) if e == a else (0, 0) for a in (0, 1)], 'edge'); H = np.apply_along_axis(lambda v: np.convolve(v, k, 'valid'), e, P)
     return H
-def lencol(A, x0=.10, x1=1.70, y=.52, folga=.014):
+def lencol(A, x0=.10, x1=1.70, y=.52, folga=.014, teto=None):
     """lençol azul-claro caído por cima dele: altura do corpo e da cama por raio, depois alisada (tecido esticado de um ponto alto ao outro)"""
     from mathutils.bvhtree import BVHTree
     dg = bpy.context.evaluated_depsgraph_get(); B = []
@@ -18,6 +18,7 @@ def lencol(A, x0=.10, x1=1.70, y=.52, folga=.014):
     nx, ny = 150, 130; xs, ys = np.linspace(x0, x1, nx), np.linspace(-y, y, ny); H = np.full((nx, ny), .55)
     for i, a in enumerate(xs):
         for j, b in enumerate(ys): z = [h[0].z for t in B for h in [t.ray_cast(V(a, b, 2.0), V(0, 0, -1))] if h[0]]; H[i, j] = max(z) if z else .55
+    if teto: P_ = np.pad(H, 3, 'edge'); H = np.minimum(np.max([P_[3 + i:3 + i + nx, 3 + j:3 + j + ny] for i in range(-3, 4) for j in range(-3, 4)], 0), teto)                                                            # sentada: o lençol passa em volta da cintura em vez de subir no peito
     H += folga; G = H.copy()
     for _ in range(26): G = np.maximum(gf(G, 2.2), H)
     r = np.random.default_rng(4); dob = gf(r.normal(size=(nx, ny)), (9, 2.2)); G = np.maximum(G + dob / np.abs(dob).max() * .006, H); G = gf(G, .7) + .004; yy = np.sign(ys) * np.minimum(np.abs(ys), .50)
