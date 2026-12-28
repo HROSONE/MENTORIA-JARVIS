@@ -67,6 +67,8 @@ Origem: o Short "o homem que segurou o espirro", feito no Claude Duet e aprovado
 1. Transcrever a narração nova com tempo por palavra e gravar em `voz/palavras.json` (guardar a `linha.json` antiga antes).
 2. `python3 linha.py` e `python3 som.py voz.wav som.wav`: linha do tempo e efeitos na voz nova.
 3. `python3 videos/core/troca_voz.py linha_antiga.json linha.json pronto.mp4 som.wav saida.mp4`: acelera ou freia o vídeo pronto, com a legenda junto, e exporta em 2K a 60 (a imagem é ampliada de 1080p).
+4. Palavra diferente na fala dele ("pro" no lugar de "do", um "só" a mais): trocar o texto na `palavras.json` antiga, rodar `linha.py` e `monta.py` com os quadros prontos (só montagem, uns 2 minutos) e usar esse vídeo como `pronto.mp4`. As duas listas precisam ter o mesmo número de palavras.
+5. Narração com tentativas repetidas: ficar com a última tomada completa de cada frase, medir os limites pelo volume a cada 10 ms (estalo de boca fica fora) e emendar com 50 a 70 ms.
 Só renderizar outra vez se o dono pedir. Não apagar os quadros de um vídeo antes de ele aprovar a versão com a voz dele.
 
 ## Som (sem música)

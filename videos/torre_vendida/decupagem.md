@@ -18,4 +18,4 @@
 | t24 e t25 | Tem gente que chama ele de o maior golpista da história, porque... | Chuva de notas; a loja do começo | de baixo; mergulha na etiqueta e emenda com t1 |
 
 Som: um efeito gravado por ação, sem música. Hotel com murmúrio baixo, alameda com pássaros, navio com apito de transatlântico.
-Voz guia: Rafael (ElevenLabs). Quando a narração do dono chegar: `core/troca_voz.py`, sem renderizar de novo, e exportar em 2K 60 qps.
+Voz: narração do dono (28/12), editada: só a última tomada boa de cada frase, sem pausas, sem tratamento. As legendas seguem a fala dele ("pro governo", "do ferro-velho", "só porque"). Troca feita com `core/troca_voz.py`, sem renderizar de novo, em 2K 60 qps. A versão com voz guia era do Rafael (ElevenLabs).
