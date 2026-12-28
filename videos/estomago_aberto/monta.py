@@ -54,7 +54,10 @@ def nuvem(cx, cy, r, sem, f):
 def extra(c, f, n):
     """o que entra na edição: clarão e fumaça do tiro, o envelhecer, o fedor em volta do caixão, o corpo de vidro que vira pele"""
     if c == 'e17': q = next(x[1] for x in C[c]['w'] if x[0] == '78'); k = sm((f - q + 3) / 9); return le(c, f) if k <= 0 else le('e17b', f) if k >= 1 else mistura_(le(c, f), le('e17b', f), k)
-    if c == 'e20': k = sm((f - 62) / 16); return le(c, f) if k <= 0 else le('e20x', f) if k >= 1 else mistura_(le(c, f), le('e20x', f), k)
+    if c == 'e20':
+        k = sm((f - 62) / 16); a = le(c, f) if k <= 0 else le('e20x', f) if k >= 1 else mistura_(le(c, f), le('e20x', f), k); u = sm((f - 70) / 22)          # a emenda com a cena 1 pede 48 px para a esquerda e 50 para baixo (medido)
+        if u > 0: m = int(56 * K); b = np.pad(a, ((m, m), (m, m), (0, 0)), 'edge'); a = np.asarray(Image.fromarray(b.astype(np.uint8)).transform((W, H), Image.AFFINE, (1, 0, m + 48 * K * u, 0, 1, m - 50 * K * u), Image.BICUBIC)).astype(np.float32)
+        return a
     a = le(c, f)
     if c == 'e4':
         q = next(x[1] for x in C[c]['w'] if x[0] == 'tiro'); u = f - q
@@ -64,9 +67,12 @@ def extra(c, f, n):
             if u >= 1: v = nuvem(x + 40 * K + u * 9 * K, y - 20 * K, (90 + 26 * u ** .8) * K, 3, u)[..., None] * .80 * (1 - sm((u - 6) / 19)); a = mistura_(a, np.array([232, 226, 218], np.float32), v)
     if c in ('e18', 'e19'):
         u = f / 30; k = (sm((f - 34) / 22) if c == 'e18' else 1); x0, y0 = CHEIRO[c]
-        if k > 0: b = sum(np.exp(-(((XX / W - x0 - .10 * j - .035 * np.sin(YY / H * 17 + u * 5 + j * 2)) / .050) ** 2)) for j in (-1.4, 0, 1.3)); b = b * np.clip((y0 - YY / H) / .10, 0, 1) * np.clip(1 - (y0 - YY / H) / .42, 0, 1) * (.72 + .28 * np.sin(YY / H * 30 + u * 9)); a = mistura_(a, np.array([150, 186, 74], np.float32), (.46 * k * np.clip(b, 0, 1))[..., None])
+        if k > 0:
+            v = YY / H; alto = np.clip((y0 - v) / .55, 0, 1); b = 0
+            for j in (-1.5, -.5, .5, 1.5): x = x0 + .085 * j + (.012 + .035 * alto) * np.sin(v * 24 + u * 6 + j * 2.1) + .02 * np.sin(v * 9 - u * 3 + j); g = .010 + .020 * alto; b = b + np.exp(-((XX / W - x) / g) ** 2) * np.clip((y0 - v) / .03, 0, 1) * np.clip((1 - alto) * 1.5, 0, 1) * (.65 + .35 * np.sin(v * 40 + u * 11 + j * 3))
+            a = mistura_(a, np.array([176, 214, 84], np.float32), (.66 * k * np.clip(b, 0, 1))[..., None])
     return a
-BOCA = (.41, .60); CHEIRO = dict(e18=(.46, .62), e19=(.45, .80))
+BOCA = (.31, .585); CHEIRO = dict(e18=(.47, .52), e19=(.50, .84))
 def quadro(i):
     c = next(n for n in reversed(ORD) if C[n]['q0'] <= i); f = i - C[c]['q0']; n = C[c]['n']
     a = extra(c, f, n)

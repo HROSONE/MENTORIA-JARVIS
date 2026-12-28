@@ -25,7 +25,7 @@ def e2(cache):
     for o, p, k in L:
         for f in range(N2): t = f / 30; anima_(o, f, (p[0] + .003 * math.sin(t * 2 + k), p[1] + .002 * math.sin(t * 1.7 + k), HF + p[2] + .0025 * math.sin(t * 3 + k * 2)), (20 * k + 8 * math.sin(t * 1.8 + k), 35 * k + 8 * math.sin(t * 2.1 + k), 60 * k + 6 * t))
     o = pao(.013, 9)
-    for f in range(N2): u = f - (co - 7); z = .06 - .5 * 9.8 * (max(0, u) / 30) ** 2 * .45; zf = -.047 + .006 * math.exp(-max(0, u - 9) / 5) * math.cos(max(0, u - 9) * .9); anima_(o, f, (-.004, .078, HF + max(z, zf)) if u >= 0 else (0, .1, HF - 30), (f * 11 if z > zf else 100 + 3 * f, 40, 20))
+    for f in range(N2): u = f - (co - 10); z = .108 - .5 * 9.8 * (max(0, u) / 30) ** 2 * .45; zf = -.047 + .006 * math.exp(-max(0, u - 12) / 5) * math.cos(max(0, u - 12) * .9); anima_(o, f, (-.004, .078, HF + max(z, zf)) if u >= 0 else (0, .1, HF - 30), (f * 11 if z > zf else 100 + 3 * f, 40, 20))
     cam_(N2, cv([(0, V(.030, .168, HF + .030)), (ol, V(.012, .150, HF + .012)), (N2 - 1, V(-.030, .128, HF + .004))]), cv([(0, V(0, 0, HF - .012)), (N2 - 1, V(.002, 0, HF - .012))]), cv([(0, 26), (N2 - 1, 29)]), ab=16, inclina=cv([(0, 8), (N2 - 1, -6)]), foco=lambda f: V(0, -.03, HF))
 N3 = n_('e3')
 def madeira(n='madeira', e=1.0, rug=.6): return D.materials.get(n) or K.tx('stained_pine', e, n, rug)

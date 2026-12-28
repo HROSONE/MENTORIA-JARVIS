@@ -99,3 +99,12 @@ Só renderizar outra vez se o dono pedir. Não apagar os quadros de um vídeo an
 - **Objeto com foto nunca nasce em escala quase zero.** O motor calcula a nitidez da textura pelo tamanho no primeiro quadro, e a foto fica borrada para sempre. Nascer com 60% do tamanho, escondido atrás ou dentro de outra coisa.
 - **Espuma, gota e poeira:** bolinha grande parece pipoca. Usar milhares, bem pequenas, e placas irregulares em cima da onda (`espuma()` em `cenas_b.py`).
 - **Escuro sem perder o rosto:** renderizar claro e escurecer na montagem (`penumbra()` em `monta.py`), com o foco no rosto.
+
+### Corpo aberto, campo e emendas (projeto `videos/estomago_aberto/`)
+- **De dentro do corpo:** `estomago_dentro()` põe a câmera dentro do estômago com o furo no meio da tela; o segundo ator aparece pelo furo. A comida boia num líquido opaco, sem vidro, e o quadro sai rápido.
+- **Grama:** uma malha por tom de verde, com folhas de 5 pontos. 36 mil folhas custam pouco e tiram a cara de chão de terra. A copa dos pinheiros vem de `mulher_congelada/blender/inverno.py` sem a parte `_n` (neve).
+- **Envelhecer:** desenhe a mesma cena duas vezes (`e17` e `e17b`), só trocando a pele e a cor do cabelo, e cruze as duas na montagem. O mesmo truque transforma o corpo de vidro em pele (`e20` e `e20x`).
+- **Emenda do laço:** meça o desvio entre o último e o primeiro quadro (escala, giro, dx, dy) e corrija na montagem. Aqui eram 48 px por 50 px, e o cruzamento sozinho deixava fantasma.
+- **Objeto que entra em cena:** ele tem que nascer FORA do quadro. O teste de brilho entre três quadros seguidos (`|a - 2b + c|`) acusa o que aparece do nada.
+- **Fila de coisas pequenas em vídeo em pé:** a câmera corre junto da fila, bem perto, e termina olhando a fila de ponta. De frente e de longe fica tudo miúdo.
+- **Fumaça, clarão e cheiro:** entram na montagem, por fórmula. Fios finos que sobem ondulando parecem cheiro; mancha larga parece sujeira na madeira.
