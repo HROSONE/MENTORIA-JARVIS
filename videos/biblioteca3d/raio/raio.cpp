@@ -139,7 +139,7 @@ static const bool SEMF = getenv("SEM_FUNDO");                                   
 static Px pixel0(V3 o, V3 d, Rng &g, float cone) {
   Px s; V3 thr(1); Bate b; float t0 = .02f; for (int v = 0; v < 14; v++) { if (!acha(o, d, t0, b, M_VE | M_LUZ, cone)) { if (v || !SEMF) s.c += thr * ceu(d); s.n = -d; return s; }
     if (b.m && b.m->tipo == 10) { // cristal: vidro fino (índice 1) ou corpo cheio de água ou vidro, que entorta o que está atrás
-      float ior = b.m->asp; bool entra = !b.sai; V3 n = dot(b.n, d) > 0 ? -b.n : b.n; float c = min(1.f, max(.02f, -dot(d, n))), f = .04f + .96f * fres(c); if (v == 0 || f > .12f) { V3 r = d - n * (2 * dot(d, n)); s.c += thr * olha(b.p + n * 3e-4f, r, g, cone * 4, true) * f * .9f; }
+      float ior = b.m->asp; bool entra = !b.sai; V3 n = dot(b.n, d) > 0 ? -b.n : b.n; float c = min(1.f, max(.02f, -dot(d, n))), f = .04f + .96f * fres(c); if (v == 0 || f > .12f) { V3 r = d - n * (2 * dot(d, n)); s.c += thr * olha(b.p + n * 3e-4f, r, g, cone * 4, ior > .995f) * f * .9f; }
       if (ior > 1.02f) { float e = entra ? 1 / ior : ior, k = 1 - e * e * (1 - c * c); if (k < 0) d = nor(d - n * (2 * dot(d, n))); else { d = nor(d * e + n * (e * c - sqrtf(k))); thr *= 1 - f; } o = b.p; t0 = 3e-5f; } else { thr *= 1 - f; t0 = b.t + 1e-5f; }
       if (entra) thr = thr * V3(b.m->cor[0], b.m->cor[1], b.m->cor[2]); continue; }
     if (v > 3) break; if (b.m && b.m->tipo == 3) { float f = .04f + .96f * fres(fabsf(dot(b.n, d))); V3 n = dot(b.n, d) > 0 ? -b.n : b.n, r = d - n * (2 * dot(d, n)); s.c += olha(b.p + n * 2e-4f, r, g, cone * 4, true) * f * .8f; thr *= 1 - f; t0 = b.t + 1e-5f; continue; } break; }

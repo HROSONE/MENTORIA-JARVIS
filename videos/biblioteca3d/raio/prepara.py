@@ -28,7 +28,7 @@ for m in J['materials']:
     if k['metal'] and 'ta' in k: k['metal'] = 0
     if nm in COR: k['cor'] = COR[nm]
     if nm == 'vidro': k = dict(tipo=4)
-    if nm.startswith('cristal'): k = dict(cor=k['cor'], tipo=10, asp=int(nm.split('_')[1]) / 100)                                   # cristal_100_x = vidro fino; cristal_133_x = água
+    if nm.startswith('cristal'): k = dict(cor=k['cor'], tipo=10, asp=int(nm.split('_')[1]) / 100)                                   # cristal_100_x = vidro fino; cristal_99_x = vidro fino que não espelha as lâmpadas (raio X do corpo); cristal_133_x = água
     if nm == 'led': k.update(tipo=5, emi=(1, .03, .012))
     if nm == 'brilho_olho': k = dict(cor=(0, 0, 0), tipo=6)
     if nm.startswith('sombra_'): k['tipo'] = 9                                   # peça que não aparece, só faz sombra

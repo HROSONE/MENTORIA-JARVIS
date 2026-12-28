@@ -75,11 +75,12 @@ def saia(A, r, T):
         while pai[i] != i: pai[i] = pai[pai[i]]; i = pai[i]
         return i
     for e in me.edges: a, b = raiz(e.vertices[0]), raiz(e.vertices[1]); pai[a] = b
-    Z = [(W @ v.co).z for v in me.vertices]; G = {}; [G.setdefault(raiz(i), []).append(z) for i, z in enumerate(Z)]; cal = min(G, key=lambda k: min(G[k])); c = r.copy(); c.data = me.copy(); c.name = 'calca_alvo'; bpy.context.scene.collection.objects.link(c); [c.modifiers.remove(m) for m in list(c.modifiers) if m.type != 'ARMATURE']; c.hide_render = True
-    import bmesh; bm = bmesh.new(); bm.from_mesh(c.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in range(len(pai)) if raiz(i) != cal], context='VERTS'); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(c.data); bm.free(); g = r.vertex_groups.new(name='saia')
+    Z = [(W @ v.co).z for v in me.vertices]; G = {}; [G.setdefault(raiz(i), []).append(z) for i, z in enumerate(Z)]; cal = {k for k in G if min(G[k]) < .3}; c = r.copy(); c.data = me.copy(); c.name = 'calca_alvo'; bpy.context.scene.collection.objects.link(c); [c.modifiers.remove(m) for m in list(c.modifiers) if m.type != 'ARMATURE']; c.hide_render = True
+    import bmesh; bm = bmesh.new(); bm.from_mesh(c.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in range(len(pai)) if raiz(i) not in cal], context='VERTS'); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(c.data); bm.free(); g = r.vertex_groups.new(name='saia')
     for i, z in enumerate(Z):
-        if raiz(i) != cal and z < 1.10: g.add([i], sm((1.10 - z) / .10), 'REPLACE')
+        if raiz(i) not in cal and z < 1.10: g.add([i], sm((1.10 - z) / .10), 'REPLACE')
     x = r.modifiers.new('saia', 'SHRINKWRAP'); x.target = c; x.wrap_method = 'NEAREST_SURFACEPOINT'; x.wrap_mode = 'OUTSIDE'; x.offset = .012; x.vertex_group = 'saia'; x = r.modifiers.new('saia2', 'SMOOTH'); x.factor, x.iterations, x.vertex_group = .5, 3, 'saia'
+    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); fora = [f for f in bm.faces if raiz(f.verts[0].index) in cal and min(Z[v.index] for v in f.verts) > .985]; bmesh.ops.delete(bm, geom=fora, context='FACES_ONLY'); bm.to_mesh(me); bm.free()      # cós escondido: o paletó cobre sempre, e na passada ele furava o pano
 def veste(A):
     f = E.PERS + '/nilo_jaleco.glb'; a = set(D.objects); bpy.ops.import_scene.gltf(filepath=f, bone_heuristic='TEMPERANCE'); nv = [o for o in D.objects if o not in a]; r = next(o for o in nv if o.type == 'MESH' and o.name.split('.')[0] == 'roupa'); bpy.context.view_layer.update()
     T = Matrix.Translation(Vector(A.pos0)) @ Matrix.Rotation(math.radians(A.giro), 4, 'Z'); MW0 = r.matrix_world.copy(); r.parent = None; r.matrix_world = Matrix(); r.data.transform(MW0)
@@ -92,6 +93,7 @@ def veste(A):
         o = A.O[n]; me = o.data; [o.modifiers.remove(m_) for m_ in list(o.modifiers) if m_.type != 'ARMATURE']; c = o.matrix_world.inverted() @ (T @ V(0, .02, 1.05)); B = [c + v.co * 1e-4 for v in me.vertices]; K_ = me.shape_keys.key_blocks if me.shape_keys else []
         for v, b in zip(me.vertices, B): v.co = b
         for k in K_: [setattr(k.data[i], 'co', b) for i, b in enumerate(B)]
+        o.vertex_groups.clear(); o.vertex_groups.new(name='pelvis').add(list(range(len(B))), 1, 'REPLACE')      # um osso só: com vários, o pontinho estica quando ele anda e vira um fio que fura o paletó
     o = A.O['corpo']; me = o.data; W = o.matrix_world; gi = {g.index: g.name for g in o.vertex_groups}; iW = (T.inverted() @ W); w = []
     for v in me.vertices:
         g = {gi[x_.group]: x_.weight for x_ in v.groups}; livre = sum(p for n, p in g.items() if n.startswith(('head', 'neck', 'hand', 'index', 'middle', 'ring', 'pinky', 'thumb'))); tudo = sum(g.values()) or 1; w.append(max(0, 1 - 1.6 * livre / tudo))
@@ -116,7 +118,7 @@ def estatica(o, nome, m=None):
     bpy.context.view_layer.update(); me = D.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); me.transform(o.matrix_world); me.name = nome
     if m: me.materials.clear(); me.materials.append(m)
     return q.obj(nome, me, None, liso=True)
-def cristal(nome, cor=(255, 255, 255), ind=100): return K.cor(f'cristal_{ind}_{nome}', cor, .0)
+def cristal(nome, cor=(255, 255, 255), ind=99): return K.cor(f'cristal_{ind}_{nome}', cor, .0)
 def anatomia(A, corta=True):
     """crânio, dentes, vértebras e cérebro reais (BodyParts3D) dentro da cabeça dele. corta=True: tira a metade esquerda no plano do raio, para ver o caminho por dentro"""
     import bmesh
@@ -134,7 +136,12 @@ def anatomia(A, corta=True):
             if ar: g = bmesh.ops.holes_fill(bm, edges=ar, sides=0)['faces']; [(setattr(f, 'material_index', 1), setattr(f, 'smooth', False)) for f in g]; bmesh.ops.triangulate(bm, faces=g)
         if not bm.faces: bm.free(); continue
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); x = D.objects.new('an_' + n, me); q.colecao('anatomia').objects.link(x); [setattr(f, 'use_smooth', f.material_index == 0) for f in me.polygons]; out[n] = x
+    if corta and 'orgao__cerebro' in out: D.objects.remove(out['orgao__cerebro'], do_unlink=True); out['orgao__cerebro'] = cerebro_liso(nr)
     [D.objects.remove(o, do_unlink=True) for o in nv]; return out
+def cerebro_liso(nr):
+    """meio cérebro inteiro e com dobras (faz_cerebro.py), com a face do corte encostada no plano por onde o raio passa"""
+    d = np.load(TX + 'cerebro.npz'); v = d['v'].astype(float); cy, cz = -.075, 1.735; v[:, 1] = cy + (v[:, 1] - cy) * .965; v[:, 2] = cz + (v[:, 2] - cz) * .965; o = NUCA - nr * .0026; v[:, 0] += (o.x - (v[:, 1] - o.y) * nr.y / nr.x) - .0005
+    me = D.meshes.new('cerebro_liso'); me.from_pydata(v.tolist(), [], d['f'].tolist()); u = me.uv_layers.new(name='UVMap'); ix = np.empty(len(me.loops), int); me.loops.foreach_get('vertex_index', ix); u.data.foreach_set('uv', d['uv'][ix].astype(np.float32).ravel()); [setattr(f, 'use_smooth', True) for f in me.polygons]; me.materials.append(K.foto('cerebro_corte', TX + 'cerebro.png', .34, .4)); x = D.objects.new('an_orgao__cerebro', me); q.colecao('anatomia').objects.link(x); return x
 def raiox(A):
     """troca o ator por: cabeça e pescoço de vidro + jaleco parado + anatomia. Chamar com a pose já aplicada"""
     out = anatomia(A); v = cristal('pele', (214, 236, 250)); c = estatica(A.O['corpo'], 'cabeca_vidro', v); import bmesh; bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.delete(bm, geom=[x for x in bm.verts if x.co.z < OLHO - .27], context='VERTS'); bm.to_mesh(c.data); bm.free()
