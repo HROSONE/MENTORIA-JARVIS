@@ -48,7 +48,7 @@ Origem: o Short "o homem que segurou o espirro", feito no Claude Duet e aprovado
 ## RAIO
 - `MF=3 raio <dados> <saida> q0 q1 1080 1920 1`: 2 a 3 s por quadro com a máquina livre. Rascunho com `MF=2`.
 - `BRILHO_CABELO=.45` quando a luz principal fica atrás da câmera (senão a nuca parece careca).
-- O motor aplica a curva `agx.lut`: a cor do fundo passa pela conta inversa, senão o azul sai lavado (`biblioteca3d/raio/prepara.py`).
+- O motor aplica a curva `agx.lut` (feita por `biblioteca3d/raio/faz_lut.py`). O Duet passa a cor do fundo pela conta inversa, senão o azul sai lavado (D); aqui o azul foi acertado à mão nas cores de `raio_cabeca/blender/base.py`, conferindo no quadro pronto.
 - Instalar em outra máquina: `biblioteca3d/raio/pacote/`. Compilando à mão, um processador diferente pode pedir `-mavx512bf16 -mamx-tile -mamx-bf16 -mamx-int8`. (D)
 
 ## Som (sem música)
