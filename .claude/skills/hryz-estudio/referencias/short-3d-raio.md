@@ -63,6 +63,12 @@ Origem: o Short "o homem que segurou o espirro", feito no Claude Duet e aprovado
 - O motor aplica a curva `agx.lut` (feita por `biblioteca3d/raio/faz_lut.py`). O Duet passa a cor do fundo pela conta inversa, senão o azul sai lavado (D); aqui o azul foi acertado à mão nas cores de `raio_cabeca/blender/base.py`, conferindo no quadro pronto.
 - Instalar em outra máquina: `biblioteca3d/raio/pacote/`. Compilando à mão, um processador diferente pode pedir `-mavx512bf16 -mamx-tile -mamx-bf16 -mamx-int8`. (D)
 
+## Trocar a voz de um Short pronto (regra do dono: NÃO renderizar de novo)
+1. Transcrever a narração nova com tempo por palavra e gravar em `voz/palavras.json` (guardar a `linha.json` antiga antes).
+2. `python3 linha.py` e `python3 som.py voz.wav som.wav`: linha do tempo e efeitos na voz nova.
+3. `python3 videos/core/troca_voz.py linha_antiga.json linha.json pronto.mp4 som.wav saida.mp4`: acelera ou freia o vídeo pronto, com a legenda junto, e exporta em 2K a 60 (a imagem é ampliada de 1080p).
+Só renderizar outra vez se o dono pedir. Não apagar os quadros de um vídeo antes de ele aprovar a versão com a voz dele.
+
 ## Som (sem música)
 - Só som gravado: `biblioteca3d/sons/oga/`, BigSoundBank e efeitos já baixados. O Duet também usou sopros e batidas gerados por código; aqui o dono já reclamou de som gerado, então preferir gravação.
 - Sopro curto 0,20 s antes de cada corte, sempre com som ou tom diferente. Grave nos impactos. Sem subida de tensão.
