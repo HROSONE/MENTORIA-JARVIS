@@ -23,7 +23,7 @@ def busca(M, H, C):
 def aperto(M, H, C):
     """acha, uma vez só, a pose dos dedos das duas mãos no aperto"""
     e = busca(M, H, C); POL = {**RETA, 'polegar': -.10}; M.zera(); H.zera(); corpo_m(M, 0); mao_m(M, C + [e['g'], -e['av'], e['z']], (0, 1, -e['inc']), (-1, 0, e['rol']), POL); mao_h(H, C + [-e['g'], e['av'], e['z']], 0, (0, -1, -e['inc']), (1, 0, e['rol']), POL)
-    PH = fecha_em(H, 'r', capsulas(M, 'r', .0012), POL, limites=((62, 80, 50),) * 4); H.dedos('r', PH); PM = fecha_em(M, 'r', capsulas(H, 'r'), POL, limites=((60, 70, 45),) * 4, extra=.0012); return PM, PH, e
+    PH = fecha_em(H, 'r', capsulas(M, 'r', .0012), POL, limites=((62, 80, 50),) * 4); PH['index'], PH['middle'] = [18, 50, 42], [18, 52, 50]; H.dedos('r', PH); PM = fecha_em(M, 'r', capsulas(H, 'r'), POL, limites=((60, 70, 45),) * 4, extra=.0012); return PM, PH, e
 def corpo_m(M, t, dy=0.0, frente=12, cab=(4, -8, 0)):
     """ele flutua inclinado para a escotilha: pernas soltas para trás, braço esquerdo aberto"""
     v = M.vivo; M.anda('pelvis', np.array([0, dy + .012 * v(6, t), .02 * math.sin(t * 2.1)])); M.gira('pelvis', atuar.rot(M._eixos()[0], frente)); M.tronco(4 + v(0, t), v(1, t), 0); M.cabeca(cab[0] - frente * .8 + 1.2 * v(3, t), cab[1] + 1.2 * v(4, t), cab[2] + v(5, t)); X, Y = M._eixos(); p0 = M.P('pelvis')

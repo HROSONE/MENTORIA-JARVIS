@@ -93,3 +93,9 @@ Só renderizar outra vez se o dono pedir. Não apagar os quadros de um vídeo an
 - **Aperto de mãos entre dois atores:** só um pode ter pele completa por cena; o outro vira malha com `so_malha()`. O ator de pele completa tem que ser criado PRIMEIRO, para as peças ficarem com o nome `corpo`.
 - **Roupa curta furada:** se a pele aparece no pano, apague só as FACES da pele escondida (`encolhe()` em `base.py`); os pontos ficam e a numeração não muda.
 - **Confira os pés e os cabos de luz:** a viga do teto virou chão na cabine virada e atravessava o pé dele. Só apareceu com zoom.
+
+### RAIO: duas armadilhas medidas no Short da bolha de ar
+- **Partícula escondida nunca empilhada num ponto só.** Milhares de gotas "guardadas" no mesmo lugar deixaram um quadro 20 vezes mais lento (54 s contra 2,4 s). Cada uma se esconde embaixo do próprio lugar (`bolhas()` em `videos/bolha_de_ar/blender/base.py`).
+- **Objeto com foto nunca nasce em escala quase zero.** O motor calcula a nitidez da textura pelo tamanho no primeiro quadro, e a foto fica borrada para sempre. Nascer com 60% do tamanho, escondido atrás ou dentro de outra coisa.
+- **Espuma, gota e poeira:** bolinha grande parece pipoca. Usar milhares, bem pequenas, e placas irregulares em cima da onda (`espuma()` em `cenas_b.py`).
+- **Escuro sem perder o rosto:** renderizar claro e escurecer na montagem (`penumbra()` em `monta.py`), com o foco no rosto.

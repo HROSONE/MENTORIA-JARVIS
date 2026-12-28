@@ -28,6 +28,12 @@ def encolhe(A):
         for i, d in D_.items(): kb.data[i].co = kb.data[i].co + d
     import bmesh                                                                              # e a pele que nunca aparece sai de vez (só as faces: os pontos ficam, para não mudar a numeração)
     bm = bmesh.new(); bm.from_mesh(me); esc = [i for i, c in enumerate(C0) if abs(c.x) < .22 and .868 - .034 * max(0, 1 - abs(c.x) / .13) < c.z < 1.055]; esc = set(esc); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v.index in esc for v in f.verts)], context='FACES_ONLY'); bm.to_mesh(me); bm.free()
+def calca_sapato(A, glb):
+    """põe no ator o sapato do .glb do mesmo corpo (o ator de cinema vem sem) e tira a pele que fica escondida pela calça e pelo sapato"""
+    a = set(D.objects); bpy.ops.import_scene.gltf(filepath=glb); nv = [o for o in D.objects if o not in a]; sp = next(o for o in nv if o.type == 'MESH' and 'sapatos' in o.name.lower()); o = A.O['sapatos']; W = ossoT(A); me = sp.data.copy(); P = [W @ (sp.matrix_world @ v.co) for v in me.vertices]; I = o.matrix_world.inverted(); [setattr(v, 'co', I @ p) for v, p in zip(me.vertices, P)]; print('SAPATO', len(P), 'z', round(min(p.z for p in P), 3), round(max(p.z for p in P), 3), 'pé', A.P('foot_l').round(3))
+    G = [(g.index, g.name) for g in sp.vertex_groups]; o.vertex_groups.clear(); o.data = me; me.name = 'sapatos_m'; [o.vertex_groups.new(name=n) for _, n in G]; m = D.materials.get('sapatos') or K.cor('sapatos', (30, 26, 24), .5); m.name = 'sapatos'; me.materials.clear(); me.materials.append(m); [setattr(p, 'use_smooth', True) for p in me.polygons]
+    for x in nv: D.objects.remove(x, do_unlink=True)
+    c = A.O['corpo']; M_ = W.inverted() @ c.matrix_world; esc = {i for i, w in ((v.index, M_ @ v.co) for v in c.data.vertices) if w.z < .92 and abs(w.x) < .32}; bm = bmesh.new(); bm.from_mesh(c.data); bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v.index in esc for v in f.verts)], context='FACES_ONLY'); bm.to_mesh(c.data); bm.free()
 def colete(A):
     """a camiseta do ator vira o colete-arnês: sem mangas e mais afastado do corpo"""
     o = A.O['camiseta']; me = o.data; uvc = np.fromfile(bpy.context.scene['ator_tex'] + '/camiseta_uv.bin', np.float32); 'UV' in me.uv_layers or me.uv_layers.new(name='UV').data.foreach_set('uv', uvc); T = ossoT(A).inverted() @ o.matrix_world; N_ = [v.normal.copy() for v in me.vertices]; e = o.matrix_world.to_scale().x
@@ -100,6 +106,7 @@ def pessoa(quem, pos=(0, 0, 0), giro=0, tex=None, roupa='cueca'):
     """roupa: 'cueca' | 'camisa' | 'mergulho'"""
     A = atuar.Ator(ATORES[quem], pos, giro); A.pos0 = pos; A.quem = quem; bpy.context.scene['ator_tex'] = PELE(tex or quem)
     if quem != 'cozinheiro': A.O['calca']['sem_liso'] = 1                                                             # a cueca já vem lisa: o alisador de calça afundava o pano na pele
+    if quem == 'cozinheiro': calca_sapato(A, os.path.dirname(os.path.abspath(__file__)) + '/../../biblioteca3d/personagens/realistas/okoro_vestido.glb')
     if roupa == 'cueca': encolhe(A)
     if roupa == 'cueca': recolhe(A, 'camiseta')
     if roupa == 'mergulho': infla(A); colete(A); recolhe(A, 'calca'); bota(A); equipa(A)
@@ -135,7 +142,10 @@ def esfera(n=12, m=8):
 def bolhas(nome, n, onde, raio, m=None, semente=1):
     """n bolhas redondas; onde(f) -> (n, 3), NaN = escondida; raio: vetor de n"""
     E_, Fe = esfera(); m = m or D.materials.get('bolha') or K.cor('bolha', (236, 246, 252), .06, spec=1.0); Fc = [tuple(k + i * len(E_) for k in f) for i in range(n) for f in Fe]; raio = np.broadcast_to(raio, (n,)); a = np.random.default_rng(semente).uniform(0, 6, n)
-    def pos(f): p = onde(f); ok = np.isfinite(p).all(1); w = 1 + .12 * np.sin(f * .9 + a); e = np.stack([w, w, 2 - w], 1) * raio[:, None] * ok[:, None]; return (E_[None] * e[:, None] + np.where(ok[:, None], p, (0, 0, -30.))[:, None]).reshape(-1, 3)
+    ref = np.full((n, 3), np.nan)
+    for f in range(0, 100, 2): p = np.asarray(onde(f), float); k = np.isnan(ref[:, 0]) & np.isfinite(p).all(1); ref[k] = p[k]
+    ref = np.where(np.isnan(ref), 0, ref) - (0, 0, 40.)                                         # escondida = 40 m embaixo do próprio lugar: empilhar todas num ponto deixa o RAIO até 20 vezes mais lento
+    def pos(f): p = onde(f); ok = np.isfinite(p).all(1); w = 1 + .12 * np.sin(f * .9 + a); e = np.stack([w, w, 2 - w], 1) * raio[:, None] * ok[:, None]; return (E_[None] * e[:, None] + np.where(ok[:, None], p, ref)[:, None]).reshape(-1, 3)
     o = viva(nome, m, pos(0), Fc); [setattr(p, 'use_smooth', True) for p in o.data.polygons]; K.por_quadro(lambda f: (o.data.vertices.foreach_set('co', pos(f).astype(np.float32).ravel()), o.data.update())); return o
 def sopro(boca, n=40, cada=1.0, dura=.55, vel=.45, abre=.10, semente=1, rmin=.003, rmax=.013, t0=0.0):
     """bolhas que saem de boca(f) em sopros e sobem abrindo; devolve onde(f), raio"""
@@ -172,7 +182,7 @@ def dist_seg(p1, q1, p2, q2):
     if t < 0: t = 0; s_ = min(1, max(0, -c / a))
     elif t > 1: t = 1; s_ = min(1, max(0, (b - c) / a))
     return np.linalg.norm(p1 + d1 * s_ - p2 - d2 * t)
-def fecha_em(A, l, caps, aberta, limites=((75, 95, 55),) * 4, polegar=.8, folga=.0005, extra=0.0, passo=4):
+def fecha_em(A, l, caps, aberta, limites=((75, 95, 55),) * 4, polegar=.8, folga=.0005, extra=0.0, passo=4, junto=True):
     """fecha cada dedo, junta por junta, até encostar nas cápsulas; devolve a pose (dicionário de DEDOS). A mão já tem que estar no lugar"""
     P = {k: (list(v) if isinstance(v, (tuple, list)) else v) for k, v in aberta.items()}; P['polegar'] = polegar
     def livre(d, k0):
@@ -185,7 +195,7 @@ def fecha_em(A, l, caps, aberta, limites=((75, 95, 55),) * 4, polegar=.8, folga=
         t_ += .05; d0 = d1
     P['polegar'] = t_; print('POLEGAR', l, round(t_, 2), 'folga mm', round(d0 * 1000, 1), flush=True)
     for d, lim in zip(DD, limites):
-        while all(P[d][k] < lim[k] for k in range(3)):                                         # fecha as três juntas ao mesmo tempo até encostar...
+        while junto and all(P[d][k] < lim[k] for k in range(3)):                                         # fecha as três juntas ao mesmo tempo até encostar...
             P[d] = [P[d][k] + passo * lim[k] / 90 for k in range(3)]
             if livre(d, 0) < folga: P[d] = [P[d][k] - passo * lim[k] / 90 for k in range(3)]; break
         for k in (1, 2, 0):                                                                    # ...e depois cada uma sozinha

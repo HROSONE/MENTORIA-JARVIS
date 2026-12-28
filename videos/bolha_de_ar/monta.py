@@ -36,10 +36,20 @@ def borra(a, tipo, f):
 def le(c, f):
     im = Image.open(f'{F}/{c}/f{f:05d}.jpg').convert('RGB'); return np.asarray(im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)).astype(np.float32)
 CLARO = {}
+ESCURO = {'c9': (.34, .82, 3, (.45, .46)), 'c10': (.70, .93, 0, (.42, .47))}          # penumbra da bolha: mais escuro, mais claro, quantos dias passam, centro da luz (x, y)
+YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
+LAVADA = {'c11': (1.0, .0, .55)}          # cena vista contra a luz da superfície: força no começo, no fim, até que ponto da cena
+def contraste(a, ini, fim, ate, u):
+    k = ini + (fim - ini) * min(1, u / ate); x = np.clip(a / 255, 0, 1); y = x ** (1 + .75 * k); m = y.mean(2, keepdims=True); y = m + (y - m) * (1 + .28 * k); return 255 * np.clip(y * np.array([1 - .06 * k, 1.0, 1 + .04 * k], np.float32), 0, 1)
+def penumbra(a, lo, hi, dias, cen, f, n):
+    k = lo + (hi - lo) * (.5 - .5 * math.cos(2 * math.pi * dias * f / (n - 1))) if dias else hi; r = np.hypot((XX / W - cen[0]) / .75, (YY / H - cen[1]) / .55); v = np.clip(1.10 - .62 * np.clip(r - .25, 0, 1) ** 1.2, 0, 1.1)[..., None] * k; t = np.array([.78 + .22 * k, .90 + .10 * k, 1.06], np.float32)
+    return 255 * np.clip(a / 255 * v * t, 0, 1) ** .94
 def quadro(i):
     c = next(n for n in reversed(ORD) if C[n]['q0'] <= i); f = i - C[c]['q0']; n = C[c]['n']
     a = le(c, f)
     if c in CLARO: a = 255 * (a / 255) ** (1 / (1 + (CLARO[c] - 1) * min(1, f / (n * .6))))          # clareia aos poucos uma cena escura
+    if c in LAVADA: a = contraste(a, *LAVADA[c], f / (n - 1))
+    if c in ESCURO: a = penumbra(a, *ESCURO[c], f, n)
     for s, tp in CORTE.items():
         q = C[s]['q0']; d = i - q if i >= q else q - 1 - i
         if d < 3: a = borra(a, tp, (170, 85, 34)[d])

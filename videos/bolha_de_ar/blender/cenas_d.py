@@ -54,7 +54,7 @@ def c13(cache):
     M.gravar(0, N13 - 1, lambda t: (CA.corpo_m(M, t, dy=px(t) * .7, cab=(4, -10, 0)), CA.mao_m(M, C0 + [lerp(.047, e['g'], fe(t)) + tr(t), lerp(-.095, -e['av'], fe(t)) + px(t), lerp(.012, e['z'], fe(t)) + tr(t)], d=(0, 1, lerp(.10, -e['inc'], fe(t))), pa=(-1, 0, lerp(-.25, e['rol'], fe(t))), pose=mistura_d(CA.ABERTA, PM, fe(t)))), pre=0, segura=0); so_malha(M, 'mer', 'mergulhador'); H.estado(0, 0, 0); H.olhar(0, V(0, -3, 1.5)); H.ligar()
     K.luz('pr', 'area', (.75, -.45, 1.95), 24, (.92, .98, 1), (0, .28, 1.34), .4, reflete=False); K.luz('ct', 'area', (-.7, .1, 1.0), 14, (.35, .82, 1), (0, .28, 1.34), .4, reflete=False); marinha(500, (0, 0, 1.35), 1.4, tam=.0008); r = np.random.default_rng(2); n = 90; v = r.normal(0, 1, (n, 3)) * (.16, .22, .12) + (0, 0, .30); t0 = a / 30 + r.uniform(-.05, .25, n); O_ = np.array(C0) + r.normal(0, .035, (n, 3))
     def bo(f): t = f / 30 - t0; x = O_ + v * t[:, None] * (1 + t[:, None]); x[t < 0] = np.nan; return x
-    bolhas('bol', n, bo, r.uniform(.0015, .007, n)); g = lambda u: px(u * (N13 - 1) / 30); camera(N13, lambda u: V(lerp(.50, .30, sai(u)), lerp(.34, .02, sm(u)) + g(u) * .6, lerp(1.60, 1.42, sm(u))), lambda u: V(0, .285 + g(u) * .8, 1.345), lambda u: lerp(50, 44, u), ab=11, inclina=lambda u: lerp(16, -8, sm(u)))
+    bolhas('bol', n, bo, .0008 + .0032 * r.random(n) ** 2); g = lambda u: px(u * (N13 - 1) / 30); camera(N13, lambda u: V(lerp(.50, .30, sai(u)), lerp(.34, .02, sm(u)) + g(u) * .6, lerp(1.60, 1.42, sm(u))), lambda u: V(0, .285 + g(u) * .8, 1.345), lambda u: lerp(50, 44, u), ab=11, inclina=lambda u: lerp(16, -8, sm(u)))
 # ---------------------------------------------------------------- hoje
 N14 = n_('c14')
 @E.cena('c14', N14)
@@ -83,12 +83,12 @@ def c16(cache):
     [K.anima(t, f, (0, 0, 0), (0, 0, lerp(52, 112, f / (N16 - 1)))) for f in range(N16)]; K.linear(t); ro, w = pal('c16', 'rodou'), pal('c16', 'porque'); tl = [K.tela(f'tela_q{k}', TX + f'quadro{k}.png', 1.0) for k in range(3)]; br = K.cor('borda_t', (244, 248, 250), .35); r = np.random.default_rng(3); n = 34
     DF = float(os.environ.get('DF', .565)); CM = lambda u: orb((0, 0, 0), lerp(-30, 12, sai(u, 1.5)), lerp(4.6, 3.9, sm(u)), lerp(1.2, .15, sm(u)))
     for k in range(n):
-        pr = k == 0; e = q.vazio(f'tel{k}'); q.PAI[0] = e; L_ = .40 if pr else r.uniform(.20, .34); o = K.quadro(f'tq{k}', L_, L_ * 16 / 9, tl[k % 3 if not pr else 0], (0, -.006, 0)); q.caixa(f'tb{k}', (0, 0, 0), (L_ + .02, .010, L_ * 16 / 9 + .02), br, bisel=.003); q.PAI[0] = None; a0, inc, R1, v = r.uniform(0, 360), r.uniform(-38, 38), r.uniform(1.30, 1.75), r.uniform(26, 52); f0 = 0 if pr else (r.integers(0, 6) if k < 9 else r.integers(max(1, ro - 6), ro + 22))
+        pr = k == 0; e = q.vazio(f'tel{k}'); q.PAI[0] = e; L_ = .40 if pr else r.uniform(.20, .34); o = K.quadro(f'tq{k}', L_, L_ * 16 / 9, tl[k % 3 if not pr else 0], (0, -.006, 0)); o2 = K.quadro(f'tv{k}', L_, L_ * 16 / 9, tl[k % 3 if not pr else 0], (0, .006, 0)); o2.rotation_euler.rotate_axis('Y' if abs(o2.rotation_euler.x) > 1 else 'Z', math.pi); q.caixa(f'tb{k}', (0, 0, 0), (L_ + .02, .010, L_ * 16 / 9 + .02), br, bisel=.003); q.PAI[0] = None; a0, inc, R1, v = r.uniform(0, 360), r.uniform(-38, 38), r.uniform(1.30, 1.75), r.uniform(26, 52); f0 = 0 if pr else (r.integers(0, 6) if k < 9 else r.integers(max(1, ro - 6), ro + 22))
         for f in range(N16):
-            x = f / 30; g = sm((f - f0) / 14); an = math.radians(a0 + v * x); ic = math.radians(inc); p = V(math.cos(an) * math.cos(ic), math.sin(an) * math.cos(ic), math.sin(ic)) * lerp(.96, R1, g)
+            x = f / 30; g = sm((f - f0) / 14); an = math.radians(a0 + v * x); ic = math.radians(inc); p = V(math.cos(an) * math.cos(ic), math.sin(an) * math.cos(ic), math.sin(ic)) * lerp(.96 if pr else .45, R1, g)
             if pr: z = sm((f - w + 8) / (N16 - 1 - w + 8)); c = CM(f / (N16 - 1)); al = V(0, 0, lerp(.1, .02, 1)); d = (al - c).normalized(); p0 = V(-.62, -1.25, .30 + .03 * math.sin(x * 3)); p = p0.lerp(c + d * DF, z); q0 = (c - p).to_track_quat('-Y', 'Z')
             else: q0 = (p * 1.0).to_track_quat('-Y', 'Z')
-            e.rotation_mode = 'QUATERNION'; e.location = p; e.rotation_quaternion = q0; e.scale = (max(.001, g if not pr else 1),) * 3; [e.keyframe_insert(c_, frame=f) for c_ in ('location', 'rotation_quaternion', 'scale')]
+            e.rotation_mode = 'QUATERNION'; e.location = p; e.rotation_quaternion = q0; e.scale = (lerp(.6, 1, g) if not pr else 1,) * 3; [e.keyframe_insert(c_, frame=f) for c_ in ('location', 'rotation_quaternion', 'scale')]
         K.linear(e)
     K.luz('sol_t', 'sol', (0, 0, 5), 5.0, (1, .97, .92), None).rotation_euler = V(.62, .70, -.35).to_track_quat('-Z', 'Y').to_euler(); K.luz('azul', 'area', (-4, -3, 2), 420, (.4, .75, 1), (0, 0, 0), 3, reflete=False)
     camera(N16, CM, lambda u: V(0, 0, .02), lambda u: 50, ab=16)
