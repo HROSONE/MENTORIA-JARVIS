@@ -23,7 +23,7 @@ for c, s, a, op in (('s2', 'cinematic_whoosh_fast_transition', -13, {'pan': (-.6
 # 3. passos no estúdio; 4. a máquina gigante aparece
 m.leito('footsteps_in_a_tunnel_loop', T('s3'), fim('s3') + .1, -31, lp=3500, espaco='sala'); m.leito('low_electricity_hum', T('s4'), fim('s4'), -38, lp=500); m.pico('submarine_metal_impact', pal('s4', 'gigante'), -17, 1.4, .02, lp=2200, espaco='vale'); m.por(grave(44, .8, 5), pal('s4', 'gigante'), -18)
 # 5. a placa troca para LIGADA e a máquina acorda
-l = pal('s5', 'ligada') - 14 / 30; m.pico('electric_switch', l, -8, .4, .01, espaco='sala'); m.pico('machine_activation_short', l + .5, -17, 1.6, .5); m.leito('low_electricity_hum', l, fim('s6') - .35, -29, ataque=.25, soltura=.1); m.pico('metal_grill_quick_hit', l + .02, -17, .3, .01)
+l = pal('s5', 'ligada') - 17 / 30; m.pico('electric_switch', l, -8, .4, .01, espaco='sala'); m.pico('machine_activation_short', l + .5, -17, 1.6, .5); m.leito('low_electricity_hum', l, fim('s6') - .35, -29, ataque=.25, soltura=.1); m.pico('metal_grill_quick_hit', l + .02, -17, .3, .01)
 # 6. o clarão; 7. silêncio e um zumbido fininho no ouvido
 m.pico('space_impact', pal('s6', 'clarão'), -9, 1.8, .02, lp=6000); m.por(grave(50, .8, 5), pal('s6', 'clarão'), -12); m.leito('static_electric_crackles', pal('s6', 'clarão') + .2, fim('s6') - .25, -29, hp=900, ataque=.5, soltura=.06); m.pico('cinematic_tunnel_reverb_woosh', pal('s6', 'sóis'), -14, 1.0, .5, soltura=.35); m.leito('1388', T('s7'), fim('s7'), -45, 4, ataque=.05, soltura=.4)
 # 8. o caminho do raio por dentro: entra, passa, sai

@@ -30,12 +30,14 @@ s = gaussian_filter(s, 1.6) * 1.25; s = np.clip(s, 0, 1.6) * M; H = -(s + fina) 
 def limpa(c):
     """tira a manchinha escura que sobrou na pálpebra direita (cílio carimbado na foto da pele) com a cor em volta"""
     e = (np.hypot((x + .0303) / 1.4, z - E - .002) < .0135) & M & (y < -.10); v = c.mean(2); b = np.stack([gaussian_filter(np.where(e, c[..., i], 0), 22) for i in range(3)], 2) / np.maximum(gaussian_filter(e.astype(np.float32), 22), 1e-3)[..., None]; k = gaussian_filter(((v < b.mean(2) * .86) & e).astype(np.float32), 3.5); k = np.clip(k * 3, 0, 1)[..., None]; bom = e & (k[..., 0] < .05); b = np.stack([gaussian_filter(np.where(bom, c[..., i], 0), 16) for i in range(3)], 2) / np.maximum(gaussian_filter(bom.astype(np.float32), 16), 1e-3)[..., None]; print('MANCHA', int((k > .5).sum()), v[e].min(), v[e].mean()); return c * (1 - k) + b * k
-def salva(nome, cor=None, ruga=None):
+from scipy.spatial import cKDTree
+_q = cKDTree(Z['R']).query(POS[M], distance_upper_bound=.02)[0]; CAB = np.zeros((N, N), np.float32); CAB[M] = 1 - st(np.minimum(_q, .02), .0030, .0075); CAB = CAB[..., None] * .88      # couro cabeludo da cor do cabelo: sem isto a pele clara aparece entre os fios
+def salva(nome, cor=None, ruga=None, cabelo=(.150, .105, .078)):
     d = f'{O}/{nome}'; os.makedirs(d, exist_ok=True); [shutil.copy(f'{A}/{f}', d) for f in os.listdir(A)]
-    for p in ('pele0', 'pele1'): c = limpa(np.asarray(Image.open(f'{A}/{p}.webp').convert('RGB'), np.float32) / 255); Image.fromarray((np.clip(cor(c), 0, 1) * 255).astype(np.uint8)).save(f'{d}/{p}.webp', quality=95)
+    for p in ('pele0', 'pele1'): c = limpa(np.asarray(Image.open(f'{A}/{p}.webp').convert('RGB'), np.float32) / 255); c = cor(c); c = c * (1 - CAB) + np.array(cabelo) * (.8 + .4 * n3[..., None]) * CAB; Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).save(f'{d}/{p}.webp', quality=95)
     if ruga is not None: w = np.asarray(Image.open(f'{A}/rugas.webp').convert('RGBA')).copy(); w[..., 3] = np.clip(128 + ruga * 74, 1, 255); Image.fromarray(w).save(f'{d}/rugas.webp', lossless=True, exact=True)
 def velho(c):
     k = (lado_d * M)[..., None]; cz = c.mean(2, keepdims=True); o = c + (cz - c) * .22; o = o * np.array([.98, .95, .92]) ; o = o * (1 - .24 * np.clip(s, 0, 1.2)[..., None] * np.array([.75, 1, 1])); man = st(n3 * .6 + n2 * .4, .70, .78)[..., None] * .03; o = o * (1 - man * np.array([.6, 1, 1.2])); return c + (o - c) * k
 def inchado(c):
     e = st(x, .002, .016) * M; d = np.sqrt((x - .046) ** 2 + ((y + .100) * .8) ** 2 + (z - 1.685) ** 2); k = e * (1 - st(d, .030, .078)); ro = e * g(np.hypot((x - .031) / 1.3, z - E + .003), .017); n = .75 + .5 * n1; o = c * (1 - (k * n)[..., None] * np.array([.04, .27, .24])); return o * (1 - (ro * n)[..., None] * np.array([.26, .36, .16]))
-salva('normal', lambda c: c); salva('velho', velho, H); salva('inchado', inchado); print('PRONTO', M.sum(), 'ruga', H.min(), H.max()); Image.fromarray(((H * .4 + .5).clip(0, 1) * 255).astype(np.uint8)).save(O + '/ver.png')
+salva('normal', lambda c: c); salva('velho', velho, H, (.36, .345, .335)); salva('inchado', inchado); print('PRONTO', M.sum(), 'ruga', H.min(), H.max()); Image.fromarray(((H * .4 + .5).clip(0, 1) * 255).astype(np.uint8)).save(O + '/ver.png')

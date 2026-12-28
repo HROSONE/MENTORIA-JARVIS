@@ -9,7 +9,7 @@ N2 = n_('s2')
 def s2(cache):
     """pisca, balança a cabeça, dá de ombros e vira de volta para a máquina"""
     s, M = gap(frente=(.3, -1), lados=(1,)); A = homem(); tb = pal('s2', 'voltou')
-    def pose(t): f = t * 30; sac = 9 * math.sin(max(0, min(1, (f - 1) / 9)) * 2 * math.pi) * (f < 10); pose_pe(A, t, frente=2 + 2 * em(f, 18, 32), cabeca=(2 + 6 * sm(em(f, tb + 6, N2 - 3)), sac + 46 * sm(em(f, tb + 5, N2 - 3)), 3 * math.sin(em(f, 1, 10) * 3.1)), vivo=.4); k = sm(em(f, 6, 11)) * (1 - sm(em(f, 15, 22))); [A.solto(l, abre=13 + 5 * k, frente=8 + 10 * k, dobra=22 + 26 * k, afasta=6 + 12 * k, ombro=13 * k) for l in 'lr']
+    def pose(t): f = t * 30; sac = 9 * math.sin(max(0, min(1, (f - 1) / 9)) * 2 * math.pi) * (f < 10); pose_pe(A, t, frente=2 + 2 * em(f, 18, 32), cabeca=(2 + 6 * sm(em(f, tb + 6, N2 - 3)), sac + 46 * sm(em(f, tb + 5, N2 - 3)), 3 * math.sin(em(f, 1, 10) * 3.1)), vivo=.4); k = sm(em(f, 6, 11)) * (1 - sm(em(f, 15, 22))); [A.solto(l, abre=6 + 6 * k, frente=5 + 8 * k, dobra=20 + 52 * k, afasta=4 + 10 * k, ombro=14 * k) for l in 'lr']
     A.gravar(0, N2 - 1, pose, pre=0, segura=0); caras(A, [(0, x_(aperta=.3, dentro=.4)), (3, x_(fecha=1, aperta=.4)), (7, x_(sobe=.5, abre=.2)), (15, x_(sobe=.75, abre=.1)), (22, x_(sobe=.1)), (N2 - 1, x_())]); A.estado(0, .1, .1); [A.olhar(f, p) for f, p in ((0, V(0, -3, 1.7)), (15, V(.2, -2, 1.7)), (22, V(1.4, -.9, 1.5)), (N2 - 1, V(1.4, -.6, 1.4)))]; A.ligar()
     camera(N2, lambda u: orb((0, -.05, 0), lerp(-10, 24, sm(u)), lerp(.62, 1.45, sai(u)), OLHO + lerp(-.02, -.10, u)), lambda u: V(0, -.03, OLHO - lerp(.05, .20, sai(u))), 42, ab=8, inclina=lambda u: lerp(-7, 3, sai(u)))
 N3 = n_('s3')
@@ -31,18 +31,18 @@ def s4(cache):
     """das costas dele até o alto: a máquina enche a sala"""
     s = estudio(60, 16, forca=.8); M = mats(); R = 13.; anel(M, R, V(0, R, 0), 186.5, 533.5, comp=3.0); y0 = -.0; e = q.vazio('v'); A = homem((0, -1.05, 0), 180)
     for sx in (-1, 1): pass
-    def pose(t): f = t * 30; pose_pe(A, t, (0, -1.05), 180, frente=6, cabeca=(8 - 16 * sm(em(f, 14, 40)), 14 * math.sin(t * 1.6), 0), vivo=.6); A.solto('l', abre=12, frente=10, dobra=26, afasta=5, pose='segura'); A.solto('r', abre=12, frente=6, dobra=18, afasta=5)
+    def pose(t): f = t * 30; pose_pe(A, t, (0, -1.05), 180, frente=6, cabeca=(8 - 16 * sm(em(f, 14, 40)), 14 * math.sin(t * 1.6), 0), vivo=.6); A.solto('l', abre=6, frente=8, dobra=26, afasta=4, pose='segura'); A.solto('r', abre=6, frente=4, dobra=20, afasta=4)
     A.gravar(0, N4 - 1, pose, pre=0, segura=0); A.estado(0, 0, .1); A.olhar(0, V(0, 3, 1.6)); A.ligar(); luzes(V(0, -1.0, 1.5), 1.6, (-.5, -1)); letreiro((0, 29.9, 9.5), 0, 17)
     camera(N4, lambda u: V(lerp(.45, -3.2, sm(u)), lerp(-2.05, -12.5, u ** 1.7 * .5 + sm(u) * .5), lerp(1.75, 8.8, u ** 1.4 * .6 + sm(u) * .4)), lambda u: V(0, lerp(-.6, 7.5, sm(u)), lerp(1.62, 1.0, sm(u))), 28, foco=lambda u: 6, ab=16, inclina=lambda u: lerp(-5, 2, u))
 N5 = n_('s5')
 @E.cena('s5', N5)
 def s5(cache):
     """a placa acende, a câmera mergulha: a boca do cano atrás dele começa a brilhar"""
-    s, M = gap(frente=(.9, -.6)); A = homem(); lg = pal('s5', 'ligada') - 14; m1, m0 = K.tela('luz_ligada', TX + 'ligada.png', 1.15), K.foto('desligada', TX + 'desligada.png', .4, .4); C = V(.80, 1.20, 2.34); q.caixa('cx_placa', C + V(-.03, 0, 0), (.06, .92, .36), M['escuro'], bisel=.015); a = K.quadro('pl0', .84, .28, m0, C + V(.004, 0, 0), (0, 0, 90)); b = K.quadro('pl1', .84, .28, m1, C + V(.006, 0, 0), (0, 0, 90)); K.some(b, [(0, 0), (lg, 1), (lg + 2, 0), (lg + 4, 1)]); K.some(a, [(0, 1), (lg, 0), (lg + 2, 1), (lg + 4, 0)])
+    s, M = gap(frente=(.9, -.6)); A = homem(); lg = pal('s5', 'ligada') - 17; m1, m0 = K.tela('luz_ligada', TX + 'ligada.png', 1.15), K.foto('desligada', TX + 'desligada.png', .4, .4); C = V(.80, 1.20, 2.34); q.caixa('cx_placa', C + V(-.03, 0, 0), (.06, .92, .36), M['escuro'], bisel=.015); a = K.quadro('pl0', .84, .28, m0, C + V(.004, 0, 0), (0, 0, 90)); b = K.quadro('pl1', .84, .28, m1, C + V(.006, 0, 0), (0, 0, 90)); K.some(b, [(0, 0), (lg, 1), (lg + 2, 0), (lg + 4, 1)]); K.some(a, [(0, 1), (lg, 0), (lg + 2, 1), (lg + 4, 0)])
     L = K.luz('verm', 'area', C + V(.25, 0, 0), 12, (1, .10, .06), C + V(1.5, 0, -.4), .5); K.energia(L, [(0, 0), (lg - 1, 0), (lg, 12), (lg + 2, 3), (lg + 4, 12)])
     em_pe(A, N5, cab=lambda t: (6, 0, 0)); caras(A, [(0, x_(aperta=.3, desce=.2)), (N5 - 1, x_(aperta=.3, desce=.2))]); A.estado(0, 0, .1); [A.olhar(f, V(0, -1, 1.68)) for f in (0, N5 - 1)]; A.ligar()
-    g = K.luz('brilho_cano', 'ponto', V(.02, .56, OLHO), 1, (1, .66, .30), raio=.03); K.energia(g, [(0, 0), (lg + 5, 0), (N5 - 5, 7), (N5 - 1, 26)]); d = K.disco('boca', .046, K.tela('luz_boca', None, 40, (255, 214, 150)), (0, .60, OLHO), (0, 0, 0)); K.some(d, [(0, 0), (lg + 8, 1)])
-    k = lambda u: sm(em(u * N5, 12, N5 - 4)); camera(N5, lambda u: V(2.15, 1.15, 2.42).lerp(V(.56, -.30, OLHO + .05), k(u)) + V(.10 * math.sin(k(u) * math.pi), 0, 0), lambda u: C.lerp(V(0, .16, OLHO - .02), k(u)), lambda u: lerp(46, 34, k(u)), foco=lambda u: lerp(1.4, .58, k(u)), ab=8, inclina=lambda u: lerp(8, -8, k(u)))
+    g = K.luz('brilho_cano', 'ponto', V(.02, .56, OLHO), 1, (1, .66, .30), raio=.03); K.energia(g, [(0, 0), (lg + 5, 0), (N5 - 8, 7), (N5 - 1, 26)]); d = K.disco('boca', .046, K.tela('luz_boca', None, 40, (255, 214, 150)), (0, .60, OLHO), (0, 0, 0)); K.some(d, [(0, 0), (lg + 8, 1)])
+    k = lambda u: sm(em(u * N5, 25, N5 - 1)); camera(N5, lambda u: V(lerp(2.45, 1.98, sm(em(u * N5, 0, 27))), 1.15, 2.42).lerp(V(.56, -.30, OLHO + .05), k(u)) + V(.10 * math.sin(k(u) * math.pi), 0, 0), lambda u: C.lerp(V(0, .16, OLHO - .02), k(u)), lambda u: lerp(46, 34, k(u)), foco=lambda u: lerp(1.4, .58, k(u)), ab=8, inclina=lambda u: lerp(8, -8, k(u)))
 N6 = n_('s6')
 @E.cena('s6', N6)
 def s6(cache):
@@ -55,7 +55,7 @@ N7 = n_('s7')
 @E.cena('s7', N7)
 def s7(cache):
     """o branco some e ele está... normal. Olha para um lado, para o outro"""
-    s, M = gap(frente=(-.4, -1), lados=(1,)); A = homem(); em_pe(A, N7, cab=lambda t: (0, atuar.curva(t * 30, [(0, 0), (8, 0), (17, 24), (24, 22), (36, -20), (N7, -14)]), atuar.curva(t * 30, [(0, 0), (24, 2), (38, -6), (N7, -7)])), vivo=.4)
+    s, M = gap(frente=(-.4, -1), lados=(1,)); A = homem(); em_pe(A, N7, br=lambda t: [A.solto(l, abre=5.5, frente=5, dobra=23, afasta=3) for l in 'lr'], cab=lambda t: (0, atuar.curva(t * 30, [(0, 0), (8, 0), (17, 24), (24, 22), (36, -20), (N7, -14)]), atuar.curva(t * 30, [(0, 0), (24, 2), (38, -6), (N7, -7)])), vivo=.4)
     caras(A, [(0, x_(abre=.9, sobe=.8)), (6, x_(abre=.5, sobe=.5)), (9, x_(fecha=1)), (13, x_(sobe=.3)), (24, x_(sobe=.5, dentro=.3)), (28, x_(fecha=1, sobe=.4)), (31, x_(sobe=.6)), (N7 - 1, x_(sobe=.9, **{'mouth_pursing': .4}))]); A.estado(0, 0, .1); [A.olhar(f, p) for f, p in ((0, V(0, -3, 1.7)), (8, V(0, -3, 1.7)), (13, V(2.4, -2, 1.65)), (24, V(2.4, -2, 1.65)), (31, V(-2.2, -2.2, 1.65)), (N7 - 1, V(-1.2, -2.6, 1.72)))]; A.ligar()
     for n, p in (('sol_a', V(.12, -.62, OLHO + .02)), ('sol_b', V(-.55, -.25, OLHO + .1))): L = K.luz(n, 'area', p, 1, (1, .95, .84), V(0, -.05, OLHO - .02), .16, reflete=False); K.energia(L, [(0, 60), (5, 10), (11, 0)])
     camera(N7, lambda u: orb((0, -.05, 0), lerp(-34, -6, sm(u)), lerp(.50, .78, sm(u)), OLHO + lerp(-.10, .02, u)), lambda u: V(0, -.05, OLHO - lerp(.03, .07, u)), 46, ab=9, inclina=lambda u: lerp(-6, 2, u))

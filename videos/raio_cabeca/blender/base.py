@@ -68,6 +68,18 @@ def homem(pos=(0, 0, 0), giro=0, tex=None, jaleco=True):
     return A
 def solda(me):
     import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5 if max(v.co.length for v in bm.verts) < 10 else 2e-3); bm.to_mesh(me); bm.free()
+def saia(A, r, T):
+    """a barra do paletó anda por fora da calça: a coxa que avança empurra o pano em vez de atravessar"""
+    me = r.data; pai = list(range(len(me.vertices))); W = T.inverted() @ A.arm.matrix_world
+    def raiz(i):
+        while pai[i] != i: pai[i] = pai[pai[i]]; i = pai[i]
+        return i
+    for e in me.edges: a, b = raiz(e.vertices[0]), raiz(e.vertices[1]); pai[a] = b
+    Z = [(W @ v.co).z for v in me.vertices]; G = {}; [G.setdefault(raiz(i), []).append(z) for i, z in enumerate(Z)]; cal = min(G, key=lambda k: min(G[k])); c = r.copy(); c.data = me.copy(); c.name = 'calca_alvo'; bpy.context.scene.collection.objects.link(c); [c.modifiers.remove(m) for m in list(c.modifiers) if m.type != 'ARMATURE']; c.hide_render = True
+    import bmesh; bm = bmesh.new(); bm.from_mesh(c.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in range(len(pai)) if raiz(i) != cal], context='VERTS'); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(c.data); bm.free(); g = r.vertex_groups.new(name='saia')
+    for i, z in enumerate(Z):
+        if raiz(i) != cal and z < 1.10: g.add([i], sm((1.10 - z) / .10), 'REPLACE')
+    x = r.modifiers.new('saia', 'SHRINKWRAP'); x.target = c; x.wrap_method = 'NEAREST_SURFACEPOINT'; x.wrap_mode = 'OUTSIDE'; x.offset = .012; x.vertex_group = 'saia'; x = r.modifiers.new('saia2', 'SMOOTH'); x.factor, x.iterations, x.vertex_group = .5, 3, 'saia'
 def veste(A):
     f = E.PERS + '/nilo_jaleco.glb'; a = set(D.objects); bpy.ops.import_scene.gltf(filepath=f, bone_heuristic='TEMPERANCE'); nv = [o for o in D.objects if o not in a]; r = next(o for o in nv if o.type == 'MESH' and o.name.split('.')[0] == 'roupa'); bpy.context.view_layer.update()
     T = Matrix.Translation(Vector(A.pos0)) @ Matrix.Rotation(math.radians(A.giro), 4, 'Z'); MW0 = r.matrix_world.copy(); r.parent = None; r.matrix_world = Matrix(); r.data.transform(MW0)
@@ -75,7 +87,7 @@ def veste(A):
     for v in r.data.vertices:                                                             # alisa a dobra que se cruzava debaixo do braço (mancha escura)
         c = r.data.vertices[v.index].co; c = T.inverted() @ A.arm.matrix_world @ c; w = max(0, 1 - max(0, math.hypot(abs(c.x) - .19, (c.z - 1.36) / 1.2) - .05) / .06)
         if w > 0: vg.add([v.index], w, 'REPLACE')
-    cs = r.modifiers.new('axila', 'CORRECTIVE_SMOOTH'); cs.factor = .5; cs.iterations = 16; cs.smooth_type = 'LENGTH_WEIGHTED'; cs.use_only_smooth = True; cs.vertex_group = 'axila'; r.name = 'jaleco'; r['viva'] = 1; r['fonte'] = f; r['malha'] = 'roupa'; [D.objects.remove(o, do_unlink=True) for o in nv if o is not r]; A.O['jaleco'] = r
+    cs = r.modifiers.new('axila', 'CORRECTIVE_SMOOTH'); cs.factor = .5; cs.iterations = 16; cs.smooth_type = 'LENGTH_WEIGHTED'; cs.use_only_smooth = True; cs.vertex_group = 'axila'; saia(A, r, T); r.name = 'jaleco'; r['viva'] = 1; r['fonte'] = f; r['malha'] = 'roupa'; [D.objects.remove(o, do_unlink=True) for o in nv if o is not r]; A.O['jaleco'] = r
     for n in ('camiseta', 'calca'):                                                             # recolhidas para dentro do tronco: o motor precisa que existam
         o = A.O[n]; me = o.data; [o.modifiers.remove(m_) for m_ in list(o.modifiers) if m_.type != 'ARMATURE']; c = o.matrix_world.inverted() @ (T @ V(0, .02, 1.05)); B = [c + v.co * 1e-4 for v in me.vertices]; K_ = me.shape_keys.key_blocks if me.shape_keys else []
         for v, b in zip(me.vertices, B): v.co = b
@@ -98,7 +110,7 @@ def caras(A, L):
     for f, e in L: [A.cara(f, **{n: e.get(n, 0)}) for n in N]
 def camera(N, pos, alvo, lente, foco=None, ab=7, inclina=None):
     """pos, alvo, lente: funções de u (0..1)"""
-    for f in range(N): u = f / max(1, N - 1); p, a = Vector(pos(u)), Vector(alvo(u)); E.cam(f, p, a, lente(u) if callable(lente) else lente, foco(u) if foco else (a - p).length, ab, inclina(u) if inclina else 0)
+    for f in range(N): u = f / max(1, N - 1); p, a = Vector(pos(u)), Vector(alvo(u)); E.cam(f, p, a, lente(u) if callable(lente) else lente, foco(u) if foco else (a - p).length, ab(u) if callable(ab) else ab, inclina(u) if inclina else 0)
 def estatica(o, nome, m=None):
     """cópia parada da malha como ela está agora (sem esqueleto)"""
     bpy.context.view_layer.update(); me = D.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); me.transform(o.matrix_world); me.name = nome
@@ -161,5 +173,5 @@ def anda(g, t, P, vel=1.05, passo=.62, frente=3, cabeca=(2, 0, 0), braco=1.0, ab
     F, L = np.array([v[0], v[1], 0]), np.array([-v[1], v[0], 0]); z = g.R0[g.ix['foot_l']][2, 3]; w = math.sin(math.pi * f)
     for l, s, o in (('l', 1, 0.), ('r', -1, 1.)):
         u = (f + o) / 2; n = math.floor(u); m = min(1, max(0, (u - n - .5) / .5)); x0 = (2 * n - o) * passo + passo * .5; x = x0 + 2 * passo * sm(m); c = np.array([p[0], p[1], 0]) + F * (x - d) + L * s * abre; c[2] = z + .085 * min(1, 4 * m * (1 - m)); g.perna(l, c, un(F + L * s * .06), un(F + L * s * .1 - Z * .6 * math.sin(math.pi * m) * (1 - m)), (0, 0, 1) if m in (0, 1) else None)
-        if bracos: g.solto(l, abre=9, frente=3 - s * 20 * w * braco, dobra=16 + 8 * abs(w), afasta=4)
+        if bracos: g.solto(l, abre=5, frente=3 - s * 22 * w * braco, dobra=20 + 10 * abs(w), afasta=3)
     return d

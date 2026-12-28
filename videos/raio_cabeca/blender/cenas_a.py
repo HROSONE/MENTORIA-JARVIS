@@ -1,7 +1,7 @@
 """s1 (gancho) e s8 (caminho do raio): o raio X"""
 from base import *
 def gap(A=None, noite=0, forca=1.0, luz_f=1.0, frente=(.5, -1), fora=2, lados=(-1, 1)):
-    s = estudio(14, 7, noite=noite, forca=forca); M = mats(); vao(M, fora=fora, lados=lados); luzes(V(0, -.02, OLHO), luz_f, frente); letreiro((-6.94, -1.2, 2.75), 90, 3.0); return s, M
+    s = estudio(14, 7, noite=noite, forca=forca); M = mats(); vao(M, fora=fora, lados=lados); luzes(V(0, -.02, OLHO), luz_f, frente); letreiro((-6.94, -1.2, 3.75), 90, 3.0); return s, M
 def em_pe(A, N, cab=lambda t: (0, 0, 0), frente=2, vivo=.6, br=None, pre=0):
     def pose(t): pose_pe(A, t, frente=frente, cabeca=cab(t), vivo=vivo); [A.solto(l, abre=11, frente=5, dobra=18, afasta=4) for l in 'lr'] if br is None else br(t)
     A.gravar(0, N - 1, pose, pre=0, segura=0)
