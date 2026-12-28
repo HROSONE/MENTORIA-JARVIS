@@ -1,0 +1,44 @@
+{
+ "torre2.glb": {
+  "uid": "8553f94d06e24cb4b0fde1080f281674",
+  "nome": "( FREE ) La tour Eiffel",
+  "autor": "SDC PERFORMANCE™️",
+  "licenca": "CC Attribution"
+ },
+ "chapeu2.glb": {
+  "uid": "eb46b3407c67491f98a13df1b86950fa",
+  "nome": "Fedora",
+  "autor": "Marko Korbun",
+  "licenca": "CC Attribution"
+ },
+ "carro.glb": {
+  "uid": "875f36225e0b416e97c49176d1d30c91",
+  "nome": "1928 Chevy Tudor",
+  "autor": "Libau Media",
+  "licenca": "CC Attribution"
+ },
+ "lustre.glb": {
+  "uid": "a2209f4e95de4ea6b76d0523c3eff86c",
+  "nome": "Chandelier",
+  "autor": "myhalchuk2000",
+  "licenca": "CC Attribution"
+ },
+ "cadeira.glb": {
+  "uid": "365bbf767dfc48b2adac2c2b4869be76",
+  "nome": "Luxury Baroque Dining Chair",
+  "autor": "Ar Rayhan Apon",
+  "licenca": "CC Attribution"
+ },
+ "navio.glb": {
+  "uid": "adc905ceb48e48dfb5c20a5d0295f301",
+  "nome": "RMS Titanic - Game Ready",
+  "autor": "glenwrhodes",
+  "licenca": "CC Attribution"
+ },
+ "liberdade.glb": {
+  "uid": "84094e8d5e724b5c882cf576ca12e44e",
+  "nome": "Statue Of Liberty",
+  "autor": "Gravity Jack",
+  "licenca": "CC Attribution"
+ }
+}

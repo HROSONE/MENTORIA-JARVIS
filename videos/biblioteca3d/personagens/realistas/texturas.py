@@ -108,6 +108,9 @@ out = base * (0.50 + 0.50 * ao[..., None]) * (1 + fio[..., None])
 if R_.get('original'):   # mantém a textura do MakeHuman (camisa, gravata, botões, sapatos), só escurece/tinge
     orig = np.asarray(Image.open(f'{src}/{SUIT}_diffuse.png').convert('RGB').resize((N, N)), np.float32) / 255
     out = orig * R_.get('escurecer', 1.0) * (1 + fio[..., None])
+    if R_.get('terno'):      # male_elegantsuit01: troca a cor do pano (camisa, botões e sapatos ficam), a gravata e põe risca de giz se pedir
+        t_ = R_['terno']; l = orig.mean(2); yy, xx = np.mgrid[0:N, 0:N] / N; sap = (xx > .725 / 1.0 * 1.0) & (xx < .985) & (yy > .46) & (yy < .70); pano = np.clip((.36 - l) / .10, 0, 1) * ~sap; k_ = np.clip(l / .165, .35, 1.5); ris = (np.abs(((xx * t_.get('riscas', 0)) % 1) - .5) < .045) * (.55 if t_.get('riscas') else 0); novo = np.array(t_['pano'])[None, None] * k_[..., None]; novo = novo + (np.array([.80, .80, .78]) - novo) * ris[..., None] * .55
+        grav = np.clip((orig[..., 2] - orig[..., 0]) * 14, 0, 1) * (yy < .2) * (xx > .34) * (xx < .43); out = out * (1 - pano[..., None]) + novo * (1 + fio[..., None]) * pano[..., None]; out = out * (1 - grav[..., None]) + np.array(t_['gravata'])[None, None] * np.clip(l / .30, .5, 1.6)[..., None] * grav[..., None]
     if R_.get('tingir'):     # só a camiseta muda de cor (some com o desenho e os debruns); a calça fica com o jeans original
         mk = Image.new('L', (N, N), 0); dk = ImageDraw.Draw(mk)
         for k, c in zip(mant, cls):

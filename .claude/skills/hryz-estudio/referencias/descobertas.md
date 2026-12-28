@@ -390,3 +390,6 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Barra do paletó atravessada pela coxa:** `saia()` em `raio_cabeca/blender/base.py` (Shrinkwrap OUTSIDE numa cópia escondida da calça, só na barra).
 - **Figurante com cabelo pintado** (`colega_a`, `professora`) não aguenta ficar ao lado do ator de cinema de frente: usar de costas e desfocado, por cima do ombro.
 - **Conferir a miniatura não basta:** ampliar cabeça por trás, mãos, barra da roupa e placas antes de soltar o render final.
+- **Mancha avermelhada no redemoinho da nuca:** ali quase não nasce fio e a pele aparece. `torre_vendida/escurece_couro.py` pinta o couro na posição real das raízes, num tom perto do cabelo iluminado (não preto, senão vira outra mancha).
+- **Mais de um ator de cinema na mesma cena:** só um fica completo; os outros viram malha com `vira_malha()` + `cabelo_malha()` (`torre_vendida/blender/base.py`), depois de gravar a pose. Cena só com figurante convertido falha no `limita_olhar`: deixar sempre um completo.
+- **Trocar a cor do terno do ator completo:** o motor lê a imagem de dentro do `.glb`, não o arquivo solto. Usar `torre_vendida/farda.py`.

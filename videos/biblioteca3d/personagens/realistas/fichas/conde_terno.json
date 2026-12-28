@@ -1,0 +1,100 @@
+{
+ "nome": "conde_terno",
+ "descricao": "O golpista do Short da Torre Eiffel, de terno de três botões e gravata (1925)",
+ "corpo": {
+  "genero": 1,
+  "idade": 36,
+  "musculo": 0.5,
+  "peso": 0.44,
+  "altura": 0.62,
+  "etnia": {
+   "caucasian": 1.0,
+   "african": 0.0,
+   "asian": 0.0
+  },
+  "ajustes": {
+   "ears/l-ear-wing-decr": 0.3,
+   "ears/r-ear-wing-decr": 0.3,
+   "eyes/l-eye-scale-incr": 0.15,
+   "eyes/r-eye-scale-incr": 0.15,
+   "head/head-oval": 0.35,
+   "chin/chin-prominent-incr": 0.25,
+   "chin/chin-width-decr": 0.15,
+   "nose/nose-hump-incr": 0.25,
+   "nose/nose-scale-horiz-decr": 0.2,
+   "cheek/l-cheek-bones-incr": 0.45,
+   "cheek/r-cheek-bones-incr": 0.45
+  }
+ },
+ "pele": {
+  "textura": "middleage_lightskinned_male_diffuse",
+  "tom": [
+   1,
+   0.92,
+   0.86
+  ],
+  "palidez": 0,
+  "rugosidade": 0.45,
+  "barba": 0.35,
+  "sardas": 0,
+  "olheiras": 0
+ },
+ "olhos": [
+  0.16,
+  0.22,
+  0.24
+ ],
+ "roupa": {
+  "suit": "male_elegantsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "original": true,
+  "cores": {
+   "cima": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "baixo": [
+    0.2,
+    0.2,
+    0.25
+   ]
+  },
+  "terno": {
+   "pano": [
+    0.17,
+    0.2,
+    0.29
+   ],
+   "gravata": [
+    0.55,
+    0.1,
+    0.13
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "short02",
+  "cor": [
+   0.05,
+   0.04,
+   0.035
+  ]
+ },
+ "sobrancelha": "eyebrow001",
+ "dias": "davi_dias.npz",
+ "pelos": "davi_pelos.npz",
+ "fio": {
+  "melanina": 0.95,
+  "ruivo": 0.25
+ },
+ "sapatos": {
+  "tipo": "shoes04",
+  "cor": [
+   0.16,
+   0.09,
+   0.05
+  ]
+ }
+}

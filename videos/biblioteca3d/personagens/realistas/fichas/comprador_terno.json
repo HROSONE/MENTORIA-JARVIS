@@ -1,0 +1,100 @@
+{
+ "nome": "comprador_terno",
+ "descricao": "O dono de ferro-velho do Short da Torre Eiffel, de terno de três botões e gravata (1925)",
+ "corpo": {
+  "genero": 1,
+  "idade": 56,
+  "musculo": 0.42,
+  "peso": 0.96,
+  "altura": 0.46,
+  "etnia": {
+   "caucasian": 1.0,
+   "african": 0.0,
+   "asian": 0.0
+  },
+  "ajustes": {
+   "ears/l-ear-wing-decr": 0.3,
+   "ears/r-ear-wing-decr": 0.3,
+   "eyes/l-eye-scale-incr": 0.15,
+   "eyes/r-eye-scale-incr": 0.15,
+   "head/head-round": 0.45,
+   "nose/nose-scale-horiz-incr": 0.35,
+   "nose/nose-volume-incr": 0.3,
+   "cheek/l-cheek-volume-incr": 0.4,
+   "cheek/r-cheek-volume-incr": 0.4,
+   "head/head-fat-incr": 0.55,
+   "head/head-age-incr": 0.3
+  }
+ },
+ "pele": {
+  "textura": "middleage_lightskinned_male_diffuse",
+  "tom": [
+   1,
+   0.86,
+   0.78
+  ],
+  "palidez": 0,
+  "rugosidade": 0.45,
+  "barba": 0.55,
+  "sardas": 0,
+  "olheiras": 0
+ },
+ "olhos": [
+  0.22,
+  0.13,
+  0.07
+ ],
+ "roupa": {
+  "suit": "male_elegantsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "original": true,
+  "cores": {
+   "cima": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "baixo": [
+    0.2,
+    0.2,
+    0.25
+   ]
+  },
+  "terno": {
+   "pano": [
+    0.36,
+    0.25,
+    0.16
+   ],
+   "gravata": [
+    0.16,
+    0.34,
+    0.24
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "short02",
+  "cor": [
+   0.2,
+   0.13,
+   0.08
+  ]
+ },
+ "sobrancelha": "eyebrow001",
+ "dias": "davi_dias.npz",
+ "pelos": "davi_pelos.npz",
+ "fio": {
+  "melanina": 0.7,
+  "ruivo": 0.25
+ },
+ "sapatos": {
+  "tipo": "shoes04",
+  "cor": [
+   0.16,
+   0.09,
+   0.05
+  ]
+ }
+}

@@ -69,18 +69,19 @@ def homem(pos=(0, 0, 0), giro=0, tex=None, jaleco=True):
 def solda(me):
     import bmesh; bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-5 if max(v.co.length for v in bm.verts) < 10 else 2e-3); bm.to_mesh(me); bm.free()
 def saia(A, r, T):
-    """a barra do paletó anda por fora da calça: a coxa que avança empurra o pano em vez de atravessar"""
+    """a barra do paletó anda por fora da calça: a coxa que avança empurra o pano em vez de atravessar (ka: em quem é mais baixo que o Nilo a regra desce junto)"""
     me = r.data; pai = list(range(len(me.vertices))); W = T.inverted() @ A.arm.matrix_world
     def raiz(i):
         while pai[i] != i: pai[i] = pai[pai[i]]; i = pai[i]
         return i
     for e in me.edges: a, b = raiz(e.vertices[0]), raiz(e.vertices[1]); pai[a] = b
-    Z = [(W @ v.co).z for v in me.vertices]; G = {}; [G.setdefault(raiz(i), []).append(z) for i, z in enumerate(Z)]; cal = {k for k in G if min(G[k]) < .3}; c = r.copy(); c.data = me.copy(); c.name = 'calca_alvo'; bpy.context.scene.collection.objects.link(c); [c.modifiers.remove(m) for m in list(c.modifiers) if m.type != 'ARMATURE']; c.hide_render = True
+    Z = [(W @ v.co).z for v in me.vertices]; G = {}; [G.setdefault(raiz(i), []).append(z) for i, z in enumerate(Z)]; cal = {k for k in G if min(G[k]) < .3}; ka = min(1, abs(float(A.D['olho'][2])) / 1.7177); c = r.copy(); c.data = me.copy(); c.name = 'calca_alvo'; bpy.context.scene.collection.objects.link(c); [c.modifiers.remove(m) for m in list(c.modifiers) if m.type != 'ARMATURE']; c.hide_render = True
     import bmesh; bm = bmesh.new(); bm.from_mesh(c.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.verts[i] for i in range(len(pai)) if raiz(i) not in cal], context='VERTS'); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(c.data); bm.free(); g = r.vertex_groups.new(name='saia')
     for i, z in enumerate(Z):
-        if raiz(i) not in cal and z < 1.10: g.add([i], sm((1.10 - z) / .10), 'REPLACE')
+        k = raiz(i); w = 0 if k in cal else sm((1.10 * ka - (sum(G[k]) / len(G[k]) if len(G[k]) < 120 else z)) / .10)          # botão (ilha pequena) anda inteiro, nunca estica
+        if w > 0: g.add([i], w, 'REPLACE')
     x = r.modifiers.new('saia', 'SHRINKWRAP'); x.target = c; x.wrap_method = 'NEAREST_SURFACEPOINT'; x.wrap_mode = 'OUTSIDE'; x.offset = .012; x.vertex_group = 'saia'; x = r.modifiers.new('saia2', 'SMOOTH'); x.factor, x.iterations, x.vertex_group = .5, 3, 'saia'
-    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); fora = [f for f in bm.faces if raiz(f.verts[0].index) in cal and min(Z[v.index] for v in f.verts) > .985]; bmesh.ops.delete(bm, geom=fora, context='FACES_ONLY'); bm.to_mesh(me); bm.free()      # cós escondido: o paletó cobre sempre, e na passada ele furava o pano
+    bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); fora = [f for f in bm.faces if raiz(f.verts[0].index) in cal and min(Z[v.index] for v in f.verts) > .985 * ka]; bmesh.ops.delete(bm, geom=fora, context='FACES_ONLY'); bm.to_mesh(me); bm.free()      # cós escondido: o paletó cobre sempre, e na passada ele furava o pano
 def veste(A):
     f = E.PERS + '/nilo_jaleco.glb'; a = set(D.objects); bpy.ops.import_scene.gltf(filepath=f, bone_heuristic='TEMPERANCE'); nv = [o for o in D.objects if o not in a]; r = next(o for o in nv if o.type == 'MESH' and o.name.split('.')[0] == 'roupa'); bpy.context.view_layer.update()
     T = Matrix.Translation(Vector(A.pos0)) @ Matrix.Rotation(math.radians(A.giro), 4, 'Z'); MW0 = r.matrix_world.copy(); r.parent = None; r.matrix_world = Matrix(); r.data.transform(MW0)
