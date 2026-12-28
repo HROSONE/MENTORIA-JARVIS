@@ -1,4 +1,4 @@
-# Ben, o Abençoado (herói da Arena)
+# Ben (herói da Arena, luta com a corrente branca)
 
 Feito a partir da folha de 4 vistas do dono (`fonte/folha.webp`). Substitui a versão recusada em `../o_abencoado/`.
 

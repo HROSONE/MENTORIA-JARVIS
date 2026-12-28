@@ -367,3 +367,12 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Personagem 3D a partir de folha de 4 vistas:** gerar corpo de frente, corpo de costas e cabeça em separado, juntar por campo de distância e pintar projetando a própria folha. Pele e cabelo se decidem pela direção da superfície: a vista de lado manda na orelha, a de frente manda nas pontas. Passo a passo em `biblioteca3d/personagens/ben/README.md`.
 - **Cabeça baixa no Idle:** acontece quando os ossos da coluna do personagem ficam inclinados na pose de descanso; o retarget compensa e curva o corpo. Alinhar as juntas da coluna na vertical resolve.
 - **`enxugar.py` estraga rosto pintado** (a redução deforma a textura dos olhos). Reduzir a malha antes e assar a textura de novo.
+
+## Arena: corrente do Ben (28/12)
+- **InstancedMesh que muda todo quadro + mapa de sombras fixo (`autoUpdate = false`): `castShadow = false`.** Com sombra ligada, o three r160 atualizou os elos um quadro atrasado e ainda deixaria sombra parada no chão.
+- **Nome sobre o herói** tem de ser refeito quando muda o herói, não só o nível (os times agora são sorteados).
+- **Quarto herói na escolha:** a lista empurrava o botão Batalhar para fora em 740x360. Linha do meio `minmax(0,1fr)` e lista com rolagem: cabe qualquer quantidade.
+- **Corrente que não atravessa o corpo:** girar num plano ao lado do braço esticado (não em volta do corpo); arremesso por cima desvia para o lado do braço enquanto está atrás.
+- **Vídeo do jogo com som:** trocar `A.som` por um registrador de (tempo, som, volume) e montar com os pedaços de `arena.ogg`.
+- **Trocar um herói por outro é decisão do dono:** o Ben entrou no lugar do Kael e teve de voltar. Herói novo entra ao lado dos outros.
+

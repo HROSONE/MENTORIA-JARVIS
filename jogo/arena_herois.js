@@ -9,6 +9,9 @@
 //   rajada {tempo, cada, alcance, dano}             socos sem parar em quem está na frente (anda devagar enquanto bate)
 //   ciclone {tempo, cada, raio, dano, suga}         gira, puxa todos para o meio e bate; ninguém acerta ele enquanto dura
 //   avanco com marca: s                             deixa uma marca de onde saiu; usar de novo dentro de `s` segundos volta até ela
+//   fio {formas: [...]}                             a corrente do Ben vai e volta puxando; com `cargas` na habilidade, cada uso faz a forma seguinte
+//   gancho {alcance, vel, janela, puxao, balanco}   enrosca no que bater (torre, muro, herói, monstro) e leva o herói: reto ou em meia-lua
+//   tormenta {tempo, cada, raio, defende, fim}      gira em área andando; no fim puxa todos
 //   cura {valor, raio}  escudo {valor, tempo}  rapido {k, tempo}  forte {dano} (soma no próximo ataque)  livre {tempo} (ninguém acerta)
 // `fosco` = roupa de tecido: menos reflexo do céu (sem isso o preto fica cinza); o número multiplica o brilho da textura.
 // `corpo` = herói que atira de longe e, com o alvo colado, troca os tiros por socos: alcance deles, quantas vezes mais rápidos (`cad`) e a força de cada um.
@@ -18,7 +21,7 @@
 //   combo   {golpes, forca, empurra, atordoa, some}   depois de N socos acertados, o próximo sai muito mais forte e joga o alvo para longe
 //   embalo  {maximo, cad, vel, some}                  cada golpe acertado deixa mais rápido no soco e na corrida, até `maximo`
 //   couraca {abaixo, porVida, tempo, espera}          com pouca vida, ganha um escudo sozinho
-export const PAPEIS = { guerreiro: 'Guerreiro', abencoado: 'Abençoado', velocista: 'Ataque rápido' };
+export const PAPEIS = { guerreiro: 'Guerreiro', abencoado: 'Abençoado', velocista: 'Ataque rápido', corrente: 'Acorrentador' };
 const M = './videos/biblioteca3d/personagens/';
 export const HEROIS = {
   guerreiro_hryz: {
@@ -32,13 +35,26 @@ export const HEROIS = {
     ],
   },
   kael: {
-    nome: 'Ben', papel: 'abencoado', cor: '#ff3b52', modelo: M + 'ben/ben.glb', arena: M + 'ben/ben_arena.glb', fosco: 1.08, anime: true, frase: 'Nasceu com o dom. De longe atira energia, de perto enche de soco.',
+    nome: 'Kael', papel: 'abencoado', cor: '#ff3b52', modelo: M + 'elenco/kael.glb', arena: M + 'arena/kael_arena.glb', anime: true, frase: 'Nasceu com o dom. De longe atira energia, de perto enche de soco.',
     vida: 1240, atq: 90, def: 24, vel: 5.6, alcance: 6.4, cad: 1.75, forca: .58, tiro: { vel: 22 }, corpo: { alcance: 2.3, cad: 1.9, forca: .40, golpe: .05 }, ganha: { vida: 98, atq: 9, def: 2.5 },
     passiva: { nome: 'Quarto golpe', texto: 'Acertou 3 socos? O 4º é muito mais forte e joga o inimigo longe.', tipo: 'combo', golpes: 3, forca: 1.5, empurra: 4.2, atordoa: .45, some: 4 },
     habs: [
       { nome: 'Laser rubro', texto: 'Um segundo e meio de laser contínuo que atravessa tudo. Ele segue o alvo e você ainda anda devagar.', espera: 7, mira: 'linha', alcance: 10.5, blocos: [{ b: 'laser', tempo: 1.5, cada: .1, alcance: 10.5, larg: .75, base: 17, porAtq: .115, lento: { k: .75, tempo: .3 } }] },
       { nome: 'Salto celeste', texto: 'Dispara num salto bem longo para onde você quiser e cai batendo em volta.', espera: 10, mira: 'ponto', alcance: 12, area: 2.8, direto: true, blocos: [{ b: 'salto', dist: 12, tempo: .55, alto: 3.4, base: 110, porAtq: .6, raio: 2.8, lento: { k: .55, tempo: 1.5 } }] },
       { nome: 'Rocha do destino', texto: 'Arranca um pedaço do chão, ergue e joga nos inimigos. Atordoa todos onde cai.', espera: 36, suprema: true, mira: 'ponto', alcance: 11.5, area: 3.6, blocos: [{ b: 'lanca', alcance: 11.5, arranca: .7, tempo: .5, base: 390, porAtq: 1.5, raio: 3.6, atordoa: .9 }] },
+    ],
+  },
+  ben: {
+    nome: 'Ben', papel: 'corrente', cor: '#e4ecff', modelo: M + 'ben/ben.glb', arena: M + 'ben/ben_arena.glb', fosco: 1.08, anime: true, frase: 'A corrente branca nunca para. Ele gira, prende, puxa e voa nela.',
+    vida: 1300, atq: 88, def: 27, vel: 5.8, alcance: 4.4, cad: 1.6, forca: .72, golpe: .15, ganha: { vida: 106, atq: 9, def: 3 },
+    passiva: { nome: 'Corrente viva', texto: 'Correndo, a corrente gira e enche os 3 pontos. Cheia, dispara sozinha em quem estiver perto.', tipo: 'corrente', cargas: 3, cada: .45, raio: 5.6, base: 24, porAtq: .24 },
+    habs: [
+      { nome: 'Três correntes', texto: 'Joga e puxa 3 vezes: a 1ª cai de cima, a 2ª vai reta e a 3ª vai girando.', espera: 8, mira: 'linha', alcance: 8.5, area: 2.1, cargas: { n: 3, entre: .42, janela: 3 }, blocos: [{ b: 'fio', formas: [
+        { forma: 'cima', alcance: 7.5, raio: 2.1, vai: .24, volta: .16, base: 74, porAtq: .46, puxa: 1.4, lento: { k: .7, tempo: .8 } },
+        { forma: 'reto', alcance: 8.5, larg: .8, vai: .14, volta: .2, base: 80, porAtq: .50, puxa: 2.4 },
+        { forma: 'gira', alcance: 8, larg: 1.7, vai: .3, volta: .2, vezes: 3, base: 34, porAtq: .21, puxa: 3.4, atordoa: .35 }] }] },
+      { nome: 'Gancho', texto: 'Onde bater, enrosca. Aperte de novo e vai reto; arraste para o lado e vai em meia-lua.', espera: 11, mira: 'linha', alcance: 11, blocos: [{ b: 'gancho', alcance: 11, vel: 44, janela: 1.2, puxao: 30, balanco: 25, base: 84, porAtq: .5, atordoa: .5, varre: { base: 62, porAtq: .4, lento: { k: .6, tempo: 1 } } }] },
+      { nome: 'Tormenta de correntes', texto: 'Gira a corrente em área e bate em todos. No fim, puxa todo mundo para perto.', espera: 40, suprema: true, mira: 'eu', alcance: 6, blocos: [{ b: 'tormenta', tempo: 2.4, cada: .2, raio: 6, base: 25, porAtq: .19, lento: { k: .7, tempo: .3 }, defende: .3, fim: { base: 110, porAtq: .6, puxa: 3.2, atordoa: .5 } }] },
     ],
   },
   velocista: {
