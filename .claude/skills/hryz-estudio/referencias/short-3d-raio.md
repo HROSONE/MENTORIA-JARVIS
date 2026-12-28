@@ -45,6 +45,15 @@ Origem: o Short "o homem que segurou o espirro", feito no Claude Duet e aprovado
 - Hospital: `videos/sozinho_no_mundo/blender/glb/` (cama e suporte) com parede, janela e monitor por código; pronto em `raio_cabeca/blender/cenas_d.py`.
 - Figurante com cabelo pintado: só de costas ou desfocado.
 
+### Frio, neve e hospital (projeto `videos/mulher_congelada/`)
+- **Atriz pronta:** Lia, em `biblioteca3d/personagens/realistas/cinema/lia_ator.blend` (casaco em `mulher_congelada/blender/casaco.blend`). Descalça: `realistas/lia_descalca.glb`.
+- **Rosto que congela e descongela:** textura `degelo` e `A.estado(quadro, x)` (0 = congelada, 1 = normal). Os cristais no cabelo e nos cílios vêm de `pelos.py <pasta> gelo`.
+- **Geada fechando no vidro:** se a câmera chega muito perto, uma camada só some. Usar uma segunda camada fina e densa, com a borda irregular por ruído, senão aparece um anel.
+- **Lençol e coberta (`blender/cama.py`, `lencol`):** com a pessoa sentada, passar `teto=` um pouco acima da cintura; sem isso o pano sobe pelo peito até o rosto. Conferir joelho e dedos furando o pano.
+- **Avental de hospital:** a camiseta com a textura `bata.webp`; esconder os sapatos com `some_malha(A, 'sapatos')`.
+- **Almofada:** malha com barriga no meio e quinas em ponta (`travesseiro` em `cenas_d.py`); uma caixa arredondada parece placa.
+- **Coerência entre cenas:** monitor, relógio e luz contam a história junto com a fala (o monitor marca 8 congelada e 72 acordada).
+
 ## RAIO
 - `MF=3 raio <dados> <saida> q0 q1 1080 1920 1`: 2 a 3 s por quadro com a máquina livre. Rascunho com `MF=2`.
 - `BRILHO_CABELO=.45` quando a luz principal fica atrás da câmera (senão a nuca parece careca).
