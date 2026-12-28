@@ -88,8 +88,43 @@ N12 = n_('c12')
 def medicos(N, L, forma, reacao=None):
     out = []
     for i, (n, x, y, g, cb) in enumerate(L):
-        B = K.Gente(n, (x, y, 0), g, cores={'roupa': (4.6, 4.8, 5.0, 1.0)}); B.gravar(0, N - 1, lambda t, B=B, x=x, y=y, g=g, i=i, cb=cb: (B.em_pe(t, (x, y), g, frente=5, cabeca=tuple(np.array(cb) + np.array(forma(t, i))), vivo=.7), [B.solto(l, abre=9, frente=8, dobra=22) for l in 'lr'])); out.append(B)
+        B = K.Gente(n, (x, y, 0), g, cores={'roupa': (2.7, 2.95, 3.15, 1.0)}); touca_mascara(B); B.gravar(0, N - 1, lambda t, B=B, x=x, y=y, g=g, i=i, cb=cb: (B.em_pe(t, (x, y), g, frente=5, cabeca=tuple(np.array(cb) + np.array(forma(t, i))), vivo=.7), [B.solto(l, abre=9, frente=8, dobra=22) for l in 'lr'])); out.append(B)
     return out
+def touca_mascara(B):
+    """touca e máscara cirúrgica feitas sob medida: raios de fora para dentro medem a cabeça em repouso e o pano fica por cima, preso ao osso da cabeça"""
+    n_ = next(k for k in B.O if 'cabelo' in k or 'hair' in k) if any('cabelo' in k or 'hair' in k for k in B.O) else None
+    if n_: D.objects.remove(B.O.pop(n_), do_unlink=True)
+    bpy.context.view_layer.update(); bv, = arvore_bv(B.O['corpo']); P = np.array([(B.O[k].matrix_world @ v.co)[:] for k in ('olhoD', 'olhoE') for v in B.O[k].data.vertices]); e = (P.max(0) + P.min(0)) / 2; g = math.radians(B.giro); fr = B.arm.matrix_world @ B.arm.data.bones['head'].head_local; ff = V(e[0] - fr.x, e[1] - fr.y, 0).normalized(); ld = V(-ff.y, ff.x, 0); c = V(*e) - ff * .078 + V(0, 0, .022)
+    def raio(o, d):
+        h = bv.ray_cast(o + d * .5, -d); return ((o + d * .5) - h[0]).length if h[0] else .42
+    def liga(nome, P_, nu, nv, m, fecha):
+        i = np.arange(nu * nv).reshape(nu, nv); i = np.concatenate([i, i[:1]]) if fecha else i; F = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1).reshape(-1, 4); me = D.meshes.new(nome); me.from_pydata([p[:] for p in P_], [], F.tolist()); return prende(q.obj(nome, me, m, liso=True))
+    def prende(o):
+        o.vertex_groups.new(name='head').add(list(range(len(o.data.vertices))), 1, 'REPLACE'); m = o.modifiers.new('esq', 'ARMATURE'); m.object = B.arm; o['viva'] = 1; return o
+    def G(H, sg, volta=False):
+        for ax, s_ in enumerate(sg):
+            n = int(3 * s_ + 1); k_ = np.exp(-(np.arange(-n, n + 1) / s_) ** 2 / 2); k_ /= k_.sum(); pw = [(0, 0), (0, 0)]; pw[ax] = (n, n); H = np.apply_along_axis(lambda v: np.convolve(v, k_, 'valid'), ax, np.pad(H, pw, 'wrap' if volta and ax == 0 else 'edge'))
+        return H
+    def MX(H, sz):
+        a_, b_ = sz[0] // 2, sz[1] // 2; P_ = np.pad(H, ((a_, a_), (b_, b_)), 'edge'); return np.max([P_[i:i + H.shape[0], j:j + H.shape[1]] for i in range(sz[0]) for j in range(sz[1])], 0)
+    nu, nv = 120, 34; R = np.zeros((nu, nv)); dirs = {}; k = B.arm.name
+    for a in range(nu):
+        az = 2 * math.pi * a / nu; cz = math.cos(az); e0 = math.radians(3 + 7 * max(0, cz) ** 1.5 - 32 * max(0, -cz) ** 1.2)
+        for j in range(nv):
+            el = e0 + (math.pi / 2 - e0) * j / (nv - 1); d = (ff * math.cos(az) + ld * math.sin(az)) * math.cos(el) + V(0, 0, math.sin(el)); dirs[a, j] = d; R[a, j] = .5 - raio(c, d)
+    R = G(np.minimum(R, .16), (2.5, 2), True); t = np.linspace(0, 1, nv); az = np.arange(nu) * 2 * math.pi / nu; R += (.004 + .012 * np.sin(np.pi * np.clip(t * 1.25, 0, 1) ** .55 * .62))[None] + .0022 * np.sin(az * 26)[:, None] * np.exp(-((t - .10) / .10) ** 2)[None]
+    liga(k + '_touca', [c + dirs[a, j] * float(R[a, j]) for a in range(nu) for j in range(nv)], nu, nv, K.cor('touca', (96, 168, 214), .9), True)
+    nu, nv = 60, 40; A_ = np.linspace(-1.12, 1.12, nu); T = np.linspace(0, 1, nv); Z = np.zeros((nu, nv)); R = np.zeros((nu, nv))
+    for i, a in enumerate(A_):
+        w = abs(a) / 1.12; alto, baixo = -.040 - .020 * w ** 1.4 + .012 * math.exp(-(a / .20) ** 2), -.142 + .034 * w ** 1.6
+        for j, u in enumerate(T): Z[i, j] = lerp(alto, baixo, u); R[i, j] = .5 - raio(c + V(0, 0, Z[i, j]), ff * math.cos(a) + ld * math.sin(a))
+    R = np.minimum(np.maximum(R, .05), .14); R = np.maximum(G(MX(R, (7, 9)), (3, 4)), R) + .004 + .0016 * np.sin(T * math.pi * 7)[None] * np.exp(-((A_ / .8) ** 4))[:, None]; pt = lambda i, j: c + V(0, 0, float(Z[i, j])) + (ff * math.cos(A_[i]) + ld * math.sin(A_[i])) * float(R[i, j])
+    m = K.cor('mascara', (150, 200, 230), .92); liga(k + '_masc', [pt(i, j) for i in range(nu) for j in range(nv)], nu, nv, m, False)
+    for i, sg in ((0, -1), (nu - 1, 1)):
+        for j, zf in ((1, -.018), (nv - 2, -.062)):
+            p0 = pt(i, j); z0 = p0.z - c.z; L = [p0]
+            for u in np.linspace(.15, 1, 7): d = ff * math.cos(sg * lerp(1.12, 1.62, u)) + ld * math.sin(sg * lerp(1.12, 1.62, u)); L.append(c + V(0, 0, lerp(z0, zf, u)) + d * min(.095, .5 - raio(c + V(0, 0, lerp(z0, zf, u)), d) + .002))
+            o = q.tubo(f'{k}_alca{i}{j}', [p[:] for p in L], .0013, m); me = D.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); D.objects.remove(o, do_unlink=True); me.materials.clear(); prende(q.obj(f'{k}_alcam{i}{j}', me, m, liso=True))
 @E.cena('c12', N12)
 def c12(cache):
     """viaja pelas pernas congeladas, dos dedos até a cara de preocupação dos médicos"""

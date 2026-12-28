@@ -35,9 +35,11 @@ def borra(a, tipo, f):
     return ac / N
 def le(c, f):
     im = Image.open(f'{F}/{c}/f{f:05d}.jpg').convert('RGB'); return np.asarray(im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)).astype(np.float32)
+CLARO = {'c9': 1.38}
 def quadro(i):
     c = next(n for n in reversed(ORD) if C[n]['q0'] <= i); f = i - C[c]['q0']; n = C[c]['n']
     a = le(c, f)
+    if c in CLARO: a = 255 * (a / 255) ** (1 / (1 + (CLARO[c] - 1) * min(1, f / (n * .6))))          # clareia aos poucos o close na neve à noite
     for s, tp in CORTE.items():
         q = C[s]['q0']; d = i - q if i >= q else q - 1 - i
         if d < 3: a = borra(a, tp, (170, 85, 34)[d])
