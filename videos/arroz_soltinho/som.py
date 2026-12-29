@@ -38,7 +38,9 @@ def laco(o, t0, t1, i, db, ini=0.0, fim=None, v=1.0, lp=None, hp=None, p=0, a=.1
     x = le(i)[int(ini * SR):int(fim * SR) if fim else None]; x = veloc(x, v) if v != 1 else x; n = int((t1 - t0) * SR); X = min(len(x) // 3, SR // 3)
     if X < 100: raise ValueError(f'gravação {i} vazia ou curta demais')
     while len(x) < n: w = np.linspace(0, 1, X)[:, None]; x = np.concatenate([x[:-X], x[-X:] * np.sqrt(1 - w) + x[:X] * np.sqrt(w), x[X:]])
-    x = filtro(x[:n], lp, hp); x = x * (10 ** (db / 20) / (np.sqrt(np.mean(x ** 2)) + 1e-9))
+    if t1 - t0 > 1.5: db -= 5; lp = min(lp or 6500, 6500)                                      # som que dura fica no fundo e sem chiado agudo (o dono odeia chiado contínuo)
+    x = filtro(x[:n], lp, hp); q = np.percentile(np.abs(x), 99) + 1e-9; x = np.tanh(x / q / 1.6) * 1.6 * q      # segura os estalos do contínuo, senão o pico estoura
+    x = x * (10 ** (db / 20) / (np.sqrt(np.mean(x ** 2)) + 1e-9)); m = 10 ** ((db + 15) / 20); x = np.tanh(x / m) * m
     if env: x = x * np.interp(t0 + np.arange(len(x)) / SR, *zip(*env))[:, None]
     poe(o, t0, pan(rampa(x, a, b), p))
 g, l = 'g', 'l'
@@ -53,7 +55,7 @@ def ferve(t0, t1, db=-27, **o): return [(l, t0, t1, '0149', db, o)]
 def graos(t0, t1, db=-30, ini=2.0, **o): return [(l, t0, t1, '0201', db, dict(ini=ini, fim=ini + 2.4, **o))]
 PASSOS = lambda t0, n, dt, db=-20: [(g, t0 + k * dt, '0181', k % 8, db, dict(dur=.3)) for k in range(n)]
 C = {
-'b01': graos(.9, 5.6, -36, 10.6, hp=1800, a=.5, b=1.0, env=[(0, 0), (1.2, .5), (2.2, 1), (4, .6), (5.8, .3)]) + [(g, .45, '1196', 3, -22, {})] + [(g, 2.0 + k * .43, '2071', (1.0 + .13 * k, 1.1 + .13 * k), -29, dict(hp=1500)) for k in range(8)],
+'b01': [(g, .45, '1196', 3, -22, {})] + [(g, 2.0 + k * .43, '2071', (1.0 + .13 * k, 1.1 + .13 * k), -29, dict(hp=1500)) for k in range(8)],
 'b02': [(g, .4, '0623', 0, -22, dict(dur=1.2, lp=2500)), (g, 2.38, '0495', 0, -9, dict(dur=.6, lp=3000)), (g, 2.38, '3428', 0, -10, dict(v=.6)), (g, 2.39, '2338', 0, -14, dict(dur=.35))],
 'b03': [(g, .1, '1190', 1, -24, {}), vum(2.65, 0)] + sum([ima(2.95 + .34 * k + .16, -12, 1 + .05 * k, -.4 + .2 * k) for k in range(5)], []),
 'b04': sum([[(g, .5 + .55 * k + j * .11, '0613', (k + j) % 12, -27, dict(p=-.4 + .2 * k, dur=.1)) for j in range(9)] for k in range(4)], []) + [vum(5.5, 2, -22, .6)],
@@ -91,8 +93,8 @@ C = {
 'b36': viraima(.6) + frita(0, 7.5, -32) + [vum(3.1, 0, -17), (g, 3.75, '1799', 0, -15, dict(v=.9))] + graos(4.2, 7.4, -31, 10.6),
 'b37': [(l, .35, 1.25, '0082', -25, dict(ini=.2, fim=1.6)), (l, 1.35, 2.9, '0056', -30, dict(ini=1, fim=8))] + frita(3.0, 7.0, -31) + graos(3.1, 7.0, -28, 12.0, v=.9),
 'b38': frita(0, 8.8, -33) + graos(0.1, 8.7, -28, 13.0, v=.85),
-'b39': graos(0, 2.35, -20, 14.0, v=.8, lp=5000) + frita(0, 2.3, -40) + tique(2.6, 4.1, -30),
-'b40': [(g, 2.6, '0143', (.02, 3.4), -5, dict(cauda=.6)), (l, 2.3, 4.4, '1155', -20, dict(ini=.4, fim=5.5)), (l, 2.6, 6.5, '0202', -20, dict(ini=20, fim=60, hp=500, a=.05, b=2.5))] + ferve(4.2, 10.4, -28, a=1.0) + fogo(0, 2.6, -38),
+'b39': graos(0, 2.35, -15, 14.0, v=.8, lp=5000) + frita(0, 2.3, -40) + tique(2.6, 4.1, -30),
+'b40': [(g, 2.6, '0143', (.02, 3.4), -10, dict(cauda=.6)), (l, 2.3, 4.4, '1155', -24, dict(ini=.4, fim=5.5)), (l, 2.6, 5.0, '0202', -27, dict(ini=20, fim=60, hp=500, a=.05, b=2.5))] + ferve(4.2, 10.4, -28, a=1.0) + fogo(0, 2.6, -38),
 'b41': ferve(0, 9.2, -30) + [(l, .5, 2.6, '0202', -28, dict(ini=70, fim=100, hp=900)), vum(.45, 5, -20, .6)],
 'b42': [(l, .5, 1.5, '0201', -32, dict(ini=24, fim=25, hp=2500)), (l, 1.6, 3.6, '0410', -28, dict(ini=1, fim=2.6))] + ferve(0, 10.2, -31) + [(g, 5.0, '1602', 0, -17, dict(hp=300)), (g, 5.6, '1602', 0, -19, dict(hp=300)), (g, 7.4, '0352', 0, -21, dict(dur=.4)), (g, 8.8, '3427', 0, -17, dict(v=1.2))],
 'b43': ferve(0, 6.1, -33) + [vum(.9, 0, -20, .4)] + [(g, 2.2 + .45 * k, '1384', k, -23, dict(v=.8)) for k in range(7)],
@@ -118,7 +120,7 @@ C = {
 'b63': [(g, .2, '1191', 2, -15, {}), (g, .9, '1191', 6, -15, {}), vum(2.5, 3), (l, 2.6, 4.9, '0202', -26, dict(ini=20, fim=60, hp=900)), vum(4.9, 4), (g, 6.05, '1631', 0, -10, {}), (g, 6.02, '0321', 0, -13, dict(dur=.2))],
 'b64': tique(.2, 5.2, -11),
 'b65': [(g, 1.05, '1183', 3, -15, {}), (l, 1.2, 4.7, '0202', -27, dict(ini=20, fim=60, lp=3500, a=.1, b=1.5)), vum(1.2, 5, -13, .45)],
-'b66': graos(.5, 3.4, -34, 10.6, hp=1500, a=.6) + [(g, .8 + .35 * k, '2071', (1.0 + .13 * k, 1.1 + .13 * k), -26, dict(hp=1300)) for k in range(7)] + [(l, 3.4, 5.6, '2073', -27, dict(ini=.8, fim=4.4)), (g, 3.3, '1197', 0, -23, {})],
+'b66': [(g, .8 + .35 * k, '2071', (1.0 + .13 * k, 1.1 + .13 * k), -26, dict(hp=1300)) for k in range(7)] + [(l, 3.4, 5.6, '2073', -27, dict(ini=.8, fim=4.4)), (g, 3.3, '1197', 0, -23, {})],
 'b67': [(g, .25, '1190', 8, -15, {}), (g, 2.2, '2083', 0, -23, {})],
 'b68': [(l, .6, 3.2, '0623', -29, dict(ini=1, fim=6, lp=1800)), (g, 4.6, '0495', 2, -17, dict(dur=.5, lp=2500)), (g, 4.6, '0143', (.02, 1.0), -21, dict(cauda=.5)), (g, 8.45, '3428', 0, -14, dict(v=.75)), (l, 8.7, 11.4, '1242', -37, dict(ini=.3, v=.4, lp=1200))],
 'b69': [vum(.0, 0, -18), (l, .1, 1.5, '0201', -25, dict(ini=1.4, fim=3)), vum(1.45, 1, -18), (l, 1.6, 3.3, '0201', -28, dict(ini=12, v=.85)), vum(3.25, 2, -18)] + tique(3.5, 4.9, -17, .5) + [vum(4.9, 3, -18), (g, 5.3, '1183', 1, -14, {})],

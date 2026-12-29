@@ -13,6 +13,8 @@ i, j = [int(x[1:]) for x in a.cenas.split('-')]; LISTA = [f'b{k:02d}' for k in r
 def le(f, ini=0, dur=None): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(ini)] + (['-t', str(dur)] if dur else []) + ['-i', f, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2).copy()
 # até que segundo a ação da cena precisa continuar na tela (o resto é folga)
 FICA = dict(b01=3.6, b02=3.4, b03=5.2, b06=1.8, b11=3.0, b14=4.2, b19=3.0, b20=6.4, b29=7.0, b32=2.4, b35=3.2, b36=4.6, b40=5.0, b42=9.0, b43=5.4, b46=5.2, b52=7.4, b54=6.6, b57=9.2, b63=6.8, b65=3.6, b66=5.8, b68=9.6, b70=2.6, b72=11, b73=4.4, b74=3.6, b75=2.7, b77=4.0)
+# relances: trecho de outra cena por cima desta, com o som dela: cena -> [(em que segundo entra, duração, cena de origem, segundo dela)]
+RELANCE = dict(b04=[(1.10, .92, 'b17', 2.6), (2.02, .92, 'b40', 2.55), (2.94, .92, 'b45', 1.0), (3.86, .92, 'b59', 2.0)])
 DUR, FAT = {}, {}
 F = json.load(open(a.voz[0])) if a.voz else {}
 for k, c in enumerate(LISTA, i - 1):
@@ -25,6 +27,8 @@ TOT = t; nn = int(TOT * SR) + SR; fx, mu, vz = (np.zeros((nn, 2)) for _ in range
 def soma(o, t, x): p = int(t * SR); n = min(len(x), len(o) - p); o[p:p + n] += x[:n]
 for c in LISTA:
     x = le(f'{a.sfx}/{c}.wav'); m = int((DUR[c] + .35) * SR); x = x[:m]
+    for em, d, de, ss in RELANCE.get(c, []):
+        y = le(f'{a.sfx}/{de}.wav', ss, d + .15); k0 = int(em * SR); y = y[:len(x) - k0]; h = min(480, len(y)); y[:h] *= np.linspace(0, 1, h)[:, None]; y[-7200:] *= np.linspace(1, 0, len(y[-7200:]))[:, None]; x[k0:k0 + int(d * SR)] *= .0; x[k0:k0 + len(y)] += y * min(1.2, .28 / (np.abs(y).max() + 1e-9))
     r = min(len(x), int(.35 * SR)); x[-r:] *= np.linspace(1, 0, r)[:, None]; soma(fx, T[c], x)
     if c in F: soma(vz, T[c] + .10, le(a.voz[1], F[c][0], F[c][1] - F[c][0]))
 # trilha: (primeira cena, última, música, começo na música, ganho, passa-baixa)
@@ -48,7 +52,13 @@ if a.voz:                                                                       
 o = fx + mu + vz; m = np.abs(o).max(); o = np.tanh(o / .92) * .92 if m > .92 else o
 print(f'{TOT / 60:.0f}:{TOT % 60:04.1f}', 'pico', round(20 * np.log10(m), 1), 'música', round(20 * np.log10(np.sqrt(np.mean(mu ** 2)) + 1e-9), 1))
 tmp = a.saida + '.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', tmp], input=o[:int(TOT * SR)].astype(np.float32).tobytes(), check=True)
-if all(os.path.exists(f'{a.seg}/{c}.mp4') for c in LISTA):
-    E = sum([['-i', f'{a.seg}/{c}.mp4'] for c in LISTA], []); flt = ';'.join(f'[{k}:v]setpts={FAT.get(c, 1):.5f}*(PTS-STARTPTS),fps=24,trim=end_frame={round(DUR[c] * 24)},setpts=PTS-STARTPTS[v{k}]' for k, c in enumerate(LISTA)) + ';' + ''.join(f'[v{k}]' for k in range(len(LISTA))) + f'concat=n={len(LISTA)}:v=1[v]'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y'] + E + ['-i', tmp, '-filter_complex', flt, '-map', '[v]', '-map', f'{len(LISTA)}:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', a.saida], check=True); print('VIDEO', a.saida)
-else: print('só o áudio:', tmp, '| faltam', [c for c in LISTA if not os.path.exists(f'{a.seg}/{c}.mp4')][:90])
+PEC = []                                                                                       # (cena de origem, primeiro quadro, quantos, fator de lentidão)
+for c in LISTA:
+    k, n = 0, round(DUR[c] * 24)
+    for em, d, de, ss in RELANCE.get(c, []): q0, q1 = round(em * 24), round((em + d) * 24); (q0 > k) and PEC.append((c, k, q0 - k, FAT.get(c, 1))); PEC.append((de, round(ss * 24), q1 - q0, 1)); k = q1
+    PEC.append((c, k, n - k, FAT.get(c, 1)))
+falta = sorted({p[0] for p in PEC if not os.path.exists(f'{a.seg}/{p[0]}.mp4')})
+if not falta:
+    E = sum([['-i', f'{a.seg}/{p[0]}.mp4'] for p in PEC], []); flt = ';'.join(f'[{k}:v]setpts={fa:.5f}*(PTS-STARTPTS),fps=24,trim=start_frame={q}:end_frame={q + n},setpts=PTS-STARTPTS[v{k}]' for k, (c, q, n, fa) in enumerate(PEC)) + ';' + ''.join(f'[v{k}]' for k in range(len(PEC))) + f'concat=n={len(PEC)}:v=1[v]'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y'] + E + ['-i', tmp, '-filter_complex', flt, '-map', '[v]', '-map', f'{len(PEC)}:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', a.saida], check=True); print('VIDEO', a.saida)
+else: print('só o áudio:', tmp, '| faltam', len(falta), falta)
