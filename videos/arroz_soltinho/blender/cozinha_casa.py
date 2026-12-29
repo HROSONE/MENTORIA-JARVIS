@@ -74,6 +74,10 @@ def geladeira(M):
     K.quadro('gl_m', .16, .08, F_('marca_m', 'marca_az', .4), (x + .20, fr - .0462, 1.72)); return fr - .0458
 ZIMA = 1.47; YIMA = GEL[1] - .34 - .0458
 def ima_pos(k): return V(GEL[0] - .175 + .108 * k, YIMA, ZIMA + (.012, -.010, .014, -.006, .008)[k])
+def ja_virados():
+    """ímãs que já foram virados antes desta cena (cada erro revelado continua à mostra até o fim)"""
+    import sys; n = next((int(x[1:]) for x in sys.argv[sys.argv.index('--') + 1:] if x[:1] == 'b' and x[1:].isdigit()), 0) if '--' in sys.argv else 0
+    return [k for k, c in enumerate((17, 36, 44, 59, 76)) if n > c]
 def imas(d=.092, virados=()):
     """5 ímãs redondos; frente (o erro) escondida: giro z = 180 mostra a frente. Origem no centro, espessura 7 mm"""
     L = []
@@ -124,7 +128,7 @@ def cozinha(N=2, hora='manha', gel=True, mesa=True, cad=True, enfeite=True, h=11
     ix, iy, iw, ip = ILHA; q.caixa('il_c', (ix, iy, .47), (iw - .16, ip - .16, .74), M['azul2'], bisel=.003); q.caixa('il_r', (ix, iy, .05), (iw - .24, ip - .24, .10), M['ferro'], bisel=0); q.caixa('il_t', (ix, iy, BA - .022), (iw, ip, .044), M['bloco'], bisel=.008, seg=4); w = (iw - .16) / 4
     for k in range(4): porta(M, ix - (iw - .16) / 2 + w * (k + .5), .47, w, .72, iy - (ip - .16) / 2 - .011, m='azul2', pux='v' if k % 2 == 0 else 'e')
     BL = []
-    if gel: geladeira(M); BL = imas()
+    if gel: geladeira(M); BL = imas(virados=ja_virados())
     R = relogio(h, m)
     if mesa:
         mx, my, mz = MESA; q.torno('ms_t', [(0, mz - .030), (.48, mz - .030), (.495, mz - .022), (.50, mz - .008), (.492, mz), (0, mz)], M['mad'], 96, (mx, my, 0)); uv = D.objects['ms_t'].data

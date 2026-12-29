@@ -14,7 +14,8 @@ def le(f, ini=0, dur=None): return np.frombuffer(subprocess.run(['ffmpeg', '-v',
 # até que segundo a ação da cena precisa continuar na tela (o resto é folga)
 FICA = dict(b01=3.6, b02=3.4, b03=5.2, b06=1.8, b11=3.0, b14=4.2, b19=3.0, b20=6.4, b29=7.0, b32=2.4, b35=3.2, b36=4.6, b40=5.0, b42=9.0, b43=5.4, b46=5.2, b52=7.4, b54=6.6, b57=9.2, b63=6.8, b65=3.6, b66=5.8, b68=9.6, b70=2.6, b72=11, b73=4.4, b74=3.6, b75=2.7, b77=4.0)
 # relances: trecho de outra cena por cima desta, com o som dela: cena -> [(em que segundo entra, duração, cena de origem, segundo dela)]
-RELANCE = dict(b04=[(1.10, .92, 'b17', 2.6), (2.02, .92, 'b40', 2.55), (2.94, .92, 'b45', 1.0), (3.86, .92, 'b59', 2.0)])
+RELANCE = dict(b04=[(1.10, .92, 'b17', 2.6), (2.02, .92, 'b40', 2.55), (2.94, .92, 'b45', 1.0), (3.86, .92, 'b59', 2.0)],
+               b06=[(2.88, .95, 'b08', .9), (3.83, 1.1, 'b67', 1.4)])                             # "do pacote até o prato"
 DUR, FAT = {}, {}
 F = json.load(open(a.voz[0])) if a.voz else {}
 for k, c in enumerate(LISTA, i - 1):
