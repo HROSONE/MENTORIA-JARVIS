@@ -69,6 +69,8 @@ baque(QB, 40, .9, -8); m.pico('submarine_metal_impact', T('b01', 1), -14, 1.4, .
 [m.pico('3255', t, -14, 1.5, .5, ini=i, ate_=3, vel=.82, pan=p, hp=300) for t, i, p in ((T('b01', 22), 2, -.8), (T('b03', 18), 9, .8))]
 m.leito('0195', T('b02'), T('b04'), -27, ini=2, lp=4200); m.pico('2100', T('b03', 12), -18, 1.3, .3, vel=.62, espaco=V1); m.pico('2054', T('b02', 6), -22, 1.6, .6, vel=.8, espaco=V1)
 fx = m.mix[:int(DUR * SR)]
+ESPANTO = {'final': ('Final_Count', 70.82), 'segredo': ('Tempting_Secrets', .80), 'coral': ('Agnus_Dei_X', 50.77)}[os.environ.get('ESPANTO', 'final')]; m.pico('0135', pal('b25', '65'), -13, 2.4, .01, vel=.62, espaco='vale')
+fx = m.mix[:int(DUR * SR)]
 ROT = [          # (música, segundo em que ela entra no ataque, começo, fim, ganho a mais em dB, cauda)
     ('Hush', 94.35, 0, T('b04'), 2, .06),                                                    # gancho: pavor
     ('Tenebrous_Brothers_Carnival_-_Act_One', 25.14, T('b04'), QX - .42, 0, .06),             # a equipe de TV no trem fantasma: suspense de parque
@@ -79,11 +81,12 @@ ROT = [          # (música, segundo em que ela entra no ataque, começo, fim, g
     ('Volatile_Reaction', 29.84, T('b18'), T('b20'), 1.5, .06),                               # os dois homens: ação eletrizante
     ('Tenebrous_Brothers_Carnival_-_Act_Two', 41.56, T('b20'), T('b23'), 0, .06),             # feira, museu e parque
     ('Five_Armies', 121.73, T('b23'), T('b25'), 1, .06),                                      # os anos passando: aventura
-    ('Come_Play_with_Me', 86.06, T('b25'), T('b29'), 0, .10),                                 # o enterro
+    (*ESPANTO, pal('b25', '65') - .02, T('b27'), 2.5, .10),                                  # "Foram" fica no silêncio e o "65" EXPLODE com a música: o "caramba, tudo isso?" (pedido do dono)
+    ('Come_Play_with_Me', 86.06, T('b27'), T('b29'), 0, .10),                                 # o concreto
     ('Hush', 107.6, T('b29'), DUR, 1, 0)]                                                     # ele olha para você: volta o pavor e emenda com o começo
 mus = np.zeros_like(fx); ALVO = -17.5 - float(os.environ.get('ABAIXO', 12))
 for f, ini, t0, t1, ex, cauda in ROT:
-    a = ler(f'{MUS}/{f}.mp3', max(0, ini - .04), t1 - t0 + .5); a = filtro(a, None, 150) + .25 * a if f[:4] in ('Hush', 'Bent', 'Neo_', 'Cowb') else a; g = 10 ** ((ALVO + ex - rms(filtro(a, None, 220))) / 20); g = min(g, 10 ** ((-23.5 - rms(a)) / 20)); a = a * g; w = int(.03 * SR); s_ = int(max(.05, cauda) * SR); a[:w] *= np.linspace(0, 1, w)[:, None]; n = int((t1 - t0 + cauda) * SR); a = a[:n]; a[-s_:] *= np.linspace(1, 0, s_)[:, None]
+    a = ler(f'{MUS}/{f}.mp3', max(0, ini - .04), t1 - t0 + .5); a = filtro(a, None, 150) + .25 * a if f[:4] in ('Hush', 'Bent', 'Neo_', 'Cowb', 'Fina', 'Temp', 'Agnu') else a; g = 10 ** ((ALVO + ex - rms(filtro(a, None, 220))) / 20); g = min(g, 10 ** ((-23.5 - rms(a)) / 20)); a = a * g; w = int(.03 * SR); s_ = int(max(.05, cauda) * SR); a[:w] *= np.linspace(0, 1, w)[:, None]; n = int((t1 - t0 + cauda) * SR); a = a[:n]; a[-s_:] *= np.linspace(1, 0, s_)[:, None]
     i0 = int((t0 - .04) * SR); a = a[max(0, -i0):]; i0 = max(0, i0); a = a[:len(mus) - i0]; mus[i0:i0 + len(a)] += a
 b_ = int(.02 * SR); mus[-b_:] *= np.linspace(1, .0, b_)[:, None]
 e = np.sqrt(np.convolve((v ** 2).mean(1), np.ones(int(.06 * SR)) / int(.06 * SR), 'same')); g = 1 - .42 * np.clip(e / .09, 0, 1)                        # o efeito abaixa um pouco enquanto a voz fala
