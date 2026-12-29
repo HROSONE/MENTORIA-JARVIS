@@ -77,9 +77,52 @@ def prende_sobrancelha(M, n=430):
         co = np.empty(nv * 3); k.data.foreach_get('co', co); d = (((co.reshape(-1, 3) - ba) @ W3.T)[I] * W_).sum(1)
         if np.abs(d).max() > 2e-5: o.shape_key_add(name=k.name).data.foreach_set('co', (P_ + d).astype(np.float32).ravel())
     o.parent = M.arm; o.matrix_parent_inverse = M.arm.matrix_world.inverted(); md = o.modifiers.new('arm', 'ARMATURE'); md.object = M.arm; o['viva'] = 1; D.objects.remove(b, do_unlink=True); M.O['sobrancelhas'] = o
+def avental_solto(M, N, f0):
+    """para a mãe que anda (chamar depois de gravar): em cada quadro a saia do avental é levada para a frente da coxa e cai dali para baixo; o resultado fica assado, um formato por quadro"""
+    def gaussian_filter(A, sg, mode=None):                                                      # o Python do Blender não tem scipy
+        for x, g_ in enumerate(sg): R_ = int(3 * g_ + 1); k_ = np.exp(-.5 * (np.arange(-R_, R_ + 1) / g_) ** 2); k_ /= k_.sum(); A = np.apply_along_axis(lambda v: np.convolve(np.pad(v, R_, 'edge'), k_, 'valid'), x, A)
+        return A
+    o, r = M.O['avental'], M.O['roupa']; so = next(m for m in o.modifiers if m.type == 'SOLIDIFY'); so.show_viewport = False; sc = bpy.context.scene; m_, n_ = 60, 47; K0, ult = [], None
+    def pts(b): dg = bpy.context.evaluated_depsgraph_get(); e = b.evaluated_get(dg); me = e.to_mesh(); P = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', P); W = np.array(e.matrix_world); P = P.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]; F = [tuple(p.vertices) for p in me.polygons]; no = np.empty(len(me.polygons) * 3); me.polygons.foreach_get('normal', no); no = no.reshape(-1, 3) @ W[:3, :3].T; e.to_mesh_clear(); return P, F, no
+    for f in range(f0, N):
+        sc.frame_set(f); P, F, no = pts(o); Q, G, _ = pts(r); bv = BVHTree.FromPolygons([Vector(q_) for q_ in Q], G); d_ = np.array(M.R0[M.ix['pelvis']][:3, :3]); fr = P.reshape(m_, n_, 3)[8:26, 14:33].reshape(-1, 3).mean(0) - Q.mean(0); fr[2] = 0; fr /= np.linalg.norm(fr); u = Vector(fr); D_ = np.zeros(m_ * n_)
+        for k in range(24 * n_, m_ * n_):
+            h = bv.ray_cast(Vector(P[k]) + u * .45, -u, .45)
+            if h[0] is not None: D_[k] = max(0, (h[0] - Vector(P[k])).dot(u) + .014)
+        D_ = D_.reshape(m_, n_)
+        for j in range(25, m_): D_[j] = np.maximum(D_[j], D_[j - 1] * .97)                      # abaixo da coxa o pano cai reto
+        for _ in range(3): D_ = np.maximum(D_, gaussian_filter(D_, (2.2, 4.5), mode='nearest'))
+        D_ = gaussian_filter(D_, (1.0, 1.5), mode='nearest') + .004 * (D_ > .001); D_[:24] = 0; K0.append(P + D_.reshape(-1, 1) * fr)
+    me = o.data.copy(); b = D.objects.new('avental_b', me); sc.collection.objects.link(b); [me.vertices.foreach_set('co', K0[0].astype(np.float32).ravel())]; b.shape_key_add(name='Basis')
+    for i, P in enumerate(K0): k = b.shape_key_add(name=f'q{i}'); k.data.foreach_set('co', P.astype(np.float32).ravel()); [(setattr(k, 'value', v), k.keyframe_insert('value', frame=f)) for f, v in ((f0 + i - 1, 0), (f0 + i, 1), (f0 + i + 1, 0)) if f >= f0 - 1]
+    a = me.shape_keys.animation_data.action; [setattr(kp, 'interpolation', 'CONSTANT') for c in a.fcurves for kp in c.keyframe_points]; md = b.modifiers.new('e', 'SOLIDIFY'); md.thickness = .0022; md.offset = 1; b['viva'] = 1
+    D.objects.remove(o, do_unlink=True); M.O['avental'] = b; sc.frame_set(0); print('AVENTAL ASSADO', len(K0)); return b
+def couro_escuro(M):
+    """touca bem fina e escura no couro cabeludo da mãe, por baixo dos fios: sem ela a pele clara aparece entre as mechas e o cabelo parece ralo"""
+    from mathutils.kdtree import KDTree
+    h, c = M.O['cabelo'], M.O['corpo']; K_ = MAE_.K; n = len(h.data.vertices) // (2 * K_); P = np.empty(len(h.data.vertices) * 3); h.data.vertices.foreach_get('co', P); P = P.reshape(n, K_, 2, 3).mean(2); R = P[:, :3].reshape(-1, 3); kd = KDTree(len(R)); [kd.insert(p, i) for i, p in enumerate(R)]; kd.balance()
+    b = bmesh.new(); b.from_mesh(c.data); w = c.matrix_world; b.transform(w); [b.verts.layers.shape.remove(x) for x in list(b.verts.layers.shape)]; zm = R[:, 2].min() - .02
+    bmesh.ops.delete(b, geom=[v for v in b.verts if v.co.z < zm or kd.find(v.co)[2] > .020], context='VERTS'); bmesh.ops.subdivide_edges(b, edges=b.edges[:], cuts=3, use_grid_fill=True); b.normal_update()
+    bmesh.ops.delete(b, geom=[v for v in b.verts if kd.find(v.co)[2] > .0085], context='VERTS')
+    for _ in range(18): bmesh.ops.delete(b, geom=[v for v in b.verts if any(e.is_boundary for e in v.link_edges)], context='VERTS')     # recua da linha do cabelo: na testa só aparecem os fios
+    for _ in range(6): lim = [v for v in b.verts if v.is_boundary]; nv = [sum((e.other_vert(v).co for e in v.link_edges if e.is_boundary), Vector((0, 0, 0))) / max(1, sum(e.is_boundary for e in v.link_edges)) for v in lim]; [setattr(v, 'co', v.co.lerp(n_, .5)) for v, n_ in zip(lim, nv)]
+    b.normal_update(); no = [v.normal.copy() for v in b.verts]
+    for v, k in zip(b.verts, no): v.co += k * .0003
+    me = D.meshes.new('mae_touca'); b.to_mesh(me); b.free(); [me.uv_layers.remove(u) for u in list(me.uv_layers)]; me.materials.clear(); me.materials.append(M_('mae_couro', (40, 26, 20), .8)); o = D.objects.new('mae_touca', me); bpy.context.scene.collection.objects.link(o); [f.__setattr__('use_smooth', True) for f in me.polygons]; o.vertex_groups.clear(); o.vertex_groups.new(name='head').add(list(range(len(me.vertices))), 1., 'REPLACE')
+    bv = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(f.vertices) for f in me.polygons]); X = np.empty(len(h.data.vertices) * 3); h.data.vertices.foreach_get('co', X); X = X.reshape(n, K_, 2, 3); alt = np.random.default_rng(8).uniform(.0008, .0024, n); q_ = 0
+    for i in range(n):                                                                         # os fios da frente nasciam enterrados na pele: cada um sobe para cima do couro
+        ant = 0.
+        for k in range(0, 10):
+            c_ = Vector(P[i, k]); l_, nn, _, d_ = bv.find_nearest(c_, .02)
+            if l_ is None: up = ant * .8; dr = None if not ant else ult
+            else: up = max(0., (alt[i] if k else .0003) - (c_ - l_).dot(nn)); dr = ult = np.array(nn); q_ += up > 0
+            if up > 1e-5 and dr is not None: X[i, k] += dr * up
+            ant = up
+    h.data.vertices.foreach_set('co', X.astype(np.float32).ravel()); h.data.update(); print('FIOS ERGUIDOS', q_)
+    o.parent = M.arm; o.matrix_parent_inverse = M.arm.matrix_world.inverted(); md = o.modifiers.new('arm', 'ARMATURE'); md.object = M.arm; o['viva'] = 1; M.O['touca'] = o; print('TOUCA', len(me.vertices), len(me.polygons))
 def mae(pos, giro, com_avental=True):
     if 120 < giro % 360 < 250 and 'sol' in D.objects: D.objects['sol'].data.energy *= .07    # de frente para a janela o sol estourava o rosto dela
-    pos = (*pos[:2], 0); M = K.Gente('mae_au', pos, giro, altura=1.64, sem=('cabelo',), cores={'corpo': (.82, .74, .67), 'olhoE': (.62, .40, .27), 'olhoD': (.62, .40, .27), 'sobrancelhas': (.34, .28, .24)}); MAE_.penteia(M, pos, giro, M.esc); sp = M.O['sapatos']; b = bmesh.new(); b.from_mesh(sp.data); w = sp.matrix_world; bmesh.ops.delete(b, geom=[v for v in b.verts if (w @ v.co).z > .078], context='VERTS'); b.to_mesh(sp.data); b.free(); prende_sobrancelha(M); M.quem = 'mae'; M.pos0 = (*pos[:2], 0)
+    pos = (*pos[:2], 0); M = K.Gente('mae_au', pos, giro, altura=1.64, sem=('cabelo',), cores={'corpo': (.82, .74, .67), 'olhoE': (.62, .40, .27), 'olhoD': (.62, .40, .27), 'sobrancelhas': (.34, .28, .24)}); MAE_.penteia(M, pos, giro, M.esc); couro_escuro(M); sp = M.O['sapatos']; b = bmesh.new(); b.from_mesh(sp.data); w = sp.matrix_world; bmesh.ops.delete(b, geom=[v for v in b.verts if (w @ v.co).z > .078], context='VERTS'); b.to_mesh(sp.data); b.free(); prende_sobrancelha(M); M.quem = 'mae'; M.pos0 = (*pos[:2], 0)
     return M
 def poe_avental(M):
     """chamar com a mãe ainda na pose de repouso e em (0, 0) giro 0 é o mais simples: aqui o corpo é levado para lá e trazido de volta"""
