@@ -99,6 +99,7 @@ Medido na pista de 6 quadros em 1280x720, contra o motor de antes, com a mesma e
 
 - **Luz rebatida (`enche`, `guardada`)**: a célula começa com 8 caminhos e só ganha mais (até 64) se for muito usada; da 2ª rebatida em diante aproveita a célula vizinha; lâmpada que anda refaz só a parte dela. O céu tem limite também dentro das células (sem isso, o sol da imagem acendia células ao acaso).
 - **Limpeza própria (`limpa.h`)**: a mesma rede do OIDN rodando em AMX num núcleo só. `limpa_rapida.tza` tem de ficar ao lado do binário (o registro diz `limpeza AMX`); sem ele ou sem AMX volta ao OIDN.
+- **Máquina sem AMX (29/12):** a nuvem às vezes entrega um processador sem AMX (`grep -c amx /proc/cpuinfo` dá 0) e o render fica 3 vezes mais lento. O OIDN reserva brigava com a luz pelos núcleos (1 s sozinho virava 40 s); agora usa um núcleo só, solto (`LIMPA_N` muda). Medir `TEMPOS=1` no começo de todo render grande.
 - **Acabamento em paralelo (`acaba.h`)**: limpar, somar com o quadro anterior e gravar acontecem enquanto o próximo já é traçado.
 - **Não valeu**: tinybvh, pacotes de raios em luz espalhada, Embree com outras opções, pano com menos qualidade (a roupa atravessou o corpo). O custo por raio está perto do teto; ainda há espaço em traçar menos raios.
 - **Fila**: `nice` não separa comandos nesta máquina (sched_autogroup); usar `echo 19 > /proc/$$/autogroup`. O pano usa um núcleo só: rodar 2 a 3 preparadores ao mesmo tempo, com trava por cena.
@@ -110,6 +111,7 @@ A memória entre quadros seguia a superfície do vidro: o rosto atrás dele, qua
 Chaminé, vapor, poeira: nuvem de verdade em vez de bolas opacas. A cena grava `fumaca.raio` (ajustes + lista de bolos por quadro: centro, raio, densidade, semente, idade) e o motor desenha por cima do quadro já limpo, em luz linear, com sombra por dentro e passando atrás de quem está na frente.
 - **Usar:** `from fumaca import fumaca` (`fumaca.py`, nesta pasta) e `fumaca(N, chamine, vel, dura=, k=, sub=, sig=, albedo=)`; ela põe os dados em `E.FUMACA` e o `leva.py` grava o arquivo. Sem o arquivo, nada muda no motor.
 - **Custo:** cerca de 1 a 2 s por quadro em 1080x1920, só nos quadros com fumaça.
+- **Um raio a cada 3 pontos (29/12):** a partir de 700 linhas a fumaça é calculada em 1/9 dos pontos e completada por interpolação; só as bordas de objeto ganham raio próprio. Vapor que enche a tela caiu de 10 s para 2,7 s por quadro, com diferença média de 0,5 em 255. `FUMO_E=1` volta à conta cheia. Os programas de `pacote/bin` já têm isso (o do Windows foi compilado, mas não testado num Windows).
 - **Programas prontos:** os três de `pacote/bin` já têm a fumaça (29/12). AVX2 e AVX-512 dão a mesma imagem, e cena sem fumaça continua igual à da versão anterior, no mesmo tempo. O do Windows foi compilado, mas ainda não rodou num Windows de verdade.
 - **Não faz:** sombra da fumaça no chão nem reflexo dela em espelho.
 - **Cor:** `albedo` claro = vapor; mais escuro = carvão. No fim de tarde, (.84, .67, .53) pega o dourado do sol.
