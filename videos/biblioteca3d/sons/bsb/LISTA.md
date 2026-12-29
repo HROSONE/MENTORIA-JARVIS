@@ -274,3 +274,58 @@ Os `.ogg` não vão para o git; para baixar de novo: `sh baixar.sh`. Página de 
 | 2890 | Steps in the snow | 56 s | mulher_congelada: passos na neve |
 | 1121 | Broken Christmas Ball | 1,5 s | mulher_congelada: ponta da agulha quebrando |
 | 2371 | Screeching Tires #4 | 7 s | mulher_congelada: carro derrapando (abafado pela neve) |
+
+## Cozinha (vídeo do arroz soltinho, dez/2026)
+Tempos e tomadas em `videos/arroz_soltinho/som.py`.
+
+| Id | Som | Uso |
+|---|---|---|
+| 0013 | cloth |  |
+| 0056 | timer 1 |  |
+| 0058 | gas stove 2 |  |
+| 0082 | timer 2 |  |
+| 0143 | frying in the pan 1 | chiado da água no óleo |
+| 0144 | frying pan 2 | fritura contínua |
+| 0181 | footsteps barefoot on wooden stairs | passos descalços |
+| 0214 | bottle on a table |  |
+| 0376 | footsteps shoe on parquet |  |
+| 0406 | stainless steel fork falls |  |
+| 0410 | spoon into a mug of coffee |  |
+| 0411 | spoon in a mug empty |  |
+| 0475 | laugh |  |
+| 0510 | steps on gravels |  |
+| 0627 | cup on a table |  |
+| 0660 | electric kettle |  |
+| 0666 | chair |  |
+| 1155 | hot water in mug | água na panela |
+| 1157 | fridge |  |
+| 1161 | chimney of smoke that cools |  |
+| 1162 | man whistling a melody |  |
+| 1183 | 6 large plates taken in hands 1 | tampa de panela |
+| 1190 | small plate set on table | prato na mesa |
+| 1191 | cutlery set on a plate |  |
+| 1194 | teaspoon placed on a plate |  |
+| 1196 | teaspoon handled on a plate |  |
+| 1197 | fork placed on table |  |
+| 1242 | glass of water filling 1 |  |
+| 1243 | glass of water filling 2 |  |
+| 1247 | bread knife 1 |  |
+| 1594 | raw carrot crunched 1 |  |
+| 1598 | raw carrot cut 1 |  |
+| 1602 | blow hard 1 |  |
+| 1631 | microwave bell |  |
+| 1795 | whoosh 3 |  |
+| 1798 | whoosh 10 |  |
+| 1799 | whoosh 6 |  |
+| 1801 | whoosh 8 |  |
+| 2071 | cereal in bowl 1 |  |
+| 2073 | cereal in bowl 3 |  |
+| 2079 | chimes dream 1 |  |
+| 2081 | chimes dream 3 |  |
+| 2083 | chimes dream 5 |  |
+| 2085 | chimes dream 7 |  |
+| 2280 | boing cartoon 4 |  |
+| 2574 | knife blade 1 |  |
+| 2575 | knife blade 2 |  |
+| 3427 | water blop 1 |  |
+| 3428 | water blop 2 |  |
