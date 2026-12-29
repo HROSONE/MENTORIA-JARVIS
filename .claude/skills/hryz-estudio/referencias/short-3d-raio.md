@@ -110,3 +110,11 @@ Só renderizar outra vez se o dono pedir. Não apagar os quadros de um vídeo an
 - **Objeto que entra em cena:** ele tem que nascer FORA do quadro. O teste de brilho entre três quadros seguidos (`|a - 2b + c|`) acusa o que aparece do nada.
 - **Fila de coisas pequenas em vídeo em pé:** a câmera corre junto da fila, bem perto, e termina olhando a fila de ponta. De frente e de longe fica tudo miúdo.
 - **Fumaça, clarão e cheiro:** entram na montagem, por fórmula. Fios finos que sobem ondulando parecem cheiro; mancha larga parece sujeira na madeira.
+
+## Lições do Short do boneco (29/12/2026)
+- **Fumaça, vapor e poeira:** usar o volume do RAIO (`fumaca.h`, ver `videos/biblioteca3d/raio/README.md`), nunca bolas opacas. A origem sai da medida do modelo (topo da chaminé), não no olho.
+- **Calça furando a camiseta:** `recolhe_calca(A)` em `videos/boneco_do_parque/blender/base.py`. Conferir sempre o quadril de quem está de jeans e camiseta: parece um remendo no tecido.
+- **Marca que vem no modelo baixado** (letras em trem, caminhão): cobrir com a placa da HRYZ e dar zoom para conferir.
+- **Cena escura já renderizada:** clarear na montagem com `LUZ` em `monta.py` (gama por cena), sem render novo. Média de brilho abaixo de 60 = escura no celular.
+- **Trilha que corta a cada assunto** (`ROT` em `som.py`): silêncio curto e a pancada da música em cima da palavra forte. Som que precisa ser ouvido (osso quebrando) fica numa camada que não abaixa com a voz.
+- **Disco:** cada cena exportada ocupa cerca de 450 MB. Prévias uma de cada vez quando sobrar menos de 1,5 GB.
