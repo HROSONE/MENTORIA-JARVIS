@@ -51,7 +51,7 @@ mu *= G[:, None]
 if a.voz:                                                                                      # os efeitos abrem espaço para a fala
     e = np.sqrt(np.convolve((vz ** 2).mean(1), np.ones(4800) / 4800, 'same')); fx *= (1 - .45 * np.clip(e / .03, 0, 1))[:, None]
 o = fx + mu + vz; m = np.abs(o).max(); o = np.tanh(o / .92) * .92 if m > .92 else o
-print(f'{TOT / 60:.0f}:{TOT % 60:04.1f}', 'pico', round(20 * np.log10(m), 1), 'música', round(20 * np.log10(np.sqrt(np.mean(mu ** 2)) + 1e-9), 1))
+print(f'{int(TOT // 60)}:{TOT % 60:04.1f}', 'pico', round(20 * np.log10(m), 1), 'música', round(20 * np.log10(np.sqrt(np.mean(mu ** 2)) + 1e-9), 1))
 tmp = a.saida + '.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', tmp], input=o[:int(TOT * SR)].astype(np.float32).tobytes(), check=True)
 a.so_som and sys.exit()
 PEC = []                                                                                       # (cena de origem, primeiro quadro, quantos, fator de lentidão)
