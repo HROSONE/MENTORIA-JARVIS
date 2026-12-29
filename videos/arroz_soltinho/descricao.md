@@ -22,7 +22,6 @@ Arroz soltinho, grão por grão, sem grudar. A receita inteira em quarenta minut
 
 Vídeo feito em computação gráfica pelo canal HRYZ Animation.
 🎵 Músicas (gravações livres do Musopen, CC0): Grieg (Peer Gynt), Smetana (O Moldava), Mozart (As Bodas de Fígaro), Haydn (A Cotovia) e Dvořák (Quarteto Americano).
-🎙️ Narração feita com voz de IA (ElevenLabs).
 🥩 Modelo 3D "Steak", de BirdofCinder, CC BY 4.0. Texturas e objetos: Poly Haven (CC0). Efeitos sonoros: BigSoundBank (CC0).
 
 #arroz #arrozsoltinho #receita
