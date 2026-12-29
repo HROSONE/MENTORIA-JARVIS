@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """MONTAGEM: quadros do RAIO + borrão nos cortes + legenda de 1 ou 2 palavras que pula com a voz.
-uso: monta.py pasta_quadros som.wav saida.mp4 [larg alt] [q0 q1]      (legenda e tempos saem de linha.json: trocar a voz não mexe aqui)"""
+uso: monta.py pasta_quadros som.wav saida.mp4 [larg alt] [q0 q1]      (QPS=60 e 1440 2560 = entrega em 2K 60; legenda e tempos saem de linha.json: trocar a voz não mexe aqui)"""
 import sys, os, json, math, subprocess, numpy as np
 from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -24,7 +24,7 @@ def letra(t, cor):
     f = ImageFont.truetype(FT, int(150 * K)); t = t.upper(); e = int(15 * K); m = int(45 * K); b = f.getbbox(t, stroke_width=e); I = Image.new('RGBA', (b[2] - b[0] + 2 * m, b[3] - b[1] + 2 * m)); s = I.copy(); p = (m - b[0], m - b[1])
     ImageDraw.Draw(s).text((p[0], p[1] + 10 * K), t, font=f, fill=(10, 30, 70, 120), stroke_width=e, stroke_fill=(10, 30, 70, 120)); I = Image.alpha_composite(I, s.filter(ImageFilter.GaussianBlur(9 * K))); ImageDraw.Draw(I).text(p, t, font=f, fill=cor + (255,), stroke_width=e, stroke_fill=(255, 255, 255, 255)); return I
 def borra(a, tipo, f):
-    f *= K; im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); N = 31 if tipo in 'xyd' else 17; ac = np.zeros_like(a); p = int(f) + 1
+    f *= K; im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); N = 41; ac = np.zeros_like(a); p = int(f) + 1
     if tipo in ('x', 'y', 'd'): b = np.pad(a, ((p, p), (p, p), (0, 0)), 'edge')
     for i in range(N):
         u = i / (N - 1) - .5
@@ -64,7 +64,7 @@ def quadro(i):
             k = min(1, (i - x + 1) / 3); s = .62 + .44 * k if k < 1 else 1 + .06 * max(0, 1 - (i - x - 2) / 3) + .02 * min(1, (i - x) / 12); I = letra(t, VERM if forte else NAVY); s = min(s, s * W * .88 / I.width); I = I.resize((int(I.width * s), int(I.height * s)), Image.LANCZOS).rotate((-2.2 if j % 2 else 2.2) * (1 - k * .6), Image.BICUBIC, expand=True); im.paste(I, ((W - I.width) // 2, int(1370 * K) - I.height // 2), I); break
     return im.tobytes()
 if __name__ == '__main__':
-    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-ss', str(Q0 / FPS), '-i', SOM, '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:a', 'aac', '-b:a', '256k', '-t', str((Q1 - Q0) / FPS), '-movflags', '+faststart', SAI], stdin=subprocess.PIPE)
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-ss', str(Q0 / FPS), '-i', SOM, '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-r', os.environ.get('QPS', str(FPS)), '-c:a', 'aac', '-b:a', '256k', '-t', str((Q1 - Q0) / FPS), '-movflags', '+faststart', SAI], stdin=subprocess.PIPE)
     with Pool(int(os.environ.get('NP', 3))) as P:
         for b in P.imap(quadro, range(Q0, Q1), 2): p.stdin.write(b)
     p.stdin.close(); assert p.wait() == 0; print('PRONTO', SAI, Q1 - Q0, 'quadros')
