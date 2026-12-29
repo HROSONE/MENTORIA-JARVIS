@@ -50,6 +50,8 @@ Precisa de g++, dos cabeçalhos do Embree 4.4 e do OIDN 2.3 (`<trabalho>/inc`), 
 2. Limpeza (OIDN) guiada pela cor e pelo relevo da cena.
 3. Memória entre quadros: cada ponto do rosto volta exatamente para onde estava no quadro anterior (o movimento vem da própria malha). **Primeiro limpa, depois soma**: ao contrário, o grão vira textura.
 
+> Próximos passos para chegar perto de 1 s por quadro: [ESTUDO_VELOCIDADE.md](ESTUDO_VELOCIDADE.md).
+
 ## Eficiência: o que foi pesquisado e medido (25/12)
 Medido na cena a7, 1280x720, `MF=3`, processador livre: 2,3 s -> 1,9 s por quadro.
 - **Limpeza no modo rápido** (`OIDN_QUALITY_FAST`): de 0,55 para 0,28 s, imagem quase igual (diferença média 1,3 em 255) porque a memória entre quadros já estabiliza. É o padrão; `FINO=1` volta ao modo caprichado. O modo equilibrado não ganhou nada.
@@ -64,6 +66,7 @@ Medido na cena a7, 1280x720, `MF=3`, processador livre: 2,3 s -> 1,9 s por quadr
 |---|---|---|
 | Objeto que anda ao ar livre apagava TODA a luz rebatida guardada e remontava o cenário parado | 9,9 s → 2,7 s por quadro, e some o clarão que piscava na parede (quadro 2 da a8) | adotado: coisas que andam ficam numa cena própria (`CM`) e só vence a luz guardada a menos de 80 cm delas (só com `CEUR = 1`; em quarto continua refazendo tudo) |
 | Recorte de folha dentro da busca do raio (`rtcSetGeometryIntersectFilterFunction`, como manda a documentação do Embree) | sozinho não ganhou nada mensurável | mantido por ser o jeito certo e mais simples |
+| Malha viva cujos pedaços se espalham (grãos caindo, gotas): árvore refeita quando passa de 4 mm (grãos) ou 2 cm, em vez de só esticada | de minutos para 1,5 s por quadro na cena do arroz caindo; imagem igual | adotado |
 | Cenário parado com `RTC_BUILD_QUALITY_HIGH` | perto de 5%, na margem do ruído | adotado |
 | Páginas grandes de memória (`GLIBC_TUNABLES=glibc.malloc.hugetlb=1`) | abre a cena em 1,3 s em vez de 1,9; luz ~5% | adotado (só ligar a variável) |
 | OIDN 2.4.1 e 2.5.1 no lugar do 2.3.0 | igual: a novidade delas para processador é AMX-FP16, que este não tem | ficar no 2.3.0 |
@@ -98,6 +101,7 @@ Medido na pista de 6 quadros em 1280x720, contra o motor de antes, com a mesma e
 
 - **Luz rebatida (`enche`, `guardada`)**: a célula começa com 8 caminhos e só ganha mais (até 64) se for muito usada; da 2ª rebatida em diante aproveita a célula vizinha; lâmpada que anda refaz só a parte dela. O céu tem limite também dentro das células (sem isso, o sol da imagem acendia células ao acaso).
 - **Limpeza própria (`limpa.h`)**: a mesma rede do OIDN rodando em AMX num núcleo só. `limpa_rapida.tza` tem de ficar ao lado do binário (o registro diz `limpeza AMX`); sem ele ou sem AMX volta ao OIDN.
+- **Máquina sem AMX (29/12):** a nuvem às vezes entrega um processador sem AMX (`grep -c amx /proc/cpuinfo` dá 0) e o render fica 3 vezes mais lento. O OIDN reserva brigava com a luz pelos núcleos (1 s sozinho virava 40 s); agora usa um núcleo só, solto (`LIMPA_N` muda). Medir `TEMPOS=1` no começo de todo render grande.
 - **Acabamento em paralelo (`acaba.h`)**: limpar, somar com o quadro anterior e gravar acontecem enquanto o próximo já é traçado.
 - **Não valeu**: tinybvh, pacotes de raios em luz espalhada, Embree com outras opções, pano com menos qualidade (a roupa atravessou o corpo). O custo por raio está perto do teto; ainda há espaço em traçar menos raios.
 - **Fila**: `nice` não separa comandos nesta máquina (sched_autogroup); usar `echo 19 > /proc/$$/autogroup`. O pano usa um núcleo só: rodar 2 a 3 preparadores ao mesmo tempo, com trava por cena.
@@ -109,7 +113,13 @@ A memória entre quadros seguia a superfície do vidro: o rosto atrás dele, qua
 Chaminé, vapor, poeira: nuvem de verdade em vez de bolas opacas. A cena grava `fumaca.raio` (ajustes + lista de bolos por quadro: centro, raio, densidade, semente, idade) e o motor desenha por cima do quadro já limpo, em luz linear, com sombra por dentro e passando atrás de quem está na frente.
 - **Usar:** `from fumaca import fumaca` (`fumaca.py`, nesta pasta) e `fumaca(N, chamine, vel, dura=, k=, sub=, sig=, albedo=)`; ela põe os dados em `E.FUMACA` e o `leva.py` grava o arquivo. Sem o arquivo, nada muda no motor.
 - **Custo:** cerca de 1 a 2 s por quadro em 1080x1920, só nos quadros com fumaça.
+- **Um raio a cada 3 pontos (29/12):** a partir de 700 linhas a fumaça é calculada em 1/9 dos pontos e completada por interpolação; só as bordas de objeto ganham raio próprio. Vapor que enche a tela caiu de 10 s para 2,7 s por quadro, com diferença média de 0,5 em 255. `FUMO_E=1` volta à conta cheia. Os programas de `pacote/bin` já têm isso (o do Windows foi compilado, mas não testado num Windows).
 - **Programas prontos:** os três de `pacote/bin` já têm a fumaça (29/12). AVX2 e AVX-512 dão a mesma imagem, e cena sem fumaça continua igual à da versão anterior, no mesmo tempo. O do Windows foi compilado, mas ainda não rodou num Windows de verdade.
 - **Não faz:** sombra da fumaça no chão nem reflexo dela em espelho.
 - **Cor:** `albedo` claro = vapor; mais escuro = carvão. No fim de tarde, (.84, .67, .53) pega o dourado do sol.
+
+## Grão translúcido (`grao_*`, tipo 11)
+Material cujo nome começa com `grao_` deixa a luz entrar, andar 1 a 2 mm e sair mais quente (arroz, e serve para alho, cebola, sal grosso). Dentro do monte a luz pula até 4 vezes de grão em grão: com um pulo só, arroz branco vira argila cinza. Duas regras que fizeram a diferença:
+- luz pequena que **aparece no reflexo** (`brilha(luz)` em `arroz_soltinho/blender/arroz.py`; a luz de `E.preenche` não reflete) dá o molhado;
+- panela escura por dentro e exposição baixa: o branco do arroz fica sem estourar.
 

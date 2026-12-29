@@ -10,7 +10,7 @@ pega $G/oidn/releases/download/v$OV/oidn-$OV.x86_64.linux.tar.gz oidn.tgz 02693c
 [ -d inc/embree4 ] || { mkdir -p el ol; tar xzf embree.tgz -C el; tar xzf oidn.tgz -C ol; cp -r el/include/embree4 ol/*/include/OpenImageDenoise inc/; }
 F="-O3 -ffast-math -fno-finite-math-only -fno-sanitize=all -std=c++17 -w -Iinc -s"; Z=zig/ziglang/zig; B=$R/pacote/bin; mkdir -p $B; P=()
 lin(){ $Z c++ -target x86_64-linux-gnu.2.28 -mcpu=$1 $F $R/raio.cpp -o $B/raio-$2 el/lib/libembree4.so.4 ol/*/lib/libOpenImageDenoise.so.$OV $3 -Wl,-rpath,'$ORIGIN/../lib' -Wl,--allow-shlib-undefined -pthread; }
-if [ $O != windows ]; then lin x86_64_v3 avx2 & P+=($!); lin x86_64_v4+amx_tile+amx_bf16+avx512bf16 avx512 $(ls /lib/x86_64-linux-gnu/libmvec.so.1 /lib64/libmvec.so.1 2>/dev/null | head -1) & P+=($!); fi
+if [ $O != windows ]; then lin x86_64_v3 avx2 & P+=($!); lin x86_64_v4+amx_tile+amx_bf16+avx512bf16+avx512vnni avx512 $(ls /lib/x86_64-linux-gnu/libmvec.so.1 /lib64/libmvec.so.1 2>/dev/null | head -1) & P+=($!); fi
 if [ $O != linux ]; then
   pega $G/embree/releases/download/v$EV/embree-$EV.x64.windows.zip embree.zip d951e5e6bd295c54cdd66be9cdb44a4e8c42fb38a99f94f79305e48765fc3454; pega $G/oidn/releases/download/v$OV/oidn-$OV.x64.windows.zip oidn.zip 272781c9398eec7aeef9cd1be5b5aad7bb3debfc574308ce930b8e55ee51effd
   [ -d ew ] || { python3 -m zipfile -e embree.zip ew; python3 -m zipfile -e oidn.zip ow; }
