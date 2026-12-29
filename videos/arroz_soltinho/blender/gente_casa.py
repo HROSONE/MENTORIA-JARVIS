@@ -178,11 +178,11 @@ def punho(A, L, l, Q, eixo, pa, raio=.008, w=1.0, cot=None, ombro=2, ao_longo=.0
 def talher(A, L, a, X_, w=1.0, g=.105, dd=None, pa=None):
     """colher ou garfo perto da boca, mão direita, como gente come: cabo entre o polegar e o indicador (pegada de caneta). a = ponta que vai à boca, X_ = da ponta para o cabo"""
     pinca(A, L, 'r', np.asarray(a, float) + X_ * g, un(L.E * .85 - L.F * .20 + Z * .10) if dd is None else dd, un(-Z * .72 - L.F * .55) if pa is None else pa, w=w, cot=.85, fio=X_)
-def luz_troca(N, T, **k):
-    """a partir do corte T a lâmpada passa a valer k vezes: luz de comida estoura o rosto"""
+def luz_troca(N, T, antes=False, **k):
+    """a partir do corte T (ou até ele, com antes=True) a lâmpada passa a valer k vezes: luz de comida estoura o rosto"""
     for n, f in k.items():
         l = D.objects[n].data; e = l.energy
-        for q in range(N): l.energy = e * (f if q >= round(T * 24) else 1); l.keyframe_insert('energy', frame=q)
+        for q in range(N): l.energy = e * (f if (q >= round(T * 24)) != antes else 1); l.keyframe_insert('energy', frame=q)
 def pousa(A, L, l, p, dd, pa=(0, 0, -1), pose='mesa', cot=None, ombro=2, w=1.0):
     """mão aberta com a palma em p"""
     s = 1 if l == 'l' else -1; d = un(dd); n = un(np.asarray(pa, float) - d * (np.asarray(pa, float) @ d)); M0 = A.M.copy(); A.braco(l, np.asarray(p, float) - d * .075 - n * .020, L.E * s * .6 - Z * .8 - L.F * .35 if cot is None else np.asarray(cot, float), d, n, pose=pose, ombro=ombro)

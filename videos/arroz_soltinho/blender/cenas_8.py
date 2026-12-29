@@ -132,7 +132,7 @@ def b69(cache):
 from cenas_3 import rz_xic as rz_xic_
 def come(A, L, t, T, Pp, G_pos, frente0=10, ab=lambda t: 0.):
     """Henrizinho com o garfo na mão direita: do prato à boca em T..T+1"""
-    u = sv(t, T, T + .55) * (1 - sv(t, T + 1.0, T + 1.6)); b_ = boca_de(A, L) + L.F * .004; a = (Pp + [0, 0, .062]) * (1 - u) + (b_ + L.F * .014) * u; X_ = un((L.F * .25 - L.E * .75 + Z * .60) * (1 - u) + (L.F * .55 - L.E * .83 - Z * .12) * u); G_pos[int(round(t * 24))] = (a, X_); punho(A, L, 'r', a + X_ * .13, -X_ if u > .5 else -X_, un(-Z * .75 + L.E * .5), .0045)
+    u = sv(t, T, T + .55) * (1 - sv(t, T + 1.0, T + 1.6)); b_ = boca_de(A, L) + L.F * .004; a = (Pp + [0, 0, .062]) * (1 - u) + (b_ + un(L.F * .55 - L.E * .83 - Z * .12) * .034 + L.F * .002) * u; X_ = un((L.F * .25 - L.E * .75 + Z * .60) * (1 - u) + (L.F * .55 - L.E * .83 - Z * .12) * u); G_pos[int(round(t * 24))] = (a, X_); punho(A, L, 'r', a + X_ * .13, -X_ if u > .5 else -X_, un(-Z * .75 + L.E * .5), .0045)
 @E.cena('b70', dur(70))
 def b70(cache):
     N = dur(70); s = cozinha(N); LM = L_MESA; Pp = LM(.36, .0, MESA[2] + .001); servido(Pp); A = menino(CAD, 180); G = garfo(); pos = {}; T = -.45; TF = .85
