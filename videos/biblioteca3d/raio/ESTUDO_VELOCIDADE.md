@@ -31,3 +31,30 @@ Pedido do dono: "queria que cada quadro demorasse no máximo 1 segundo", sem per
 - Comparar com uma imagem de 40 raios por ponto, e olhar os quadros em SEQUÊNCIA: cintilar entre quadros é o defeito que o dono mais nota.
 - Só entra no motor o que for mais rápido com erro igual ou menor.
 - **Antes de todo render longo:** ver se a máquina tem AMX e rodar `TEMPOS=1` em um quadro.
+
+## O que já foi feito (29/12/2026) e medido
+Ligado com `MEMO=8` e 1 amostra por ponto (último argumento `1`). Sem `MEMO`, o motor se comporta como antes. Tempos no vídeo do arroz, 1600x900, 4 núcleos, com o motor anterior em 2 amostras:
+
+| Cena | Antes | Agora | Observação |
+|---|---|---|---|
+| b22 cozinha | 2,67 s | 2,09 s | medido alternando os dois motores |
+| b27 cozinha com objeto grande andando | ~4,3 s | 2,2 a 2,6 s | medido em sequência, não alternado |
+| b40 água e vapor | 3,22 s | 2,46 s | medido em sequência |
+| b77 dois rostos e fumaça | 5,28 s | 3,37 s | medido em sequência |
+| b01 grãos no garfo | 5,16 s | 4,5 a 4,7 s | só 3 quadros; é onde menos ganha |
+
+A velocidade desta máquina oscila de 20 a 40%: os números medidos em sequência têm essa margem.
+
+**O que mudou no código**
+- `limpa.h`: a rede que limpa o grão roda em números inteiros (AVX-512 VNNI) quando o processador não tem AMX: cerca de 2,0 s para 1,0 s num núcleo, com diferença média de 0,03 em 255.
+- `raio.cpp`: memória entre quadros também com o primeiro raio reaproveitado; contorno sem memória e com 3x mais amostras (2x em monte de grãos); água, vidro grosso e espelho sem memória; objeto grande andando não refaz mais a luz da casa toda.
+- `acaba.h` (e `simples.h`, para computador comum): a memória é corrigida onde a luz mudou, senão a sombra deixa rastro.
+- `memoria.bin` na pasta de saída: um trecho novo continua o anterior. Exportar o trecho a partir do quadro anterior ao primeiro.
+
+**Qualidade** (b04, b22, b27, contra uma referência de 28 amostras): erro igual (0,84/2,34/0,67 contra 0,83/2,30/0,67) e cintilação menor nas três cenas.
+
+**Tentado e descartado**
+- Xadrez (calcular pontos alternados): só alcançou 11% da imagem da cozinha e o erro subiu de 2,34 para 4,01.
+- Segunda amostra só onde há grão (`EXTRA`) e pular lâmpada fraca: nenhum ganho.
+
+**Falta:** testar num Windows de verdade. O `.exe` foi compilado, não executado.
