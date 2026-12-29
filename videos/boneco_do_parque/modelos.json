@@ -1,0 +1,74 @@
+{
+ "locomotiva.glb": {
+  "uid": "f69c8612ec114a75834d5cac3d8fdb16",
+  "nome": "4-6-0 Baldwin Steam Locomotive",
+  "autor": "Geoffrey The Purple Engine",
+  "licenca": "CC Attribution"
+ },
+ "camera_tv.glb": {
+  "uid": "cb7bbc249fa54b6696c86bceec1e7e03",
+  "nome": "Broadcast camera - Free 3D Model",
+  "autor": "Horrd",
+  "licenca": "CC Attribution"
+ },
+ "roda.glb": {
+  "uid": "675ab80b477b40f280b7311f81fee730",
+  "nome": "Ferris wheel",
+  "autor": "David Aganov",
+  "licenca": "CC Attribution"
+ },
+ "carrossel.glb": {
+  "uid": "ab3bd8f68e3b4ab787961e77eafec4b2",
+  "nome": "WIP CGMA Merry-go-round carousel",
+  "autor": "Enkarra",
+  "licenca": "CC Attribution"
+ },
+ "bilheteria.glb": {
+  "uid": "8dd7295b3750465a8f941e2dacaca535",
+  "nome": "1970's Ticket Booth",
+  "autor": "nickheitzman",
+  "licenca": "CC Attribution"
+ },
+ "betoneira.glb": {
+  "uid": "87a687084ec146d682fe8ec6998fe4ff",
+  "nome": "Kraz 250 mixer",
+  "autor": "Randonavt",
+  "licenca": "CC Attribution"
+ },
+ "caixao.glb": {
+  "uid": "23f49c5ab417455a9d8fca828919354e",
+  "nome": "Wooden Coffins (Free)",
+  "autor": "Shaddy",
+  "licenca": "CC Attribution"
+ },
+ "chapeu_cow.glb": {
+  "uid": "13943f326b8041c0a26ee19f41cabdb6",
+  "nome": "Cowboy Hat",
+  "autor": "Pieter Ferreira",
+  "licenca": "CC Attribution"
+ },
+ "claquete.glb": {
+  "uid": "f971698c983d4256a269424e88b17872",
+  "nome": "Black film slate or clapperboard",
+  "autor": "Bendar Multimedia",
+  "licenca": "CC Attribution"
+ },
+ "carrinho.glb": {
+  "uid": "4ca4915c16e64a5c8f46fe03ac8777bf",
+  "nome": "Hand Truck Cart",
+  "autor": "louis-muir",
+  "licenca": "CC Attribution"
+ },
+ "trilho.glb": {
+  "uid": "ff61d3a223af4ee3b1e67bbc9c52dbe9",
+  "nome": "Railway track train route Railway parts rail",
+  "autor": "Mehdi Shahsavan",
+  "licenca": "CC Attribution"
+ },
+ "circo.glb": {
+  "uid": "c9ffa58a2651483e8e7ae9656175a75e",
+  "nome": "Vintage Circus Tent",
+  "autor": "Evan16",
+  "licenca": "CC Attribution"
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "nome": "elmer_terno",
+ "descricao": "O ladrão de trem do Short do boneco do parque: uns 31 anos, magro, rosto comprido, barba por fazer, cabelo castanho-avermelhado. Personagem original, não copia o homem real, de terno empoeirado e gravata (1911)",
+ "corpo": {
+  "genero": 1,
+  "idade": 31,
+  "musculo": 0.46,
+  "peso": 0.36,
+  "altura": 0.52,
+  "etnia": {
+   "caucasian": 1.0,
+   "african": 0.0,
+   "asian": 0.0
+  },
+  "ajustes": {
+   "ears/l-ear-wing-incr": 0.25,
+   "ears/r-ear-wing-incr": 0.25,
+   "eyes/l-eye-scale-incr": 0.22,
+   "eyes/r-eye-scale-incr": 0.22,
+   "head/head-rectangular": 0.45,
+   "chin/chin-height-incr": 0.25,
+   "chin/chin-width-incr": 0.15,
+   "nose/nose-scale-horiz-incr": 0.2,
+   "nose/nose-hump-incr": 0.12,
+   "cheek/l-cheek-bones-incr": 0.55,
+   "cheek/r-cheek-bones-incr": 0.55,
+   "cheek/l-cheek-volume-decr": 0.35,
+   "cheek/r-cheek-volume-decr": 0.35
+  }
+ },
+ "pele": {
+  "textura": "middleage_lightskinned_male_diffuse",
+  "tom": [
+   1,
+   0.88,
+   0.8
+  ],
+  "palidez": 0,
+  "rugosidade": 0.45,
+  "barba": 0.6,
+  "sardas": 0,
+  "olheiras": 0
+ },
+ "olhos": [
+  0.2,
+  0.17,
+  0.1
+ ],
+ "roupa": {
+  "suit": "male_elegantsuit01",
+  "manga": "longa",
+  "perna": "longa",
+  "original": true,
+  "cores": {
+   "cima": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "baixo": [
+    0.2,
+    0.2,
+    0.25
+   ]
+  },
+  "terno": {
+   "pano": [
+    0.27,
+    0.2,
+    0.14
+   ],
+   "gravata": [
+    0.42,
+    0.09,
+    0.08
+   ]
+  }
+ },
+ "cabelo": {
+  "tipo": "short02",
+  "cor": [
+   0.13,
+   0.06,
+   0.03
+  ]
+ },
+ "sobrancelha": "eyebrow001",
+ "dias": "davi_dias.npz",
+ "pelos": "davi_pelos.npz",
+ "fio": {
+  "melanina": 0.78,
+  "ruivo": 0.55
+ },
+ "sapatos": {
+  "tipo": "shoes04",
+  "cor": [
+   0.16,
+   0.09,
+   0.05
+  ]
+ }
+}
