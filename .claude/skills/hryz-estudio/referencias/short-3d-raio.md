@@ -1,7 +1,7 @@
 # Short 3D rápido no RAIO (receita aprovada pelo dono)
 
 Origem: o Short "o homem que segurou o espirro", feito no Claude Duet e aprovado pelo dono em 28/12/2026 (21,2 s, 1080×1920, 30 quadros por segundo, 15 cenas, voz dele, efeitos sonoros, sem música).
-**O projeto-modelo deste repositório é `videos/raio_cabeca/`** (mesmas regras, código que roda aqui). Se essa pasta não existir na sua cópia, ela (e o `BRILHO_CABELO` e o `pacote/` do RAIO) ainda está na branch `ccr-e37b66ae-ouzs0h`: `git fetch origin ccr-e37b66ae-ouzs0h && git checkout FETCH_HEAD -- videos/raio_cabeca videos/biblioteca3d/raio videos/biblioteca3d/personagens/realistas`. Itens marcados com (D) vieram do Duet e não foram repetidos aqui: conferir antes de tratar como regra.
+**O projeto-modelo deste repositório é `videos/raio_cabeca/`** (mesmas regras, código que roda aqui). Itens marcados com (D) vieram do Duet e não foram repetidos aqui: conferir antes de tratar como regra.
 
 ## Regras do dono
 - Edição: "tem que ser rápido e com zoom in out giro, etc. Nunca nada fica parado e os efeitos não podem ser iguais em sequência".

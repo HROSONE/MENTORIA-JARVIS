@@ -1,7 +1,7 @@
 # Edição: voz, corte, legenda, trilha e entrega (o que o dono aprovou e reprovou)
 
 Vale para Short e vídeo longo. As regras completas estão em `videos/DIRETRIZES.md` (seções 4 a 7) e `videos/ESTILO.md`; aqui fica a ordem do trabalho e a ferramenta de cada etapa.
-**Aviso:** vários projetos citados podem existir só na branch `ccr-e37b66ae-ouzs0h`. Para pegar um: `git fetch origin ccr-e37b66ae-ouzs0h && git checkout FETCH_HEAD -- videos/<pasta>`.
+Os projetos citados estão na `main` (`videos/<pasta>`), com os atores em `videos/biblioteca3d/personagens/realistas/`. Asset novo só de vídeo entra também no `.vercelignore`, para não pesar o site do jogo.
 
 ## 1. Voz do dono
 1. **Não mudar palavra nenhuma.** O roteiro é dele; a legenda segue o que ele FALOU ("pro", e não "para o").
