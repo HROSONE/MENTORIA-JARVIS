@@ -12,6 +12,7 @@ for p in json.load(open(AQUI + '/linha.json'))['cenas']: N[p['n'][:3]] = N.get(p
 for c in N:                                                                                    # quadros que existem de verdade no arquivo da cena
     if os.path.exists(f'{a.seg}/{c}.mp4'): N[c] = min(N[c], int(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', f'{a.seg}/{c}.mp4'], capture_output=True, text=True).stdout.strip().strip(',') or N[c]))
 i, j = [int(x[1:]) for x in a.cenas.split('-')]; LISTA = [f'b{k:02d}' for k in range(i, j + 1)]
+if j == 77: LISTA = [c for c in LISTA if c < 'b65'] + ['b69', 'b73', 'b74', 'b75', 'b71', 'b76', 'b77']      # final escolhido pelo dono (29/12): ninguém come, é ESTE arroz que queima
 def le(f, ini=0, dur=None): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(ini)] + (['-t', str(dur)] if dur else []) + ['-i', f, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2).copy()
 # até que segundo a ação da cena precisa continuar na tela (o resto é folga)
 FICA = dict(b01=3.6, b02=3.4, b03=5.2, b06=1.8, b11=3.0, b14=4.2, b19=3.0, b20=6.4, b29=7.0, b32=2.4, b35=3.2, b36=4.6, b40=5.0, b42=9.0, b43=5.4, b46=5.2, b52=7.4, b54=6.6, b57=9.2, b63=6.8, b65=3.6, b66=5.8, b68=9.6, b70=2.6, b72=11, b73=4.4, b74=3.6, b75=2.7, b77=4.0)
@@ -20,8 +21,10 @@ RELANCE = dict(b04=[(1.10, .92, 'b17', 2.6), (2.02, .92, 'b40', 2.55), (2.94, .9
                b06=[(2.88, .95, 'b08', .9), (3.83, 1.1, 'b67', 1.4)])                             # "do pacote até o prato"
 DUR, FAT = {}, {}
 F = json.load(open(a.voz[0])) if a.voz else {}
+if 'b65' in F: F['b73'] = F.pop('b65')                                                           # "Meio-dia em ponto" cai no relógio, e a câmera acha o fogo esquecido
 def durac(G):
-    for k, c in enumerate(LISTA, i - 1):
+    for c in LISTA:
+        k = int(c[1:]) - 1
         n = N[c] / 24
         if c in F: q = max(F[c][1] - F[c][0] + .15 + roteiro.B[k][2] * G, FICA.get(c, 0)); FAT[c] = min(1.12, max(1, q / n)); n = min(q, n * FAT[c])
         DUR[c] = round(n * 24) / 24

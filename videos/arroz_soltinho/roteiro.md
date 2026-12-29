@@ -320,6 +320,8 @@ Três cortes rápidos: pratos, espuma, e o Henrizinho apertando um botão vermel
 O Henrizinho e a panela, frente a frente. O sol anda na parede. Só o tique-taque.  
 *Câmera: aproxima dos dois, bem devagar.*
 
+> **Final novo (pedido do dono, 29/12):** ninguém come. É ESTE arroz que queima, porque a mãe saiu para arrumar a mesa e esqueceu o fogo aceso. Ordem: b64 (olhando para o fogão, prato vazio) → b69 (resumo) → b73 (relógio, "Meio-dia em ponto", chama acesa e fumaça) → b74 ("Tá sentindo esse cheiro?") → b75 (queimado) → b71 ("Opa. Faltou o quinto erro.") → b76 → b77. Ficam de fora b65, b66, b67, b68, b70 e b72 e as falas do garfo, "Igualzinho ao do começo", acompanhamentos e "Sobrou arroz".
+
 ## FIM · O arroz pronto
 
 **7:51** · **Meio-dia em ponto.**  

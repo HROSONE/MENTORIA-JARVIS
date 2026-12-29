@@ -34,11 +34,10 @@ CUES = [
  ('amanhecer', ('b61', 0), ('b62', 99), (162.0, 'b61', 0), 0, 1.2),
  ('figaro', ('b63', 0), ('b63', 99), (59.36, 'b63', 0), 0, 'seco'),              # três cortes, três acentos
  # b64: só o tique-taque
- ('amanhecer', ('b65', 0), ('b68', 99), (48.75, 'b65', 1.10), 3, 1.0),           # a tampa sobe: volta o tema do arroz perfeito, inteiro
- ('figaro', ('b69', 0), ('b70', .10), (59.36, 'b69', 0), 1, 'seco'),             # um acento por número. Silêncio na primeira garfada
- ('rei', ('b71', 0), ('b72', -6.0), (3.99, 'b71', .80), 0, .04),                 # o tema do erro volta do comecinho...
- ('rei', ('b72', -6.0), ('b74', 0), (104.5, 'b74', 0), 5, 'seco'),               # ...e dispara junto com o relógio. Para em seco: "tá sentindo esse cheiro?"
+ ('figaro', ('b69', 0), ('b69', 99), (59.36, 'b69', 0), 1, 'seco'),              # um acento por número
+ ('rei', ('b73', 0), ('b74', 0), (104.5, 'b74', 0), 5, 'seco'),                  # meio-dia: a música dispara junto com o relógio e para em seco no "tá sentindo esse cheiro?"
  ('rei', ('b75', 0), ('b75', 1.10), (136.05, 'b75', .15), 6, .20),               # a tampa sobe: pancada. O TOC TOC fica sozinho
+ ('rei', ('b71', 0), ('b71', 99), (3.99, 'b71', .80), 0, .04),                   # "faltou o quinto erro": o tema do erro volta do comecinho
  ('rei', ('b76', 0), ('b76', 99), (143.85, 'b76', .35), 5, .8),                  # o ímã 5 vira com as duas últimas pancadas
  ('rei', ('b77', 3.70), ('b77', 99), (149.30, 'b77', 3.75), 6, 1.6),             # acorde final em cima do corte para o preto
 ]
