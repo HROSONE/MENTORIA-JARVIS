@@ -13,7 +13,7 @@ def b07(cache):
         o = prato(f'pi{k}', tuple(p), k=.62); t0 = .25 + .34 * k
         for f in range(N): t = f / 24; u = min(1, max(0, (t - t0) / .55)); e = 1 - (1 - u) ** 3; o.location = V(*p) + V(0, -.95 * (1 - e), 0); o.rotation_euler = (0, 0, 2.2 * (1 - e)); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
     luz_comida(F8(0, -.14), 1.1, .02)
-    cam(N, [(0, 9, (.05, -.55, 2.06), (0, -.30, 1.86), (0, -.13, .90), (0, -.13, .90), (32, 30), (0, -.14, .9), 8)])
+    cam(N, [(0, 2.3, (.05, -.55, 2.06), (.02, -.42, 1.95), (0, -.13, .90), (0, -.13, .90), (32, 31), (0, -.14, .9), 8), (2.3, 9, (.66, -.86, 1.30), (.44, -.90, 1.24), (.10, -.14, .92), (.07, -.14, .92), 32, (0, -.14, .9), 6)])
 @E.cena('b08', dur(8))
 def b08(cache):
     N = dur(8); s = cozinha(N); P = F8(-.10, -.18); xicara('xic', tuple(P), 30); graos('cr', fisica('xicara'), 'cru', 'cru', desloca=P); pc = pacote(tuple(P + [.175, .16, 0]), -8); fa = faca()
