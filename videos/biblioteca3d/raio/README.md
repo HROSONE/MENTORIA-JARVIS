@@ -50,6 +50,8 @@ Precisa de g++, dos cabeçalhos do Embree 4.4 e do OIDN 2.3 (`<trabalho>/inc`), 
 2. Limpeza (OIDN) guiada pela cor e pelo relevo da cena.
 3. Memória entre quadros: cada ponto do rosto volta exatamente para onde estava no quadro anterior (o movimento vem da própria malha). **Primeiro limpa, depois soma**: ao contrário, o grão vira textura.
 
+> Próximos passos para chegar perto de 1 s por quadro: [ESTUDO_VELOCIDADE.md](ESTUDO_VELOCIDADE.md).
+
 ## Eficiência: o que foi pesquisado e medido (25/12)
 Medido na cena a7, 1280x720, `MF=3`, processador livre: 2,3 s -> 1,9 s por quadro.
 - **Limpeza no modo rápido** (`OIDN_QUALITY_FAST`): de 0,55 para 0,28 s, imagem quase igual (diferença média 1,3 em 255) porque a memória entre quadros já estabiliza. É o padrão; `FINO=1` volta ao modo caprichado. O modo equilibrado não ganhou nada.
