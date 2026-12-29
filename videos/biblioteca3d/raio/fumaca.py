@@ -17,7 +17,7 @@ def fumaca(N, chamine, vel, n=26, semente=1, f0=0, dura=34, k=1.0, vento=(-.02, 
         for p in P_:
             u = f - p['nasc']
             if not 0 <= u < dura: continue
-            t = u / dura; o = V(*chamine(p['nasc'])); z = sub * k * (1.7 * (1 - math.exp(-4 * t)) + .8 * t); R = k * (.20 + 1.05 * t ** .62) * p['k'] * (.8 + .35 * p['pul']); c = o + V(vel[0] * u + vento[0] * u + p['lado'][0] * .30 * t * k, vento[1] * u + p['lado'][1] * .55 * t * k, z + .05)
+            t = u / dura; o = V(*chamine(p['nasc'])); z = sub * k * (1.7 * (1 - math.exp(-4 * t)) + .8 * t); R = k * (.20 + 1.05 * t ** .62) * p['k'] * (.8 + .35 * p['pul']); c = o + V(vel[0] * u + vento[0] * u + p['lado'][0] * .30 * t * k, vento[1] * u + p['lado'][1] * .55 * t * k, z + .05 * min(1, k * 2.5))
             L.append(struct.pack('<8f', *c, R, p['pul'] * min(1, (1 - t) * 2.2) * (1 - .72 * t) * min(1, .35 + u / 2), p['s'], t, 0))
         b += struct.pack('<2i', f, len(L)) + b''.join(L)
     E.FUMACA = b

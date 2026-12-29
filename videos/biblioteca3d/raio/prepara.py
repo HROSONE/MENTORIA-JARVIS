@@ -25,7 +25,7 @@ for m in J['materials']:
     for c, o, s in ((p.get('baseColorTexture'), 'tc', True), (p.get('metallicRoughnessTexture'), 'ta', False), (m.get('normalTexture'), 'tn', False)):
         if c: k[o] = doglb(c, s); tt = c.get('extensions', {}).get('KHR_texture_transform', {}); uvs.append((tuple(tt.get('scale', (1, 1))), tuple(tt.get('offset', (0, 0))), tt.get('rotation', 0)))
     if uvs: k['uv'] = (*uvs[0][0], *uvs[0][1]); len(set(uvs)) > 1 and print('AVISO: escalas de textura diferentes em', nm, uvs)
-    if k['metal'] and 'ta' in k: k['metal'] = 0
+    if k['metal'] and 'ta' in k and not nm.startswith('metal_'): k['metal'] = 0          # metal_*: aço com mapa de aspereza (marca de dedo) continua metal
     if nm in COR: k['cor'] = COR[nm]
     if nm == 'vidro': k = dict(tipo=4)
     if nm.startswith('cristal'): k = dict(cor=k['cor'], tipo=10, asp=int(nm.split('_')[1]) / 100)                                   # cristal_100_x = vidro fino; cristal_99_x = vidro fino que não espelha as lâmpadas (raio X do corpo); cristal_133_x = água
