@@ -187,3 +187,4 @@ Complementa o `ESTILO.md`. Ler antes de começar qualquer vídeo novo.
 - Base pronta: `videos/avenida_tres/` (motor próprio com sombra guardada, luz rebatida, foco e sem ondas) e `videos/cinco_casos/js/gente.js` (pessoas em GLB com movimento gravado).
 - **Combinar primeiro o tempo de render** com o dono e medir uma cena de teste em movimento antes de criar as outras. Meta: 0,4 a 0,8 s por quadro.
 - RAIO (`videos/biblioteca3d/raio/`) só se o dono pedir o máximo de realismo: é mais lento por causa da simulação de roupa e da luz calculada.
+- **Exceção (28/12):** o vídeo longo "Arroz soltinho" é todo no RAIO por ordem do dono (cozinha com cara de foto).

@@ -171,3 +171,12 @@ prédio de quatro andares em corte (escritório, corredor, festa, sala com chuva
 - `personagens/realistas/cinema/nilo_ator.blend/.npz` + `nilo_tex/`: homem de 35 a 40 anos com rosto de cinema (mesmo sistema do Henrizinho), genérico de propósito (não parece com ninguém real). `nilo.glb` e `nilo_jaleco.glb`: versões leves, a segunda dá o jaleco branco, a camisa azul e a gravata vermelha (`fichas/nilo*.json`).
 - `videos/raio_cabeca/blender/base.py`: `raiox(A)` troca o corpo por um de vidro com crânio, dentes e vértebras reais (BodyParts3D) e meio cérebro com dobras (`faz_cerebro.py`, contorno real) alinhados ao rosto; `incha(A)` e `envelhece(A)` com texturas de `faz_rosto.py` (inchado, metade enrugada); máquina de ímãs, tubo e placa LIGADA/DESLIGADA.
 - `personagens/realistas/conserta_cilios.py`: tufo de cílios parado na pálpebra quando o olho fecha (rodar em todo ator novo feito com `ator.py`).
+
+**Arroz soltinho (29/12), `videos/arroz_soltinho/blender/` (Blender por script, render no RAIO):**
+- `cozinha_casa.py`: **cozinha de casa completa** e clara (`cozinha(N, gel=, mesa=, cad=)`): bancada azul, azulejo, janela com jardim, ilha de madeira, fogão com botões, geladeira com ímãs, mesa com cadeiras, relógio que anda (`hora_em`). Usa objetos escaneados do Poly Haven (`ph()`).
+- `coisas.py` e `louca.py`: panela (inteira ou **cortada ao meio**), tampa, chaleira, xícara, pacote, óleo, sal, talheres, faca, tábua, alho (cabeça, dente, picado), peneira, timer, prato, copo, ovo, `bife()` e anéis de cebola.
+- `objetos/comida/bife_fatiado.glb`: bife escaneado e já fatiado ("Steak", de BirdofCinder, Sketchfab, CC BY 4.0: **citar na descrição**).
+- `fisicas.py` + `formas.py`: **física de grão de arroz** (numba): cair, encher panela, garfo que solta, prato, colher mexendo. Conferir sempre que nenhum grão ficou abaixo do fundo.
+- `liquido.py`: superfície viva de água, óleo e leite, fio que cai do bico, gotas, chiado. `corte.py`: panela em corte com grão inchando, bolhas e vapor. `papa.py`: arroz papado que treme.
+- `dentro.py`: `tunel()` de cristais de amido (`cristais()` = poliedros de quina quebrada) e `gigante()` = grão do tamanho de um travesseiro.
+- `gente_casa.py`: mãe de avental HRYZ e Henrizinho; `punho()` fecha a mão em volta de um cabo com caminho próprio, `pousa()` apoia a palma.

@@ -393,3 +393,12 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Mancha avermelhada no redemoinho da nuca:** ali quase não nasce fio e a pele aparece. `torre_vendida/escurece_couro.py` pinta o couro na posição real das raízes, num tom perto do cabelo iluminado (não preto, senão vira outra mancha).
 - **Mais de um ator de cinema na mesma cena:** só um fica completo; os outros viram malha com `vira_malha()` + `cabelo_malha()` (`torre_vendida/blender/base.py`), depois de gravar a pose. Cena só com figurante convertido falha no `limita_olhar`: deixar sempre um completo.
 - **Trocar a cor do terno do ator completo:** o motor lê a imagem de dentro do `.glb`, não o arquivo solto. Usar `torre_vendida/farda.py`.
+
+## Comida e cozinha realistas no RAIO (29/12, `videos/arroz_soltinho/`)
+- **Arroz que não parece borracha:** comparar com foto macro. Material `grao_*` (translúcido, tipo 11), grão levemente amassado e com sulco, três tons, brilho baixo, vapor na frente.
+- **Grão sumindo da panela:** quase sempre a física deixou o grão atravessar o fundo. Contar os grãos dentro (`fisicas.py`) antes de renderizar e pôr um disco da cor do arroz embaixo da camada.
+- **Superfície de líquido em tigela:** o raio da malha tem de ser o da tigela na altura de cada ponto; com o raio da borda o leite fura a parede quando está raso.
+- **Interior de grão:** bola lisa vira plástico. Poliedro convexo com quina quebrada e 1 em cada 8 transparente parece cristal.
+- **Rosto estourado perto da janela:** baixar a lâmpada da janela (`l_jan` × 0,3) só naquela cena.
+- **Medir a máquina antes do render grande:** ver "Máquina sem AMX" em `videos/biblioteca3d/raio/README.md`.
+- **Render em pedaços:** exportar 120 quadros, renderizar, apagar os dados, seguir. Congelar uma cópia das cenas aprovadas para poder continuar editando as outras.
