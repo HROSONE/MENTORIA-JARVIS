@@ -11,7 +11,7 @@ from mathutils.kdtree import KDTree
 from cenas_nave import rosto, media, so_entre
 Z = FO.Z; LADOS = (('l', 1), ('r', -1)); SO = lambda L: (lambda t: float(curva(t, L)))
 def base_f():                                                                                  # funções da mão que fecha (bolha_de_ar/base.py), sem brigar com outros 'base'
-    s_ = importlib.util.spec_from_file_location('base_bolha', os.path.abspath(AQ + '/../../bolha_de_ar/blender/base.py')); m = importlib.util.module_from_spec(s_); s_.loader.exec_module(m); return m
+    s_ = importlib.util.spec_from_file_location('base_bolha', os.path.abspath(AQ + '/../../bolha_de_ar/blender/base.py')); m = importlib.util.module_from_spec(s_); fps = E.FPS; s_.loader.exec_module(m); E.FPS = fps; return m          # aquele vídeo é de 30 quadros por segundo; este é de 24
 _BF = []
 def fecha(*a, **k): _BF or _BF.append(base_f()); return _BF[0].fecha_em(*a, **k)
 def avental(M):

@@ -28,9 +28,17 @@ def tampa(nome='tampa', loc=(0, 0, 0), r=RP, vidro=False):
     R = raiz(nome); a, b = m_panela(); la = M_('metal_alca', (190, 190, 188), .24, 1); pf = [(r + .0045, .0032), (r + .0065, .0045), (r + .0060, .0075), (r * .97, .0120), (r * .75, .0235), (r * .40, .0320), (0, .0350)]
     q.torno(nome + '_c', pf, a, 128); q.torno(nome + '_i', [(0, .0325), (r * .40, .0296), (r * .75, .0212), (r * .955, .0095), (r - .0030, .0030), (r - .0032, -.0060), (r - .0018, -.0060), (r - .0010, .0030), (r + .0045, .0032)], b, 128)
     q.torno(nome + '_p', [(0, .034), (.0125, .034), (.0125, .0375), (.0070, .0410), (.0068, .0500), (.0150, .0560), (.0185, .0630), (.0165, .0700), (.0090, .0735), (0, .0742)], la, 48); return fim(R, loc)
+CHAL = [(.080, 0), (.092, .006), (.098, .024), (.094, .060), (.078, .098), (.056, .118)]
+def curva_lisa(P, n=9):
+    """perfil de torno sem quinas (Catmull-Rom entre os pontos)"""
+    P = np.array(P, float); Q = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]]); L = []
+    for i in range(1, len(Q) - 2):
+        a, b, c, d = Q[i - 1:i + 3]
+        for u in np.arange(n) / n: L.append(tuple(.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)))
+    return L + [tuple(P[-1])]
 def chaleira(nome='chaleira', loc=(0, 0, 0), giro=0):
     """chaleira esmaltada branca com bico e alça de madeira; o bico aponta para +x"""
-    R = raiz(nome); a = esmalte('chal', (246, 245, 240), .28, .8); la = M_('metal_alca', (190, 190, 188), .24, 1); md = materiais()['mad2']; q.torno(nome + '_c', [(0, 0), (.080, 0), (.092, .006), (.098, .024), (.094, .060), (.078, .098), (.056, .118), (.048, .121), (.046, .118), (0, .118)], a, 96); q.torno(nome + '_az', [(.0966, .012), (.0986, .022), (.0976, .038)], esmalte('pan_az', (64, 104, 126), .28, .8), 96); q.torno(nome + '_t', [(0, .138), (.012, .1375), (.030, .133), (.044, .124), (.045, .119), (0, .119)], a, 72); q.torno(nome + '_k', [(0, .136), (.006, .136), (.005, .144), (.011, .150), (.011, .157), (0, .161)], md, 32)
+    R = raiz(nome); a = esmalte('chal', (246, 245, 240), .28, .8); la = M_('metal_alca', (190, 190, 188), .24, 1); md = materiais()['mad2']; q.torno(nome + '_c', [(0, 0)] + curva_lisa(CHAL) + [(.048, .121), (.046, .118), (0, .118)], a, 96); q.torno(nome + '_az', [(r + .0005, z) for r, z in curva_lisa(CHAL) if .0105 < z < .039], esmalte('pan_az', (64, 104, 126), .28, .8), 96); q.torno(nome + '_t', [(0, .138), (.012, .1375), (.030, .133), (.044, .124), (.045, .119), (0, .119)], a, 72); q.torno(nome + '_k', [(0, .136), (.006, .136), (.005, .144), (.011, .150), (.011, .157), (0, .161)], md, 32)
     B = [((.080, 0, .052), .020), ((.108, 0, .070), .0155), ((.128, 0, .096), .0118), ((.146, 0, .120), .0098), ((.158, 0, .124), .0092)]; P, F = [], []; n = 28
     for i, (c, r) in enumerate(B * 1):
         d = V(*B[min(i + 1, 4)][0]) - V(*B[max(i - 1, 0)][0]); d.normalize(); u = V(0, 1, 0); w = d.cross(u); P += [V(*c) + (u * math.cos(t) + w * math.sin(t)) * r for t in np.linspace(0, 2 * math.pi, n, endpoint=False)]

@@ -101,3 +101,19 @@ def avental():
     for k in range(0, 356, 12): d.line((372 + k, 845, 378 + k, 845), fill=br, width=2)
     salva(i, 'avental', 94)
 if __name__ == '__main__': real(); comida(); avental(); casa(); azulejo(); quartzo(); relogio(); timer(); imas(); rotulos()
+def calor(n=8, t=700):
+    """fundo da panela visto por baixo com calor em cores: fina (mancha no meio) e grossa (por igual)"""
+    import numpy as np; from PIL import Image
+    y, x = np.mgrid[0:t, 0:t] / (t - 1) * 2 - 1; r = np.hypot(x, y); a = np.arctan2(y, x); g = np.random.default_rng(3); C = np.array([(16, 24, 90), (30, 96, 190), (40, 178, 190), (96, 200, 96), (246, 214, 60), (250, 130, 36), (232, 40, 24), (255, 226, 190)], float); P = np.array([0, .16, .30, .44, .58, .72, .88, 1.0])
+    for k in range(n):
+        u = (k + 1) / n; o = .012 * np.sin(3 * a + 1) + .006 * np.sin(7 * a)
+        for nome, v in (('fina', u * (1.06 * np.exp(-((r + o) / (.20 + .16 * u)) ** 2) + .13)), ('grossa', u * (.60 - .10 * r ** 4 + .03 * np.sin(3 * a) * r))): v = np.clip(v, 0, 1); im = np.stack([np.interp(v, P, C[:, c]) for c in range(3)], -1); im *= (.93 + .07 * (np.sin(r * 90) > -.3))[..., None]; Image.fromarray(im.clip(0, 255).astype(np.uint8)).save(f'{T}calor_{nome}{k}.webp', quality=90)
+def salmao(w=700, h=320):
+    """fatia de salmão: faixas claras de gordura em V"""
+    import numpy as np; from PIL import Image, ImageFilter
+    y, x = np.mgrid[0:h, 0:w] / np.array([h, w])[:, None, None]; g = np.random.default_rng(2); f = x * 7.5 + 1.1 * np.abs(y - .5) * 2 + .10 * np.sin(y * 9 + 2) + .06 * np.sin(x * 23); v = np.clip(1 - np.abs((f % 1) - .5) / .085, 0, 1) ** .7; b = np.array([238, 112, 66]) + (y[..., None] - .5) * [10, 24, 20] + g.normal(0, 2.5, (h, w, 1)); im = b * (1 - .72 * v[..., None]) + np.array([252, 214, 186]) * .72 * v[..., None]; Image.fromarray(im.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.6)).save(T + 'salmao.webp', quality=92)
+def inscreva():
+    """placa do botão vermelho da mesa e o ímã 5 chamuscado"""
+    import numpy as np, os; from PIL import Image, ImageDraw, ImageFont
+    B = os.path.dirname(os.path.abspath(__file__)) + '/../biblioteca3d/fontes/'; f = next(B + x for x in sorted(os.listdir(B)) if 'anton' in x.lower() or 'league' in x.lower() or 'bebas' in x.lower()); i = Image.new('RGB', (900, 240), (248, 247, 243)); d = ImageDraw.Draw(i); F = ImageFont.truetype(f, 170); w = d.textlength('INSCREVA-SE', F); F = ImageFont.truetype(f, int(170 * min(1, 800 / w))); b = d.textbbox((0, 0), 'INSCREVA-SE', F); d.text((450 - (b[0] + b[2]) / 2, 120 - (b[1] + b[3]) / 2), 'INSCREVA-SE', font=F, fill=(206, 36, 30)); i.save(T + 'inscreva.webp', quality=93)
+    a = np.asarray(Image.open(T + 'ima_5.webp').convert('RGB')).astype(float); h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w] / np.array([h, w])[:, None, None] * 2 - 1; r = np.hypot(x, y); an = np.arctan2(y, x); g = np.random.default_rng(4); n = sum(np.sin(an * k + g.uniform(0, 6)) / k ** .6 for k in (2, 3, 5, 8, 13, 21)) * .035; q = np.clip((r + n - .66) / .26, 0, 1)[..., None]; m = np.clip((r + n - .52) / .24, 0, 1)[..., None]; a = a * (1 - .45 * m) + np.array([120, 70, 24]) * .45 * m; a = a * (1 - q) + np.array([22, 15, 11]) * q; Image.fromarray(a.clip(0, 255).astype(np.uint8)).save(T + 'ima_5q.webp', quality=93)

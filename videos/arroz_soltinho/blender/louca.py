@@ -70,7 +70,7 @@ def prato(nome='prato', loc=(0, 0, 0), cor=(244, 243, 238), pf=None, friso=True,
     P = pf or FO.P_PRATO; R = raiz(nome); e = .0021; m = esmalte('pr_%d%d%d' % cor, cor, .22, .8); dentro = [(r * k, z * k + e) for r, z in P]; fora = [(r * k, z * k - e) for r, z in P]; x, z = P[-1]; q.torno(nome + '_m', [(0, .0004), (P[1][0] * .80 * k, .0004), (P[1][0] * .82 * k, 0), (P[1][0] * .88 * k, 0), (P[1][0] * .90 * k, .0010)] + fora[2:] + [(x * k + .0018, z * k)] + dentro[::-1], m, 128)
     if friso: r0, z0 = P[-2]; q.torno(nome + '_f', [(r0 * k + (x - r0) * k * t, z0 * k + (z - z0) * k * t + e + .00025) for t in (.10, .75)], M_('fx_az', (78, 158, 196), .3), 128)
     return fim(R, loc)
-def copo(nome='copo', loc=(0, 0, 0)): R = raiz(nome); q.torno(nome + '_v', [(0, 0), (.028, 0), (.030, .003), (.036, .100), (.0350, .1012), (.0340, .100), (.0285, .010), (0, .008)], cristal('copo', 133, (252, 254, 253)), 96); return fim(R, loc)
+def copo(nome='copo', loc=(0, 0, 0)): R = raiz(nome); q.torno(nome + '_v', [(0, 0), (.028, 0), (.030, .003), (.036, .100), (.0350, .1012), (.0340, .100), (.0285, .010), (0, .008)], cristal('copo', 100, (250, 253, 253)), 96); return fim(R, loc)
 def caneca(nome='caneca', loc=(0, 0, 0), giro=0):
     R = raiz(nome); m = esmalte('can_v', (196, 92, 70), .35, .7); q.torno(nome + '_c', [(0, 0), (.036, 0), (.041, .004), (.042, .092), (.0410, .094), (.0385, .092), (.0375, .008), (0, .007)], m, 96); q.tubo(nome + '_a', [(.040, 0, .076), (.062, 0, .080), (.070, 0, .052), (.060, 0, .024), (.040, 0, .022)], .0055, m, 14); fim(R, loc); R.rotation_euler = (0, 0, rad(giro)); return R
 def peneira(nome='peneira', loc=(0, 0, 0), giro=0, r=.085):
@@ -123,3 +123,4 @@ def aneis(loc=(0, 0, 0), n=16, semente=3, area=.030):
             a = f + ab * j / k; rx = r * (1 + .14 * math.sin(2 * a + f)); c = V(x + rx * math.cos(a), y + rx * .8 * math.sin(a), z + .0016 * math.sin(2 * a + f) + .0016); n_ = V(math.cos(a), math.sin(a), 0); up = (V(0, 0, 1) + n_ * tb).normalized(); w = n_ * e; P += [c - w, c + w, c + up * h + w * .8, c + up * h - w * .8]
         F = [(j * 4 + q_, j * 4 + (q_ + 1) % 4, (j + 1) * 4 + (q_ + 1) % 4, (j + 1) * 4 + q_) for j in range(k) for q_ in range(4)] + [(3, 2, 1, 0), tuple(k * 4 + q_ for q_ in range(4))]; malha('anel', P, F, m[i % 3], 20)
     return fim(R, loc)
+def colher_servir(nome='servir'): return colher(nome, .034, .025, .0100, .185)

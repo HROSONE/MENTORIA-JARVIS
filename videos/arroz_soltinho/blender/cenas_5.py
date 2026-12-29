@@ -1,0 +1,85 @@
+"""b21 a b29: chaleira, a briga do lavar, o laboratório e o mergulho dentro do grão."""
+from dentro import *
+from poses import _D
+from cenas_3 import F8, ILZ
+from cenas_4 import palco_corte
+@E.cena('b21', dur(21))
+def b21(cache):
+    N = dur(21); s = cozinha(N, gel=False, mesa=False, cad=False); P = boca(1); T = .75; chama(P + [0, 0, -.0155], N, lambda t: (sv(t, T, T + .06) * (1 + .9 * math.exp(-(t - T) * 9)) if t > T else 0) * (1 - .10 * sv(t, 2, 3)), r0=.034); ch = chaleira('chaleira', tuple(P), 200); f0 = D.objects['l_fr'].data
+    vapor(N, lambda f: tuple(P + giro(Z, 200) @ np.array([.165, 0, .130])) if f / 24 > 6.2 else (0, 0, -9), k=.030, sig=.5, larg=.004, dura=36); lu = K.luz('l_cha', 'ponto', tuple(P + [0, -.07, .004]), .01, (.35, .55, 1), raio=.03, reflete=False)
+    for f in range(N): lu.data.energy = .01 + .55 * sv(f / 24, T, T + .08) * (1 + .08 * math.sin(f * 1.7)); lu.data.keyframe_insert('energy', frame=f)
+    luz_comida(P + [0, 0, .08], .75, -.22); m = P; cam(N, [(0, 3.3, m + [-.17, -.27, .035], m + [-.06, -.27, .035], m + [0, 0, .010], m + [0, 0, .018], 46, m + [0, -.045, .005], 5), (3.3, 7.0, m + [.20, -.40, .06], m + [.10, -.50, .17], m + [0, 0, .06], m + [0, 0, .10], 42, m + [0, -.08, .08], 6), (7.0, 30, m + [-.34, -.40, .20], m + [-.26, -.46, .20], m + [-.04, 0, .11], m + [-.05, 0, .13], 44, m + [-.08, -.05, .11], 5)])
+def bacia(P, r=.115, h=.062, nome='bac'): q.torno(nome, [(0, 0), (r * .55, 0), (r * .60, .003), (r * .86, .022), (r, h), (r - .0012, h + .0015), (r - .0035, h), (r * .84, .024), (r * .56, .006), (0, .0055)], esmalte('bac_az', (66, 120, 150), .25, .8), 128, tuple(P)); return lambda z: float(np.interp(z, [.006, .024, h], [r * .56, r * .84 - .001, r - .004]))
+@E.cena('b22', dur(22))
+def b22(cache):
+    N = dur(22); s = cozinha(N); L = L_ILHA; M = mae(L.pos, 0); poe_avental(M); pe = peneira('pen'); c_ = lambda t: L(.30, .30 * math.sin(max(0, t - .3) * 2.6) * (1 if t < 3.6 else max(0, 1 - (t - 3.6) * 1.2)), 1.16 + .015 * math.sin(t * 5.2)); Q = fisica('panela_pronta'); ix = np.where(np.hypot(Q['c'][0][:, 0], Q['c'][0][:, 1]) < .062)[0]
+    def pm(t): c = c_(t); v = 7 * math.cos(max(0, t - .3) * 2.6) * (t < 3.7); M.em_pe(t, L.pos, 0, frente=5, cabeca=(8, 0, v * 1.6)); punho(M, L, 'r', c - L.E * .165 + Z * .010, L.E, -Z * .9 + L.F * .3, .007); pousa(M, L, 'l', c + L.E * .088 - Z * .006, L.F * .75 - L.E * .3 + Z * .1, pa=Z * .9 - L.E * .35, pose='solta')
+    M.gravar(0, N - 1, pm); MAE_.rosto(M, [(0, .15), (3.6, .4)], [(0, .45)], [(0, .05), (1.2, .14), (2.0, .05), (2.8, .14), (3.4, .05)], (1.4, 3.0)); vis = D.objects.new('arr_p', None); K.cols if False else None; bpy.context.scene.collection.objects.link(vis); O = graos('arr', dict(c=Q['c'][:, ix] * [1, 1, .8] - [0, 0, FO.NIVEL * .8 + .010], u=Q['u'][:, ix], L=Q['L'][ix] * .66), 'cru', 'cru'); [setattr(o, 'parent', vis) for o in O]; mi = q.torno('mi', [(0, -.022), (.064, -.022)], M_('mio_cru', (214, 206, 186), .9), 48); mi.parent = vis
+    for f in range(N): c = c_(f / 24); segue_um(pe, c, -L.E, f); vis.location = V(*c); vis.keyframe_insert('location', frame=f)
+    A = menino(CAD, 180); LM = L_MESA; colher_na_mao(A, LM, N); rosto(A, [(0, .15)], [(0, .05)], (4.6, 6.0), [(0, .5)]); [A.olhar(int(24 * (4.0 + .62 * k)), (-1.9 if k % 2 else 1.4, 1.2, 1.35)) for k in range(8)]; veste(A, cache, 'b22'); luz_rosto((-.6, -.9, 1.7), (CAD[0], CAD[1], 1.1), 8, nome='r2'); luz_rosto((.5, -1.0, 1.9), (0, .3, 1.35), 9); h_ = LM(.05, 0, 1.15)
+    cam(N, [(0, 3.95, (-.30, -1.25, 1.42), (.20, -1.15, 1.38), (.02, .4, 1.25), (0, .4, 1.25), 38, (0, .2, 1.28), 5), (3.95, 30, h_ + [.10, 1.05, .08], h_ + [.06, .80, .05], h_ + [0, 0, -.03], h_ + [0, 0, 0], 42, h_ + [0, .08, 0], 4)])
+@E.cena('b23', dur(23))
+def b23(cache):
+    N = dur(23); s = cozinha(N); P = F8(.02, -.14); rz = bacia(P); Q = fisica('panela_pronta'); graos('ar', dict(c=Q['c'] * [1.0, 1.0, .75] - [0, 0, FO.NIVEL * .75 - .023], u=Q['u'], L=Q['L'] * .68), 'cru', 'cru', desloca=P); q.torno('mi', [(0, .010), (.093, .010)], M_('mio_cru', (206, 198, 178), .9), 64, tuple(P)); ag = AGUA(); T1 = 5.6; nv = lambda t: .021 + .027 * sv(t, .3, T1); C_ = P + [.035, .0, .19]
+    tampo('ag', N, P, rz, nv, ag, onda=lambda t: .0013 * sv(t, .2, .6) * (1 - .8 * sv(t, T1, T1 + 1.5)), foco=(.030, 0)); fio('f', N, C_, (-.02, 0, -.35), lambda t: P[2] + nv(t), ag, .0060, .05, T1, 3); gotas('g', N, respinga(np.random.default_rng(2), .3, T1, 90, P + [.030, 0, .046], .55, .0010), ag, chao=P[2] + .03)
+    nr, na = 56, 180; F = [(i * na + j, (i + 1) * na + j, (i + 1) * na + (j + 1) % na, i * na + (j + 1) % na) for i in range(nr - 1) for j in range(na)]; me = D.meshes.new('leite'); me.from_pydata([(0, 0, 0)] * (nr * na), [], F); o = q.obj('leite', me, C.verniz(M_('grao_leite', (246, 246, 240), .4), .3, .2), liso=True); o['viva'] = 1; o.location = P; r_ = np.linspace(.004, 1, nr)[:, None]; a_ = np.arange(na)[None] * 2 * math.pi / na; nz = np.array([[noise.noise((math.cos(a) * r * 3.2, math.sin(a) * r * 3.2, 2)) + .5 * noise.noise((math.cos(a) * r * 8, math.sin(a) * r * 8, 5)) for a in a_[0]] for r in r_[:, 0]])
+    def f(fr):                                                                                  # o amido sobe em redemoinho até a água ficar branca
+        t = fr / 24; H = nv(t); w = (2.6 * t + 1.4 * math.sin(t * .8)) / (.35 + r_ * 1.2); k = ((a_ - w) / (2 * math.pi) * na) % na; i0 = np.floor(k).astype(int) % na; fr_ = k - np.floor(k); R_ = np.arange(nr)[:, None]; rd = nz[R_, i0] * (1 - fr_) + nz[R_, (i0 + 1) % na] * fr_; esp_ = np.sin(2 * (a_ - w * .9) + r_ * 7); sobe = sv(t, .9, T1 + .8); z = H - .0010 - .017 * (1 - sobe) + (rd * .0075 + esp_ * .0040) * (1 - sobe ** 3) ; z = np.minimum(z, H - .0010); x = r_ * rz(H) * .985; me.vertices.foreach_set('co', np.stack([x * np.cos(a_), x * np.sin(a_), z], 2).astype(np.float32).ravel()); me.update()
+    K.por_quadro(f); f(0); luz_comida(P + [0, 0, .05], .8, -.12); m = P + [0, 0, .035]; cam(N, [(0, 4.6, m + [.20, -.25, .22], m + [-.14, -.20, .27], m, m, 40, m, 5), (4.6, 30, m + [-.12, -.20, .20], m + [.05, -.26, .25], m, m, 36, m, 5)])
+def lab(N, cor=('cru', 'cru', 'cru'), k=.55):
+    """bancada de laboratório: três tipos de arroz, lavado e sem lavar"""
+    T_ = (('cru', 1.0), ('medio', .95), ('curto', .85)); L = {}
+    for i in range(2):
+        for j, (tp, e) in enumerate(T_): p = F8(-.30 + .30 * j, -.02 - .22 * i); prato(f'pl{i}{j}', tuple(p), k=.62); q.torno(f'ml{i}{j}', [(r * k, max(0, z * k + .003)) for r, z in reversed(FI.P_PILHA)], M_('mio_cru', (214, 206, 186), .9), 40, tuple(p)); Q = fisica('monte_cru'); ix = np.arange(0, Q['c'].shape[1], 2); graos(f'gl{i}{j}', dict(c=Q['c'][:, ix] * k + [0, 0, .0045], u=Q['u'][:, ix], L=Q['L'][ix] * e * .72), tp, cor[j], desloca=p, R=giro(Z, 50 * j + 20 * i), semente=i * 3 + j); L[i, j] = p
+    ag = cristal('azul', 133, (150, 206, 236)); v = cristal('vidro', 100, (250, 253, 254))
+    for j in range(3):                                                                          # béquer com água na fileira dos lavados; tubos de ensaio atrás
+        p = F8(-.15 + .30 * j, .10); q.torno(f'bq{j}', [(0, 0), (.028, 0), (.031, .004), (.031, .085), (.034, .088)], v, 64, tuple(p)); q.torno(f'bl{j}', [(0, .002), (.029, .002), (.0295, .046), (0, .046)], ag, 64, tuple(p))
+    return L
+@E.cena('b24', dur(24))
+def b24(cache):
+    N = dur(24); s = cozinha(N); L = lab(N); luz_comida(F8(0, -.12) + [0, 0, .03], 1.1, .0); E.preenche('frio', (0, -.8, 1.9), (0, -.1, .92), 16, 1.2, (.70, .88, 1)); m = F8(0, -.13) + [0, 0, .02]; cam(N, [(0, 4.2, m + [-.62, -.22, .10], m + [.10, -.24, .12], m + [-.34, .02, 0], m + [.34, .02, 0], 34, lambda t: m + [-.30 + .14 * t, -.08, 0], 5), (4.2, 30, m + [.34, -.52, .42], m + [-.04, -.44, .58], m, m, 36, m, 8)])
+@E.cena('b25', dur(25))
+def b25(cache):
+    N = dur(25); s = cozinha(N); T = 2.0
+    for i in range(2):
+        for j in range(3): p = F8(-.30 + .30 * j, -.02 - .24 * i); prato(f'pp{i}{j}', tuple(p), k=.80); q.torno(f'mm{i}{j}', [(r * .72, max(0, (z - .004) * .72)) for r, z in reversed(FI.P_MONTE)], m_creme((236, 228, 208), .6), 40, tuple(p)); Q = fisica('prato'); graos(f'gg{i}{j}', dict(c=Q['c'] * .72, u=Q['u'], L=Q['L'] * .86), desloca=p, R=giro(Z, 60 * j), semente=j)
+    L = L_ILHA; M = mae(L.pos, 0); poe_avental(M); pe = peneira('pen'); c = L(.30, -.02, 1.11)
+    def pm(t): M.em_pe(t, L.pos, 0, frente=4, cabeca=(5, 0, 0)); punho(M, L, 'r', c - L.E * .165 + Z * .010, L.E, -Z * .9 + L.F * .3, .007); pousa(M, L, 'l', c + L.E * .088 - Z * .006, L.F * .75 - L.E * .3 + Z * .1, pa=Z * .9 - L.E * .35, pose='solta')
+    M.gravar(0, N - 1, pm); MAE_.rosto(M, [(0, .1)], [(0, .2), (T + .3, 1.0)], [(0, .05), (T + .3, .11), (9, .09)], (T + .15, T + 1.6, T + 1.85)); [segue_um(pe, c, -L.E, f) for f in (0, N - 1)]; luz_comida(F8(0, -.12), 1.1, .0); luz_rosto((.5, -1.0, 1.9), (0, .3, 1.35), 9); m = F8(0, -.13) + [0, 0, .02]; cam(N, [(0, T, m + [-.12, -.40, .66], m + [.02, -.36, .60], m, m, 34, m, 8), (T, 30, (.10, -1.00, 1.50), (.02, -.45, 1.49), (.0, .42, 1.40), (.0, .42, 1.46), 44, (0, .38, 1.48), 5)])
+@E.cena('b26', dur(26))
+def b26(cache):
+    N = dur(26); s = cozinha(N, gel=False, mesa=False, cad=False); P = F8(0, -.14); q.torno('mp', [(r, max(0, z - .002)) for r, z in reversed(FI.P_PILHA)], M_('mio_cru', (214, 206, 186), .9), 48, tuple(P)); graos('pi', fisica('monte_cru'), 'cru', 'cru', desloca=P); T = 2.5; a = np.array([P[0] - .004, P[1] - .012, ILZ + .0305]); eixo = tunel(); luz_comida(P + [0, 0, .03], .9, -.12)
+    for k in range(6): c = eixo(1.2 + 1.5 * k); K.luz(f'tn{k}', 'ponto', tuple(c), 17, (1, .90, .74) if k % 2 == 0 else (.74, .90, 1), raio=.10, reflete=False)
+    g = np.random.default_rng(1); n = 260; x = g.uniform(0, 8.5, n); an = g.uniform(0, 6.28, n); d = .42 * np.sqrt(g.random(n)); C_ = np.array([eixo(a_) for a_ in x]) + np.stack([0 * d, d * np.cos(an), d * np.sin(an)], 1); pedras('poeira', C_, g.uniform(.004, .014, n), q.emissor('luz_poe', (255, 226, 170), 1.8), 9, 2)
+    for f in range(N):
+        t = f / 24
+        if t < T: u = sv(t, 0, T + .25); p = a + np.array([.03 * (1 - u), -.30, .22]) * (1 - u) ** 1.6 + [0, -.0045 * (1 - u) - .0012, .0045]; E.cam(f, V(*p), V(*a), 46 + 20 * (1 - u) * 0, max(.006, np.linalg.norm(p - a)), 6)
+        else: u = (t - T); x = .05 + 6.2 * (1 - math.exp(-u * .16)) + .28 * u; p, al = eixo(x), eixo(x + .9); E.cam(f, V(*p), V(*al), 20 + 4 * math.exp(-u * 3), 1.2, 7)
+    E.corta(int(round(T * 24)))
+def _dois(N, T0=1.0, T1=6.4): d = lambda t: .47 - .20 * sv(t, T0 + 1.6, T1); return (lambda t: np.array([-.02, -d(t), .02 * math.sin(t * .8)])), (lambda t: np.array([.05, d(t), -.02 * math.sin(t * .7 + 1)]))
+@E.cena('b27', dur(27))
+def b27(cache):
+    N = dur(27); s = cozinha(N); A, B = _dois(N); q_ = lambda t, s_: un([1, .10 * s_ + .04 * math.sin(t * .6), .06 * s_]); gigante('gA', N, lambda t: (A(t), q_(t, 1), 1 + .10 * sv(t, .2, 3)), gordo=1.25); gigante('gB', N, lambda t: (B(t), q_(t, -1), 1 + .10 * sv(t, .2, 3)), gordo=1.25, semente=4); fios_amido('fi', N, lambda t: A(t) + [0, .235, 0], lambda t: B(t) + [0, -.235, 0], lambda t: 1.55 * sv(t, .6, 4.2)); luz_dentro(OD); T = 8.9
+    esc = K.cor('fundo_e', (26, 40, 52), .9); q.torno('fun', [(6, -4), (6, 4)], esc, 48, tuple(OD)); q.torno('fun2', [(0, -4), (6, -4)], esc, 48, tuple(OD))
+    P = F8(0, -.16); q.caixa('ard', (P[0], P[1], P[2] + .006), (.26, .13, .012), M_('ardosia', (38, 42, 46), .6), bisel=.002); SA = P + [0, 0, .012]
+    for k, x in enumerate((-.052, .052)):
+        c = SA + [x, 0, .0145]; Bloco(f'su{k}', lambda p, t, c=c: p * [.030, .015, .0135] + c, N, 460, 3 + k, (248, 242, 226)); nx, ny = 40, 26; V_, U = [], []
+        for i in range(nx + 1):
+            for j in range(ny + 1): u, v = i / nx * 2 - 1, j / ny * 2 - 1; bo = max(abs(u), abs(v)); V_.append((c[0] + u * .036, c[1] + v * .0155 * (1 - .10 * u * u), c[2] + .0158 - .0075 * v * v - .0060 * u * u + .0012 * (1 - bo ** 8) + .0003 * math.sin(u * 22 + v * 6))); U.append((u, v))
+        F = [(i * (ny + 1) + j, (i + 1) * (ny + 1) + j, (i + 1) * (ny + 1) + j + 1, i * (ny + 1) + j + 1) for i in range(nx) for j in range(ny)]; me = D.meshes.new(f'sal{k}'); me.from_pydata(V_, [], F); uv = me.uv_layers.new(name='UV'); [setattr(uv.data[l.index], 'uv', (U[l.vertex_index][0] * .5 + .5, U[l.vertex_index][1] * .5 + .5)) for l in me.loops]; o = q.obj(f'sal{k}', me, C.verniz(q.mat('grao_salmao' if False else 'salmao', (240, 122, 76), .3, tex=TX + 'salmao.webp'), .8, .12), liso=True); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .0032
+    luz_comida(SA + [0, 0, .02], .8, .05); brilha(E.preenche('su', tuple(SA + [-.12, -.40, .16]), tuple(SA + [0, 0, .012]), 2.2, .25, (1, .97, .92))); luz_d = OD; cam(N, [(0, 4.6, luz_d + [2.5, .8, 1.0], luz_d + [2.2, -.7, .55], luz_d, luz_d, 40, luz_d, 9), (4.6, T, luz_d + [1.7, -.6, 1.5], luz_d + [2.1, .5, 1.0], luz_d, luz_d, 40, luz_d, 9), (T, 30, SA + [-.14, -.22, .10], SA + [.05, -.24, .08], SA + [0, 0, .012], SA + [0, 0, .014], 46, SA + [0, -.02, .015], 5)])
+@E.cena('b28', dur(28))
+def b28(cache):
+    N = dur(28); s = cozinha(N); L_ = [((-.05, 0, 0), (1, .05, .05), 1, 1), ((.3, .75, -.45), (1, -.25, .10), 1, 3), ((-.5, .85, .50), (.9, .35, -.1), 1, 5), ((.2, -.1, -.95), (1, .3, .05), 1, 7), ((.5, 1.3, .35), (1, .1, .2), 1, 9)]; w = lambda c, x, t, k: (np.array(c) + [0, 0, .03 * math.sin(t * .9 + k)], un(np.array(x) + [0, .06 * math.sin(t * .5 + k), 0]), 1.0); [gigante(f'g{k}', N, lambda t, c=c, x=x, k=k: w(c, x, t, k), semente=sm, gordo=.80) for k, (c, x, _, sm) in enumerate(L_)]; luz_dentro(OD, 1.0); esc = K.cor('fundo_e', (30, 62, 84), .9); q.torno('fun', [(6, -4), (6, 4)], esc, 48, tuple(OD)); q.torno('fun2', [(0, -4), (6, -4)], esc, 48, tuple(OD)); T = 3.7
+    L = L_ILHA; M = mae(L.pos, 0); poe_avental(M); JO = dict(_D((64, 92, 40), (66, 94, 42), (67, 94, 42), (68, 94, 40), -.9))
+    def pm(t):
+        M.em_pe(t, L.pos, 0, frente=3, cabeca=(4, 6 * (sv(t, T + .5, T + .8) - 2 * sv(t, T + 1.3, T + 1.6)), 0))
+        for l, sg, t0 in (('r', -1, T + .25), ('l', 1, T + 1.15)): u = sv(t, t0, t0 + .35); d = t - t0 - .35; b = .012 * math.sin(d * 16) * math.exp(-d * 5) if d > 0 else 0; p = L(.14, sg * .20, 1.02) * (1 - u) + L(.30, sg * .17, 1.24 + b) * u; M.braco(l, p, L.E * sg * .8 - Z * .8, un(L.F * .55 - L.E * sg * .62 + Z * .08), un(-L.F * .60 - L.E * sg * .55), pose=JO, ombro=2)
+    M.gravar(0, N - 1, pm); MAE_.rosto(M, [(0, .5), (T + 1.2, .85)], [(0, .2)], [(0, .05), (T + 1.2, .10)], (T + 1.0,)); luz_rosto((.5, -1.0, 1.9), (0, .3, 1.35), 9); cam(N, [(0, T, OD + [1.1, -1.5, .25], OD + [.45, -2.1, .35], OD + [0, 0, 0], OD + [.05, .1, 0], 38, OD + [0, 0, 0], 9), (T, 30, (.18, -1.12, 1.40), (-.04, -.98, 1.38), (0, .4, 1.30), (0, .4, 1.31), 40, (0, .2, 1.35), 5)])
+@E.cena('b29', dur(29))
+def b29(cache):
+    N = dur(29); s = cozinha(N); P = F8(-.02, -.14) + [0, 0, .118]; bacia(F8(-.02, -.14), .100, .058); pe = peneira('pen', tuple(P), -25); Q = fisica('panela_pronta'); c = Q['c'][0]; r = np.hypot(c[:, 0], c[:, 1]); ix = np.where(r < .074)[0]; graos('ar', dict(c=c[None, ix] * [1, 1, .8] - [0, 0, FO.NIVEL * .8 + .006], u=Q['u'][:, ix], L=Q['L'][ix] * .68), 'cru', 'oleo' if False else 'cru', desloca=P); q.torno('mi', [(0, -.024), (.070, -.018)], M_('mio_cru', (206, 198, 178), .9), 48, tuple(P)); ag = AGUA(); g = np.random.default_rng(4); fundo = P + [0, 0, -.0535]; go = [(float(t), fundo + [g.uniform(-.018, .018), g.uniform(-.018, .018), 0], (0, 0, 0), g.uniform(.0019, .0027)) for t in np.cumsum(.10 + .055 * np.arange(34))]; gotas('g', N, go, ag, chao=ILZ + .012); q.torno('poça', [(0, .014), (.070, .014)], ag, 64, tuple(F8(-.02, -.14)))
+    R = s['relogio']; T, T2 = 3.6, 6.0
+    for f in range(N): t = f / 24; hora_em(R, 11, 21, 600 * sv(t, T, T2 - .3) + t, f)
+    Pc = boca(0); panela('panela', tuple(Pc)); chama(Pc + [0, 0, -.0155], N, lambda t: .7, r0=.034); g1 = np.array([.052, -.030, FP + .0022]); n = 1; e = lambda t: 1 + .55 * sv(t, T2 + .4, T2 + 3); graos('so', dict(c=np.stack([[g1 + [.0006 * math.sin(f * .9), 0, .0004 * abs(math.sin(f * .7)) + .0006 * e(f / 24)]] for f in range(N)]).astype(np.float32), u=np.stack([[un([1, .3 + .10 * math.sin(f * .09), 0])] for f in range(N)]).astype(np.float32), L=np.array([.0062], np.float32)), 'cozido', 'cozido', desloca=Pc, parado=False); q.torno('agp', [(0, FP + .0010), (.0125, FP + .0009), (.0145, FP + .0001)], ag, 48, tuple(Pc + [g1[0], g1[1], 0])); bolhas('bb', N, Pc + [g1[0], g1[1] - .010, 0], 1, lambda t: FP + .004)
+    brilha(E.preenche('pen_l', tuple(P + [-.15, -.45, .10]), tuple(P), 2.6, .3, (1, .96, .90))); vapor(N, lambda f: tuple(Pc + g1 + [0, .004, .004]) if f / 24 > T2 - .8 else (0, 0, -9), k=.010, sig=.20, larg=.008, dura=30); luz_comida(P, .8, -.10); r = np.array(REL); luz_panela(Pc, 1.6); cam(N, [(0, T, P + [-.18, -.30, -.02], P + [-.05, -.27, -.045], P + [0, 0, -.045], P + [0, 0, -.055], 42, P + [0, -.02, -.055], 5), (T, T2, r + [.16, -.85, -.10], r + [.03, -.66, -.02], r, r, 45, r, 5), (T2, 30, Pc + [.03, -.10, .25], Pc + g1 + [-.012, -.036, .125], Pc + [.02, -.01, .012], Pc + g1, 50, Pc + g1, 5)])

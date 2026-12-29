@@ -36,4 +36,45 @@ def fofo():
 def abertura():
     from graos import Mundo
     A = le('fofo'); m = Mundo(**COZ, passos=6, its=3, atrito=1.2, atrito_p=.75, ar=.3); m.poe(A['c'][0], A['u'][0]); m.plano(NIVEL - .026); m.torno([(RP + .002, 0), (RP + .002, HP)], .004); m.capsulas(garfo_caps(), pose_garfo1); return m.roda(144, fps=72)
+P_MONTE = [(0, .054), (.016, .052), (.033, .043), (.050, .025), (.064, .004)]                      # recheio escondido do montinho no prato
+@fis
+def prato():
+    """montinho de arroz solto no prato raso: grãos caem em volta de um recheio escondido"""
+    from graos import Mundo
+    g = np.random.default_rng(8); n = 4600; m = Mundo(**COZ, passos=8, its=4, atrito=3.0, atrito_p=3.0, ar=9.0); a = g.uniform(0, 6.283, n); d = .072 * np.sqrt(g.random(n)); R_, H_ = np.array(P_MONTE).T; h = np.interp(d, R_, H_); c = g.integers(0, 3, n); U = g.normal(size=(n, 3)) * [1, 1, .45]
+    m.poe(np.stack([d * np.cos(a), d * np.sin(a), h + .0035 + .0036 * c], 1), U); m.torno(P_PRATO, .003); m.torno(P_MONTE, .003); Q = m.roda(26); return {k: (v[-1:] if k in 'cu' else v) for k, v in Q.items()}
+T_FACA = (4.55, 6.0)                                                                           # b08: a faca passa por cima da xícara
+def pose_faca_x(t): u = max(0., min(1., (t - T_FACA[0]) / (T_FACA[1] - T_FACA[0]))); e = u * u * (3 - 2 * u); return np.array([-.075 + .150 * e, 0, .0800]), np.eye(3)
+@fis
+def xicara():
+    """arroz cru caindo na xícara até sobrar; a faca nivela. Fundo falso em z = .046 (a xícara é opaca)"""
+    from graos import Mundo
+    g = np.random.default_rng(12); n = 3900; m = Mundo(**CRU, passos=11, its=3, atrito=.95, atrito_p=.8, ar=.4); a = g.uniform(0, 6.283, n); d = .0085 * np.sqrt(g.random(n)); m.poe(np.stack([d * np.cos(a), d * np.sin(a), g.uniform(.235, .262, n)], 1), g.normal(size=(n, 3)) * [.5, .5, 1], nasce=np.sort(g.uniform(.15, 3.5, n)), v=(0, 0, -1.3)); m.torno([(0, .050), (.037, .050)], .014); m.torno([(.0375, .030), (.0395, .046), (.0412, .058), (.0422, .078)], .0036); m.plano(0); m.capsulas([((0, -.07, .0012), (0, .07, .0012), .0012), ((-.0004, -.07, .012), (-.0004, .07, .012), .0012), ((-.0008, -.07, .026), (-.0008, .07, .026), .0012)], pose_faca_x); return m.roda(210)
+P_PILHA = [(0, .030), (.014, .028), (.030, .019), (.046, .008), (.056, 0)]
+@fis
+def monte_cru():
+    """montinho de arroz cru na mesa"""
+    from graos import Mundo
+    g = np.random.default_rng(5); n = 4200; m = Mundo(**CRU, passos=8, its=4, atrito=2.4, atrito_p=2.4, ar=8.0); a = g.uniform(0, 6.283, n); d = .064 * np.sqrt(g.random(n)); R_, H_ = np.array(P_PILHA).T; h = np.interp(d, R_, H_, right=0); m.poe(np.stack([d * np.cos(a), d * np.sin(a), h + .002 + .0026 * g.integers(0, 3, n) * (d < .056)], 1), g.normal(size=(n, 3)) * [1, 1, .4]); m.plano(0); m.torno(P_PILHA, .002); Q = m.roda(26); return {k: (v[-1:] if k in 'cu' else v) for k, v in Q.items()}
+FAT = .026                                                                                    # espessura da fatia de arroz na panela cortada ao meio (y de 0 a FAT)
+@fis
+def corte_cru():
+    """arroz cru assentado na panela cortada: só a fatia da frente"""
+    from graos import Mundo
+    g = np.random.default_rng(21); n = 5200; m = Mundo(**CRU, passos=7, its=3, atrito=.9, atrito_p=.6, ar=2.0); m.poe(np.stack([g.uniform(-.082, .082, n), g.uniform(.003, FAT - .003, n), g.uniform(FP + .004, FP + .16, n)], 1), g.normal(size=(n, 3)) * [1, .7, .7]); m.torno([(0, FP), (RP * .90, FP), (RP * .965, .0115), (RP, .022), (RP, .3)], .004); R = 6.0; m.capsulas([((-1, -R, .03), (1, -R, .03), R), ((-1, FAT + R, .03), (1, FAT + R, .03), R)]); Q = m.roda(40); return {k: (v[-1:] if k in 'cu' else v) for k, v in Q.items()}
+PIVO = np.array([.030, -.078, .185])                                                          # a colher de pau gira apoiada neste ponto do ar (mão), acima da borda
+def pose_pau(t):
+    """colher de pau mexendo em roda, devagar, com pequenas idas ao meio"""
+    a = 1.2 + t * 2.5; r = .050 + .014 * math.sin(t * 1.9); c = np.array([r * math.cos(a), r * math.sin(a) * .92, FP + .0135]); X = PIVO - c; X = X / np.linalg.norm(X); v = np.array([-math.sin(a), math.cos(a), 0]); n = v - X * (v @ X); n /= np.linalg.norm(n); y = np.cross(n, X); return c, np.stack([X, y, n], 1)
+PA = [((-.022, y, 0), (.020, y, 0), .0034) for y in (-.017, -.0085, 0, .0085, .017)] + [((.020, 0, 0), (.20, 0, 0), .0055)]
+@fis
+def cascata():
+    """arroz cru caindo da xícara no meio da panela"""
+    from graos import Mundo
+    g = np.random.default_rng(31); n = 6200; m = Mundo(**CRU, passos=8, its=3, atrito=.8, atrito_p=.5, ar=.4); m.poe(np.stack([g.normal(0, .010, n), g.normal(0, .007, n), g.uniform(.235, .262, n)], 1), g.normal(size=(n, 3)), nasce=np.sort(g.uniform(.02, 2.7, n)), v=(-.10, 0, -.75)); m.torno([(0, FP), (RP * .90, FP), (RP * .965, .0115), (RP, .022), (RP, HP)], .004); return m.roda(100)
+@fis
+def mexe():
+    """arroz sendo mexido com a colher de pau no fundo da panela"""
+    from graos import Mundo
+    A = le('cascata'); m = Mundo(**CRU, passos=8, its=3, atrito=.55, atrito_p=.35, ar=1.2); c = A['c'][-1]; ok = np.hypot(c[:, 0], c[:, 1]) < RP; m.poe(c[ok] + [0, 0, .001], A['u'][-1][ok]); m.torno([(0, FP), (RP * .90, FP), (RP * .965, .0115), (RP, .022), (RP, HP)], .004); m.capsulas(PA, pose_pau); return m.roda(216)
 if __name__ == '__main__': os.environ['FISICA'] = sys.argv[2] if len(sys.argv) > 2 else pasta(); roda(sys.argv[1])
