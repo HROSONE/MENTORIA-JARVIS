@@ -418,3 +418,9 @@ O dono achou a mão da mãe "deficiente" segurando o pano: num quadro inteiro re
 - **Colher ou garfo na boca:** `talher()` (pegada de caneta com `pinca(..., fio=cabo)`), nunca punho fechado.
 - **Mãos nas costas (amarrar avental):** os dedos vão para trás com a palma no corpo e só viram para dentro quando já passaram do quadril.
 - **Rosto estourado:** a contraluz de comida fica perto do rosto de quem está no fogão; no corte para o rosto usar `luz_troca()`.
+
+## Ouvido em palavras: CLAP (dezembro de 2026)
+`python3 videos/core/ouve.py PASTA_DO_MODELO sons… --frases "…" "…"` diz com que descrição (em inglês) um som mais se parece. Modelo grátis de 161 MB (`Xenova/clap-htsat-unfused`: `onnx/model_quantized.onnx` e `tokenizer.json`), roda no processador, cerca de 1 s por som. Precisa de onnxruntime e tokenizers.
+- **Acertou:** rugido (78%), grito de homem (99%), música lenta e triste (80%), música rápida e alegre (88%), relógio, água caindo, louça.
+- **Erra em texturas parecidas:** a gravação pura de água fervendo (0149) deu 93% "fritura". Qualquer batida curta vira "faca na tábua". Comparar sempre com a gravação original antes de concluir que o som está errado.
+- **Uso certo:** pente-fino para achar som trocado ou que não parece nada. Não diz se a trilha combina ou emociona: isso é com o dono.
