@@ -95,6 +95,6 @@ def cam(N, planos):
         fa, fb = int(round(a * 24)), min(N, int(round(b * 24))) if j < len(planos) - 1 else N; j and cortes.append(fa); l = l if isinstance(l, tuple) else (l, l)
         for f in range(fa, fb):
             u = (f - fa) / max(1, fb - 1 - fa); e = u * u * (3 - 2 * u) * .5 + u * .5; p, al = V(*p0).lerp(V(*p1), e), V(*a0).lerp(V(*a1), e); x = fo(f / 24) if callable(fo) else fo; x = al if x is None else V(*x); E.cam(f, p, al, l[0] + (l[1] - l[0]) * e, max(.03, (x - p).length), ab)
-    cortes and E.corta(*cortes)
+    print('CORTES', N, cortes); cortes and E.corta(*cortes)
 def miolo(P, z=None, cor=(176, 168, 148), r=None): z = FO.NIVEL - .021 if z is None else z; return q.torno('miolo', [(0, z), (r or RP - .004, z)], M_('miolo_a', cor, .9), 64, tuple(P))
 def boca(k=0): x, y = BOCAS[k]; return np.array([x, y, ZG])

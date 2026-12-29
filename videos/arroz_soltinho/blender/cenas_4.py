@@ -4,7 +4,7 @@ from cenas_3 import F8, ILZ, arroz_na_xicara, rz_xic
 TRES = dict(APONTA, middle=(-16, -7, -4), ring=(-15, -6, -5), polegar=.95, leque=9)
 @E.cena('b14', dur(14))
 def b14(cache):
-    N = dur(14); s = cozinha(N); P = boca(0); panela('panela', tuple(P)); tp = tampa('tampa'); T = 3.3; A, B = V(-.135, -.10, 1.62), V(.135, -.10, 1.62); fina = panela('fina', A, 0, .088, .070); gros = panela('grossa', B)
+    N = dur(14); s = cozinha(N); P = boca(0); panela('panela', tuple(P)); tp = tampa('tampa'); T = 3.3; A, B = V(-.152, -.10, 1.62), V(.152, -.10, 1.62); fina = panela('fina', A, 0, .088, .070); gros = panela('grossa', B)
     for f in range(N): t = f / 24; u = min(1, max(0, (t - T + .5) / .5)); tp.location = V(*P) + V(.0, 0, HP + .003 + .13 * (1 - u * u)); tp.rotation_euler = (0, .10 * (1 - u) + (.03 * math.sin((t - T) * 40) * math.exp(-(t - T) * 9) if t > T else 0), .4 * (1 - u)); tp.keyframe_insert('location', frame=f); tp.keyframe_insert('rotation_euler', frame=f)
     for nm, c in (('fina', A), ('grossa', B)):                                                  # calor em cores no fundo, 8 passos
         for k in range(8):
