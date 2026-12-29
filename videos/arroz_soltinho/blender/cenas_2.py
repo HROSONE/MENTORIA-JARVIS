@@ -4,7 +4,7 @@ ILZ = BA + .001                                                                 
 def montinho(P, nome='mt', **k): prato(nome + '_pr', tuple(P)); q.torno(nome + '_m', [(r, max(0, z - .004)) for r, z in reversed(FI.P_MONTE)], m_creme((236, 228, 208), .6), 48, tuple(P)); return graos(nome, fisica('prato'), desloca=P, **k)
 @E.cena('b02', dur(2))
 def b02(cache):
-    N = dur(2); s = cozinha(N, gel=False, mesa=False, cad=False); P = boca(0); panela('panela', tuple(P)); chaleira('chaleira', (*BOCAS[3], ZG), 205); superficie(P, buraco=(-.012, 0, .030, .012)); co = colher_servir()
+    N = dur(2); s = cozinha(N, gel=False, mesa=False, cad=False); P = boca(0); panela('panela', tuple(P)); chaleira('chaleira', (*BOCAS[3], ZG), 205); superficie(P, buraco=(-.012, 0, .030, .012), parede=RP + .0012); co = colher_servir()
     h = SO([(0, -.004), (.35, .0), (1.5, .083), (4, .088)]); tr = lambda t: .0016 * math.sin(t * 46) * max(0, min(1, (t - .9) * 2)) * (t < 2.5); inc = SO([(0, 4), (1.5, 2), (1.95, -6), (2.35, -34), (2.6, -38), (3.0, -20), (4, -16)])
     T0, TQ = 2.18, .20; topo = lambda t: P + [-.004 + tr(t), 0, FO.NIVEL + .002 + float(h(t)) + tr(t + .1)]
     def mapa(p, t):
@@ -26,7 +26,7 @@ def b03(cache):
     for k, o in enumerate(I):                                                                  # os ímãs chegam voando e grudam: PLEC
         b = o.location.copy(); t0 = C_[k]
         for f in range(N): t = f / 24; u = min(1, max(0, (t - t0) / .16)); d = t - t0 - .16; o.location = b + V((1 - u) * (.10 - .05 * k), -(1 - u) * .55 - (.006 * abs(math.sin(d * 34)) * math.exp(-d * 14) if d > 0 else 0), (1 - u) * .16) + (V(0, 0, 0) if t > t0 else V(0, -6, 0)); o.rotation_euler = (0, (1 - u) * 1.4 + (.22 * math.exp(-d * 8) * math.sin(d * 30) if d > 0 else 0), 0); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_euler', frame=f)
-    vapor(N, tuple(A + [0, 0, .045]), k=.020, sig=.28, larg=.03); luz_comida((A + B) / 2 + [0, 0, .03], 1.2, -.12); luz_gel(); m = (A + B) / 2 + [0, 0, .02]; g_ = np.array([GEL[0] + .03, YIMA, ZIMA]); cam(N, [(0, 2.75, m + [.12, -.52, .26], m + [-.02, -.62, .33], m, m + [0, 0, .01], 38, m + [0, -.03, .01], 6), (2.75, 4.15, g_ + [-.42, -.72, .05], g_ + [-.26, -.66, .03], g_ + [-.06, 0, 0], g_ + [-.02, 0, 0], 44, g_, 5), (4.15, 5.55, g_ + [.40, -.30, -.10], g_ + [.32, -.34, -.05], g_ + [.10, 0, 0], g_ + [.08, 0, 0], 40, g_ + [.13, 0, 0], 4), (5.55, 9, g_ + [.02, -.50, .02], g_ + [-.04, -.92, .06], g_, g_, 42, g_, 5)])
+    vapor(N, tuple(A + [0, 0, .045]), k=.020, sig=.28, larg=.03); luz_comida((A + B) / 2 + [0, 0, .03], 1.2, -.12); brilha(E.preenche('arroz_bom', tuple(A + [.16, -.42, .40]), tuple(A + [0, 0, .02]), 2.7, .08, (1, .95, .86))); luz_gel(); m = (A + B) / 2 + [0, 0, .02]; g_ = np.array([GEL[0] + .03, YIMA, ZIMA]); cam(N, [(0, 2.75, m + [.12, -.52, .26], m + [-.02, -.62, .33], m, m + [0, 0, .01], 38, m + [0, -.03, .01], 6), (2.75, 4.15, g_ + [-.42, -.72, .05], g_ + [-.26, -.66, .03], g_ + [-.06, 0, 0], g_ + [-.02, 0, 0], 44, g_, 5), (4.15, 5.55, g_ + [.40, -.30, -.10], g_ + [.32, -.34, -.05], g_ + [.10, 0, 0], g_ + [.08, 0, 0], 40, g_ + [.13, 0, 0], 4), (5.55, 9, g_ + [.02, -.50, .02], g_ + [-.04, -.92, .06], g_, g_, 42, g_, 5)])
 @E.cena('b04', dur(4))
 def b04(cache):
     N = dur(4); s = cozinha(N); I = s['imas']; [treme(I[k], .5 + .55 * k, 3.4 + .3 * k, N, 1.0, k * 2) for k in range(4)]; g_ = np.array([GEL[0] + .03, YIMA, ZIMA]); p5 = np.array(ima_pos(4)); luz_gel()
