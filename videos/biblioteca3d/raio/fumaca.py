@@ -7,10 +7,11 @@ import bpy, math, struct, numpy as np
 from mathutils import Vector
 import estudio as E
 D = bpy.data; V = lambda *a: Vector(a)
-def fumaca(N, chamine, vel, n=26, semente=1, f0=0, dura=34, k=1.0, vento=(-.02, .01), bufa=.55, sig=5.0, albedo=(.84, .67, .53), sub=1.0):
-    """fumaça de verdade (fumaca.h): bolos que saem da chaminé em bufadas, sobem, crescem e ralam. chamine(f) -> ponto; vel = arrasto por quadro; bufa = força do pulso; sub = altura que ganha"""
-    bpy.context.view_layer.update(); sol = next((o for o in D.objects if o.type == 'LIGHT' and o.data.type == 'SUN'), None); ds = (sol.matrix_world.to_3x3() @ V(0, 0, 1)).normalized() if sol else V(.5, -.4, .6).normalized(); e = sol.data.energy / math.pi if sol else 1; cs = [c * e * .62 for c in sol.data.color] if sol else (1, 1, 1); f_ = bpy.context.scene.get('ceu_forca', 1.0)
-    b = struct.pack('<19f', sig, .35, *ds, *cs, *[c * f_ for c in (.30, .27, .34)], *[c * f_ for c in (.34, .19, .11)], *albedo, .95, .05); r = np.random.default_rng(semente); dt = .5; M = int((N + dura) / dt); P_ = [dict(nasc=f0 - dura + i * dt + r.uniform(-.2, .2), s=r.uniform(0, 40), lado=r.normal(0, 1, 2), k=r.uniform(.8, 1.2), pul=1 - bufa * (.5 + .5 * math.cos(2 * math.pi * i * dt / 6.0))) for i in range(M)]
+def fumaca(N, chamine, vel, n=26, semente=1, f0=0, dura=34, k=1.0, vento=(-.02, .01), bufa=.55, sig=5.0, albedo=(.84, .67, .53), sub=1.0, luz=None):
+    """fumaça de verdade (fumaca.h): bolos que saem da chaminé em bufadas, sobem, crescem e ralam. chamine(f) -> ponto; vel = arrasto por quadro; bufa = força do pulso; sub = altura que ganha; luz = (cor do sol na nuvem, céu, chão) para não depender do sol da cena (vapor dentro de casa)"""
+    bpy.context.view_layer.update(); sol = next((o for o in D.objects if o.type == 'LIGHT' and o.data.type == 'SUN'), None); ds = (sol.matrix_world.to_3x3() @ V(0, 0, 1)).normalized() if sol else V(.5, -.4, .6).normalized(); e = sol.data.energy / math.pi if sol else 1; cs = [c * e * .62 for c in sol.data.color] if sol else (1, 1, 1); f_ = bpy.context.scene.get('ceu_forca', 1.0); ceu_, chao_ = [c * f_ for c in (.30, .27, .34)], [c * f_ for c in (.34, .19, .11)]
+    if luz: cs, ceu_, chao_ = luz
+    b = struct.pack('<19f', sig, .35, *ds, *cs, *ceu_, *chao_, *albedo, .95, .05); r = np.random.default_rng(semente); dt = .5; M = int((N + dura) / dt); P_ = [dict(nasc=f0 - dura + i * dt + r.uniform(-.2, .2), s=r.uniform(0, 40), lado=r.normal(0, 1, 2), k=r.uniform(.8, 1.2), pul=1 - bufa * (.5 + .5 * math.cos(2 * math.pi * i * dt / 6.0))) for i in range(M)]
     b += struct.pack('<i', N)
     for f in range(N):
         L = []

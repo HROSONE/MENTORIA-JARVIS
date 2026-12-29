@@ -37,7 +37,7 @@ def colher_pau(nome='pau'):
     Q = P @ M.T; x0 = Q[:, 0].min(); pa = Q[Q[:, 0] < x0 + .06]; c = np.array([x0 + .030, (pa[:, 1].min() + pa[:, 1].max()) / 2, pa[:, 2].mean()]); T_ = Matrix.Translation(-V(*c)) @ Matrix(M.tolist()).to_4x4()
     R = raiz(nome); q.ATUAL[0] = 'cena'
     for o in L: o.data.transform(T_); o.parent = R
-    D.objects.remove(v, do_unlink=True); q.ATUAL[0] = 'cena'; print('PAU', np.round(Q.min(0) - c, 3), np.round(Q.max(0) - c, 3)); return R
+    D.objects.remove(v, do_unlink=True); fim(R); print('PAU', np.round(Q.min(0) - c, 3), np.round(Q.max(0) - c, 3)); return R
 def faca(nome='faca', L=.185, H=.044):
     """faca de cozinha: origem no fio, perto do cabo; lâmina para -x, fio para baixo (z = 0), costas para cima"""
     R = raiz(nome); n = 34; P, F = [], []

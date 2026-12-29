@@ -87,7 +87,7 @@ def segue_um(o, p, x, f, z=(0, 0, 1)):
     o['_f'] = f; o.location = V(*p); o.rotation_quaternion = qt; o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_quaternion', frame=f)
 def vapor(N, c, k=.09, sig=.55, dura=44, sub=1.6, n=26, semente=1, larg=.03, **o):
     """vapor fino saindo de c (ponto ou função do quadro), espalhado num círculo de raio larg"""
-    g = np.random.default_rng(semente + 9); an, ra = g.uniform(0, 6.28, 4096), larg * np.sqrt(g.random(4096)); cc = c if callable(c) else (lambda f: c); return fumaca(N, lambda f: tuple(np.array(cc(f)) + [ra[int(f * 2 + 200) % 4096] * math.cos(an[int(f * 2 + 200) % 4096]), ra[int(f * 2 + 200) % 4096] * math.sin(an[int(f * 2 + 200) % 4096]), 0]), (0, 0), k=k, dura=dura, vento=o.pop('vento', (.0005, -.0002)), sig=sig, albedo=(.97, .97, .98), sub=sub, bufa=.75, semente=semente, **o)
+    g = np.random.default_rng(semente + 9); an, ra = g.uniform(0, 6.28, 4096), larg * np.sqrt(g.random(4096)); cc = c if callable(c) else (lambda f: c); return fumaca(N, lambda f: tuple(np.array(cc(f)) + [ra[int(f * 2 + 200) % 4096] * math.cos(an[int(f * 2 + 200) % 4096]), ra[int(f * 2 + 200) % 4096] * math.sin(an[int(f * 2 + 200) % 4096]), 0]), (0, 0), k=k, dura=dura, vento=o.pop('vento', (.0005, -.0002)), sig=sig, albedo=(.98, .98, .98), sub=sub, bufa=.75, semente=semente, luz=o.pop('luz', ((2.1, 2.02, 1.90), (.74, .77, .82), (.56, .54, .52))), **o)
 def cam(N, planos):
     """câmera por planos: [(de, ate, pos0, pos1, alvo0, alvo1, lente ou (l0, l1), foco ou None ou função, abertura)] em segundos; movimento suave dentro de cada plano; corte seco entre eles"""
     cortes = []

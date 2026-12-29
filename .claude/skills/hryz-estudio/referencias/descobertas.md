@@ -402,3 +402,11 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Rosto estourado perto da janela:** baixar a lâmpada da janela (`l_jan` × 0,3) só naquela cena.
 - **Medir a máquina antes do render grande:** ver "Máquina sem AMX" em `videos/biblioteca3d/raio/README.md`.
 - **Render em pedaços:** exportar 120 quadros, renderizar, apagar os dados, seguir. Congelar uma cópia das cenas aprovadas para poder continuar editando as outras.
+
+## Conferência de cena (vídeo do arroz, 29/12)
+- **Objeto que some sem erro:** quase sempre ficou com o "pai" errado. `raiz(nome)` deixa `q.PAI[0]` apontando para o objeto novo; quem não chama `fim(r)` faz tudo o que é criado depois voar junto com ele. O creme do risoto sumiu assim, preso à colher de pau. Para achar: imprimir, por cena, os filhos de cada objeto que se mexe.
+- **Conferir a prévia contra a FALA**, não só contra defeitos: a cena 45 "passou" sem o creme de que a frase fala, e a 40 passou sem a nuvem de "Viu essa nuvem?".
+- **Vapor dentro de casa** precisa de luz própria: `fumaca(..., luz=(sol, céu, chão))` branca; com a luz da cena ele fica marrom. Densidade é `sig` (3 a 4 = nuvem forte, .3 = fiapo); `k` é tamanho e subida.
+- **Continuidade de objeto revelado** (ímã virado, luz acesa): deixar o cenário decidir pelo número da cena, nunca cena por cena.
+- **Rosto de frente para a janela estoura:** baixar só o sol direto (×0,07) e deixar a luz do céu.
+

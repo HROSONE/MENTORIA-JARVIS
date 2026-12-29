@@ -78,7 +78,7 @@ def prende_sobrancelha(M, n=430):
         if np.abs(d).max() > 2e-5: o.shape_key_add(name=k.name).data.foreach_set('co', (P_ + d).astype(np.float32).ravel())
     o.parent = M.arm; o.matrix_parent_inverse = M.arm.matrix_world.inverted(); md = o.modifiers.new('arm', 'ARMATURE'); md.object = M.arm; o['viva'] = 1; D.objects.remove(b, do_unlink=True); M.O['sobrancelhas'] = o
 def mae(pos, giro, com_avental=True):
-    if 120 < giro % 360 < 250 and 'sol' in D.objects: D.objects['sol'].data.energy *= .28    # de frente para a janela o sol estourava o rosto dela
+    if 120 < giro % 360 < 250 and 'sol' in D.objects: D.objects['sol'].data.energy *= .07    # de frente para a janela o sol estourava o rosto dela
     pos = (*pos[:2], 0); M = K.Gente('mae_au', pos, giro, altura=1.64, sem=('cabelo',), cores={'corpo': (.82, .74, .67), 'olhoE': (.62, .40, .27), 'olhoD': (.62, .40, .27), 'sobrancelhas': (.34, .28, .24)}); MAE_.penteia(M, pos, giro, M.esc); sp = M.O['sapatos']; b = bmesh.new(); b.from_mesh(sp.data); w = sp.matrix_world; bmesh.ops.delete(b, geom=[v for v in b.verts if (w @ v.co).z > .078], context='VERTS'); b.to_mesh(sp.data); b.free(); prende_sobrancelha(M); M.quem = 'mae'; M.pos0 = (*pos[:2], 0)
     return M
 def poe_avental(M):
