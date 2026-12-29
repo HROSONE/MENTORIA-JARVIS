@@ -36,6 +36,7 @@ def golpe(o, t, i, k, db, v=1.0, lp=None, hp=None, p=0, dur=None, ant=.012, caud
 def laco(o, t0, t1, i, db, ini=0.0, fim=None, v=1.0, lp=None, hp=None, p=0, a=.15, b=.25, env=None):
     """trecho contínuo, repetido com emenda macia se faltar; db = volume médio; env = [(t, ganho)]"""
     x = le(i)[int(ini * SR):int(fim * SR) if fim else None]; x = veloc(x, v) if v != 1 else x; n = int((t1 - t0) * SR); X = min(len(x) // 3, SR // 3)
+    if X < 100: raise ValueError(f'gravação {i} vazia ou curta demais')
     while len(x) < n: w = np.linspace(0, 1, X)[:, None]; x = np.concatenate([x[:-X], x[-X:] * np.sqrt(1 - w) + x[:X] * np.sqrt(w), x[X:]])
     x = filtro(x[:n], lp, hp); x = x * (10 ** (db / 20) / (np.sqrt(np.mean(x ** 2)) + 1e-9))
     if env: x = x * np.interp(t0 + np.arange(len(x)) / SR, *zip(*env))[:, None]
