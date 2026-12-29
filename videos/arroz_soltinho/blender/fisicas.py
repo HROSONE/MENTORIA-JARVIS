@@ -65,8 +65,8 @@ def corte_cru():
 PIVO = np.array([.030, -.078, .185])                                                          # a colher de pau gira apoiada neste ponto do ar (mão), acima da borda
 def pose_pau(t):
     """colher de pau mexendo em roda, devagar, com pequenas idas ao meio"""
-    a = 1.2 + t * 2.5; r = .050 + .014 * math.sin(t * 1.9); c = np.array([r * math.cos(a), r * math.sin(a) * .92, FP + .0135]); X = PIVO - c; X = X / np.linalg.norm(X); v = np.array([-math.sin(a), math.cos(a), 0]); n = v - X * (v @ X); n /= np.linalg.norm(n); y = np.cross(n, X); return c, np.stack([X, y, n], 1)
-PA = [((-.022, y, 0), (.020, y, 0), .0034) for y in (-.017, -.0085, 0, .0085, .017)] + [((.020, 0, 0), (.20, 0, 0), .0055)]
+    a = 1.2 + t * 2.5; r = .034 + .009 * math.sin(t * 1.9); c = np.array([r * math.cos(a), r * math.sin(a) * .92, FP + .0135]); X = PIVO - c; X = X / np.linalg.norm(X); v = np.array([-math.sin(a), math.cos(a), 0]); n = v - X * (v @ X); n /= np.linalg.norm(n); y = np.cross(n, X); return c, np.stack([X, y, n], 1)
+PA = [((-.026 * math.sqrt(1 - (y / .042) ** 2) - .001, y, .001), (.030 * math.sqrt(1 - (y / .042) ** 2), y, .001), .0052) for y in (-.037, -.030, -.022, -.0145, -.007, 0, .007, .0145, .022, .030, .037)] + [((.025, 0, .003), (.20, 0, .006), .0075)]
 @fis
 def cascata():
     """arroz cru caindo da xícara no meio da panela"""
@@ -76,5 +76,5 @@ def cascata():
 def mexe():
     """arroz sendo mexido com a colher de pau no fundo da panela"""
     from graos import Mundo
-    A = le('cascata'); m = Mundo(**CRU, passos=8, its=3, atrito=.55, atrito_p=.35, ar=1.2); c = A['c'][-1]; ok = np.hypot(c[:, 0], c[:, 1]) < RP; m.poe(c[ok] + [0, 0, .001], A['u'][-1][ok]); m.torno([(0, FP), (RP * .90, FP), (RP * .965, .0115), (RP, .022), (RP, HP)], .004); m.plano(FP); m.capsulas(PA, pose_pau); return m.roda(216)
+    A = le('cascata'); m = Mundo(**CRU, passos=8, its=3, atrito=.55, atrito_p=.35, ar=1.2); c = A['c'][-1]; ok = np.hypot(c[:, 0], c[:, 1]) < RP; m.poe(c[ok] + [0, 0, .001], A['u'][-1][ok]); m.torno([(0, FP), (RP * .90, FP), (RP * .965, .0115), (RP, .022), (RP, HP)], .004); m.plano(FP); m.capsulas(PA, pose_pau); Q = m.roda(216); r = np.hypot(Q['c'][..., 0], Q['c'][..., 1]).max(0); ok = (r < RP + .0005) & (Q['c'][..., 2].min(0) > 0); print('mexe: grãos dentro', ok.sum(), 'de', len(ok)); return dict(c=Q['c'][:, ok], u=Q['u'][:, ok], L=Q['L'][ok])
 if __name__ == '__main__': os.environ['FISICA'] = sys.argv[2] if len(sys.argv) > 2 else pasta(); roda(sys.argv[1])

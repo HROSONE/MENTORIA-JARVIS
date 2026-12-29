@@ -5,7 +5,7 @@ Y0 = .0
 class Cama:
     """fatia de arroz: esc(t, z01) -> (quanto subiu 1..e, comprimento, grossura) em relação ao cru. mexe(c, t) = deslocamento extra"""
     def __init__(s, nome, N, P, inch, tipo='cozido', cor='cozido', mexe=None, corta=None):
-        Q = fisica('corte_cru'); c = Q['c'][0].astype(float); ok = (np.abs(c[:, 0]) < RP) & (c[:, 1] > -.001) & (c[:, 1] < FI.FAT + .002) & (c[:, 2] > FP); ix = np.where(ok if corta is None else ok & corta(c))[0]; s.c, U, L = c[ix], Q['u'][:, ix], Q['L'][ix]; me, PV = _m(nome, len(ix), tipo, cor); s.o = q.obj(nome, me); s.o['viva'] = 1; M = quat(U, 1)[0]; g = np.random.default_rng(4); gr = g.normal(1, .06, len(ix)).clip(.85, 1.15); z1 = ((s.c[:, 2] - FP) / .022).clip(0, 1); k0 = .60 if tipo == 'cozido' else 1.0; s.P = np.array(P); ult = [None]
+        Q = fisica('corte_cru'); c = Q['c'][0].astype(float); ok = (np.abs(c[:, 0]) < RP) & (c[:, 1] > -.001) & (c[:, 1] < FI.FAT + .002) & (c[:, 2] > FP) & ~((np.abs(Q['u'][0][:, 2]) > .6) & (c[:, 2] < FP + .0065)); ix = np.where(ok if corta is None else ok & corta(c))[0]; s.c, U, L = c[ix], Q['u'][:, ix], Q['L'][ix]; me, PV = _m(nome, len(ix), tipo, cor); s.o = q.obj(nome, me); s.o['viva'] = 1; M = quat(U, 1)[0]; g = np.random.default_rng(4); gr = g.normal(1, .06, len(ix)).clip(.85, 1.15); z1 = ((s.c[:, 2] - FP) / .022).clip(0, 1); k0 = .60 if tipo == 'cozido' else 1.0; s.P = np.array(P); ult = [None]
         def f(fr):
             t = fr / 24; al, co, gs = inch(t, z1); ch = (float(np.sum(al)), float(np.sum(gs))) if mexe is None else fr
             if ult[0] == ch: return

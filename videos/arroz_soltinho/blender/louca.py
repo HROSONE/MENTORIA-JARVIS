@@ -110,19 +110,19 @@ def ovo(nome='ovo', loc=(0, 0, 0), semente=1):
         for j in range(m): a = 2 * math.pi * j / m; r = bo(a) * u; z = .0052 * (1 - u ** 5) + .0045 * math.exp(-(r / .020) ** 2) + .0009 * math.sin(9 * a + 14 * u + f[1]) * u ** 3 + .0015 * max(0, u - .88) * 8 * (.5 + .5 * math.sin(23 * a)); P.append((r * math.cos(a), r * math.sin(a), z))
     F = [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(n) for j in range(m)]; me = D.meshes.new(nome); me.from_pydata(P, [], F); uv = me.uv_layers.new(name='UV'); [setattr(uv.data[l.index], 'uv', (P[l.vertex_index][0] / .13 + .5, P[l.vertex_index][1] / .13 + .5)) for l in me.loops]; q.obj(nome + '_c', me, C.verniz(F_('ovo_m', 'ovo', .30), .6, .1), liso=True)
     q.torno(nome + '_g', [(.0205, .0062), (.0200, .0110), (.0172, .0160), (.0120, .0193), (.0060, .0207), (0, .0211)], C.verniz(M_('gema', (246, 158, 22), .20), .9, .05), 72); return fim(R, loc)
-def bife(nome='bife', loc=(0, 0, 0), giro=0):
-    n, m = 14, 80; P = []; f = lambda a: 1 + .10 * math.sin(2 * a + .6) + .06 * math.sin(3 * a + 2) + .025 * math.sin(7 * a); H = .0085
-    pr = [(0, 0), (.55, 0), (.93, .0006), (1.0, .0035), (1.0, .0060), (.94, H), (.8, H + .0012), (.6, H), (.35, H + .0010), (0, H + .0004)]
-    for r, z in pr:
-        for j in range(m): a = 2 * math.pi * j / m; x, y = .062 * f(a) * r * math.cos(a), .041 * f(a) * r * math.sin(a); P.append((x, y, z + .0022 * NZ.n3(V(x * 45, y * 45, 1)) * (r < 1) + .006 * math.sin(x * 26 + 1) * .5))
-    F = [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(len(pr) - 1) for j in range(m)]; me = D.meshes.new(nome); me.from_pydata(P, [], F); uv = me.uv_layers.new(name='UV'); [setattr(uv.data[l.index], 'uv', (P[l.vertex_index][0] / .15 + .5, P[l.vertex_index][1] / .10 + .5)) for l in me.loops]; R = raiz(nome); q.obj(nome + '_m', me, C.verniz(F_('bife_m', 'bife', .42), .55, .18), liso=True); fim(R, loc); R.rotation_euler = (0, 0, rad(giro)); return R
+def bife(nome='bife', loc=(0, 0, 0), giro=0, fatias=False):
+    """bife mal passado com a crosta de verdade e duas fatias já cortadas (modelo de BirdofCinder, CC BY)"""
+    a = set(D.objects); bpy.ops.import_scene.gltf(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../biblioteca3d/objetos/comida/bife_fatiado.glb')); nv = [o for o in D.objects if o not in a]; R = raiz(nome); bpy.context.view_layer.update(); L = [o for o in nv if o.type == 'MESH' and (fatias or 'grande' in o.name)]
+    for o in L: W = o.matrix_world.copy(); o.parent = None; o.data.transform(Matrix.Diagonal((1, 1, .68, 1)) @ Matrix.Translation((0, 0, .002)) @ W); o.matrix_world = Matrix.Identity(4); o.name = nome + '_' + o.name; o.parent = R; q.ATUAL[0] = 'cena'
+    [C.verniz(m, .35, .28) for m in {m for o in L for m in o.data.materials}]; [D.objects.remove(o, do_unlink=True) for o in nv if o not in L]; R.location = loc; R.rotation_euler = (0, 0, rad(giro)); return R
 def aneis(loc=(0, 0, 0), n=16, semente=3, area=.030):
-    """cebola na chapa: anéis dourados embolados"""
-    g = random.Random(semente); m = [C.verniz(M_(f'ceb_{k}', c, .3), .7, .12) for k, c in enumerate(((214, 164, 92), (190, 126, 62), (228, 192, 126)))]; R = raiz('aneis')
-    for i in range(n):                                                                         # tiras curvas, altas e finas, umas sobre as outras
-        r = g.uniform(.011, .022); x, y = g.uniform(-area, area), g.uniform(-area * .55, area * .55); z = .0004 + .0013 * i; f = g.uniform(0, 6); ab = g.uniform(3.4, 6.1); tb = g.uniform(-.7, .7); P, F = [], []; k = 40; h = g.uniform(.0028, .0042); e = .0009
+    """cebola dourada na manteiga: tiras largas, moles e translúcidas, deitadas umas sobre as outras"""
+    g = random.Random(semente); m = [C.verniz(q.mat(f'grao_ceb_{k}', c, .3, spec=.5), .8, .10) for k, c in enumerate(((222, 170, 96), (182, 112, 52), (236, 204, 142), (150, 84, 38)))]; R = raiz('aneis')
+    for i in range(n):
+        r = g.uniform(.010, .021); x, y = g.uniform(-area, area), g.uniform(-area * .55, area * .55); z = .0003 + .0075 * (i / n) * (1 - .6 * math.hypot(x / area, y / area)); f = g.uniform(0, 6); ab = g.uniform(1.6, 3.6); P, F = [], []; k = 44; h = g.uniform(.0040, .0070); e = .00055; w1, w2 = g.uniform(0, 6), g.uniform(0, 6); deit = g.uniform(1.0, 1.9) * g.choice((-1, 1))
         for j in range(k + 1):
-            a = f + ab * j / k; rx = r * (1 + .14 * math.sin(2 * a + f)); c = V(x + rx * math.cos(a), y + rx * .8 * math.sin(a), z + .0016 * math.sin(2 * a + f) + .0016); n_ = V(math.cos(a), math.sin(a), 0); up = (V(0, 0, 1) + n_ * tb).normalized(); w = n_ * e; P += [c - w, c + w, c + up * h + w * .8, c + up * h - w * .8]
-        F = [(j * 4 + q_, j * 4 + (q_ + 1) % 4, (j + 1) * 4 + (q_ + 1) % 4, (j + 1) * 4 + q_) for j in range(k) for q_ in range(4)] + [(3, 2, 1, 0), tuple(k * 4 + q_ for q_ in range(4))]; malha('anel', P, F, m[i % 3], 20)
+            t = j / k; a = f + ab * t; rx = r * (1 + .16 * math.sin(2 * a + f) + .07 * math.sin(5 * a + w1)); pt = min(1, min(t, 1 - t) * 6 + .25); tw = deit + .9 * math.sin(a * 1.7 + w2); c = V(x + rx * math.cos(a), y + rx * .8 * math.sin(a), z + .0011 * (1 + math.sin(2.3 * a + w1))); n_ = V(math.cos(a), math.sin(a), 0); up = (V(0, 0, 1) * math.cos(tw) * .55 + n_ * math.sin(tw)).normalized(); lado = up.cross(V(-math.sin(a), math.cos(a), 0)).normalized(); hh = h * pt * (1 + .12 * math.sin(9 * a)); P += [c - up * hh / 2 - lado * e, c - up * hh / 2 + lado * e, c + lado * e * 1.5, c + up * hh / 2 + lado * e, c + up * hh / 2 - lado * e, c - lado * e * .2]
+        zmin = min(p.z for p in P); P = [V(p.x, p.y, max(p.z, .0002)) for p in P]
+        F = [(j * 6 + q_, j * 6 + (q_ + 1) % 6, (j + 1) * 6 + (q_ + 1) % 6, (j + 1) * 6 + q_) for j in range(k) for q_ in range(6)] + [tuple(range(5, -1, -1)), tuple(k * 6 + q_ for q_ in range(6))]; malha('anel', P, F, m[g.randrange(4)], 40)
     return fim(R, loc)
 def colher_servir(nome='servir'): return colher(nome, .034, .025, .0100, .185)
