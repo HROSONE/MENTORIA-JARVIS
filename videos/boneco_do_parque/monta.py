@@ -37,6 +37,7 @@ def borra(a, tipo, f):
 def le(c, f):
     im = Image.open(f'{F}/{c}/f{f:05d}.jpg').convert('RGB'); return np.asarray(im if im.size == (W, H) else im.resize((W, H), Image.LANCZOS)).astype(np.float32)
 CLARO = {}
+LUZ = dict(b09=1.12, b16=1.12, b17=1.12, b18=1.15, b21=1.32, b23=1.34, b24=1.20)                       # interiores escuros: gama fixa (regra do dono: nada escuro)
 ESCURO = {}
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 LAVADA = {}
@@ -51,6 +52,7 @@ def extra(c, f, n):
 def quadro(i):
     c = next(n for n in reversed(ORD) if C[n]['q0'] <= i); f = i - C[c]['q0']; n = C[c]['n']
     a = extra(c, f, n)
+    if c in LUZ: a = 255 * (a / 255) ** (1 / LUZ[c])
     if c in CLARO: a = 255 * (a / 255) ** (1 / (1 + (CLARO[c] - 1) * min(1, f / (n * .6))))          # clareia aos poucos uma cena escura
     if c in LAVADA: a = contraste(a, *LAVADA[c], f / (n - 1))
     if c in ESCURO: a = penumbra(a, *ESCURO[c], f, n)

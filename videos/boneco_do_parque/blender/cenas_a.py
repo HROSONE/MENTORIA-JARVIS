@@ -69,12 +69,7 @@ N6 = n_('b06')
 def b06(cache):
     """o carrinho entra na boca do fantasma e a câmera vai atrás"""
     s = fachada(N6); Yc = cv([(0, -4.4), (N6 - 1, 2.6)]); carro_tf(N6, lambda f: ((0, Yc(f), .0), (0, 0, 90)), 'carro'); cam_(N6, cv([(0, V(2.0, -8.9, .8)), (15, V(.9, -6.8, 1.5)), (N6 - 1, V(0, -1.9, 1.55))]), cv([(0, V(-.3, 0, 4.1)), (15, V(0, 0, 3.4)), (N6 - 1, V(0, 5, 1.25))]), cv([(0, 23), (N6 - 1, 24)]), ab=11, inclina=cv([(0, -8), (N6 - 1, 5)]))
-def tecnico():
-    """a calça recolhe 2,5 cm debaixo da camiseta: sem isso o bolso jeans furava o tecido e parecia um remendo"""
-    A = homem((0, 0, 0), 90, jaleco=False); o, c = A.O['calca'], A.O['camiseta']; me = o.data; W = o.matrix_world; barra = min((c.matrix_world @ v.co).z for v in c.data.vertices); N_ = [v.normal.copy() for v in me.vertices]; w = [sm(((W @ v.co).z - barra - .035) / .04) * .025 for v in me.vertices]; print('CALCA barra', round(barra, 3), 'recolhidos', sum(x > 0 for x in w), 'de', len(w))
-    for X in ([k.data for k in me.shape_keys.key_blocks] if me.shape_keys else [me.vertices]): [setattr(X[i], 'co', X[i].co - N_[i] * w[i]) for i in range(len(w)) if w[i] > 0]
-    if me.shape_keys: [setattr(v, 'co', me.shape_keys.key_blocks[0].data[i].co) for i, v in enumerate(me.vertices)]
-    return A
+def tecnico(): return recolhe_calca(homem((0, 0, 0), 90, jaleco=False))
 def bracado(N, B, A, traj, quebrado=None):
     """o técnico segura o antebraço do boneco com a mão direita"""
 

@@ -125,6 +125,12 @@ def quebra(B, l='r', t0=.52, amp=.05):
 def chapeu_cow(A, cor=None):
     """chapéu de caubói (Pieter Ferreira, CC BY) no tamanho da cabeça"""
     ya, yb, mx, z = BT._miolo(A); v, M = importa(GL + 'chapeu_cow.glb', 'chapeu'); o = M[0]; P = np.array([p.co[:] for p in o.data.vertices]); a, b = P.min(0), P.max(0); c = (a + b) / 2; h = b[2] - a[2]; f = P[(P[:, 2] > a[2] + h * .30) & (P[:, 2] < a[2] + h * .42) & (np.abs(P[:, 0] - c[0]) < (b[0] - a[0]) * .30) & (np.abs(P[:, 1] - c[1]) < (b[1] - a[1]) * .30)]; fa, fb = f.min(0), f.max(0); fc = (fa + fb) / 2; print('COW', a.round(2), b.round(2), 'copa', fa.round(2), fb.round(2), 'cabeca', round(ya, 3), round(yb, 3), round(mx, 3)); kx = (2 * mx + .030) / (fb[0] - fa[0]); ky = (yb - ya + .034) / (fb[1] - fa[1]); k = (kx + ky) / 2; T_ = Matrix.Diagonal((kx, ky, k, 1)) @ Matrix.Translation((-fc[0], -fc[1], -(a[2] + h * .30))); o.data.transform(T_); [setattr(p, 'use_smooth', True) for p in o.data.polygons]; no_osso(A, v, 'head', Matrix.Translation(V(0, (ya + yb) / 2, z)) @ Matrix.Rotation(rad(-5), 4, 'X')); BT.cabelo_baixo(A, z, ya, yb, mx); A.chap = v; return v
+def recolhe_calca(A):
+    """a calça recolhe 2,5 cm debaixo da camiseta: sem isso o bolso jeans fura o tecido e parece um remendo"""
+    sm = lambda x: max(0, min(1, x)) ** 2 * (3 - 2 * max(0, min(1, x))); o, c = A.O['calca'], A.O['camiseta']; me = o.data; W = o.matrix_world; barra = min((c.matrix_world @ v.co).z for v in c.data.vertices); N_ = [v.normal.copy() for v in me.vertices]; w = [sm(((W @ v.co).z - barra - .012) / .04) * .025 for v in me.vertices]; print('CALCA barra', round(barra, 3), 'recolhidos', sum(x > 0 for x in w), 'de', len(w))
+    for X in ([k.data for k in me.shape_keys.key_blocks] if me.shape_keys else [me.vertices]): [setattr(X[i], 'co', X[i].co - N_[i] * w[i]) for i in range(len(w)) if w[i] > 0]
+    if me.shape_keys: [setattr(v, 'co', me.shape_keys.key_blocks[0].data[i].co) for i, v in enumerate(me.vertices)]
+    return A
 # ---------------------------------------------------------------- trem fantasma
 def teia(c, r, n=12, voltas=7, rot=(0, 0, 0), s=1):
     m = D.materials.get('teia') or K.cor('teia', (206, 210, 214), .8); q_ = np.random.default_rng(s); A_ = sorted(q_.uniform(0, 2 * math.pi, 3)) and [2 * math.pi * k / n + q_.uniform(-.1, .1) for k in range(n)]; v = q.vazio('teia', c, [rad(x) for x in rot]); P = lambda a, R: V(math.cos(a) * R, 0, math.sin(a) * R); ve = q.PAI[0]; q.PAI[0] = v
