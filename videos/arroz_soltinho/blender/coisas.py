@@ -3,7 +3,7 @@ from cozinha_casa import *
 from formas import RP, HP, FP                                                                    # panela: raio de dentro, altura; o fundo de dentro fica em z = FP
 def raiz(n): r = ob.raiz(n); return r
 def fim(r, loc=(0, 0, 0)): ob.fim(r); q.ATUAL[0] = 'cena'; r.location = loc; return r
-def m_panela(): f = lambda n, c, r: D.materials.get(n) or q.mat(n, c, r, 1, trugo=TX + 'dedos.webp', escala=(.30, .16)); return f('metal_pan', (200, 200, 198), .42), f('metal_pan_in', (186, 186, 184), .62)
+def m_panela(): f = lambda n, c, r: D.materials.get(n) or q.mat(n, c, r, 1, trugo=TX + 'dedos.webp', escala=(.30, .16)); return f('metal_pan', (200, 200, 198), .42), f('metal_pan_in', (112, 109, 104), .50)
 def perfil_fora(r=RP, h=HP): e = .0035; return [(0, 0), (r * .90, 0), (r * .97, .004), (r + e, .016), (r + e, h - .002), (r + e + .0025, h), (r + e + .0025, h + .0025), (r + .001, h + .003)]
 def perfil_dentro(r=RP, h=HP): return [(r + .001, h + .003), (r, h), (r, .022), (r * .965, .0115), (r * .90, FP), (0, FP)]
 def panela(nome='panela', loc=(0, 0, 0), giro=0, r=RP, h=HP, corte=None):

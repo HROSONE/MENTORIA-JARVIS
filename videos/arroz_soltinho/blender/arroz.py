@@ -16,25 +16,33 @@ def quat(U, semente=0):
     for f in range(F): x = U[f]; y = y - x * (x * y).sum(1, keepdims=True); n = np.linalg.norm(y, axis=1, keepdims=True); y = np.where(n > 1e-4, y / (n + 1e-12), np.roll(x, 1, 1)); M[f] = np.stack([x, y, np.cross(x, y)], 2)
     return M
 # ---------------------------------------------------------------- forma e cor do grão
-def forma(tipo='cozido', an=9, sg=8):
-    """grão no eixo x, meia medida 1 (o comprimento real entra depois); raio em metros"""
-    r, cur, pt = dict(cru=(.00100, .0002, 2.6), cozido=(.00168, .0008, 3.6), curto=(.0016, .0002, 2.2), medio=(.0014, .0003, 2.3))[tipo]; X = np.sin(np.linspace(-1, 1, an) * math.pi / 2); P = [(-1., 0, 0)]
+VARIA = 6
+def brilha(o): o.visible_glossy = True; return o                                  # luz pequena que aparece no reflexo: é o que dá o molhado do grão
+def forma(tipo='cozido', an=9, sg=8, k=0):
+    """grão no eixo x, meia medida 1 (o comprimento real entra depois); raio em metros. k = variante: cozido é um bastão fino de largura constante, com pontas cortadas, lombadas e às vezes uma ponta aberta"""
+    g = np.random.default_rng(100 + k); r, cur, pt = dict(cru=(.00098, .00015, 3.2), cozido=(.00114, .0006, 5.6), curto=(.0015, .0002, 2.6), medio=(.0013, .0003, 3.4))[tipo]; coz = tipo == 'cozido'; X = np.array([-1, -.965, -.84, -.48, 0, .48, .84, .965, 1]) if an == 9 else np.sin(np.linspace(-1, 1, an) * math.pi / 2)
+    cur = cur * g.uniform(-.3, 1.8); f1, f2, f3 = g.uniform(0, 6.28, 3); la = g.uniform(.86, 1.10); P = [(-1., 0, 0)]; aberta = coz and k % 3 == 1; fina = g.uniform(.62, .92)
     for x in X[1:-1]:
-        k = (1 - abs(x) ** pt) ** .5 * (1 + .05 * math.sin(3 * x + 1)); P += [(x, r * k * math.cos(a) * 1.06 + cur * (1 - x * x) - cur * .5, r * k * math.sin(a) * .92) for a in np.linspace(0, 2 * math.pi, sg, endpoint=False)]
-    P.append((1., 0, 0)); m = an - 2; F = [(0, 1 + (k + 1) % sg, 1 + k) for k in range(sg)] + [(1 + i * sg + k, 1 + i * sg + (k + 1) % sg, 1 + (i + 1) * sg + (k + 1) % sg, 1 + (i + 1) * sg + k) for i in range(m - 1) for k in range(sg)] + [(1 + m * sg, 1 + (m - 1) * sg + k, 1 + (m - 1) * sg + (k + 1) % sg) for k in range(sg)]
+        kx = (1 - abs(x) ** pt) ** (1 / 2.2) if coz else (1 - abs(x) ** pt) ** .5; kx *= 1 + (.07 * math.sin(2.6 * x + f1) + .05 * math.sin(5.1 * x + f2) if coz else .03 * math.sin(3 * x + f1)); kx *= fina + (1 - fina) * (1 - max(0, x)) if coz else 1
+        if aberta and x > .7: kx *= 1.22
+        for a in np.linspace(0, 2 * math.pi, sg, endpoint=False): rr = r * kx * (1 + (.17 * math.cos(2 * a + f3 + .5 * x) + .07 * math.cos(3 * a + f1 + 1.4 * x) if coz else .05 * math.cos(2 * a)) + (g.normal(0, .075 + .16 * (aberta and x > .7)) if coz else 0)); P.append((x + (g.normal(0, .018) if coz and abs(x) > .9 else 0), rr * math.cos(a) * la + cur * (1 - x * x) - cur * .5 + (.00016 * math.sin(3.1 * x + f2) if coz else 0), rr * math.sin(a) / la))
+    P.append((1. - (.03 if aberta else 0), 0, 0)); m = len(X) - 2; F = [(0, 1 + (k_ + 1) % sg, 1 + k_) for k_ in range(sg)] + [(1 + i * sg + k_, 1 + i * sg + (k_ + 1) % sg, 1 + (i + 1) * sg + (k_ + 1) % sg, 1 + (i + 1) * sg + k_) for i in range(m - 1) for k_ in range(sg)] + [(1 + m * sg, 1 + (m - 1) * sg + k_, 1 + (m - 1) * sg + (k_ + 1) % sg) for k_ in range(sg)]
     return np.array(P, np.float32), F
-CORES = dict(cozido=((246, 243, 234), .30, .6), cru=((236, 231, 214), .34, .25), oleo=((232, 222, 188), .16, .8), integral=((158, 112, 70), .55, .1), parbo=((222, 184, 112), .40, .3), queimado=((26, 18, 14), .6, .15), tostado=((150, 92, 44), .5, .2), papa=((236, 231, 216), .30, .5))
+CORES = dict(cozido=((252, 249, 241), .30, .55), cru=((238, 232, 214), .40, .15), oleo=((240, 230, 200), .16, .8), integral=((158, 112, 70), .55, .1), parbo=((222, 184, 112), .40, .3), queimado=((26, 18, 14), .6, .15), tostado=((150, 92, 44), .5, .2), papa=((246, 242, 230), .30, .5))
 def m_grao(cor='cozido'):
+    """cor com riscos finos ao comprido, miolo mais branco e pontas mais transparentes; relevo dos mesmos riscos. u = volta do grão (cada um pega um pedaço), v = comprimento"""
     n = 'grao_' + cor
     if n in D.materials: return D.materials[n]
-    c, r, v = CORES[cor]; f = TX + f'g_{cor}.png'
-    if not os.path.exists(f):
-        g = np.random.default_rng(4); h, w = 32, 256; t = g.normal(0, 1, w); k = np.linspace(-1, 1, h)[:, None]; a = np.ones((h, w, 4), np.float32); b = np.array(c) / 255; va = dict(queimado=.35, tostado=.22, integral=.12, parbo=.08).get(cor, .035); a[..., :3] = np.clip(b * (1 + va * t[None, :, None] * .6) * (1 - .05 * np.abs(k[..., None]) ** 3) * (1 + .02 * np.stack([t * 0 + 1, t * 0, -np.roll(t, 7)], -1)[None]), 0, 1)
-        i = D.images.new('g_' + cor, w, h); i.pixels.foreach_set(a.ravel()); i.filepath_raw = f; i.file_format = 'PNG'; i.save()
-    return C.verniz(K.foto(n, f, r, .5), v, .10)
+    c, r, v = CORES[cor]; f, fn = TX + f'g_{cor}.png', TX + f'gn_{cor}.png'
+    if not os.path.exists(fn):
+        g = np.random.default_rng(4); h, w = 128, 1024; ker = lambda a, m, e: np.apply_along_axis(lambda x: np.convolve(np.pad(x, m, 'wrap'), np.hanning(2 * m + 3)[1:-1] / np.hanning(2 * m + 3)[1:-1].sum(), 'valid'), e, a); z = lambda a: (a - a.mean()) / a.std(); ris = z(ker(ker(g.normal(0, 1, (h, w)), 1, 1), 26, 0)); man = z(ker(ker(g.normal(0, 1, (h, w)), 14, 1), 10, 0)); tom = z(ker(g.normal(0, 1, (1, w)), 9, 1)); k = np.linspace(-1, 1, h)[:, None]; va = dict(queimado=.30, tostado=.20, integral=.12, parbo=.08).get(cor, .045); q_ = 1 + va * (.8 * tom + .55 * man + .45 * ris) - .03 * np.abs(k) ** 4; am = .014 * (man - tom); a = np.ones((h, w, 4), np.float32); a[..., :3] = np.clip(np.array(c) / 255 * np.stack([q_, q_ * (1 - .3 * am), q_ * (1 - am)], -1), 0, 1)
+        al = ris * .9 + man * 1.4; gy, gx = np.gradient(al); no = np.stack([-gx * .55, -gy * .8, np.ones_like(gx)], -1); no /= np.linalg.norm(no, axis=-1, keepdims=True); b = np.ones_like(a); b[..., :3] = no * .5 + .5
+        for nm, x, y in (('g_', f, a), ('gn_', fn, b)): i = D.images.new(nm + cor, w, h); i.pixels.foreach_set(y.astype(np.float32).ravel()); i.filepath_raw = x; i.file_format = 'PNG'; i.save()
+    return C.verniz(q.mat(n, rug=r, tex=f, normal=fn, relevo=.8, spec=.5), v, .14)
 def _malha(nome, N, tipo, cor, semente):
-    P, F = forma(tipo); nv = len(P); g = np.random.default_rng(semente); tri = np.array([(f[0], f[i], f[i + 1]) for f in F for i in range(1, len(f) - 1)], np.int32); I = (tri[None] + (np.arange(N) * nv)[:, None, None]).reshape(-1, 3); me = D.meshes.new(nome); me.vertices.add(N * nv); me.loops.add(len(I) * 3); me.polygons.add(len(I)); me.loops.foreach_set('vertex_index', I.ravel()); me.polygons.foreach_set('loop_start', np.arange(0, len(I) * 3, 3)); me.polygons.foreach_set('use_smooth', np.ones(len(I), bool)); uv = me.uv_layers.new(name='UV'); u = np.repeat(g.random(N), nv); v = np.tile(P[:, 0] * .5 + .5, N); ix = I.ravel(); uv.data.foreach_set('uv', np.stack([u[ix], v[ix]], 1).astype(np.float32).ravel()); me.materials.append(m_grao(cor)); me.update(calc_edges=True); return me, P
-def _verts(P, c, M, L, gr): Q = P[None] * np.stack([L, gr, gr], 1)[:, None]; return (np.einsum('nij,nvj->nvi', M, Q) + c[:, None]).astype(np.float32)
+    VP = [forma(tipo, k=k) for k in range(VARIA)]; F = VP[0][1]; P = np.stack([p for p, _ in VP]); nv = P.shape[1]; g = np.random.default_rng(semente); var = g.integers(0, VARIA, N); tri = np.array([(f[0], f[i], f[i + 1]) for f in F for i in range(1, len(f) - 1)], np.int32); I = (tri[None] + (np.arange(N) * nv)[:, None, None]).reshape(-1, 3); me = D.meshes.new(nome); me.vertices.add(N * nv); me.loops.add(len(I) * 3); me.polygons.add(len(I)); me.loops.foreach_set('vertex_index', I.ravel()); me.polygons.foreach_set('loop_start', np.arange(0, len(I) * 3, 3)); me.polygons.foreach_set('use_smooth', np.ones(len(I), bool)); uv = me.uv_layers.new(name='UV')
+    sg = 8; ang = np.concatenate([[.5], np.tile(np.abs(np.arange(sg) / sg * 2 - 1), (nv - 2) // sg), [.5]]) * .045; u = (g.random(N)[:, None] + ang[None]).ravel(); v = np.tile(P[0][:, 0] * .5 + .5, N); ix = I.ravel(); uv.data.foreach_set('uv', np.stack([u[ix], v[ix]], 1).astype(np.float32).ravel()); me.materials.append(m_grao(cor)); me.update(calc_edges=True); return me, P[var]
+def _verts(P, c, M, L, gr): Q = P * np.stack([L, gr, gr], 1)[:, None]; return (np.einsum('nij,nvj->nvi', M, Q) + c[:, None]).astype(np.float32)
 def graos(nome, Q, tipo='cozido', cor='cozido', desloca=(0, 0, 0), R=None, t0=0, semente=0, passa=None, fps=1, parado=None):
     """põe na cena os grãos de uma física: os que nunca se mexem viram malha parada, os outros se mexem por quadro. desloca/R = onde fica a panela; passa(quadro) -> quadro da física"""
     c, U, L = Q['c'], Q['u'], Q['L']; F, N = c.shape[:2]; g = np.random.default_rng(semente + 5); gr = g.normal(1, .06, N).clip(.85, 1.15).astype(np.float32); d = np.array(desloca, np.float32); R = np.eye(3, dtype=np.float32) if R is None else np.asarray(R, np.float32); M = quat(U, semente); me_ = np.abs(c - c[:1]).max((0, 2)) > .00012 if parado is None else np.full(N, not parado); vivo = c[..., 2].min(0) > -5; me_ |= ~vivo; O = []
@@ -70,6 +78,13 @@ def segue(o, pose, N, desloca=(0, 0, 0), k=1.0, t0=0):
         p, M = pose((f - t0) / 24 * k); qt = Matrix(np.asarray(M, float).tolist()).to_quaternion()
         if ant and ant.dot(qt) < 0: qt.negate()
         ant = qt.copy(); o.location = V(*p) + V(*desloca); o.rotation_quaternion = qt; o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_quaternion', frame=f)
+def segue_um(o, p, x, f, z=(0, 0, 1)):
+    """põe o objeto em p com o eixo X dele em x (o cabo) e o Z o mais perto possível de z, no quadro f"""
+    x = un(x); z = np.asarray(z, float); z = z - x * (z @ x)
+    if np.linalg.norm(z) < 1e-3: z = np.array([0, 1., 0]) - x * x[1]
+    z = un(z); y = np.cross(z, x); o.rotation_mode = 'QUATERNION'; qt = Matrix(np.stack([x, y, z], 1).tolist()).to_quaternion()
+    if o.get('_f') is not None and o.rotation_quaternion.dot(qt) < 0: qt.negate()
+    o['_f'] = f; o.location = V(*p); o.rotation_quaternion = qt; o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_quaternion', frame=f)
 def vapor(N, c, k=.09, sig=.55, dura=44, sub=1.6, n=26, semente=1, larg=.03, **o):
     """vapor fino saindo de c (ponto ou função do quadro), espalhado num círculo de raio larg"""
     g = np.random.default_rng(semente + 9); an, ra = g.uniform(0, 6.28, 4096), larg * np.sqrt(g.random(4096)); cc = c if callable(c) else (lambda f: c); return fumaca(N, lambda f: tuple(np.array(cc(f)) + [ra[int(f * 2 + 200) % 4096] * math.cos(an[int(f * 2 + 200) % 4096]), ra[int(f * 2 + 200) % 4096] * math.sin(an[int(f * 2 + 200) % 4096]), 0]), (0, 0), k=k, dura=dura, vento=o.pop('vento', (.0005, -.0002)), sig=sig, albedo=(.97, .97, .98), sub=sub, bufa=.75, semente=semente, **o)

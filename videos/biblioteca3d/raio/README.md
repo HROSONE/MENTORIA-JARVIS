@@ -113,3 +113,8 @@ Chaminé, vapor, poeira: nuvem de verdade em vez de bolas opacas. A cena grava `
 - **Não faz:** sombra da fumaça no chão nem reflexo dela em espelho.
 - **Cor:** `albedo` claro = vapor; mais escuro = carvão. No fim de tarde, (.84, .67, .53) pega o dourado do sol.
 
+## Grão translúcido (`grao_*`, tipo 11)
+Material cujo nome começa com `grao_` deixa a luz entrar, andar 1 a 2 mm e sair mais quente (arroz, e serve para alho, cebola, sal grosso). Dentro do monte a luz pula até 4 vezes de grão em grão: com um pulo só, arroz branco vira argila cinza. Duas regras que fizeram a diferença:
+- luz pequena que **aparece no reflexo** (`brilha(luz)` em `arroz_soltinho/blender/arroz.py`; a luz de `E.preenche` não reflete) dá o molhado;
+- panela escura por dentro e exposição baixa: o branco do arroz fica sem estourar.
+

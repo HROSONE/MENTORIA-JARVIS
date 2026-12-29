@@ -91,4 +91,13 @@ def real():
     for _ in range(26):
         x, y, s_ = g.uniform(0, N), g.uniform(0, N), g.uniform(14, 24); [d.arc((x - s_ * k / 6, y - s_ * 1.4 * k / 6, x + s_ * k / 6, y + s_ * 1.4 * k / 6), 0, 360, fill=int(150 + 20 * (k % 2)), width=1) for k in range(1, 7)]
     salva(np.repeat(np.asarray(i.filter(ImageFilter.GaussianBlur(.7)))[..., None], 3, 2), 'dedos', 92)
-if __name__ == '__main__': real(); casa(); azulejo(); quartzo(); relogio(); timer(); imas(); rotulos()
+def comida():
+    N = 512; yy, xx = np.mgrid[0:N, 0:N] / N - .5; r = np.hypot(xx, yy) * 2 * .065 / .052; a = np.arctan2(yy, xx); g = ruido(N, N, 14, 4); bo = np.clip((r - .86 + .10 * (g - .5)) / .16, 0, 1); br, do, es = np.array([250, 248, 240.]), np.array([214, 158, 84.]), np.array([122, 70, 30.]); c = br * (1 - bo[..., None]) + do * bo[..., None]; k = np.clip((r - .98 + .16 * (g - .5)) / .10, 0, 1)[..., None]; c = c * (1 - k) + es * k; c *= (.97 + .05 * ruido(N, N, 8, 3))[..., None]; salva(c, 'ovo', 94)
+    H, W = 512, 768; g1, g2 = ruido(H, W, 9, 5), ruido(H, W, 40, 3); c = np.array([92, 47, 26.]) * (.55 + .75 * g1 + .25 * g2)[..., None]; yy, xx = np.mgrid[0:H, 0:W]; l = np.clip((np.sin((xx * .5 + yy) / 19.) - .72) / .28, 0, 1) * np.clip(g1 * 2.2 - .4, 0, 1); c *= (1 - .72 * l)[..., None]; salva(c, 'bife', 93)
+    N = 1024; g1, g2, g3 = ruido(N, N, 6, 5), ruido(N, N, 30, 4), ruido(N, N, 90, 2); c = np.array([176, 100, 38.]) * (.62 + .50 * g1 + .28 * g2)[..., None]; m = np.clip((g2 * .6 + g3 * .5 - .62) * 5, 0, 1)[..., None]; c = c * (1 - m * .55) + np.array([108, 56, 22.]) * m * .55; v = np.clip((ruido(N, N, 50, 2) - .72) * 9, 0, 1)[..., None]; c = c * (1 - v) + np.array([64, 104, 42.]) * v; salva(c, 'frito', 92)
+def avental():
+    W, H = 1100, 1400; g = np.random.default_rng(9); yy, xx = np.mgrid[0:H, 0:W]; tr = 1 + .035 * np.sin(xx * 2.1) * np.sin(yy * 2.1) + g.normal(0, .022, (H, W)) + .05 * (ruido(H, W, 5, 4) - .5) + .03 * (np.asarray(Image.fromarray(g.random((H, 1)).astype(np.float32)).resize((W, H)))-.5); c = np.array([126, 176, 200.]) * tr[..., None]; i = Image.fromarray(np.clip(c, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(i, 'RGBA'); br = (247, 245, 238, 238)
+    d.text((550, 318), 'HRYZ', font=fonte('Anton', 118), fill=br, anchor='mm'); d.text((550, 402), 'ANIMATION', font=fonte('Anton', 40), fill=br, anchor='mm'); lin = (70, 112, 134, 255); d.rounded_rectangle((372, 800, 728, 1060), 26, outline=lin, width=4); d.line((372, 836, 728, 836), fill=lin, width=3); d.line((550, 800, 550, 1060), fill=lin, width=3)
+    for k in range(0, 356, 12): d.line((372 + k, 845, 378 + k, 845), fill=br, width=2)
+    salva(i, 'avental', 94)
+if __name__ == '__main__': real(); comida(); avental(); casa(); azulejo(); quartzo(); relogio(); timer(); imas(); rotulos()
