@@ -66,7 +66,7 @@ def lagrima(A, N, t0):
     pass
 @E.cena('b13', dur(13))
 def b13(cache):
-    N = dur(13); s = cozinha(N); P = F8(.02, -.14); tabua(tuple(F8(-.20, -.12)), 90); saleiro(tuple(F8(.20, .04)), 20); o = cebola(); r = .036; X = SO([(0, .62), (1.5, .03), (1.75, -.012), (2.1, .004), (2.5, 0), (99, 0)])
+    N = dur(13); s = cozinha(N); P = F8(.02, -.14); tabua(tuple(F8(-.20, -.12)), 90); saleiro(tuple(F8(.20, .04)), -21); o = cebola(); r = .036; X = SO([(0, .62), (1.5, .03), (1.75, -.012), (2.1, .004), (2.5, 0), (99, 0)])
     for f in range(N): t = f / 24; x = float(X(t)); a = x / r; o.rotation_mode = 'QUATERNION'; q_ = Matrix(giro((0, 1, 0), math.degrees(a)).tolist()).to_quaternion(); o.rotation_quaternion = q_; o.location = V(P[0] + x, P[1] - .04 * x, P[2] + r) - V(*(np.array(Matrix(giro((0, 1, 0), math.degrees(a)).tolist())) @ np.array([0, 0, r]))); o.keyframe_insert('location', frame=f); o.keyframe_insert('rotation_quaternion', frame=f)
     A = menino(CAD, 180); LM = L_MESA; colher_na_mao(A, LM, N); rosto(A, [(0, 0.), (99, 0)], [(0, .03), (5.2, .10), (6, .05)], (3.9, 4.6, 5.0, 6.1), [(0, .1), (4.4, .3)], [(0, .1), (4.4, .95)]); A.olhar(0, (.2, .4, 1.1)); veste(A, cache, 'b13'); luz_comida(P + [0, 0, .04], .9, -.05); luz_rosto((-.6, -.9, 1.7), (CAD[0], CAD[1], 1.1), 8, nome='r2'); h_ = LM(.05, 0, 1.17); m = P + [0, 0, .03]
     cam(N, [(0, 3.55, m + [.16, -.46, .13], m + [-.06, -.38, .10], m + [.10, 0, 0], m, 42, lambda t: m + [float(X(t)), 0, 0], 5), (3.55, 20, h_ + [.36, .98, .06], h_ + [.20, .74, .03], h_ + [0, .02, -.03], h_ + [0, 0, .01], 44, h_ + [0, .08, 0], 4)])

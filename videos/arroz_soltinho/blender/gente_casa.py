@@ -87,7 +87,7 @@ def poe_avental(M):
     while r.parent: r = r.parent
     W = r.matrix_world.copy(); T_ = Matrix.Translation(V(*M.pos0)) @ Matrix.Rotation(rad(M.giro), 4, 'Z'); r.matrix_world = T_.inverted() @ W; bpy.context.view_layer.update(); avental(M); N_ = [o for n, o in M.O.items() if n.startswith('avental')]; r.matrix_world = W; bpy.context.view_layer.update(); return N_
 def menino(pos, giro):
-    if pos[1] > .3 and 120 < giro % 360 < 250: D.objects['sol'].data.energy *= .28
+    if pos[1] > .3 and 120 < giro % 360 < 250: D.objects['sol'].data.energy *= .07
     A = E.ator((*pos[:2], 0), giro); A.quem = 'ele'; A.em_pe = types.MethodType(K.Gente.em_pe, A); return A
 def veste(A, cache, nome): A.estado(0, 0, .1); os.environ.get('SEM_PANO') or A.vestir(cache + f'/{nome}.pc2'); A.ligar()
 # ---------------------------------------------------------------- mãos
