@@ -5,8 +5,8 @@ falas.json (quando a narração chegar) = {"b01": [inicio, fim], ...} em segundo
 sobra é cortada no fim dos planos (nunca em cima de um golpe marcado em FICA) e falta é coberta com câmera lenta suave (até 12%)."""
 import numpy as np, subprocess, sys, os, json, argparse
 from scipy.signal import butter, sosfilt
-AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); import roteiro
-ap = argparse.ArgumentParser(); [ap.add_argument(x) for x in ('seg', 'sfx', 'mus', 'saida')]; ap.add_argument('--cenas', default='b01-b77'); ap.add_argument('--voz', nargs=2); ap.add_argument('--musica', type=float, default=-24., help='nível da música nos vãos da fala'); ap.add_argument('--preto', type=float, default=9., help='quantos dB a música abaixa sob a fala'); ap.add_argument('--previa', action='store_true', help='grava rápido'); ap.add_argument('--so-som', action='store_true', help='grava só o .wav (para trocar a trilha sem mexer na imagem)'); a = ap.parse_args(); SR = 48000
+AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); import roteiro; from limite import segura
+ap = argparse.ArgumentParser(); [ap.add_argument(x) for x in ('seg', 'sfx', 'mus', 'saida')]; ap.add_argument('--cenas', default='b01-b77'); ap.add_argument('--voz', nargs=2); ap.add_argument('--musica', type=float, default=-24., help='nível da música nos vãos da fala'); ap.add_argument('--preto', type=float, default=9., help='quantos dB a música abaixa sob a fala'); ap.add_argument('--alvo', type=float, help='duração total desejada em segundos: as folgas de ação entre as falas crescem ou encolhem juntas'); ap.add_argument('--previa', action='store_true', help='grava rápido'); ap.add_argument('--so-som', action='store_true', help='grava só o .wav (para trocar a trilha sem mexer na imagem)'); a = ap.parse_args(); SR = 48000
 N = {}
 for p in json.load(open(AQUI + '/linha.json'))['cenas']: N[p['n'][:3]] = N.get(p['n'][:3], 0) + p['nq']
 i, j = [int(x[1:]) for x in a.cenas.split('-')]; LISTA = [f'b{k:02d}' for k in range(i, j + 1)]
@@ -18,10 +18,19 @@ RELANCE = dict(b04=[(1.10, .92, 'b17', 2.6), (2.02, .92, 'b40', 2.55), (2.94, .9
                b06=[(2.88, .95, 'b08', .9), (3.83, 1.1, 'b67', 1.4)])                             # "do pacote até o prato"
 DUR, FAT = {}, {}
 F = json.load(open(a.voz[0])) if a.voz else {}
-for k, c in enumerate(LISTA, i - 1):
-    n = N[c] / 24
-    if c in F: q = max(F[c][1] - F[c][0] + roteiro.B[k][2] * .55, FICA.get(c, 0)); FAT[c] = min(1.12, max(1, q / n)); n = min(q, n * FAT[c])
-    DUR[c] = round(n * 24) / 24
+def durac(G):
+    for k, c in enumerate(LISTA, i - 1):
+        n = N[c] / 24
+        if c in F: q = max(F[c][1] - F[c][0] + .15 + roteiro.B[k][2] * G, FICA.get(c, 0)); FAT[c] = min(1.12, max(1, q / n)); n = min(q, n * FAT[c])
+        DUR[c] = round(n * 24) / 24
+    return sum(DUR.values())
+G = .5
+if a.alvo:
+    g0, g1 = .1, 4
+    for _ in range(30): G = (g0 + g1) / 2; (g0, g1) = (G, g1) if durac(G) < a.alvo else (g0, G)
+durac(G); print(f'folga x{G:.2f}') if F else None
+for c in F:
+    if c in DUR and DUR[c] < F[c][1] - F[c][0] + .12: print('FALTA IMAGEM', c, round(DUR[c], 2), 'para a fala de', round(F[c][1] - F[c][0], 2))
 T, t = {}, 0
 for c in LISTA: T[c] = t; t += DUR[c]
 TOT = t; nn = int(TOT * SR) + SR; fx, mu, vz = (np.zeros((nn, 2)) for _ in range(3))
@@ -52,9 +61,9 @@ for nome, t0, t1, m0, g, fim in QS:
     x *= 10 ** ((a.musica + g) / 20) / np.sqrt(np.mean(np.sort((x ** 2).mean(1))[len(x) // 4:])); r0, r1 = int(.03 * SR), min(len(x) - 1, int(cauda * SR)); x[:r0] *= np.linspace(0, 1, r0)[:, None]; x[-r1:] *= np.linspace(1, 0, r1)[:, None] ** 1.5; soma(mu, t0, x)
     print(f'  {nome:10s} {t0:6.1f} a {t1:6.1f} s   música {max(0, m0):6.1f} a {max(0, m0) + t1 - t0:6.1f}')
 if a.voz:                                                                                      # a fala manda: efeitos abrem espaço, a música abaixa e perde os médios
-    ev = uniform_filter1d((vz ** 2).mean(1), int(.05 * SR)) > .012 ** 2; fala = gaussian_filter1d(uniform_filter1d(ev.astype(np.float32), int(.7 * SR)).clip(0, .25) * 4, .12 * SR)
+    ev = uniform_filter1d((vz ** 2).mean(1), int(.05 * SR)) > .012 ** 2; ev = ev[:len(ev) // 480 * 480].reshape(-1, 480).mean(1); fala = np.interp(np.arange(len(vz)), np.arange(len(ev)) * 480 + 240, gaussian_filter1d(uniform_filter1d(ev, 70).clip(0, .25) * 4, 12))   # envelope a cada 10 ms
     fx *= (1 - .45 * fala)[:, None]; med = sosfilt(butter(2, (900, 3800), 'band', fs=SR, output='sos'), mu, 0); mu = mu - (.35 * fala)[:, None] * med; mu *= 10 ** (-a.preto * fala / 20)[:, None]
-o = fx + mu + vz; m = np.abs(o).max(); o = np.tanh(o / .84) * .84 if m > .84 else o
+o = fx + mu + vz; m = np.abs(o).max(); o, _ = segura(o, .84)
 print(f'{int(TOT // 60)}:{TOT % 60:04.1f}', 'pico', round(20 * np.log10(m), 1), 'música', round(20 * np.log10(np.sqrt(np.mean(mu ** 2)) + 1e-9), 1))
 tmp = a.saida + '.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', tmp], input=o[:int(TOT * SR)].astype(np.float32).tobytes(), check=True)
 a.so_som and sys.exit()
