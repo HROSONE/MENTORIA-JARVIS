@@ -28,12 +28,12 @@ def baque(t, f=52, dur=.45, db=-14): m.por(grave(f, dur, 7), t, db)
 SW, TU, SP, ZO = 'slow_sweeping_swoosh', 'cinematic_tunnel_reverb_woosh', 'futuristic_sweep_pass_by', 'futuristic_zoom_move'
 for c, s_, a, op in (('b02', ZO, -18, {'antes': .2, 'dur': .7}), ('b03', W, -17, {'pan': (.6, -.6)}), ('b04', TU, -19, {'antes': .25, 'dur': .8}), ('b05', W, -18, {'vel': .9, 'pan': (-.5, .5)}), ('b06', SW, -17, {'antes': .35, 'dur': .9, 'vel': 1.4}), ('b07', SP, -20, {'antes': .25, 'dur': .6}), ('b09', ZO, -18, {'antes': .2, 'dur': .8, 'vel': .9}), ('b10', 'cinematic_whoosh_deep_impact', -15, {'antes': .25, 'dur': 1.1}), ('b12', W, -19, {'vel': 1.2}), ('b13', SW, -17, {'antes': .35, 'dur': 1.0, 'vel': 1.2}), ('b14', W, -19, {'vel': .95, 'pan': (.5, -.5)}), ('b15', TU, -18, {'antes': .3, 'dur': .9, 'vel': .9}), ('b16', SP, -21, {'antes': .25, 'dur': .6, 'vel': 1.1}), ('b17', W, -20, {'vel': 1.25}), ('b18', SW, -19, {'antes': .35, 'dur': .9, 'vel': 1.5}), ('b19', 'meteor_whoosh', -19, {'antes': .22, 'dur': .9}), ('b20', W, -17, {'pan': (-.7, .7)}), ('b21', W, -17, {'vel': 1.1, 'pan': (.7, -.7)}), ('b22', W, -17, {'vel': 1.2, 'pan': (-.7, .7)}), ('b23', 'light_ship_engine_flutter_whosh_by', -20, {'antes': .3, 'dur': .8}), ('b24', SP, -20, {'antes': .25, 'dur': .6}), ('b26', SW, -19, {'antes': .35, 'dur': .9, 'vel': 1.3}), ('b27', W, -18, {'vel': .85, 'pan': (.5, -.5)}), ('b28', TU, -20, {'antes': .25, 'dur': .7, 'vel': 1.2}), ('b29', ZO, -18, {'antes': .2, 'dur': .8}), ('b30', W, -19, {'vel': 1.1})): m.pico(s_, T(c), a, **op)
 # 1 a 3. o susto; o raio X; o carrinho no trilho
-baque(T('b01', 1), 44, .7, -11); m.pico('0243', T('b01', 2), -14, .6, .02); m.pico('2049', T('b01', 12), -24, 1.6, .5, espaco='corredor'); m.pico('3209', T('b01', 20), -22, .8, .2, vel=.8)
+baque(T('b01', 1), 44, .7, -11); m.pico('0243', T('b01', 2), -14, .6, .02); m.pico('3209', T('b01', 20), -22, .8, .2, vel=.8)
 [m.pico('0243', T('b02', f), -15, .4, .02) for f in (2, 12)]; m.pico('1408', pal('b02', 'verdade'), -19, .4, .02)
 m.leito('3010', T('b03'), fim('b03'), -31, ini=14, lp=3500); [m.pico('0616', T('b03', f), -23, .35, .05, ini=8 + f / 9, ate_=2, vel=1.3) for f in (3, 20)]; [metal(T('b03', f), -25, 1.5, pan=p) for f, p in ((6, -.3), (9, -.1), (18, .1), (21, .3))]
 # 4 a 6. as lâmpadas do 1976 acendem; claquete, câmera; o portal
 [m.pico('electric_switch', pal('b04', '1976') + .055 * k, -19, .15, .01, vel=1 + .07 * k, pan=.4 * (k / 2 - 1)) for k in range(5)]; metal(pal('b04', '1976'), -20, .8)
-m.leito('2824', T('b05'), fim('b05'), -34, ini=3, hp=300); m.pico('3022', pal('b05', 'tv'), -16, .5, .02); m.pico('2046', pal('b06', 'fantasma') - .1, -19, 1.1, .3, espaco='corredor'); m.leito('3010', T('b06'), fim('b06'), -32, ini=16, lp=3500); m.pico('3209', T('b06', 6), -21, .7, .1, vel=.9)
+m.leito('2824', T('b05'), fim('b05'), -34, ini=3, hp=300); m.pico('3022', pal('b05', 'tv'), -16, .5, .02); m.leito('3010', T('b06'), fim('b06'), -32, ini=16, lp=3500); m.pico('3209', T('b06', 6), -21, .7, .1, vel=.9)
 # 7 a 9. puxa, range e QUEBRA; os ossos
 m.pico('0518', pal('b07', 'puxou'), -18, .6, .05, ini=7.5, ate_=2); m.pico('0518', pal('b07', 'braço'), -17, .5, .05, ini=2, ate_=1.6, vel=1.2)
 q = pal('b08', 'quebrou') - 4 / 30; m.pico('1300', q, -8, .7, .02); m.pico('1408', q + .03, -10, .5, .02); m.pico('2205', q + .06, -17, .6, .03); baque(q, 60, .3, -13); [m.pico('1382', q + d, -28, .15, .01, ini=3 + k, ate_=.9, vel=1.6 + .1 * k) for k, d in enumerate((.35, .5, .62))]
@@ -57,13 +57,28 @@ m.leito('0147', T('b25'), fim('b28'), -33, ini=0, lp=3500); [(pedra(T('b25', 15 
 q = pal('b27', 'concreto') - 8 / 30; m.leito('1442', T('b27'), fim('b27'), -27, ini=1, lp=1800); m.pico('1625', T('b27', 1), -24, .45, .02, ini=1, ate_=.9); metal(q - .05, -17, .8); m.leito('0623', q + .15, fim('b27'), -19, ini=1.4); m.leito('1305', q + .1, fim('b27'), -25, ini=45, lp=4000); [m.pico(f'squish_0{k + 2}', q + .25 + .28 * k, -20, .4, .02, vel=.8) for k in range(4)]
 [passo_('b28', f, k, -21, .8) for k, f in enumerate((4, 11))]; pedra(pal('b28', 'levar'), -21, 1.3)
 # 29 e 30. ele vira a cabeça e olha para você; o botão
-m.pico('3209', pal('b29', 'você') - .15, -13, .8, .3, vel=.75, espaco='corredor'); m.pico('0243', pal('b29', 'você') + .1, -12, .6, .02); m.pico('0243', pal('b29', 'você') + .62, -14, .6, .02); m.pico('2052', pal('b29', 'bizarro'), -22, 1.2, .3, espaco='corredor'); q = pal('b30', 'inscreve') + .1; m.pico('1735', q, -12, .3, .01); m.pico('0028', q + .05, -19, .8, .01); m.pico(SW, fim('b30') - .08, -15, 1.2, .7, vel=1.2)
+m.pico('3209', pal('b29', 'você') - .15, -13, .8, .3, vel=.75, espaco='corredor'); m.pico('0243', pal('b29', 'você') + .1, -12, .6, .02); m.pico('0243', pal('b29', 'você') + .62, -14, .6, .02); m.pico('2195', pal('b29', 'bizarro'), -17, 1.2, .4, ini=26, ate_=3, vel=.78); q = pal('b30', 'inscreve') + .1; m.pico('1735', q, -12, .3, .01); m.pico('0028', q + .05, -19, .8, .01); m.pico(SW, fim('b30') - .08, -15, 1.2, .7, vel=1.2)
 fx = m.mix[:int(DUR * SR)]; v = ler(sys.argv[1])[:len(fx)]; v = np.pad(v, ((0, len(fx) - len(v)), (0, 0))); v = v * 10 ** ((-17.5 - rms(v[np.abs(v).max(1) > .01])) / 20)
 # MÚSICA: cada trecho troca com a história. O nível é medido só acima de 220 Hz, que é o que o alto-falante do celular toca
-ROT = [('Tenebrous_Brothers_Carnival_-_Act_One', 24.0, 0, T('b10'), 0), ('Cowboy_Sting', 0.0, T('b10') - .05, T('b15'), 0), ('Darkest_Child', 54.0, T('b15'), T('b19'), 0), ('Five_Armies', 27.0, T('b19'), T('b25'), 0), ('Come_Play_with_Me', 33.0, T('b25'), T('b29'), 0), ('Tenebrous_Brothers_Carnival_-_Act_One', 24.0 - (DUR - T('b29')), T('b29'), DUR, 0)]
+# COMEÇO DE PAVOR (pedido do dono): INICIO = A piano quebrado e respiração · B coral, sussurro e caixinha de música · C batida grave de perseguição. Em todos a música SOME antes de o braço quebrar e volta como susto
+OP = os.environ.get('INICIO', 'B'); QB = pal('b08', 'quebrou') - 4 / 30; V1 = 'corredor'
+INI = {'A': ('Bent_and_Broken', 1.40, 25.35, 45.6), 'B': ('Hush', 94.35, 100.0, 107.6), 'C': ('SCP-x1x', 35.0, 45.0, 32.8)}[OP]
+[m.pico('0243', t, -12 - (k % 2) * 4, .45, .02) for k, t in enumerate(np.concatenate([[x, x + .26] for x in np.arange(T('b02'), QB - .4, 1.0)]))]          # o coração dispara conforme chega perto
+baque(QB, 40, .9, -8); m.pico('submarine_metal_impact', T('b01', 1), -14, 1.4, .02, vel=.7); m.pico('submarine_metal_impact', QB + .02, -13, 1.5, .02, vel=.6, espaco=V1)
+if OP == 'A':
+    m.leito('2195', T('b01', 8), QB - .1, -25, ini=20, vel=.8) if False else [m.pico('2195', t, -17, 1.3, .5, ini=8 + 6 * k, ate_=3, vel=.78, pan=p) for k, (t, p) in enumerate(((T('b01', 24), -.7), (T('b03', 16), .7), (T('b06', 12), -.5), (pal('b09', 'dentro'), .6)))]
+    m.pico('2355', T('b04', 2), -19, 1.2, .3, vel=.6, espaco=V1); m.pico('1639', pal('b07', 'braço'), -19, .7, .2, ini=6.2, vel=.8, espaco=V1)
+if OP == 'B':
+    [m.pico('3255', t, -14, 1.5, .5, ini=i, ate_=3, vel=.82, pan=p, hp=300) for t, i, p in ((T('b01', 22), 2, -.8), (T('b03', 18), 9, .8), (T('b05', 8), 16.5, -.8), (T('b07', 10), 21, .8))]
+    m.leito('0195', T('b03'), QB - .35, -29, ini=2, lp=4200); m.pico('2100', T('b06', 20), -18, 1.6, .3, vel=.62, espaco=V1); m.pico('2054', T('b02', 6), -22, 1.6, .6, vel=.8, espaco=V1)
+if OP == 'C':
+    [m.pico('2107', t, -17, 1.4, .3, ini=i, ate_=2.5, vel=.7, pan=p, espaco=V1) for t, i, p in ((T('b01', 22), 4, -.6), (T('b03', 20), 9, .6), (T('b06', 14), 2.5, 0))]
+    [m.pico('2195', t, -19, .9, .3, ini=30 + 5 * k, ate_=2, vel=1.05, pan=p) for k, (t, p) in enumerate(((T('b04', 24), .6), (T('b07', 20), -.6)))]
+fx = m.mix[:int(DUR * SR)]
+ROT = [(INI[0], INI[1], 0, QB - .38, 2, .10), (INI[0], INI[2], QB, T('b10'), 2, .47), ('Cowboy_Sting', 0.0, T('b10') - .05, T('b15'), 0, .47), ('Darkest_Child', 54.0, T('b15'), T('b19'), 0, .47), ('Five_Armies', 27.0, T('b19'), T('b25'), 0, .47), ('Come_Play_with_Me', 33.0, T('b25'), T('b29'), 0, .47), (INI[0], INI[3], T('b29'), DUR, 1, 0)]
 mus = np.zeros_like(fx); ALVO = -17.5 - float(os.environ.get('ABAIXO', 12))
-for f, ini, t0, t1, ex in ROT:
-    a = ler(f'{MUS}/{f}.mp3', max(0, ini - .12), t1 - t0 + .5); g = 10 ** ((ALVO + ex - rms(filtro(a, None, 220))) / 20); a = a * g; w = int(.12 * SR); s_ = int(.35 * SR); a[:w] *= np.linspace(0, 1, w)[:, None]; n = int((t1 - t0 + .47) * SR); a = a[:n]; a[-s_:] *= np.linspace(1, 0, s_)[:, None]
+for f, ini, t0, t1, ex, cauda in ROT:
+    a = ler(f'{MUS}/{f}.mp3', max(0, ini - .12), t1 - t0 + .5); a = filtro(a, None, 150) + .25 * a if ex else a; g = 10 ** ((ALVO + ex - rms(filtro(a, None, 220))) / 20); g = min(g, 10 ** ((-23.5 - rms(a)) / 20)); a = a * g; w = int(.12 * SR); s_ = int(max(.05, .75 * cauda) * SR); a[:w] *= np.linspace(0, 1, w)[:, None]; n = int((t1 - t0 + cauda + .12) * SR); a = a[:n]; a[-s_:] *= np.linspace(1, 0, s_)[:, None]
     i0 = int((t0 - .12) * SR); a = a[max(0, -i0):]; i0 = max(0, i0); a = a[:len(mus) - i0]; mus[i0:i0 + len(a)] += a
 b_ = int(.02 * SR); mus[-b_:] *= np.linspace(1, .0, b_)[:, None]
 e = np.sqrt(np.convolve((v ** 2).mean(1), np.ones(int(.06 * SR)) / int(.06 * SR), 'same')); g = 1 - .42 * np.clip(e / .09, 0, 1)                        # o efeito abaixa um pouco enquanto a voz fala

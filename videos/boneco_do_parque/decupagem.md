@@ -20,4 +20,4 @@
 | b27 e b28 | E jogaram concreto em cima do caixão pra ninguém levar de novo | A betoneira despeja; os dois olham a laje e desistem | mergulha na cova; rente à laje |
 | b29 e b30 | E se você também achou isso bizarro, se inscreve | O boneco vira a cabeça e olha para você; aperta INSCREVA-SE | fecha no rosto e emenda com b01 |
 
-Som: um efeito gravado por ação. Música muda com a história: órgão sombrio de parque (0 a 10 s), faroeste (assalto), harpa sombria (funerária), orquestra de aventura (viagem e anos), vozes e cordas (enterro) e volta do órgão (final, emenda com o começo). 12 dB abaixo da voz na faixa que o celular toca (pedido do dono: nos anteriores não dava para ouvir).
+Som: um efeito gravado por ação. Música muda com a história: pavor (0 a 10 s, `INICIO=A|B|C` em `som.py`: coração, sussurro ou respiração, e a música some antes de o braço quebrar), faroeste (assalto), harpa sombria (funerária), orquestra de aventura (viagem e anos), vozes e cordas (enterro) e volta do pavor (final, emenda com o começo). 12 dB abaixo da voz na faixa que o celular toca (pedido do dono: nos anteriores não dava para ouvir).
