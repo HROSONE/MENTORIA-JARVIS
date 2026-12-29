@@ -2,7 +2,7 @@
 from corte import *
 from cenas_3 import F8, ILZ, arroz_na_xicara
 C_ALHO = dict(cru=(246, 236, 206), dourado=(226, 168, 74), queimado=(74, 42, 22))
-def m_picado(c='cru'): return C.verniz(D.materials.get('grao_al_' + c) or q.mat('grao_al_' + c, C_ALHO[c], .35), .7, .14)
+def m_picado(c='cru'): f_ = dict(cru=(.7, .14), dourado=(.45, .25)).get(c, (.10, .5)); return C.verniz(D.materials.get('grao_al_' + c) or q.mat('grao_al_' + c, C_ALHO[c], .35 if c == 'cru' else .55 if c == 'dourado' else .8), *f_)
 def panela_fogo(N, k=lambda t: .75, quem=0): P = boca(quem); panela('panela', tuple(P)); chama(P + [0, 0, -.0155], N, k, r0=.034); luz_panela(P); return P
 def pau_mexe(N, P, t0=0, pose=None):
     o = colher_pau(); pose = pose or FI.pose_pau
@@ -56,7 +56,7 @@ def b33(cache):
 @E.cena('b34', dur(34))
 def b34(cache):
     N = dur(34); s = cozinha(N); L = [F8(-.135, -.15), F8(0, -.16), F8(.135, -.15)]; T = 1.6; g = np.random.default_rng(3)
-    for k, (p, c) in enumerate(zip(L, ('cru', 'dourado', 'queimado'))): prato(f'pi{k}', tuple(p), cor=(58, 108, 136), k=.52); n = 120; d = .024 * np.sqrt(g.random(n)); a = g.uniform(0, 6.28, n); cubinhos(f'al{k}', np.stack([d * np.cos(a), d * np.sin(a), .0050 + g.uniform(0, 1, n) * .011 * (1 - (d / .026) ** 2)], 1) + p, .0062, m_picado(c), k, .8)
+    for k, (p, c) in enumerate(zip(L, ('cru', 'dourado', 'queimado'))): prato(f'pi{k}', tuple(p), cor=(58, 108, 136), k=.52); n = 330; d = .027 * np.sqrt(g.random(n)); a = g.uniform(0, 6.28, n); pt_ = np.stack([d * np.cos(a), d * np.sin(a), .0040 + g.uniform(0, 1, n) * .012 * (1 - (d / .029) ** 2)], 1) + p; mm_ = [m_picado(c)] * 3 if c == 'cru' else [m_picado(c), C.verniz(q.mat('grao_al_%s2' % c, {'dourado': (226, 160, 70), 'queimado': (30, 18, 12)}[c], .6), .2, .4), C.verniz(q.mat('grao_al_%s3' % c, {'dourado': (244, 206, 128), 'queimado': (92, 50, 24)}[c], .6), .2, .4)]; [cubinhos(f'al{k}_{w}', pt_[w::3], .0043, mm_[w], k * 3 + w, .7) for w in range(3)]
     l = brilha(E.preenche('meio', tuple(L[1] + [.0, -.12, .34]), tuple(L[1]), .1, .06, (1, .86, .55)))
     for f in range(N): t = f / 24; l.data.energy = .1 + 3.4 * sv(t, T, T + .5) * (1 - .7 * sv(t, 3.6, 4.4)); l.data.keyframe_insert('energy', frame=f)
     vapor(N, lambda f: tuple(L[2] + [0, 0, .016]), k=.020, sig=.35, larg=.010, dura=40); luz_comida(L[1] + [0, 0, .02], .9, -.08); z = np.array([0, 0, .012]); cam(N, [(0, 3.6, L[0] + [.02, -.19, .10], L[1] + [.02, -.17, .085], L[0] + z, L[1] + z, 50, None, 5), (3.6, 30, L[1] + [.10, -.20, .09], L[2] + [.01, -.15, .075], L[2] + z + [-.03, 0, 0], L[2] + z, 50, None, 5)])
