@@ -5,8 +5,8 @@ RITMO = 2.72
 B = [
 ("INÍCIO · A prévia", "Olha isso. Grão por grão, sem grudar nenhum.", 2.0, "Um garfo levanta o arroz pronto e os grãos caem um a um, com vaporzinho. É a cena da capa.", "Bem de perto, câmera lenta, subindo junto com o garfo"),
 ("", "Agora olha esse aqui.", 2.2, "Uma colher levanta um bloco de papa. Ele treme e cai inteiro no prato: PLOF.", "Corte seco, mesmo enquadramento, para comparar"),
-("", "Mesma cozinha, mesmo arroz, mesma panela. O que separa um do outro são cinco erros.", .8, "Os dois pratos lado a lado. Na geladeira, cinco ímãs numerados viram, um por um.", "Recua dos pratos e gira até a geladeira"),
-("", "Quatro eu vou te mostrar no caminho. O quinto eu só conto no final, porque ele pega até quem já sabe fazer.", 1.0, "Os ímãs 1 a 4 brilham. O 5 continua virado de costas.", "Aproxima devagar do ímã 5"),
+("", "Mesma cozinha, mesmo arroz, mesma panela. O que separa um do outro são cinco erros.", .8, "Os dois pratos lado a lado. Na geladeira, cinco ímãs grudam em fila, todos virados de costas: PLEC, PLEC, PLEC.", "Recua dos pratos e gira até a geladeira"),
+("", "Quatro eu vou te mostrar no caminho. O quinto eu só conto no final, porque ele pega até quem já sabe fazer.", 1.0, "Os quatro primeiros dão uma tremidinha, doidos para virar. O quinto fica quieto.", "Aproxima devagar do ímã 5"),
 ("", "E a gente tem um prazo. São onze e vinte, o almoço é meio-dia, e tem gente aqui que já sentou na mesa com a colher na mão.", 1.2, "Relógio da parede em 11:20. O Henrizinho espera sentado, de colher em pé. A mãe dele amarra o avental.", "Do relógio desce até o rosto dele"),
 ("", "Então bora. Quarenta minutos, do pacote até o prato.", 1.0, "A mãe bate as mãos e a bancada se ilumina.", "Passa rápido da mesa para a bancada"),
 
