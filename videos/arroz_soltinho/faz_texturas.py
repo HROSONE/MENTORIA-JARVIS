@@ -27,7 +27,7 @@ def relogio():
         a = k * math.pi / 30; r0, r1 = (446, 480) if k % 5 else (424, 480); d.line([(512 + math.sin(a) * r0, 512 - math.cos(a) * r0), (512 + math.sin(a) * r1, 512 - math.cos(a) * r1)], fill=az, width=5 if k % 5 else 12)
     f = fonte('BarlowCondensed-Bold', 128) if any('BarlowCondensed-Bold' in x for x in FO) else fonte('Anton', 104)
     for k in range(1, 13): a = k * math.pi / 6; d.text((512 + math.sin(a) * 356, 512 - math.cos(a) * 356), str(k), font=f, fill=(30, 40, 52), anchor='mm')
-    d.text((512, 330), 'HRYZ', font=fonte('Anton', 74), fill=(44, 140, 190), anchor='mm'); d.text((512, 392), 'ANIMATION', font=fonte('Anton', 30), fill=(44, 140, 190), anchor='mm'); salva(i, 'relogio', 95)
+    d.text((690, 474), 'HRYZ', font=fonte('Anton', 74), fill=(44, 140, 190), anchor='mm'); d.text((690, 533), 'ANIMATION', font=fonte('Anton', 30), fill=(44, 140, 190), anchor='mm'); salva(i, 'relogio', 95)
 def timer():
     """faixa que dá a volta no timer (0 a 60) e o visor da frente"""
     W, H = 2048, 200; i = Image.new('RGB', (W, H), (250, 250, 247)); d = ImageDraw.Draw(i); f = fonte('Anton', 92)
