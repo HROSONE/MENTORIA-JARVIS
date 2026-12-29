@@ -93,6 +93,7 @@ for q in ([int(x) for x in os.environ['QUADROS'].split(',')] if os.environ.get('
     if s.get('ruga_lado') is not None: r['rugas'][3] = s['ruga_lado']                                  # 4º canal das rugas usado como textura própria (rosto velho de um lado só)
     r['led_forca'] = fo.inputs[1].default_value if fo else 2.4
     mov[q] = r
+if getattr(E, 'FUMACA', None): open(sai + '/fumaca.raio', 'wb').write(E.FUMACA)                       # fumaça com volume (biblioteca3d/raio/fumaca.h)
 json.dump(dict(ator_tex=bpy.context.scene.get('ator_tex', ''), ajuste=list(E.AJUSTE), camisa=D.objects['camiseta'].get('camisa', '') if MENINO else '', calca=D.objects['calca'].get('tex', '') if MENINO else '', sapatos=D.objects['sapatos'].get('tex', '') if MENINO else '', cena=nome, fps=E.FPS * DIV, malhas=info, fios=fi, quadros=mov), open(sai + '/mov.json', 'w')); print('QUADROS', len(mov), round(time.time() - T0, 1), 's', [(i['nome'], i['v']) for i in info], flush=True)
 s.frame_set(de)
 for nm in VIVAS:                                                                              # o material da malha viva vai num triângulo de recado, que o prepara.py joga fora

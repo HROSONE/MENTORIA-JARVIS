@@ -92,7 +92,7 @@ def locomotiva(loc=(0, 0, 0), giro=0, N=0, vel=0.0):
             if np.ptp(P[:, 0]) > 2.6 * R: continue
             o.data.transform(Matrix.Translation(-Vector(c))); o.location = c
             for f in range(0, N, 1): K.anima(o, f, None, (0, math.degrees(f * vel / R), 0))
-    [o.data.materials.append(o.data.materials[0]) for o in []]; [setattr(placa('hryz_trem', l_, .2, (x_l, sg * 1.42, z_l), 0 if sg < 0 else 180, nome='pl_loco')[0], 'parent', v) for sg in (-1, 1) for l_, x_l, z_l in ((2.6, -3.2, 2.52), (.95, -.9, 2.62))]; return v
+    [o.data.materials.append(o.data.materials[0]) for o in []]; [setattr(placa('hryz_trem', l_, .2, (x_l, sg * 1.42, z_l), 0 if sg < 0 else 180, nome='pl_loco')[0], 'parent', v) for sg in (-1, 1) for l_, x_l, z_l in ((2.6, -3.2, 2.52), (1.0, -1.0, 2.31))]; return v
 def vagao(loc=(0, 0, 0), cor_=(126, 24, 28), arq='passageiros', comp=11, nome='vagao', aberto=False):
     v = q.vazio(nome, loc); ve = q.PAI[0]; q.PAI[0] = v; m = cor('vg%d_%d' % cor_[:2], cor_, .45); es = cor('vg_e', (44, 34, 32), .6); cr = cor('vg_c', (232, 208, 156), .5); vd = cor('vg_v', (60, 70, 84), .12, spec=.7); q.caixa('vg_base', (0, 0, 1.0), (comp, 2.7, .28), es, bisel=.02)
     if not aberto:
@@ -107,18 +107,21 @@ def vagao(loc=(0, 0, 0), cor_=(126, 24, 28), arq='passageiros', comp=11, nome='v
             for sg in (-1, 1): q.torno('vg_roda', [(0, .06), (.12, .07), (.15, .02), (.38, .01), (.42, .06), (.46, .05), (.47, -.05), (0, -.05)], ac, 36, (x + d, sg * .74, .65), (sg * -math.pi / 2, 0, 0))
         q.caixa('vg_truq', (x, 0, .72), (2.1, 1.75, .18), es, bisel=.02)
     q.PAI[0] = ve; return v
-def fumaca(N, chamine, vel, n=26, semente=1, f0=0, dura=34, cor_=(214, 200, 190), k=1.0, vento=(-.02, .01)):
-    """rolos de fumaça que saem da chaminé, crescem e ficam para trás. chamine(f) -> ponto; vel = arrasto por quadro"""
-    m = cor('fumaca%d' % cor_[0], cor_, .95); r = np.random.default_rng(semente); O = []
-    for i in range(n):
-        R = [r.uniform(.8, 1.2) for _ in range(3)]; bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1); s_ = r.uniform(0, 9)
-        for v in bm.verts: d = v.co.normalized(); v.co = d * (1 + .11 * math.sin(d.x * 3 + s_) * math.sin(d.y * 4 + s_) + .045 * math.sin(d.z * 7 + 2 * s_ + d.x * 5)); 
-        me = D.meshes.new('fum'); [setattr(f, 'smooth', True) for f in bm.faces]; bm.to_mesh(me); bm.free(); me.uv_layers.new(name='UV'); o = q.obj('fum', me, m); O.append(o); nasc = f0 - dura + i * (N + dura) / n
-        for f in range(N):
-            u = f - nasc
-            if 0 <= u < dura: p = V(*chamine(nasc)); t = u / dura; z = 1.9 * k * (1 - math.exp(-3 * t)) + .6 * t * k; K.anima(o, f, p + V(vel[0] * u + vento[0] * u + R[0] * .2 * t, vento[1] * u + (R[1] - 1) * 1.6 * t, z), (20 * R[0] * t, 60 * (R[2] - 1) * t, 0), k * (.22 + 1.15 * t ** .7) * R[2] * min(1, (1 - t) * 4))
-            else: K.anima(o, f, (0, 0, -60), None, .01)
-    return O
+def fumaca(N, chamine, vel, n=26, semente=1, f0=0, dura=34, k=1.0, vento=(-.02, .01), bufa=.55, sig=5.0, albedo=(.84, .67, .53), sub=1.0):
+    """fumaça de verdade (biblioteca3d/raio/fumaca.h): bolos que saem da chaminé em bufadas, sobem, crescem e ralam. chamine(f) -> ponto; vel = arrasto por quadro; bufa = força do pulso; sub = altura que ganha"""
+    import struct
+    bpy.context.view_layer.update(); sol = next((o for o in D.objects if o.type == 'LIGHT' and o.data.type == 'SUN'), None); ds = (sol.matrix_world.to_3x3() @ V(0, 0, 1)).normalized() if sol else V(.5, -.4, .6).normalized(); e = sol.data.energy / math.pi if sol else 1; cs = [c * e * .62 for c in sol.data.color] if sol else (1, 1, 1); f_ = bpy.context.scene.get('ceu_forca', 1.0)
+    b = struct.pack('<19f', sig, .35, *ds, *cs, *[c * f_ for c in (.30, .27, .34)], *[c * f_ for c in (.34, .19, .11)], *albedo, .95, .05); r = np.random.default_rng(semente); dt = .5; M = int((N + dura) / dt); P_ = [dict(nasc=f0 - dura + i * dt + r.uniform(-.2, .2), s=r.uniform(0, 40), lado=r.normal(0, 1, 2), k=r.uniform(.8, 1.2), pul=1 - bufa * (.5 + .5 * math.cos(2 * math.pi * i * dt / 6.0))) for i in range(M)]
+    b += struct.pack('<i', N)
+    for f in range(N):
+        L = []
+        for p in P_:
+            u = f - p['nasc']
+            if not 0 <= u < dura: continue
+            t = u / dura; o = V(*chamine(p['nasc'])); z = sub * k * (1.7 * (1 - math.exp(-4 * t)) + .8 * t); R = k * (.20 + 1.05 * t ** .62) * p['k'] * (.8 + .35 * p['pul']); c = o + V(vel[0] * u + vento[0] * u + p['lado'][0] * .30 * t * k, vento[1] * u + p['lado'][1] * .55 * t * k, z + .05)
+            L.append(struct.pack('<8f', *c, R, p['pul'] * min(1, (1 - t) * 2.2) * (1 - .72 * t) * min(1, .35 + u / 2), p['s'], t, 0))
+        b += struct.pack('<2i', f, len(L)) + b''.join(L)
+    E.FUMACA = b
 # ---------------------------------------------------------------- funerária
 def funeraria(luzf=1.0, expo=.12, placa_=True, cadeiras=True):
     """salão da funerária em 1911: lambri de madeira, papel verde, cortina de veludo, velas, lampião e a tabuleta"""

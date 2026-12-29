@@ -69,7 +69,7 @@ baque(QB, 40, .9, -8); m.pico('submarine_metal_impact', T('b01', 1), -14, 1.4, .
 [m.pico('3255', t, -14, 1.5, .5, ini=i, ate_=3, vel=.82, pan=p, hp=300) for t, i, p in ((T('b01', 22), 2, -.8), (T('b03', 18), 9, .8))]
 m.leito('0195', T('b02'), T('b04'), -27, ini=2, lp=4200); m.pico('2100', T('b03', 12), -18, 1.3, .3, vel=.62, espaco=V1); m.pico('2054', T('b02', 6), -22, 1.6, .6, vel=.8, espaco=V1)
 fx = m.mix[:int(DUR * SR)]
-ESPANTO = {'final': ('Final_Count', 70.82), 'segredo': ('Tempting_Secrets', .80), 'coral': ('Agnus_Dei_X', 50.77)}[os.environ.get('ESPANTO', 'final')]; m.pico('0135', pal('b25', '65'), -13, 2.4, .01, vel=.62, espaco='vale')
+ESPANTO = {'final': ('Final_Count', 70.82), 'segredo': ('Tempting_Secrets', .80), 'coral': ('Agnus_Dei_X', 50.77)}[os.environ.get('ESPANTO', 'segredo')]; m.pico('0135', pal('b25', '65'), -13, 2.4, .01, vel=.62, espaco='vale')
 fx = m.mix[:int(DUR * SR)]
 ROT = [          # (música, segundo em que ela entra no ataque, começo, fim, ganho a mais em dB, cauda)
     ('Hush', 94.35, 0, T('b04'), 2, .06),                                                    # gancho: pavor

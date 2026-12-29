@@ -33,7 +33,8 @@ Som: um efeito gravado por ação. A música CORTA e troca a cada mudança de as
 | b18 e b19, dois homens | Volatile Reaction |
 | b20 a b22, feira, museu, parque | Tenebrous Brothers Carnival - Act Two |
 | b23 e b24, os anos | Five Armies |
-| b25 a b28, enterro | Come Play with Me |
+| b25 e b26, "65 anos" | Tempting Secrets: "Foram" quase no silêncio e a pancada cai no "65" (escolha do dono) |
+| b27 e b28, concreto | Come Play with Me |
 | b29 e b30, olha para você | Hush (emenda com o começo) |
 
 Nível: 10 a 12 dB abaixo da voz na faixa que o celular toca.
