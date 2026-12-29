@@ -63,11 +63,11 @@ Uma colher levanta um bloco de papa. Ele treme e cai inteiro no prato: PLOF.
 *Câmera: corte seco, mesmo enquadramento, para comparar.*
 
 **0:09** · **Mesma cozinha, mesmo arroz, mesma panela. O que separa um do outro são cinco erros.**  
-Os dois pratos lado a lado. Na geladeira, cinco ímãs numerados viram, um por um.  
+Os dois pratos lado a lado. Na geladeira, cinco ímãs grudam em fila, todos virados de costas: PLEC, PLEC, PLEC.  
 *Câmera: recua dos pratos e gira até a geladeira.*
 
 **0:15** · **Quatro eu vou te mostrar no caminho. O quinto eu só conto no final, porque ele pega até quem já sabe fazer.**  
-Os ímãs 1 a 4 brilham. O 5 continua virado de costas.  
+Os quatro primeiros dão uma tremidinha, doidos para virar. O quinto fica quieto.  
 *Câmera: aproxima devagar do ímã 5.*
 
 **0:24** · **E a gente tem um prazo. São onze e vinte, o almoço é meio-dia, e tem gente aqui que já sentou na mesa com a colher na mão.**  
