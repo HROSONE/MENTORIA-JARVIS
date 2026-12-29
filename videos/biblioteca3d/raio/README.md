@@ -64,6 +64,7 @@ Medido na cena a7, 1280x720, `MF=3`, processador livre: 2,3 s -> 1,9 s por quadr
 |---|---|---|
 | Objeto que anda ao ar livre apagava TODA a luz rebatida guardada e remontava o cenário parado | 9,9 s → 2,7 s por quadro, e some o clarão que piscava na parede (quadro 2 da a8) | adotado: coisas que andam ficam numa cena própria (`CM`) e só vence a luz guardada a menos de 80 cm delas (só com `CEUR = 1`; em quarto continua refazendo tudo) |
 | Recorte de folha dentro da busca do raio (`rtcSetGeometryIntersectFilterFunction`, como manda a documentação do Embree) | sozinho não ganhou nada mensurável | mantido por ser o jeito certo e mais simples |
+| Malha viva cujos pedaços se espalham (grãos caindo, gotas): árvore refeita quando passa de 4 mm (grãos) ou 2 cm, em vez de só esticada | de minutos para 1,5 s por quadro na cena do arroz caindo; imagem igual | adotado |
 | Cenário parado com `RTC_BUILD_QUALITY_HIGH` | perto de 5%, na margem do ruído | adotado |
 | Páginas grandes de memória (`GLIBC_TUNABLES=glibc.malloc.hugetlb=1`) | abre a cena em 1,3 s em vez de 1,9; luz ~5% | adotado (só ligar a variável) |
 | OIDN 2.4.1 e 2.5.1 no lugar do 2.3.0 | igual: a novidade delas para processador é AMX-FP16, que este não tem | ficar no 2.3.0 |
