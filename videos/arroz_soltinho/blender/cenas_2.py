@@ -38,7 +38,8 @@ def b05(cache):
     M = mae(L_ILHA.pos, 0); poe_avental(M); L = L_ILHA
     def pm(t):
         M.em_pe(t, L.pos, 0, frente=4, cabeca=(16, 0, 0)); u = sv(t, 3.1, 3.75); w_ = sv(t, 3.6, 4.25); pux = .5 - .5 * math.cos(max(0, t - 4.4) * 9) if 4.4 < t < 5.8 else 0
-        for l, sg in LADOS: pousa(M, L, l, L(.150 - .15 * u - .150 * w_, sg * (.10 + .125 * u - .165 * w_ + .035 * pux), 1.02 + .02 * w_), (-Z * .25 - L.E * sg * .6 - L.F * .5) * (1 - w_) + (-L.E * sg * .9 + Z * .1) * w_, pa=(-L.E * sg * .8 - L.F * .3) * (1 - w_) + L.F * w_, pose='solta', cot=L.E * sg - Z * .35 - L.F * .7)
+        wg = sv(t, 3.85, 4.3)                                                                  # contorna o quadril com os dedos para trás e a palma no corpo; só vira para dentro quando já está nas costas
+        for l, sg in LADOS: pousa(M, L, l, L(.150 - .15 * u - .150 * w_, sg * (.10 + .125 * u - .165 * w_ + .035 * pux), 1.02 + .02 * w_), ((-Z * .25 - L.E * sg * .6 - L.F * .5) * (1 - u) + (-Z * .55 - L.F * .8) * u) * (1 - wg) + (-L.E * sg * .9 + Z * .1) * wg, pa=((-L.E * sg * .8 - L.F * .3) * (1 - u) - L.E * sg * u) * (1 - wg) + L.F * wg, pose='solta', cot=L.E * sg - Z * .35 - L.F * .7)
     M.gravar(0, N - 1, pm); MAE_.rosto(M, [(0, .6)], [(0, .2)], [(0, .03)], (3.9,)); luz_rosto((-.6, -.9, 1.7), (CAD[0], CAD[1], 1.1), 8, nome='r2'); luz_rosto((.5, -1.0, 1.9), (0, .3, 1.35), 9); r = np.array(REL); h_ = LM(.05, 0, 1.17)
     cam(N, [(0, 3.1, r + [-.20, -.95, -.12], r + [-.05, -.62, -.03], r + [.04, 0, 0], r, 45, r, 5), (3.1, 5.9, (.42, -1.55, 1.42), (.22, -1.42, 1.40), (.05, .42, 1.20), (.05, .42, 1.22), 40, (.05, .40, 1.3), 5), (5.9, 8.9, h_ + [.42, 1.34, .08], h_ + [.26, 1.18, .05], h_ + [-.03, .10, -.22], h_ + [-.02, .07, -.19], 40, h_ + [0, .10, 0], 4), (8.9, 20, h_ + [-.36, .78, -.06], h_ + [-.24, .66, -.02], h_ + [0, .08, -.10], h_ + [0, .06, -.05], 44, h_ + [0, .10, 0], 4)])
 @E.cena('b06', dur(6))

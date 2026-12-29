@@ -410,3 +410,11 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Continuidade de objeto revelado** (ímã virado, luz acesa): deixar o cenário decidir pelo número da cena, nunca cena por cena.
 - **Rosto de frente para a janela estoura:** baixar só o sol direto (×0,07) e deixar a luz do céu.
 
+## Mãos: conferir uma por uma antes do render (dezembro de 2026, vídeo do arroz)
+O dono achou a mão da mãe "deficiente" segurando o pano: num quadro inteiro reduzido o defeito passa. Regras:
+- **Achar e ampliar cada mão:** `sozinho_no_mundo/blender/acha_maos.py` diz onde cada mão aparece e quantos graus o pulso dobra. Recortar e olhar todas, em cenas prontas e nas que faltam.
+- **Pulso de verdade dobra até uns 70 graus.** `arroz_soltinho/blender/gente_casa.py` limita a 60: o cotovelo gira em volta da linha ombro-mão, a mão solta acompanha o antebraço e, em cabo fino, o punho gira em volta do cabo.
+- **Pano, corda, coisa pendurada:** punho em pé, polegar para cima, a coisa sai por baixo do mindinho. Punho virado com o indicador para o corpo parece um toco.
+- **Colher ou garfo na boca:** `talher()` (pegada de caneta com `pinca(..., fio=cabo)`), nunca punho fechado.
+- **Mãos nas costas (amarrar avental):** os dedos vão para trás com a palma no corpo e só viram para dentro quando já passaram do quadril.
+- **Rosto estourado:** a contraluz de comida fica perto do rosto de quem está no fogão; no corte para o rosto usar `luz_troca()`.

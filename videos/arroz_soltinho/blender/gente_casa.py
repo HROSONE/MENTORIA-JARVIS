@@ -134,6 +134,28 @@ def menino(pos, giro):
     A = E.ator((*pos[:2], 0), giro); A.quem = 'ele'; A.em_pe = types.MethodType(K.Gente.em_pe, A); return A
 def veste(A, cache, nome): A.estado(0, 0, .1); os.environ.get('SEM_PANO') or A.vestir(cache + f'/{nome}.pc2'); A.ligar()
 # ---------------------------------------------------------------- mãos
+PULSO = 60                                                                                     # pulso de verdade dobra uns 70 graus: acima disto a mão parece quebrada (o dono viu na b54)
+_br0 = atuar.Ator.braco
+def _braco(s, l, mao, cotovelo, dedos_para=None, palma=None, pose='solta', ombro=0.0):
+    """mesmo braço de sempre; se o pulso da mãe passar de PULSO, primeiro o cotovelo gira em volta da linha ombro-mão, depois (só em gesto solto) a mão acompanha o antebraço"""
+    M0 = s.M.copy(); _br0(s, l, mao, cotovelo, dedos_para, palma, pose, ombro)
+    quem = getattr(s, 'quem', '')
+    if dedos_para is None or quem not in ('mae', 'ele') or SEM_TRAVA: return
+    m = un(np.asarray(dedos_para, float)); o, e, h = s.P('upperarm_' + l), s.P('lowerarm_' + l), s.P('hand_' + l); dob = lambda f: math.degrees(math.acos(max(-1, min(1, float(f @ m)))))
+    if dob(un(h - e)) <= PULSO: return
+    solta = pose != 'mesa' and (isinstance(pose, str) or pose in (CONVERSA, ABERTA))
+    if quem == 'ele':                                                                          # dele só a mão gira: o cotovelo fica, porque a camisa já foi simulada com ele ali
+        if solta: f = un(h - e); s.M = M0; _br0(s, l, mao, cotovelo, rot(un(np.cross(m, f)), dob(f) - PULSO) @ m, palma, pose, ombro)
+        return
+    ax = un(h - o); c = o + ax * ((e - o) @ ax); X, _ = s._eixos(); sx = 1 if l == 'l' else -1; best = None
+    for g in range(-100, 101, 2):
+        E_ = c + rot(ax, g) @ (e - c); lat = float((E_ - o) @ X) * sx; k = max(0, dob(un(h - E_)) - PULSO) ** 2 + (.30 * g) ** 2 + (max(0, .01 - lat) * 900) ** 2 + (max(0, E_[2] - o[2] + .06) * 400) ** 2
+        if best is None or k < best[0]: best = (k, E_)
+    f = un(h - best[1]); x = dob(f) - PULSO
+    if x > .5 and solta: m = rot(un(np.cross(m, f)), x) @ m
+    s.M = M0; _br0(s, l, mao, un(best[1] - c), m, palma, pose, ombro)
+SEM_TRAVA = False
+atuar.Ator.braco = _braco
 _PG = {}; ABRE = dict(index=(0, 4, 2), middle=(0, 4, 2), ring=(0, 4, 2), pinky=(0, 4, 2), polegar=.1)
 def _pega(A, l, raio, ao_longo=.080, polegar=.9):
     k = (A.quem, l, raio, ao_longo)
@@ -145,8 +167,22 @@ def punho(A, L, l, Q, eixo, pa, raio=.008, w=1.0, cot=None, ombro=2, ao_longo=.0
     if w <= 0: return
     P = _pega(A, l, raio, ao_longo); s = 1 if l == 'l' else -1; e = un(eixo); pa = un(np.asarray(pa, float) - e * (np.asarray(pa, float) @ e)); m = np.cross(e, pa) * s; h = np.asarray(Q, float) - m * ao_longo - pa * (raio + .0165)
     if abre > 0: P = {k: (tuple(a * (1 - abre) + b * abre for a, b in zip(P[k], ABRE[k])) if k != 'polegar' else P[k] * (1 - abre) + ABRE[k] * abre) for k in ('index', 'middle', 'ring', 'pinky', 'polegar')}
-    M0 = A.M.copy(); A.braco(l, h, L.E * s * .6 - Z * .9 - L.F * .3 if cot is None else np.asarray(cot, float), m, pa, pose=P, ombro=ombro)
+    M0 = A.M.copy(); C_ = L.E * s * .6 - Z * .9 - L.F * .3 if cot is None else np.asarray(cot, float); A.braco(l, h, C_, m, pa, pose=P, ombro=ombro)
+    if raio < .012 and not SEM_TRAVA:                                                          # cabo fino: a mão gira em volta dele até o pulso ficar confortável
+        for _ in range(4):
+            f = A.dirc('lowerarm_' + l, 'hand_' + l); b = math.degrees(math.acos(max(-1, min(1, float(f @ m))))); al = f - e * (f @ e)
+            if b <= PULSO or np.linalg.norm(al) < .15: break
+            al = un(al); g = math.degrees(math.atan2(float(np.cross(m, al) @ e), float(m @ al))); gs = np.linspace(0, 1, 41); bs = [math.degrees(math.acos(max(-1, min(1, float(f @ (rot(e, g * x) @ m)))))) for x in gs]; x = next((x for x, y in zip(gs, bs) if y <= PULSO - 4), 1.0)
+            m = un(rot(e, g * x) @ m); pa = np.cross(e, m) * -s; h = np.asarray(Q, float) - m * ao_longo - pa * (raio + .0165); A.M = M0.copy(); A.braco(l, h, C_, m, pa, pose=P, ombro=ombro)
     if w < 1: A.M = mistura(A, M0, A.M.copy(), w)
+def talher(A, L, a, X_, w=1.0, g=.105, dd=None, pa=None):
+    """colher ou garfo perto da boca, mão direita, como gente come: cabo entre o polegar e o indicador (pegada de caneta). a = ponta que vai à boca, X_ = da ponta para o cabo"""
+    pinca(A, L, 'r', np.asarray(a, float) + X_ * g, un(L.E * .85 - L.F * .20 + Z * .10) if dd is None else dd, un(-Z * .72 - L.F * .55) if pa is None else pa, w=w, cot=.85, fio=X_)
+def luz_troca(N, T, **k):
+    """a partir do corte T a lâmpada passa a valer k vezes: luz de comida estoura o rosto"""
+    for n, f in k.items():
+        l = D.objects[n].data; e = l.energy
+        for q in range(N): l.energy = e * (f if q >= round(T * 24) else 1); l.keyframe_insert('energy', frame=q)
 def pousa(A, L, l, p, dd, pa=(0, 0, -1), pose='mesa', cot=None, ombro=2, w=1.0):
     """mão aberta com a palma em p"""
     s = 1 if l == 'l' else -1; d = un(dd); n = un(np.asarray(pa, float) - d * (np.asarray(pa, float) @ d)); M0 = A.M.copy(); A.braco(l, np.asarray(p, float) - d * .075 - n * .020, L.E * s * .6 - Z * .8 - L.F * .35 if cot is None else np.asarray(cot, float), d, n, pose=pose, ombro=ombro)
