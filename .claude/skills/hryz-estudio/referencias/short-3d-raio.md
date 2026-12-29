@@ -71,7 +71,8 @@ Origem: o Short "o homem que segurou o espirro", feito no Claude Duet e aprovado
 5. Narração com tentativas repetidas: ficar com a última tomada completa de cada frase, medir os limites pelo volume a cada 10 ms (estalo de boca fica fora) e emendar com 50 a 70 ms.
 Só renderizar outra vez se o dono pedir. Não apagar os quadros de um vídeo antes de ele aprovar a versão com a voz dele.
 
-## Som (sem música)
+## Som
+Trilha, volume, prévias e lista de músicas aprovadas: [edicao.md](edicao.md).
 - **Raio, laser e feixe:** nada de chiado ou estalo elétrico contínuo (`static_electric_crackles`, `0134`): o dono achou "muito irritante" (28/12). Usar batida abafada + sopro grave (`feixe` e `batida` em `raio_cabeca/som.py`).
 - **Música só quando o dono pedir.** No Short do raio ele pediu clima de Halloween e "Sneak": Kevin MacLeod (CC BY 4.0, crédito obrigatório), uns 17 dB abaixo da voz. `MUSICA=arquivo,inicio,segundos` no `som.py`: trecho com número inteiro de compassos, ajustado à duração, emenda no loop; a música some no momento de silêncio da história.
 - Só som gravado: `biblioteca3d/sons/oga/`, BigSoundBank e efeitos já baixados. O Duet também usou sopros e batidas gerados por código; aqui o dono já reclamou de som gerado, então preferir gravação.
@@ -109,10 +110,10 @@ Só renderizar outra vez se o dono pedir. Não apagar os quadros de um vídeo an
 - **Emenda do laço:** meça o desvio entre o último e o primeiro quadro (escala, giro, dx, dy) e corrija na montagem. Aqui eram 48 px por 50 px, e o cruzamento sozinho deixava fantasma.
 - **Objeto que entra em cena:** ele tem que nascer FORA do quadro. O teste de brilho entre três quadros seguidos (`|a - 2b + c|`) acusa o que aparece do nada.
 - **Fila de coisas pequenas em vídeo em pé:** a câmera corre junto da fila, bem perto, e termina olhando a fila de ponta. De frente e de longe fica tudo miúdo.
-- **Fumaça, clarão e cheiro:** entram na montagem, por fórmula. Fios finos que sobem ondulando parecem cheiro; mancha larga parece sujeira na madeira.
+- **Clarão e cheiro:** entram na montagem, por fórmula (fumaça de verdade agora é volume no RAIO). Fios finos que sobem ondulando parecem cheiro; mancha larga parece sujeira na madeira.
 
 ## Lições do Short do boneco (29/12/2026)
-- **Fumaça, vapor e poeira:** usar o volume do RAIO (`fumaca.h`, ver `videos/biblioteca3d/raio/README.md`), nunca bolas opacas. A origem sai da medida do modelo (topo da chaminé), não no olho.
+- **Fumaça, vapor e poeira:** usar o volume do RAIO (`fumaca.py` e `fumaca.h`, ver `videos/biblioteca3d/raio/README.md`), nunca bolas opacas. A origem sai da medida do modelo (topo da chaminé), não no olho.
 - **Calça furando a camiseta:** `recolhe_calca(A)` em `videos/boneco_do_parque/blender/base.py`. Conferir sempre o quadril de quem está de jeans e camiseta: parece um remendo no tecido.
 - **Marca que vem no modelo baixado** (letras em trem, caminhão): cobrir com a placa da HRYZ e dar zoom para conferir.
 - **Cena escura já renderizada:** clarear na montagem com `LUZ` em `monta.py` (gama por cena), sem render novo. Média de brilho abaixo de 60 = escura no celular.

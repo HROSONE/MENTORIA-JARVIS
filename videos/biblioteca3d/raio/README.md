@@ -107,8 +107,9 @@ A memória entre quadros seguia a superfície do vidro: o rosto atrás dele, qua
 
 ## Fumaça com volume (`fumaca.h`, 29/12)
 Chaminé, vapor, poeira: nuvem de verdade em vez de bolas opacas. A cena grava `fumaca.raio` (ajustes + lista de bolos por quadro: centro, raio, densidade, semente, idade) e o motor desenha por cima do quadro já limpo, em luz linear, com sombra por dentro e passando atrás de quem está na frente.
-- **Usar:** `lugares.fumaca(N, chamine, vel, dura=, k=, sub=, sig=, albedo=)` de `videos/boneco_do_parque/blender/`; ela põe os dados em `E.FUMACA` e o `leva.py` grava o arquivo. Sem o arquivo, nada muda no motor.
+- **Usar:** `from fumaca import fumaca` (`fumaca.py`, nesta pasta) e `fumaca(N, chamine, vel, dura=, k=, sub=, sig=, albedo=)`; ela põe os dados em `E.FUMACA` e o `leva.py` grava o arquivo. Sem o arquivo, nada muda no motor.
 - **Custo:** cerca de 1 a 2 s por quadro em 1080x1920, só nos quadros com fumaça.
+- **Programas prontos:** os três de `pacote/bin` já têm a fumaça (29/12). AVX2 e AVX-512 dão a mesma imagem, e cena sem fumaça continua igual à da versão anterior, no mesmo tempo. O do Windows foi compilado, mas ainda não rodou num Windows de verdade.
 - **Não faz:** sombra da fumaça no chão nem reflexo dela em espelho.
 - **Cor:** `albedo` claro = vapor; mais escuro = carvão. No fim de tarde, (.84, .67, .53) pega o dourado do sol.
 

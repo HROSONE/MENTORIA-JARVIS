@@ -9,7 +9,6 @@
 #include "stb_image_write.h"
 #if defined(__AVX512F__) && defined(__AVX512BF16__) && defined(__AMX_BF16__) && defined(__linux__)
 #include "acaba.h"
-#include "fumaca.h"
 #else
 #include "simples.h"
 #endif
@@ -27,6 +26,7 @@
 #include <thread>
 #include <vector>
 #include <unistd.h>
+#include "fumaca.h"
 using namespace std; typedef uint32_t U; typedef uint64_t U6; const float PI = 3.14159265f;
 struct V3 { float x, y, z; V3(float a = 0) : x(a), y(a), z(a) {} V3(float a, float b, float c) : x(a), y(b), z(c) {} };
 #define OP(o) inline V3 operator o(V3 a, V3 b) { return V3(a.x o b.x, a.y o b.y, a.z o b.z); } inline V3 &operator o##=(V3 &a, V3 b) { a = a o b; return a; }

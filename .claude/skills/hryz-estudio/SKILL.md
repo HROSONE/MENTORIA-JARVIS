@@ -18,6 +18,9 @@ Antes de qualquer vídeo, as regras do dono valem acima de tudo: `CLAUDE.md`, `v
 |---|---|---|
 | Fazer um Short 3D | pasta nova `videos/<nome>/` com `index.html` + `js/cena.js` usando `videos/core/` | [videos-3d.md](referencias/videos-3d.md) |
 | Fazer um Short 3D rápido no motor RAIO (receita aprovada: câmera que nunca repete, legenda de 1–2 palavras) | copiar `videos/raio_cabeca/` (`linha.py`, `blender/`, `fila.sh`, `som.py`, `monta.py`) | [short-3d-raio.md](referencias/short-3d-raio.md) |
+| Editar: cortar a voz, legenda, trilha, efeitos, conferir e entregar | ferramentas em `videos/core/` (`troca_voz.py`, `ritmo.py`, `pontos_musica.py`, `confere_cenas.py`) | [edicao.md](referencias/edicao.md) |
+| Fumaça, vapor ou poeira com volume (RAIO) | `from fumaca import fumaca` (`videos/biblioteca3d/raio/fumaca.py`) | [README do RAIO](../../../videos/biblioteca3d/raio/README.md) |
+| Sugerir tema novo | ler `videos/TEMAS.md` (o que já foi feito) | — |
 | Renderizar rápido (sem GPU) | `node render.js --trabalhadores 2` (o `core/harness.js` já usa Mesa llvmpipe) | [render-rapido.md](referencias/render-rapido.md) |
 | Montar o MP4 | `bash montar.sh <quadros> <som.wav> <saida.mp4>` (~16–20 MB) | [videos-3d.md](referencias/videos-3d.md) |
 | Fazer um Short 2D | `videos/svg/<nome>/` (página SVG + `render_svg.js`) | DIRETRIZES §9 |
