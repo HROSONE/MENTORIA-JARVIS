@@ -7,7 +7,7 @@ uso: blender -b --python leva.py -- cena pasta de ate [passo]
   mov.json          por quadro: câmera, luzes, exposição, matriz dos objetos que se mexem, traços do relógio, cabeça"""
 import bpy, math, sys, os, json, time, numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); import estudio as E
-a = sys.argv[sys.argv.index('--') + 1:]; nome, sai, de, ate = a[0], a[1], int(a[2]), int(a[3]); passo = int(a[4]) if len(a) > 4 else 1; os.makedirs(sai, exist_ok=True); D = bpy.data
+a = sys.argv[sys.argv.index('--') + 1:]; nome, sai, de, ate = a[0], a[1], int(a[2]), int(a[3]); passo = int(a[4]) if len(a) > 4 else 1; DIV = int(os.environ.get('DIV', 1)); os.makedirs(sai, exist_ok=True); D = bpy.data
 E.carrega(); f, n = E.CENAS[nome]; f(os.environ.get('CACHE', '/tmp/cache')); s = bpy.context.scene; ate = min(ate, n - 1)
 def calca_lisa(o):
     """frente da calça esticada entre as coxas, como pano de verdade: sentado, a malha fazia um volume ali"""
@@ -19,7 +19,7 @@ def calca_lisa(o):
         d = np.array(o.matrix_world @ v.co) - m; k = max(0, min(1, (.095 - abs(d @ e)) / .045)) * max(0, min(1, (.17 - abs(d[2] + .02)) / .06))
         if k > 0: g.add([v.index], float(k), 'REPLACE')
     x = o.modifiers.new('liso', 'SMOOTH'); x.factor, x.iterations, x.vertex_group = .5, 40, 'liso'; i = max(j for j, y in enumerate(o.modifiers) if y.type != 'SUBSURF' and y.name != 'liso'); o.modifiers.move(len(o.modifiers) - 1, i + 1)
-[calca_lisa(o) for o in D.objects if o.type == 'MESH' and o.name.startswith('calca')]
+[calca_lisa(o) for o in D.objects if o.type == 'MESH' and o.name.startswith('calca') and not o.get('sem_liso')]
 MALHAS = [m for m in ('corpo', 'camiseta', 'calca', 'sapatos', 'dentes', 'lingua', 'mucosa', 'olhoD_g', 'olhoD_c', 'olhoE_g', 'olhoE_c', 'olhoD_f', 'olhoE_f') if m in D.objects]; MENINO = 'corpo' in D.objects; VIVAS = [o.name for o in D.objects if o.type == 'MESH' and o.get('viva')]; BASE = len(MALHAS); MALHAS += VIVAS; FIOS = dict(cabelo=(1, 6), sobrancelha=(1, 5), cilio=(1, 6)) if MENINO else {}; ATOR = set(MALHAS) | set(FIOS) | {'penugem', 'esqueleto', 'colisor', 'mira', 'olhoD_piv', 'olhoE_piv'}
 uvc = np.fromfile((bpy.context.scene.get('ator_tex') or AQUI + '/../three/ator') + '/camiseta_uv.bin', np.float32).reshape(-1, 2); me = D.objects['camiseta'].data if MENINO else None
 if MENINO and 'UV' not in me.uv_layers and len(me.loops) == len(uvc): me.uv_layers.new(name='UV').data.foreach_set('uv', uvc.ravel())
@@ -64,9 +64,16 @@ cab0 = np.array(arm.matrix_world @ arm.pose.bones['head'].matrix) if MENINO else
 for nm, (pula, np_) in FIOS.items():
     if MENINO and nm == 'cabelo': _c = D.objects[nm].data; _k = len(_c.points) // len(_c.curves); np_ = _k if _k > 20 else np_                    # fio comprido (rabo de cavalo) precisa de todos os pontos, senão corta caminho por dentro da cabeça
     A = fio(nm, pula, np_, cab0); fb.append(A.tobytes()); fi.append(dict(nome=nm, fios=A.shape[0], pontos=np_, o=p0)); p0 += A.nbytes
+def no_osso(o):
+    """peça presa a um osso (capacete, garrafa): o esqueleto sai da cena antes do .glb, então o lugar dela vai também no primeiro quadro"""
+    while o: 
+        if o.parent_type == 'BONE': return True
+        o = o.parent
+    return False
 open(sai + '/fios.bin', 'wb').write(b''.join(fb)); mov = {}; ant = {}; OBJ = [o for o in D.objects if o.type in ('MESH', 'CURVE') and o.name not in ATOR and not o.get('viva')]
-for q in ([int(x) for x in os.environ['QUADROS'].split(',')] if os.environ.get('QUADROS') else range(de, ate + 1, passo)):
-    s.frame_set(q); limita_olhar(); dg = bpy.context.evaluated_depsgraph_get(); E.expoe(s, q); b = []
+# DIV=2: 60 quadros por segundo de verdade (a cena continua escrita em 30; os quadros saem numerados de 0 a 2n-1)
+for q in ([int(x) for x in os.environ['QUADROS'].split(',')] if os.environ.get('QUADROS') else range(de * DIV, (ate + 1) * DIV if DIV > 1 else ate + 1, passo)):
+    s.frame_set(q // DIV, subframe=q % DIV / DIV); limita_olhar(); dg = bpy.context.evaluated_depsgraph_get(); E.expoe(s, q / DIV); b = []
     for nm in MALHAS:
         o = D.objects[nm]; e, m = malha(o, dg); V = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get('co', V); N = np.empty(len(m.vertices) * 3, np.float32); m.vertex_normals.foreach_get('vector', N); W = np.array(e.matrix_world); V = V.reshape(-1, 3) @ W[:3, :3].T + W[:3, 3]; N = N.reshape(-1, 3) @ np.linalg.inv(W[:3, :3]); N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; k = MAPA[nm]; b += [V[k].astype(np.float32).tobytes(), np.concatenate([N[k] * 127, np.zeros((len(k), 1))], 1).round().astype(np.int8).tobytes()]; e.to_mesh_clear()
     cq = np.array(arm.matrix_world @ arm.pose.bones['head'].matrix) if MENINO else np.eye(4); b += [fio(nm, *FIOS[nm], cq).tobytes() for nm in ('sobrancelha', 'cilio') if MENINO]           # acompanham a piscada e a testa
@@ -76,16 +83,18 @@ for q in ([int(x) for x in os.environ['QUADROS'].split(',')] if os.environ.get('
         if o.name.startswith('led_') or (o.name.startswith('tela_') and 'on' in o): r['led'][o.name] = float(o.evaluated_get(dg).get('on', 0))
     for o in OBJ:
         w = [round(x, 5) for l in o.evaluated_get(dg).matrix_world for x in l]
-        if ant.get(o.name) != w: ant[o.name] = w; q > de and r['obj'].__setitem__(o.name, w)
+        if ant.get(o.name) != w: ant[o.name] = w; (q > de * DIV or no_osso(o)) and r['obj'].__setitem__(o.name, w)
         if o.hide_render: r['some'].append(o.name)
     if s.world and s.world.node_tree:                                                          # céu: imagem, força, cor e giro (quarto.ceu)
         nt = s.world.node_tree; mt = next((x for x in nt.nodes if x.type == 'MATH'), None); mx = next((x for x in nt.nodes if x.type == 'MIX'), None); mp = next((x for x in nt.nodes if x.type == 'MAPPING'), None); im = next((x.image for x in nt.nodes if x.type == 'TEX_ENVIRONMENT' and x.image), None)
         if mt and mx and mp: r['ceu'] = dict(forca=mt.inputs[2].default_value, cor=list(mx.inputs[7].default_value)[:3], giro=mp.inputs['Rotation'].default_value[2] * 57.29578, img=bpy.path.abspath(im.filepath) if im else '')
     fo = D.materials.get('led') and D.materials['led'].node_tree.nodes.get('forca'); kb = {k.name: k.value for k in D.objects['corpo'].data.shape_keys.key_blocks} if MENINO else {}; v = lambda *n: sum(kb.get(x, 0) for x in n) / len(n); sobe, desce = max(v('eyebrows-left-up', 'eyebrows-right-up'), .85 * v('eyebrows-left-inner-up', 'eyebrows-right-inner-up')), v('eyebrows-left-down', 'eyebrows-right-down')
     r['rugas'] = [min(1.2, sobe + .25 * kb.get('dia3', 0) + .2 * kb.get('dia7', 0)), min(1.2, desce + .45 * v('eyebrows-left-inner-up', 'eyebrows-right-inner-up') + .8 * kb.get('nariz-franze', 0)), min(1.2, .9 * kb.get('bochecha', 0) + .6 * v('eye-left-slit', 'eye-right-slit') + .5 * kb.get('mouth-corner-puller', 0) + .35 * kb.get('dia1', 0)), min(1.2, .9 * kb.get('mouth-corner-puller', 0) + .7 * kb.get('dia1', 0) + .4 * kb.get('bochecha', 0) + .7 * kb.get('nariz-franze', 0) + .3 * kb.get('dia7', 0))]      # testa, entre as sobrancelhas, canto do olho, lado da boca
+    if s.get('ruga_lado') is not None: r['rugas'][3] = s['ruga_lado']                                  # 4º canal das rugas usado como textura própria (rosto velho de um lado só)
     r['led_forca'] = fo.inputs[1].default_value if fo else 2.4
     mov[q] = r
-json.dump(dict(ator_tex=bpy.context.scene.get('ator_tex', ''), ajuste=list(E.AJUSTE), camisa=D.objects['camiseta'].get('camisa', '') if MENINO else '', calca=D.objects['calca'].get('tex', '') if MENINO else '', sapatos=D.objects['sapatos'].get('tex', '') if MENINO else '', cena=nome, fps=E.FPS, malhas=info, fios=fi, quadros=mov), open(sai + '/mov.json', 'w')); print('QUADROS', len(mov), round(time.time() - T0, 1), 's', [(i['nome'], i['v']) for i in info], flush=True)
+if getattr(E, 'FUMACA', None): open(sai + '/fumaca.raio', 'wb').write(E.FUMACA)                       # fumaça com volume (biblioteca3d/raio/fumaca.h)
+json.dump(dict(ator_tex=bpy.context.scene.get('ator_tex', ''), ajuste=list(E.AJUSTE), camisa=D.objects['camiseta'].get('camisa', '') if MENINO else '', calca=D.objects['calca'].get('tex', '') if MENINO else '', sapatos=D.objects['sapatos'].get('tex', '') if MENINO else '', cena=nome, fps=E.FPS * DIV, malhas=info, fios=fi, quadros=mov), open(sai + '/mov.json', 'w')); print('QUADROS', len(mov), round(time.time() - T0, 1), 's', [(i['nome'], i['v']) for i in info], flush=True)
 s.frame_set(de)
 for nm in VIVAS:                                                                              # o material da malha viva vai num triângulo de recado, que o prepara.py joga fora
     o = D.objects[nm]

@@ -377,6 +377,10 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Trocar um herói por outro é decisão do dono:** o Ben entrou no lugar do Kael e teve de voltar. Herói novo entra ao lado dos outros.
 
 ## Short do raio (28/12)
+- **Fios escuros atravessando a roupa quando ele anda:** peça escondida (camisa ou calça recolhida num ponto) que continua presa a vários ossos estica em agulhas. Prender a peça inteira num osso só (`veste()` em `raio_cabeca/blender/base.py`).
+- **Cérebro cortado parecendo papel amassado:** o do BodyParts3D tem poucos pontos e peças soltas. `raio_cabeca/faz_cerebro.py` faz meio cérebro inteiro, com dobras, corpo caloso, tronco e cerebelo no contorno real (as dobras são desenhadas, não medidas). Usar esse em todo corte de cabeça.
+- **Retângulo claro na cabeça de vidro:** era a lâmpada espelhada. Material `cristal_99_nome` = vidro fino que não espelha as lâmpadas.
+- **Vídeo em pé saía com a limpeza lenta:** a limpeza rápida (AMX) só aceitava largura múltipla de 16, e 1080 não é. Corrigido em `limpa.h` (completa a borda). Com mais dois cortes de raio repetido, o Short cai de 1,6 a 2,2 para 1,2 a 1,8 s por quadro com o mesmo erro (tabela em `biblioteca3d/raio/README.md`). Conferir no começo do log: `(limpeza AMX)`.
 - **Short vertical no RAIO:** 1080x1920 com MF=3 sai a 2,3 s por quadro aqui; 30 s de vídeo dão uns 40 minutos. `raiox`, inchaço e rugas são cenas gêmeas com a mesma câmera, misturadas na montagem (`raio_cabeca/monta.py`): bem mais barato que material animado.
 - **Cabelo escuro que fica loiro** sob luz forte: `CABELO=r,g,b` (linear) no motor; .017,.0095,.006 é castanho-escuro, .07,.066,.062 é grisalho.
 - **Forma nova por cima de roupa ou corpo já encolhido:** copiar a forma Basis para a chave nova, senão ela nasce da malha crua e a pele rasga a roupa.
@@ -386,3 +390,6 @@ Nitidez alta mostra defeito que o ruído escondia. Conferir sempre com `blender/
 - **Barra do paletó atravessada pela coxa:** `saia()` em `raio_cabeca/blender/base.py` (Shrinkwrap OUTSIDE numa cópia escondida da calça, só na barra).
 - **Figurante com cabelo pintado** (`colega_a`, `professora`) não aguenta ficar ao lado do ator de cinema de frente: usar de costas e desfocado, por cima do ombro.
 - **Conferir a miniatura não basta:** ampliar cabeça por trás, mãos, barra da roupa e placas antes de soltar o render final.
+- **Mancha avermelhada no redemoinho da nuca:** ali quase não nasce fio e a pele aparece. `torre_vendida/escurece_couro.py` pinta o couro na posição real das raízes, num tom perto do cabelo iluminado (não preto, senão vira outra mancha).
+- **Mais de um ator de cinema na mesma cena:** só um fica completo; os outros viram malha com `vira_malha()` + `cabelo_malha()` (`torre_vendida/blender/base.py`), depois de gravar a pose. Cena só com figurante convertido falha no `limita_olhar`: deixar sempre um completo.
+- **Trocar a cor do terno do ator completo:** o motor lê a imagem de dentro do `.glb`, não o arquivo solto. Usar `torre_vendida/farda.py`.
