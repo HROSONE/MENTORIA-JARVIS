@@ -3,5 +3,5 @@
 - Objetos e texturas escaneados: Poly Haven (CC0, crédito de cortesia).
 
 ## Som e trilha
-- Trilha escolhida: opção A, brasileira. Kevin MacLeod (incompetech.com), CC BY 4.0, crédito obrigatório na descrição: "Bossa Antigua", "BossaBossa", "Investigations", "Jazz Brunch", "Scheming Weasel (faster version)".
+- Trilha escolhida: opção C, animada (escolha do dono). Kevin MacLeod (incompetech.com), CC BY 4.0, crédito obrigatório na descrição: "Arroz Con Pollo", "Nouvelle Noel", "Goblin Tinker Soldier Spy", "On My Way", "Fluffing a Duck".
 - Efeitos: BigSoundBank (Joseph Sardin), CC0. Ids em `som.py` e `biblioteca3d/sons/bsb/LISTA.md`.

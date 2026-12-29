@@ -6,7 +6,7 @@ sobra é cortada no fim dos planos (nunca em cima de um golpe marcado em FICA) e
 import numpy as np, subprocess, sys, os, json, argparse
 from scipy.signal import butter, sosfilt
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); import roteiro
-ap = argparse.ArgumentParser(); [ap.add_argument(x) for x in ('seg', 'sfx', 'mus', 'saida')]; ap.add_argument('--cenas', default='b01-b77'); ap.add_argument('--voz', nargs=2); ap.add_argument('--musica', type=float, default=-31.); a = ap.parse_args(); SR = 48000
+ap = argparse.ArgumentParser(); [ap.add_argument(x) for x in ('seg', 'sfx', 'mus', 'saida')]; ap.add_argument('--cenas', default='b01-b77'); ap.add_argument('--voz', nargs=2); ap.add_argument('--musica', type=float, default=-31.); ap.add_argument('--so-som', action='store_true', help='grava só o .wav (para trocar a trilha sem mexer na imagem)'); a = ap.parse_args(); SR = 48000
 N = {}
 for p in json.load(open(AQUI + '/linha.json'))['cenas']: N[p['n'][:3]] = N.get(p['n'][:3], 0) + p['nq']
 i, j = [int(x[1:]) for x in a.cenas.split('-')]; LISTA = [f'b{k:02d}' for k in range(i, j + 1)]
@@ -33,8 +33,8 @@ for c in LISTA:
     r = min(len(x), int(.35 * SR)); x[-r:] *= np.linspace(1, 0, r)[:, None]; soma(fx, T[c], x)
     if c in F: soma(vz, T[c] + .10, le(a.voz[1], F[c][0], F[c][1] - F[c][0]))
 # trilha: (primeira cena, última, música, começo na música, ganho, passa-baixa)
-TR = [('b01', 'b02', 'Bossa Antigua', 0, 0, 0), ('b03', 'b06', 'Bossa Antigua', 24, 0, 0), ('b07', 'b16', 'BossaBossa', 0, 0, 0), ('b17', 'b20', 'Investigations', 0, 0, 0), ('b21', 'b38', 'Jazz Brunch', 0, 0, 0), ('b40', 'b43', 'Jazz Brunch', 118, 0, 0),
-      ('b44', 'b45', 'Investigations', 40, 0, 0), ('b46', 'b48', 'Jazz Brunch', 150, 0, 0), ('b49', 'b51', 'Bossa Antigua', 70, 1, 900), ('b52', 'b57', 'Jazz Brunch', 180, 0, 0), ('b58', 'b63', 'BossaBossa', 60, 0, 0), ('b65', 'b70', 'Bossa Antigua', 0, 2, 0), ('b71', 'b72', 'Scheming Weasel', 0, 0, 0), ('b74', 'b77', 'Scheming Weasel', 28, 2, 0)]
+TR = [('b01', 'b02', 'Arroz Con Pollo', 0, 0, 0), ('b03', 'b06', 'Arroz Con Pollo', 24, 0, 0), ('b07', 'b16', 'Nouvelle Noel', 0, 0, 0), ('b17', 'b20', 'Goblin', 0, 0, 0), ('b21', 'b38', 'On My Way', 0, 0, 0), ('b40', 'b43', 'On My Way', 118, 0, 0),
+      ('b44', 'b45', 'Goblin', 50, 0, 0), ('b46', 'b48', 'On My Way', 150, 0, 0), ('b49', 'b51', 'Nouvelle Noel', 90, 1, 900), ('b52', 'b57', 'On My Way', 180, 0, 0), ('b58', 'b63', 'Nouvelle Noel', 110, 0, 0), ('b65', 'b70', 'Arroz Con Pollo', 0, 2, 0), ('b71', 'b72', 'Fluffing', 0, 0, 0), ('b74', 'b77', 'Fluffing', 28, 2, 0)]      # opção C, animada (escolha do dono, 29/12)
 CALA = [('b02', 2.30, 99), ('b32', 0, 1.6)]                                                    # a música cai para o efeito mandar
 AB = {os.path.splitext(f)[0].replace('_', ' '): f for f in os.listdir(a.mus) if f.endswith('.mp3')}
 for c0, c1, nome, ini, g, lp in TR:
@@ -53,6 +53,7 @@ if a.voz:                                                                       
 o = fx + mu + vz; m = np.abs(o).max(); o = np.tanh(o / .92) * .92 if m > .92 else o
 print(f'{TOT / 60:.0f}:{TOT % 60:04.1f}', 'pico', round(20 * np.log10(m), 1), 'música', round(20 * np.log10(np.sqrt(np.mean(mu ** 2)) + 1e-9), 1))
 tmp = a.saida + '.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', tmp], input=o[:int(TOT * SR)].astype(np.float32).tobytes(), check=True)
+a.so_som and sys.exit()
 PEC = []                                                                                       # (cena de origem, primeiro quadro, quantos, fator de lentidão)
 for c in LISTA:
     k, n = 0, round(DUR[c] * 24)

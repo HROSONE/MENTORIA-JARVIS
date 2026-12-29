@@ -21,7 +21,7 @@ Arroz soltinho, grão por grão, sem grudar. A receita inteira em quarenta minut
 ⚠️ Sobrou arroz? Guarde na geladeira em até uma hora. E nunca saia de perto com o fogo aceso.
 
 Vídeo feito em computação gráfica pelo canal HRYZ Animation.
-🎵 Músicas: "Bossa Antigua", "BossaBossa", "Investigations", "Jazz Brunch" e "Scheming Weasel (faster version)", de Kevin MacLeod (incompetech.com). Licença: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+🎵 Músicas: "Arroz Con Pollo", "Nouvelle Noel", "Goblin Tinker Soldier Spy", "On My Way" e "Fluffing a Duck", de Kevin MacLeod (incompetech.com). Licença: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 🥩 Modelo 3D "Steak", de BirdofCinder, CC BY 4.0. Texturas e objetos: Poly Haven (CC0). Efeitos sonoros: BigSoundBank (CC0).
 
 #arroz #arrozsoltinho #receita
