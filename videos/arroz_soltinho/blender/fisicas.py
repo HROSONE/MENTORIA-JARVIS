@@ -71,10 +71,10 @@ PA = [((-.022, y, 0), (.020, y, 0), .0034) for y in (-.017, -.0085, 0, .0085, .0
 def cascata():
     """arroz cru caindo da xícara no meio da panela"""
     from graos import Mundo
-    g = np.random.default_rng(31); n = 6200; m = Mundo(**CRU, passos=8, its=3, atrito=.8, atrito_p=.5, ar=.4); m.poe(np.stack([g.normal(0, .010, n), g.normal(0, .007, n), g.uniform(.235, .262, n)], 1), g.normal(size=(n, 3)), nasce=np.sort(g.uniform(.02, 2.7, n)), v=(-.10, 0, -.75)); m.torno([(0, FP), (RP * .90, FP), (RP * .965, .0115), (RP, .022), (RP, HP)], .004); return m.roda(100)
+    g = np.random.default_rng(31); n = 6200; m = Mundo(**CRU, passos=8, its=3, atrito=.8, atrito_p=.5, ar=.4); m.poe(np.stack([g.normal(0, .010, n), g.normal(0, .007, n), g.uniform(.235, .262, n)], 1), g.normal(size=(n, 3)), nasce=np.sort(g.uniform(.02, 2.7, n)), v=(-.10, 0, -.75)); m.torno([(0, FP), (RP * .90, FP), (RP * .965, .0115), (RP, .022), (RP, HP)], .004); m.plano(FP); return m.roda(100)
 @fis
 def mexe():
     """arroz sendo mexido com a colher de pau no fundo da panela"""
     from graos import Mundo
-    A = le('cascata'); m = Mundo(**CRU, passos=8, its=3, atrito=.55, atrito_p=.35, ar=1.2); c = A['c'][-1]; ok = np.hypot(c[:, 0], c[:, 1]) < RP; m.poe(c[ok] + [0, 0, .001], A['u'][-1][ok]); m.torno([(0, FP), (RP * .90, FP), (RP * .965, .0115), (RP, .022), (RP, HP)], .004); m.capsulas(PA, pose_pau); return m.roda(216)
+    A = le('cascata'); m = Mundo(**CRU, passos=8, its=3, atrito=.55, atrito_p=.35, ar=1.2); c = A['c'][-1]; ok = np.hypot(c[:, 0], c[:, 1]) < RP; m.poe(c[ok] + [0, 0, .001], A['u'][-1][ok]); m.torno([(0, FP), (RP * .90, FP), (RP * .965, .0115), (RP, .022), (RP, HP)], .004); m.plano(FP); m.capsulas(PA, pose_pau); return m.roda(216)
 if __name__ == '__main__': os.environ['FISICA'] = sys.argv[2] if len(sys.argv) > 2 else pasta(); roda(sys.argv[1])

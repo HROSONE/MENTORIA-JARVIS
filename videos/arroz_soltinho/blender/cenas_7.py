@@ -10,7 +10,7 @@ def agua_pronta(N, P, nivel=.056, onda=.0010, grao='oleo'):
     Q = fisica('mexe'); graos('ar', dict(c=Q['c'][-1:], u=Q['u'][-1:], L=Q['L']), 'cru', grao, desloca=P); nv = lambda t: nivel; tampo('ag', N, P, lambda z: RP - .001, nv, AGUA(), onda=lambda t: onda, foco=(.02, .01)); return nv
 def cheia(P, semente=0, cor='cozido'):
     Q = fisica('fofo'); graos('arr', Q, cor=cor, desloca=P, semente=semente); miolo(P)
-def de_lado(N, P, L, k=1.0): luz_rosto((-.9, .5, 1.9), tuple(L(0, 0, 1.45)), 13 * k, nome='r1')
+def de_lado(N, P, L, k=1.0): luz_rosto((-.9, .5, 1.9), tuple(L(0, 0, 1.45)), 6 * k, nome='r1')
 @E.cena('b42', dur(42))
 def b42(cache):
     N = dur(42); s = cozinha(N); P = panela_fogo(N, lambda t: .8); nv = agua_pronta(N, P, onda=.0014); T, T2 = 1.4, 3.7; c1 = colher('cha', .0155, .0115, .0048, .095); X = (1, .10, .08); C_ = P + [-.02, -.01, .155]

@@ -131,12 +131,15 @@ def cozinha(N=2, hora='manha', gel=True, mesa=True, cad=True, enfeite=True, h=11
         for l in uv.loops: p = uv.vertices[l.vertex_index].co; uv.uv_layers['UV'].data[l.index].uv = (p.x, p.y)
         q.torno('ms_p', [(0, .02), (.24, .02), (.25, .035), (.20, .05), (.055, .10), (.045, .35), (.06, mz - .10), (.20, mz - .035), (0, mz - .03)], M['branco'], 64, (mx, my, 0))
     if cad: [K.modelo('painted_wooden_chair_01', p, g, 1.0, nome=f'cad{i}') for i, (p, g) in enumerate((((mx - .56, my + .02, 0), 90), ((mx + .10, my - .60, 0), 184)))]
+    if mesa:                                                                                   # o canto da mesa: luminária, planta e gravuras
+        ph('hanging_industrial_lamp', (mx, my, H - 1.36 * .62 + .02), 0, .62).name = 'lum_mesa'; K.luz('l_mesa', 'ponto', (mx, my, H - 1.36 * .62 + .05), 7, (1, .84, .62), raio=.06, reflete=False); K.modelo('potted_plant_01', (-2.22, -2.34, 0), 120, 1.02, nome='planta_mesa')
+        for k, (x_, n_) in enumerate(((-1.32, 'gravura_a'), (-.72, 'gravura_b'))): q.caixa(f'gv_f{k}', (x_, Y0 + .012, 1.62), (.44, .022, .56), M['mad'], 'z', .004); K.quadro(f'gv_i{k}', .385, .505, F_(n_ + '_m', n_, .6), (x_, Y0 + .0245, 1.62), (0, 0, 180))
     if enfeite: decora(M)
     # quadro azul da marca na parede da esquerda e luminárias da ilha
     q.caixa('qd_f', (X0 + .012, -1.30, 1.72), (.022, .74, .74), M['mad'], 'z', .004); K.quadro('qd_i', .68, .68, F_('quadro_m', 'quadro', .55), (X0 + .0245, -1.30, 1.72), (0, 0, 90))
     for x in (ix - .50, ix + .50): ph('modern_ceiling_lamp_01', (x, iy, 0), 0, .72, centro=False).location.z = H - 1.173 * .72; K.luz(f'l_lu{x:.1f}', 'ponto', (x, iy, H - .64), 5, (1, .80, .56), raio=.09, reflete=False)
     # luz: janela grande + rebatedores macios (nunca escuro)
-    K.luz('l_jan', 'area', ((a + b) / 2, YF + .16, (c + d) / 2 + .1), 30, (.84, .93, 1), ((a + b) / 2, -.6, .7), 1.6, .95, reflete=False); K.luz('l_teto', 'area', (0, -.6, H - .05), 17, (1, .93, .84), (0, -.5, 0), 3.0, 3.0, reflete=False); K.luz('l_fr', 'area', (.9, -2.45, 2.0), 11, (.90, .95, 1), (0, .6, .9), 1.7, 1.2, reflete=False)
+    K.luz('l_jan', 'area', ((a + b) / 2, YF + .16, (c + d) / 2 + .1), 30, (.84, .93, 1), ((a + b) / 2, -.6, .7), 1.6, .95, reflete=False); K.luz('l_teto', 'area', (0, -.6, H - .05), 17, (1, .93, .84), (0, -.5, 0), 3.0, 3.0, reflete=False); K.luz('l_canto', 'area', (-.70, -.75, 2.25), 21, (1, .92, .82), (-1.85, -1.75, .95), 1.1, 1.1, reflete=False); K.luz('l_fr', 'area', (.9, -2.45, 2.0), 11, (.90, .95, 1), (0, .6, .9), 1.7, 1.2, reflete=False)
     s['expo'] = .32; return dict(s=s, M=M, botoes=BT, imas=BL, relogio=R)
 def decora(M):
     y = YF - .115; z = 1.435; mt = lambda n, c, r=.8: M_('mt_' + n, c, r)

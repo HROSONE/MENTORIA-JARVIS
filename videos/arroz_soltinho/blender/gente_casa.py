@@ -50,18 +50,20 @@ def avental(M):
     mt = q.mat('avental_m', rug=.86, tex=TX + 'avental.webp', normal=K.PH + 'textura/rough_linen/' + next(x for x in os.listdir(K.PH + 'textura/rough_linen') if 'nor_gl' in x), escala=1.0, relevo=.5, spec=.2); M.O['avental'] = prende_('avental', Q, f, U, mt); fm = M_('avental_f', (92, 140, 164), .8)
     def fita(nome, C, larg, fecha_=False):                                                     # fita chata ao longo de C = [(ponto, para fora, lado)]
         Q = [c + n_ * .003 + l_ * larg * s_ for c, n_, l_ in C for s_ in (-1, 1)]; k = len(C); f = [(2 * i, 2 * i + 1, 2 * ((i + 1) % k) + 1, 2 * ((i + 1) % k)) for i in range(k if fecha_ else k - 1)]; M.O[nome] = prende_(nome, Q, f, [(0, 0)] * len(Q), fm)
-    C = []
-    for i in range(72): a = 2 * math.pi * i / 72; d = V(math.sin(a), -math.cos(a), 0); r_ = max((lambda h: (h[0] - V(cx, cy, z)).length if h[0] is not None else 0)(bv.ray_cast(V(cx, cy, z) + d * .5, -d)) for z in (.925, .94, .955)); C.append((V(cx, cy, .94) + d * (r_ + (.0125 if abs((math.degrees(a) + 180) % 360 - 180) < 62 else .004)), d, V(0, 0, 1)))
-    r = np.array([(c - V(cx, cy, .94)).length for c, _, _ in C]); r = np.convolve(np.pad(r, 3, 'wrap'), k_, 'valid'); fita('avental_c', [(V(cx, cy, .94) + n_ * float(r[i]), n_, l_) for i, (_, n_, l_) in enumerate(C)], .013, True)
+    def anel(z):                                                                               # contorno do corpo nessa altura, liso
+        r = [];
+        for i in range(96): a = 2 * math.pi * i / 96; d = V(math.sin(a), -math.cos(a), 0); h = bv.ray_cast(V(cx, cy, z) + d * .5, -d); g_ = abs((math.degrees(a) + 180) % 360 - 180); r.append((h[0] - V(cx, cy, z)).length + .0002 + .0123 * min(1, max(0, (float(meio(z)) + 9 - g_) / 9)))
+        return np.convolve(np.pad(np.array(r), 3, 'wrap'), k_, 'valid')
+    ZC = np.linspace(.990, .966, 4); RA = [anel(z) for z in ZC]; Q_ = [V(cx, cy, z) + V(math.sin(2 * math.pi * i / 96), -math.cos(2 * math.pi * i / 96), 0) * float(r[i]) for z, r in zip(ZC, RA) for i in range(96)]; M.O['avental_c'] = prende_('avental_c', Q_, [(k * 96 + i, k * 96 + (i + 1) % 96, (k + 1) * 96 + (i + 1) % 96, (k + 1) * 96 + i) for k in range(3) for i in range(96)], [(0, 0)] * len(Q_), fm)
     cp = M.O['corpo']; Wc = cp.matrix_world; bc = BVHTree.FromPolygons(P + [Wc @ v.co for v in cp.data.vertices], F + [tuple(i + len(P) for i in p.vertices) for p in cp.data.polygons])
     for s in (1, -1):
-        L_ = [V(s * .074, -.17, 1.255), V(s * .078, -.13, 1.32), V(s * .070, -.07, 1.40), V(s * .060, -.01, 1.43), V(s * .040, .05, 1.41), V(0, .07, 1.39)]; pp = q.catmull(L_, 6) if hasattr(q, 'catmull') else [L_[int(i)].lerp(L_[min(5, int(i) + 1)], i - int(i)) for i in np.linspace(0, 5, 31)]; C = []
-        for i, p in enumerate(pp): h = bc.find_nearest(p); n_ = (p - h[0]).normalized() if (p - h[0]).length > 1e-4 else h[1]; n_ = n_ if n_.dot(h[1]) > 0 else -n_; C.append([h[0] + n_ * .004, n_])
+        c0 = Q[n - 2 if s > 0 else 2]; c1 = Q[3 * (n + 1) + (n - 2 if s > 0 else 2)]; L_ = [c1, c0 * .5 + V(s * .072, -.150, 1.29) * .5, V(s * .076, -.125, 1.33), V(s * .070, -.07, 1.40), V(s * .060, -.01, 1.43), V(s * .040, .05, 1.41), V(0, .07, 1.39)]; pp = q.catmull(L_, 6) if hasattr(q, 'catmull') else [L_[int(i)].lerp(L_[min(len(L_) - 1, int(i) + 1)], i - int(i)) for i in np.linspace(0, len(L_) - 1, 41)]; C = []
+        for i, p in enumerate(pp): h = bc.find_nearest(p); n_ = (p - h[0]).normalized() if (p - h[0]).length > 1e-4 else h[1]; n_ = n_ if n_.dot(h[1]) > 0 else -n_; C.append([h[0] + n_ * (.0035 + .0100 * min(1, max(0, (1.292 - p.z) / .03))), n_])
         for _ in range(3): C = [[(C[max(0, i - 1)][0] + C[i][0] * 2 + C[min(len(C) - 1, i + 1)][0]) / 4, C[i][1]] for i in range(len(C))]
         fita(f'avental_a{s}', [(c, n_, (C[min(i + 1, len(C) - 1)][0] - C[max(0, i - 1)][0]).normalized().cross(n_).normalized()) for i, (c, n_) in enumerate(C)], .0085)
     return M.O['avental']
 def mae(pos, giro, com_avental=True):
-    pos = (*pos[:2], 0); M = K.Gente('mae_au', pos, giro, altura=1.64, sem=('cabelo',), cores={'corpo': (.93, .80, .70), 'olhoE': (.62, .40, .27), 'olhoD': (.62, .40, .27), 'sobrancelhas': (.55, .5, .45)}); MAE_.penteia(M, pos, giro, M.esc); sp = M.O['sapatos']; b = bmesh.new(); b.from_mesh(sp.data); w = sp.matrix_world; bmesh.ops.delete(b, geom=[v for v in b.verts if (w @ v.co).z > .078], context='VERTS'); b.to_mesh(sp.data); b.free(); M.quem = 'mae'; M.pos0 = (*pos[:2], 0)
+    pos = (*pos[:2], 0); M = K.Gente('mae_au', pos, giro, altura=1.64, sem=('cabelo',), cores={'corpo': (.95, .90, .85), 'olhoE': (.62, .40, .27), 'olhoD': (.62, .40, .27), 'sobrancelhas': (.34, .28, .24)}); MAE_.penteia(M, pos, giro, M.esc); sp = M.O['sapatos']; b = bmesh.new(); b.from_mesh(sp.data); w = sp.matrix_world; bmesh.ops.delete(b, geom=[v for v in b.verts if (w @ v.co).z > .078], context='VERTS'); b.to_mesh(sp.data); b.free(); M.quem = 'mae'; M.pos0 = (*pos[:2], 0)
     return M
 def poe_avental(M):
     """chamar com a mãe ainda na pose de repouso e em (0, 0) giro 0 é o mais simples: aqui o corpo é levado para lá e trazido de volta"""
