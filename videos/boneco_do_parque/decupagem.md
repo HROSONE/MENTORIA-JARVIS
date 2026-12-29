@@ -20,4 +20,20 @@
 | b27 e b28 | E jogaram concreto em cima do caixão pra ninguém levar de novo | A betoneira despeja; os dois olham a laje e desistem | mergulha na cova; rente à laje |
 | b29 e b30 | E se você também achou isso bizarro, se inscreve | O boneco vira a cabeça e olha para você; aperta INSCREVA-SE | fecha no rosto e emenda com b01 |
 
-Som: um efeito gravado por ação. Música muda com a história: pavor (0 a 10 s, `INICIO=A|B|C` em `som.py`: coração, sussurro ou respiração, e a música some antes de o braço quebrar), faroeste (assalto), harpa sombria (funerária), orquestra de aventura (viagem e anos), vozes e cordas (enterro) e volta do pavor (final, emenda com o começo). 12 dB abaixo da voz na faixa que o celular toca (pedido do dono: nos anteriores não dava para ouvir).
+Som: um efeito gravado por ação. A música CORTA e troca a cada mudança de assunto ou lugar (pedido do dono em 29/12: terror só no gancho, ação eletrizante no assalto e nos dois homens):
+
+| Trecho | Música (Kevin MacLeod) |
+|---|---|
+| b01 a b03, gancho | Hush, com sussurros e caixinha de música |
+| b04 a b07, equipe de TV | Tenebrous Brothers Carnival - Act One (some 0,4 s antes do estalo do osso) |
+| b08 e b09, o braço quebra | Bent and Broken |
+| b10 a b12, Elmer | Neo Western |
+| b13 e b14, último assalto | Cowboy Sting |
+| b15 a b17, funerária | Darkest Child |
+| b18 e b19, dois homens | Volatile Reaction |
+| b20 a b22, feira, museu, parque | Tenebrous Brothers Carnival - Act Two |
+| b23 e b24, os anos | Five Armies |
+| b25 a b28, enterro | Come Play with Me |
+| b29 e b30, olha para você | Hush (emenda com o começo) |
+
+Nível: 10 a 12 dB abaixo da voz na faixa que o celular toca.

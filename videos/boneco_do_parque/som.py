@@ -60,33 +60,36 @@ q = pal('b27', 'concreto') - 8 / 30; m.leito('1442', T('b27'), fim('b27'), -27, 
 m.pico('3209', pal('b29', 'você') - .15, -13, .8, .3, vel=.75, espaco='corredor'); m.pico('0243', pal('b29', 'você') + .1, -12, .6, .02); m.pico('0243', pal('b29', 'você') + .62, -14, .6, .02); m.pico('2195', pal('b29', 'bizarro'), -17, 1.2, .4, ini=26, ate_=3, vel=.78); q = pal('b30', 'inscreve') + .1; m.pico('1735', q, -12, .3, .01); m.pico('0028', q + .05, -19, .8, .01); m.pico(SW, fim('b30') - .08, -15, 1.2, .7, vel=1.2)
 fx = m.mix[:int(DUR * SR)]; v = ler(sys.argv[1])[:len(fx)]; v = np.pad(v, ((0, len(fx) - len(v)), (0, 0))); v = v * 10 ** ((-17.5 - rms(v[np.abs(v).max(1) > .01])) / 20)
 # MÚSICA: cada trecho troca com a história. O nível é medido só acima de 220 Hz, que é o que o alto-falante do celular toca
-# COMEÇO DE PAVOR (pedido do dono): INICIO = A piano quebrado e respiração · B coral, sussurro e caixinha de música · C batida grave de perseguição. Em todos a música SOME antes de o braço quebrar e volta como susto
-OP = os.environ.get('INICIO', 'B'); QX = pal('b08', 'quebrou') - 4 / 30; QB = QX + .34          # QX: o osso estala sozinho; QB: o susto e a música só voltam depois
+# GANCHO DE PAVOR (pedido do dono): coral, sussurro e caixinha de música só até b03; depois a música CORTA e troca a cada mudança de assunto ou lugar
+QX = pal('b08', 'quebrou') - 4 / 30; QB = QX + .34          # QX: o osso estala sozinho; QB: o susto e a música só voltam depois
 O = M(DUR); O.pico('0518', QX - .20, -13, .22, .10, ini=7.5, ate_=1.6, vel=1.25); [O.pico(i, QX + d, a, c, .012, vel=v, pan=p, ini=n, ate_=1.2) for i, d, a, c, v, p, n in (('1300', 0, -2, .5, .92, 0, 0), ('1408', .015, -5, .5, .72, 0, 0), ('1409', .10, -5, .6, .95, -.25, 0), ('0596', .19, -7, .45, .85, .25, 24.7), ('1300', .27, -9, .4, 1.25, .1, 0))]; O.pico('1409', pal('b09', 'osso') - .05, -9, .5, .02, vel=.85)          # OSSO: camada à parte, que não abaixa sob a voz
 QM = QX; V1 = 'corredor'
-INI = {'A': ('Bent_and_Broken', 1.40, 25.35, 45.6), 'B': ('Hush', 94.35, 100.0, 107.6), 'C': ('SCP-x1x', 35.0, 45.0, 32.8)}[OP]
-[m.pico('0243', t, -12 - (k % 2) * 4, .45, .02) for k, t in enumerate(np.concatenate([[x, x + .26] for x in np.arange(T('b02'), QX - .4, 1.0)]))]          # o coração dispara conforme chega perto
+[m.pico('0243', t, -12 - (k % 2) * 4, .45, .02) for k, t in enumerate(np.concatenate([[x, x + .26] for x in np.r_[np.arange(T('b02'), T('b04') - .3, 1.0), T('b07', 14), T('b07', 38)]]))]          # o coração dispara conforme chega perto
 baque(QB, 40, .9, -8); m.pico('submarine_metal_impact', T('b01', 1), -14, 1.4, .02, vel=.7); m.pico('submarine_metal_impact', QB + .02, -13, 1.5, .02, vel=.6, espaco=V1)
-if OP == 'A':
-    m.leito('2195', T('b01', 8), QB - .1, -25, ini=20, vel=.8) if False else [m.pico('2195', t, -17, 1.3, .5, ini=8 + 6 * k, ate_=3, vel=.78, pan=p) for k, (t, p) in enumerate(((T('b01', 24), -.7), (T('b03', 16), .7), (T('b06', 12), -.5), (pal('b09', 'dentro'), .6)))]
-    m.pico('2355', T('b04', 2), -19, 1.2, .3, vel=.6, espaco=V1); m.pico('1639', pal('b07', 'braço'), -19, .7, .2, ini=6.2, vel=.8, espaco=V1)
-if OP == 'B':
-    [m.pico('3255', t, -14, 1.5, .5, ini=i, ate_=3, vel=.82, pan=p, hp=300) for t, i, p in ((T('b01', 22), 2, -.8), (T('b03', 18), 9, .8), (T('b05', 8), 16.5, -.8), (T('b07', 10), 21, .8))]
-    m.leito('0195', T('b03'), QX - .40, -29, ini=2, lp=4200); m.pico('2100', T('b06', 20), -18, 1.6, .3, vel=.62, espaco=V1); m.pico('2054', T('b02', 6), -22, 1.6, .6, vel=.8, espaco=V1)
-if OP == 'C':
-    [m.pico('2107', t, -17, 1.4, .3, ini=i, ate_=2.5, vel=.7, pan=p, espaco=V1) for t, i, p in ((T('b01', 22), 4, -.6), (T('b03', 20), 9, .6), (T('b06', 14), 2.5, 0))]
-    [m.pico('2195', t, -19, .9, .3, ini=30 + 5 * k, ate_=2, vel=1.05, pan=p) for k, (t, p) in enumerate(((T('b04', 24), .6), (T('b07', 20), -.6)))]
+[m.pico('3255', t, -14, 1.5, .5, ini=i, ate_=3, vel=.82, pan=p, hp=300) for t, i, p in ((T('b01', 22), 2, -.8), (T('b03', 18), 9, .8))]
+m.leito('0195', T('b02'), T('b04'), -27, ini=2, lp=4200); m.pico('2100', T('b03', 12), -18, 1.3, .3, vel=.62, espaco=V1); m.pico('2054', T('b02', 6), -22, 1.6, .6, vel=.8, espaco=V1)
 fx = m.mix[:int(DUR * SR)]
-ROT = [(INI[0], INI[1], 0, QX - .42, 2, .10), (INI[0], INI[2], QB, T('b10'), 2, .47), ('Cowboy_Sting', 0.0, T('b10') - .05, T('b15'), 0, .47), ('Darkest_Child', 54.0, T('b15'), T('b19'), 0, .47), ('Five_Armies', 27.0, T('b19'), T('b25'), 0, .47), ('Come_Play_with_Me', 33.0, T('b25'), T('b29'), 0, .47), (INI[0], INI[3], T('b29'), DUR, 1, 0)]
+ROT = [          # (música, segundo em que ela entra no ataque, começo, fim, ganho a mais em dB, cauda)
+    ('Hush', 94.35, 0, T('b04'), 2, .06),                                                    # gancho: pavor
+    ('Tenebrous_Brothers_Carnival_-_Act_One', 25.14, T('b04'), QX - .42, 0, .06),             # a equipe de TV no trem fantasma: suspense de parque
+    ('Bent_and_Broken', 2.07, QB, T('b10'), 2, .10),                                          # o braço quebra: pancada de piano
+    ('Neo_Western', 77.16, T('b10'), T('b13'), 0, .06),                                       # Elmer: velho oeste
+    ('Cowboy_Sting', 0.82, T('b13'), T('b15'), 1.5, .06),                                     # o último assalto: ação
+    ('Darkest_Child', 81.44, T('b15'), T('b18'), 0, .06),                                     # a funerária
+    ('Volatile_Reaction', 29.84, T('b18'), T('b20'), 1.5, .06),                               # os dois homens: ação eletrizante
+    ('Tenebrous_Brothers_Carnival_-_Act_Two', 41.56, T('b20'), T('b23'), 0, .06),             # feira, museu e parque
+    ('Five_Armies', 121.73, T('b23'), T('b25'), 1, .06),                                      # os anos passando: aventura
+    ('Come_Play_with_Me', 86.06, T('b25'), T('b29'), 0, .10),                                 # o enterro
+    ('Hush', 107.6, T('b29'), DUR, 1, 0)]                                                     # ele olha para você: volta o pavor e emenda com o começo
 mus = np.zeros_like(fx); ALVO = -17.5 - float(os.environ.get('ABAIXO', 12))
 for f, ini, t0, t1, ex, cauda in ROT:
-    a = ler(f'{MUS}/{f}.mp3', max(0, ini - .12), t1 - t0 + .5); a = filtro(a, None, 150) + .25 * a if ex else a; g = 10 ** ((ALVO + ex - rms(filtro(a, None, 220))) / 20); g = min(g, 10 ** ((-23.5 - rms(a)) / 20)); a = a * g; w = int(.12 * SR); s_ = int(max(.05, .75 * cauda) * SR); a[:w] *= np.linspace(0, 1, w)[:, None]; n = int((t1 - t0 + cauda + .12) * SR); a = a[:n]; a[-s_:] *= np.linspace(1, 0, s_)[:, None]
-    i0 = int((t0 - .12) * SR); a = a[max(0, -i0):]; i0 = max(0, i0); a = a[:len(mus) - i0]; mus[i0:i0 + len(a)] += a
+    a = ler(f'{MUS}/{f}.mp3', max(0, ini - .04), t1 - t0 + .5); a = filtro(a, None, 150) + .25 * a if f[:4] in ('Hush', 'Bent', 'Neo_', 'Cowb') else a; g = 10 ** ((ALVO + ex - rms(filtro(a, None, 220))) / 20); g = min(g, 10 ** ((-23.5 - rms(a)) / 20)); a = a * g; w = int(.03 * SR); s_ = int(max(.05, cauda) * SR); a[:w] *= np.linspace(0, 1, w)[:, None]; n = int((t1 - t0 + cauda) * SR); a = a[:n]; a[-s_:] *= np.linspace(1, 0, s_)[:, None]
+    i0 = int((t0 - .04) * SR); a = a[max(0, -i0):]; i0 = max(0, i0); a = a[:len(mus) - i0]; mus[i0:i0 + len(a)] += a
 b_ = int(.02 * SR); mus[-b_:] *= np.linspace(1, .0, b_)[:, None]
 e = np.sqrt(np.convolve((v ** 2).mean(1), np.ones(int(.06 * SR)) / int(.06 * SR), 'same')); g = 1 - .42 * np.clip(e / .09, 0, 1)                        # o efeito abaixa um pouco enquanto a voz fala
 gm = 1 - .16 * np.clip(e / .09, 0, 1)                                                                          # a música abaixa só um pouquinho sob a voz
 y = O.mix[:len(fx)] + fx * g[:, None] + mus * gm[:, None] + (0 if len(sys.argv) > 3 else v)
-h = lambda a: rms(filtro(a, None, 220)); print('voz menos música, no que o celular toca (dB):', {f'{r[0][:14]} {r[2]:.0f}s': round(float(h(v[int(r[2] * SR):int(r[3] * SR)]) - h((mus * gm[:, None])[int(r[2] * SR):int(r[3] * SR)])), 1) for r in ROT})
+h = lambda a: rms(filtro(a, None, 220)); print('voz menos música, no que o celular toca (dB):', {f'{r[0][:9]}{r[2]:.0f}s': round(float(h(v[int(r[2] * SR):int(r[3] * SR)]) - h((mus * gm[:, None])[int(r[2] * SR):int(r[3] * SR)])), 1) for r in ROT})
 jan = 2 * SR; print('voz menos efeito (dB) a cada 2 s:', [round(float(rms(v[i:i + jan]) - rms((fx * g[:, None])[i:i + jan])), 1) for i in range(0, len(fx) - SR, jan)])
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-af', 'volume=2.2dB,alimiter=limit=0.80:level=disabled:attack=2:release=60,aresample=48000', '-c:a', 'pcm_s16le', sys.argv[2]], input=y.astype(np.float32).tobytes(), check=True)
 r = subprocess.run(['ffmpeg', '-hide_banner', '-i', sys.argv[2], '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr; print([x.strip() for x in r.splitlines() if x.strip().startswith(('I:', 'Peak:', 'LRA:'))][-3:])
