@@ -57,7 +57,7 @@ Complementa o `ESTILO.md`. Ler antes de começar qualquer vídeo novo.
 
 ## 4. Som
 
-- **Sem música.** Só efeitos sonoros reais de bibliotecas livres: BigSoundBank (licença livre) e Kenney (CC0), mais síntese em Python.
+- **Trilha com mapa de som** (onde entra, onde sai e por quê): regras em `.claude/skills/hryz-estudio/referencias/trilha-profissional.md`; o dono aprova a prévia. Efeitos sonoros reais de bibliotecas livres: BigSoundBank (licença livre) e Kenney (CC0), mais síntese em Python.
 - **Todo movimento importante tem som** (golpe, passo, respingo, porta, motor, mordida).
 - Ambiente coerente com a cena (sem chuva se não chove).
 - **Lição do "Mestres da Gravidade" (15/11, o dono reprovou o som):** o vento sintetizado (ruído filtrado contínuo) e a trilha que o dono pediu e eu sintetizei (pizzicato e violoncelo) irritaram e estragaram o vídeo. Regras novas:

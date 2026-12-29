@@ -10,7 +10,7 @@ Repositório com três coisas:
 2. **Biblioteca 3D reutilizável** (`videos/biblioteca3d/`): personagens com esqueleto e rosto que mexe, veículos, cidade, cenários, sons, mocap e armas.
 3. **Jogo Hryz City** (`index.html` + `jogo/`): mundo aberto em Three.js publicado na Vercel. Tem carros, motos, máquinas de obra, missão com sniper, o herói Kael com poderes, etc.
 
-Antes de qualquer vídeo, as regras do dono valem acima de tudo: `CLAUDE.md`, `videos/DIRETRIZES.md` e `videos/ESTILO.md`. Elas pedem pensar como diretor (decupagem antes de animar e mostrar ao dono), fatos com fonte, sem música, sem legenda salvo pedido, nunca commitar MP4 e teste de 3–5 s antes do render inteiro.
+Antes de qualquer vídeo, as regras do dono valem acima de tudo: `CLAUDE.md`, `videos/DIRETRIZES.md` e `videos/ESTILO.md`. Elas pedem pensar como diretor (decupagem antes de animar e mostrar ao dono), fatos com fonte, trilha pensada como cinema (`referencias/trilha-profissional.md`) e aprovada por ele, sem legenda salvo pedido, nunca commitar MP4 e teste de 3–5 s antes do render inteiro.
 
 ## Mapa rápido
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""MONTADOR do Arroz soltinho: cenas prontas + efeitos por cena (som.py) + trilha por parte + voz, sem renderizar nada de novo.
+"""MONTADOR do Arroz soltinho: cenas prontas + efeitos por cena (som.py) + trilha (trilha.py) + voz, sem renderizar nada de novo.
 uso: python3 monta.py pasta_seg pasta_sfx pasta_musicas saida.mp4 [--cenas b01-b07] [--voz falas.json voz.wav]
 falas.json (quando a narração chegar) = {"b01": [inicio, fim], ...} em segundos dentro da voz.wav já limpa. A cena passa a durar fala + folga:
 sobra é cortada no fim dos planos (nunca em cima de um golpe marcado em FICA) e falta é coberta com câmera lenta suave (até 12%)."""
 import numpy as np, subprocess, sys, os, json, argparse
 from scipy.signal import butter, sosfilt
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI); import roteiro
-ap = argparse.ArgumentParser(); [ap.add_argument(x) for x in ('seg', 'sfx', 'mus', 'saida')]; ap.add_argument('--cenas', default='b01-b77'); ap.add_argument('--voz', nargs=2); ap.add_argument('--musica', type=float, default=-31.); ap.add_argument('--so-som', action='store_true', help='grava só o .wav (para trocar a trilha sem mexer na imagem)'); a = ap.parse_args(); SR = 48000
+ap = argparse.ArgumentParser(); [ap.add_argument(x) for x in ('seg', 'sfx', 'mus', 'saida')]; ap.add_argument('--cenas', default='b01-b77'); ap.add_argument('--voz', nargs=2); ap.add_argument('--musica', type=float, default=-24., help='nível da música nos vãos da fala'); ap.add_argument('--preto', type=float, default=9., help='quantos dB a música abaixa sob a fala'); ap.add_argument('--previa', action='store_true', help='grava rápido'); ap.add_argument('--so-som', action='store_true', help='grava só o .wav (para trocar a trilha sem mexer na imagem)'); a = ap.parse_args(); SR = 48000
 N = {}
 for p in json.load(open(AQUI + '/linha.json'))['cenas']: N[p['n'][:3]] = N.get(p['n'][:3], 0) + p['nq']
 i, j = [int(x[1:]) for x in a.cenas.split('-')]; LISTA = [f'b{k:02d}' for k in range(i, j + 1)]
@@ -32,25 +32,29 @@ for c in LISTA:
         y = le(f'{a.sfx}/{de}.wav', ss, d + .15); k0 = int(em * SR); y = y[:len(x) - k0]; h = min(480, len(y)); y[:h] *= np.linspace(0, 1, h)[:, None]; y[-7200:] *= np.linspace(1, 0, len(y[-7200:]))[:, None]; x[k0:k0 + int(d * SR)] *= .0; x[k0:k0 + len(y)] += y * min(1.2, .28 / (np.abs(y).max() + 1e-9))
     r = min(len(x), int(.35 * SR)); x[-r:] *= np.linspace(1, 0, r)[:, None]; soma(fx, T[c], x)
     if c in F: soma(vz, T[c] + .10, le(a.voz[1], F[c][0], F[c][1] - F[c][0]))
-# trilha: (primeira cena, última, música, começo na música, ganho, passa-baixa)
-TR = [('b01', 'b02', 'Arroz Con Pollo', 0, 0, 0), ('b03', 'b06', 'Arroz Con Pollo', 24, 0, 0), ('b07', 'b16', 'Nouvelle Noel', 0, 0, 0), ('b17', 'b20', 'Goblin', 0, 0, 0), ('b21', 'b38', 'On My Way', 0, 0, 0), ('b40', 'b43', 'On My Way', 118, 0, 0),
-      ('b44', 'b45', 'Goblin', 50, 0, 0), ('b46', 'b48', 'On My Way', 150, 0, 0), ('b49', 'b51', 'Nouvelle Noel', 90, 1, 900), ('b52', 'b57', 'On My Way', 180, 0, 0), ('b58', 'b63', 'Nouvelle Noel', 110, 0, 0), ('b65', 'b70', 'Arroz Con Pollo', 0, 2, 0), ('b71', 'b72', 'Fluffing', 0, 0, 0), ('b74', 'b77', 'Fluffing', 28, 2, 0)]      # opção C, animada (escolha do dono, 29/12)
-CALA = [('b02', 2.30, 99), ('b32', 0, 1.6)]                                                    # a música cai para o efeito mandar
-AB = {os.path.splitext(f)[0].replace('_', ' '): f for f in os.listdir(a.mus) if f.endswith('.mp3')}
-for c0, c1, nome, ini, g, lp in TR:
-    v = [c for c in LISTA if c0 <= c <= c1]
-    if not v: continue
-    f = next(AB[k] for k in AB if k.lower().startswith(nome.lower())); t0, t1 = T[v[0]], T[v[-1]] + DUR[v[-1]]; x = le(f'{a.mus}/{f}', ini + (T[v[0]] - T.get(c0, T[v[0]])), t1 - t0 + .5)
-    e = np.abs(x).max(1); w0 = int(np.argmax(e > .02 * e.max())) if ini == 0 else 0; x = x[w0:]
-    if lp: x = sosfilt(butter(2, lp, 'low', fs=SR, output='sos'), x, 0)
-    x *= 10 ** ((a.musica + g) / 20) / np.sqrt(np.mean(x ** 2)); r0, r1 = int((.02 if ini == 0 else .25) * SR), int(.5 * SR); x[:r0] *= np.linspace(0, 1, r0)[:, None]; x[-r1:] *= np.linspace(1, 0, r1)[:, None]; soma(mu, t0, x)
-tt = np.arange(nn) / SR; G = np.ones(nn)
-for c, x, y in CALA:
-    if c in T: p, q = T[c] + x, T[c] + min(y, DUR[c]); G = np.minimum(G, np.interp(tt, [p - .05, p, q, q + .4], [1, 0 if y > 50 else .35, 0 if y > 50 else .35, 1]))
-mu *= G[:, None]
-if a.voz:                                                                                      # os efeitos abrem espaço para a fala
-    e = np.sqrt(np.convolve((vz ** 2).mean(1), np.ones(4800) / 4800, 'same')); fx *= (1 - .45 * np.clip(e / .03, 0, 1))[:, None]
-o = fx + mu + vz; m = np.abs(o).max(); o = np.tanh(o / .92) * .92 if m > .92 else o
+# trilha: mapa de som em trilha.py. A música respira com a voz: fica PRETO dB mais baixa enquanto alguém fala e sobe nos vãos
+import trilha
+from scipy.ndimage import uniform_filter1d, gaussian_filter1d
+def quando(c, s): return T[c] + (DUR[c] if s >= 90 else DUR[c] + s if -90 < s < -1 else s + 99 if s <= -90 else s)
+AB = {os.path.splitext(f)[0]: f'{a.mus}/{f}' for f in os.listdir(a.mus) if f.endswith('.mp3')}
+QS = []
+for nome, en, sa, an, g, fim in trilha.CUES:
+    if not {en[0], an[1]} <= set(LISTA): continue
+    t0, t1 = quando(*en), quando(*sa) if sa[0] in T else TOT; m0 = an[0] - (T[an[1]] + an[2] - t0)
+    if m0 < 0: t0 -= m0; m0 = 0
+    if QS and QS[-1][0] == nome and abs(QS[-1][2] - t0) < .05 and nome in trilha.BATIDAS:   # emenda dentro da mesma música: leva o corte para a batida que serve às duas pontas
+        q, B = QS[-1], np.array(trilha.BATIDAS[nome]); C = [(abs(B - (m0 + d)).min() + .02 * abs(d), d) for d in B - (q[3] + t0 - q[1]) if abs(d) < .9]; d = min(C)[1]; q[2] += d; t0 += d; m0 += d
+    QS.append([nome, t0, t1, m0, g, fim])
+for nome, t0, t1, m0, g, fim in QS:
+    cauda = .06 if fim == 'seco' else fim; x = le(AB[nome], max(0, m0), t1 - t0 + cauda)
+    # firma: aproxima o fraco do forte (a sala de casa e o celular não têm o silêncio do cinema), sem matar o crescendo
+    e = np.sqrt(uniform_filter1d((x ** 2).mean(1), int(2.5 * SR), mode='nearest')) + 1e-5; q = (np.percentile(e, 80) / e) ** .45; x *= np.clip(q, .7, 2.6)[:, None]
+    x *= 10 ** ((a.musica + g) / 20) / np.sqrt(np.mean(np.sort((x ** 2).mean(1))[len(x) // 4:])); r0, r1 = int(.03 * SR), min(len(x) - 1, int(cauda * SR)); x[:r0] *= np.linspace(0, 1, r0)[:, None]; x[-r1:] *= np.linspace(1, 0, r1)[:, None] ** 1.5; soma(mu, t0, x)
+    print(f'  {nome:10s} {t0:6.1f} a {t1:6.1f} s   música {max(0, m0):6.1f} a {max(0, m0) + t1 - t0:6.1f}')
+if a.voz:                                                                                      # a fala manda: efeitos abrem espaço, a música abaixa e perde os médios
+    ev = uniform_filter1d((vz ** 2).mean(1), int(.05 * SR)) > .012 ** 2; fala = gaussian_filter1d(uniform_filter1d(ev.astype(np.float32), int(.7 * SR)).clip(0, .25) * 4, .12 * SR)
+    fx *= (1 - .45 * fala)[:, None]; med = sosfilt(butter(2, (900, 3800), 'band', fs=SR, output='sos'), mu, 0); mu = mu - (.35 * fala)[:, None] * med; mu *= 10 ** (-a.preto * fala / 20)[:, None]
+o = fx + mu + vz; m = np.abs(o).max(); o = np.tanh(o / .84) * .84 if m > .84 else o
 print(f'{int(TOT // 60)}:{TOT % 60:04.1f}', 'pico', round(20 * np.log10(m), 1), 'música', round(20 * np.log10(np.sqrt(np.mean(mu ** 2)) + 1e-9), 1))
 tmp = a.saida + '.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', tmp], input=o[:int(TOT * SR)].astype(np.float32).tobytes(), check=True)
 a.so_som and sys.exit()
@@ -62,5 +66,5 @@ for c in LISTA:
 falta = sorted({p[0] for p in PEC if not os.path.exists(f'{a.seg}/{p[0]}.mp4')})
 if not falta:
     E = sum([['-i', f'{a.seg}/{p[0]}.mp4'] for p in PEC], []); flt = ';'.join(f'[{k}:v]setpts={fa:.5f}*(PTS-STARTPTS),fps=24,trim=start_frame={q}:end_frame={q + n},setpts=PTS-STARTPTS[v{k}]' for k, (c, q, n, fa) in enumerate(PEC)) + ';' + ''.join(f'[v{k}]' for k in range(len(PEC))) + f'concat=n={len(PEC)}:v=1[v]'
-    subprocess.run(['ffmpeg', '-v', 'error', '-y'] + E + ['-i', tmp, '-filter_complex', flt, '-map', '[v]', '-map', f'{len(PEC)}:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', a.saida], check=True); print('VIDEO', a.saida)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y'] + E + ['-i', tmp, '-filter_complex', flt, '-map', '[v]', '-map', f'{len(PEC)}:a', '-c:v', 'libx264', '-preset', 'veryfast' if a.previa else 'medium', '-crf', '20' if a.previa else '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', a.saida], check=True); print('VIDEO', a.saida)
 else: print('só o áudio:', tmp, '| faltam', len(falta), falta)

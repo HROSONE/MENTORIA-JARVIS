@@ -24,6 +24,7 @@ Os projetos citados estão na `main` (`videos/<pasta>`), com os atores em `video
 - **Fonte com cara de IA foi reprovada.** Escolher pelo assunto em `videos/biblioteca3d/fontes/` (`LISTA.md`): crime mistura documentário, máquina de escrever e manchete de jornal; terror usa fonte gasta ou riscada.
 
 ## 4. Trilha
+**Ler antes: [trilha-profissional.md](trilha-profissional.md)** (mapa de som, temas que voltam, âncoras, silêncio).
 1. **Escolher pelo que o espectador SENTE** naquela frase, e não pelo assunto do vídeo. Medo no gancho, energia na ação, espanto no número absurdo.
 2. **Trocar com corte seco** a cada mudança de assunto ou lugar. Lembrar do clima da faixa anterior: a nova tem de encaixar no sentimento que já vinha.
 3. **A palavra forte cai na pancada da música**, com um respiro de silêncio antes. `python3 videos/core/pontos_musica.py <pasta> Nome_da_faixa:segundos` mostra as melhores entradas de cada música.

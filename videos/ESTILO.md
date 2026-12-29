@@ -19,7 +19,7 @@ Regras pedidas pelo dono do canal. Valem para todo vídeo novo.
 - Estrutura: Premissa, Previsão, Tragédia, Concerto. Contar uma história com personagem, e não dar uma aula.
 
 ## Som e texto
-- Sem música de fundo. Só efeitos sonoros reais de bibliotecas gratuitas (BigSoundBank, CC0, e Kenney, CC0).
+- Música só com motivo (mapa de som, ver `trilha-profissional.md` na skill hryz-estudio) e aprovada pelo dono. Efeitos sonoros reais de bibliotecas gratuitas (BigSoundBank, CC0, e Kenney, CC0).
 - Sem legendas, salvo pedido. **Sem narração, salvo pedido do dono (02/12).** Se ele pedir narração, entregar o roteiro com os tempos de cada fala.
 
 ## Formato
