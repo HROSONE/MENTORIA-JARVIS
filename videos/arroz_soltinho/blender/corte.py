@@ -9,7 +9,7 @@ class Cama:
         def f(fr):
             t = fr / 24; al, co, gs = inch(t, z1); ch = (float(np.sum(al)), float(np.sum(gs))) if mexe is None else fr
             if ult[0] == ch: return
-            ult[0] = ch; w = s.c.copy(); w[:, 2] = FP + (w[:, 2] - FP) * al; w += 0 if mexe is None else mexe(w, t); s.at = w; v = np.einsum('nij,nvj->nvi', M, PV * np.stack([L * co, gr * gs * k0 / (.60 if tipo == 'cozido' else 1) * (.80 if tipo == 'cozido' else 1), gr * gs * (.80 if tipo == 'cozido' else 1)], 1)[:, None]) + w[:, None]; v[..., 1] = np.maximum(v[..., 1], .0002); me.vertices.foreach_set('co', (v + s.P).astype(np.float32).ravel()); me.update()
+            ult[0] = ch; w = s.c.copy(); w[:, 2] = FP + (w[:, 2] - FP) * al; w += 0 if mexe is None else mexe(w, t); s.at = w; v = np.einsum('nij,nvj->nvi', M, PV * np.stack([L * co, gr * gs * k0 / (.60 if tipo == 'cozido' else 1) * (.80 if tipo == 'cozido' else 1), gr * gs * (.80 if tipo == 'cozido' else 1)], 1)[:, None]) + w[:, None]; v[..., 1] = np.maximum(v[..., 1], .0002); v[..., 2] = np.maximum(v[..., 2], FP + .0003); me.vertices.foreach_set('co', (v + s.P).astype(np.float32).ravel()); me.update()
         K.por_quadro(f); f(0)
 _m = lambda nome, n, tipo, cor: AR._malha(nome, n, tipo, cor, 7)
 import arroz as AR

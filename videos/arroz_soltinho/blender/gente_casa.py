@@ -1,6 +1,6 @@
 """QUEM APARECE: a mãe de avental HRYZ e o Henrizinho. Mãos: punho() fecha a mão em volta de um cabo que tem caminho próprio; pinca() (poses.py) segura coisa fina; palma por cima = pousa()."""
 from louca import *
-import sys
+import types, sys
 for _p in ('marte_volta/blender', 'bolha_de_ar/blender'): sys.path.append(os.path.abspath(AQ + '/../../' + _p))
 import mae as MAE_, atuar
 from atuar import curva, rot
@@ -62,15 +62,33 @@ def avental(M):
         for _ in range(3): C = [[(C[max(0, i - 1)][0] + C[i][0] * 2 + C[min(len(C) - 1, i + 1)][0]) / 4, C[i][1]] for i in range(len(C))]
         fita(f'avental_a{s}', [(c, n_, (C[min(i + 1, len(C) - 1)][0] - C[max(0, i - 1)][0]).normalized().cross(n_).normalized()) for i, (c, n_) in enumerate(C)], .0085)
     return M.O['avental']
+def prende_sobrancelha(M, n=430):
+    """sobrancelha de fios de verdade no lugar do risco da biblioteca; cada fio nasce na pele e copia o movimento da pele embaixo dele"""
+    b, c = M.O['sobrancelhas'], M.O['corpo']; Wc = c.matrix_world; W3 = np.array(Wc)[:3, :3]; me = c.data; kc = me.shape_keys.key_blocks; nv = len(me.vertices); ba = np.empty(nv * 3); kc[0].data.foreach_get('co', ba); ba = ba.reshape(-1, 3); BW = ba @ W3.T + np.array(Wc)[:3, 3]; bv = BVHTree.FromPolygons([V(*p) for p in BW], [tuple(p.vertices) for p in me.polygons]); kd = KDTree(nv); [kd.insert(V(*p), i) for i, p in enumerate(BW)]; kd.balance(); a = rad(M.giro); E_ = np.array([math.cos(a), math.sin(a), 0]); F_d = np.array([math.sin(a), -math.cos(a), 0]); C = np.array([b.matrix_world @ v.co for v in b.data.vertices]); h = M.R0[M.ix['head']][:3, 3]; u = (C - h) @ E_; g = np.random.default_rng(9); P_, FC, RZ = [], [], []; K_ = 6
+    for sg in (1, -1):
+        X = C[u * sg > .002]; x = (X - h) @ E_ * sg; x0, x1 = np.percentile(x, [2, 98]); bi = np.linspace(x0, x1, 9); m = [X[(x >= bi[k] - 1e-4) & (x <= bi[k + 1] + 1e-4)][:, 2] for k in range(8)]; zc = np.array([.5 * (q_.min() + q_.max()) if len(q_) else np.nan for q_ in m]); xc = (bi[1:] + bi[:-1]) / 2; ok = ~np.isnan(zc); pz = np.polyfit(xc[ok], zc[ok], 2); fy = (X @ F_d).max() + .02
+        for _ in range(n):
+            t = g.random() ** .92; esp = np.interp(t, [0, .12, .5, 1], [.0026, .0036, .0027, .0008]); xr = x0 + (x1 - x0) * t; off = g.uniform(-1, 1); zr = np.polyval(pz, xr) + off * esp; ang = np.interp(t, [0, .15, .5, 1], [68, 42, 16, -14]) - off * 16 + g.normal(0, 7); L_ = np.interp(t, [0, .2, .8, 1], [.0052, .0078, .0072, .0048]) * g.uniform(.75, 1.15); w0 = .00016 * g.uniform(.8, 1.3); q0 = len(P_)
+            for k in range(K_):
+                e = k / (K_ - 1); aa = rad(ang - 26 * e); xk, zk = xr + L_ * e * math.cos(aa), zr + L_ * e * math.sin(aa); o_ = V(*(h + E_ * sg * xk)); o_.z = zk; o_ = o_ - V(*F_d) * (V(*F_d).dot(o_)) + V(*F_d) * fy; r = bv.ray_cast(o_, V(*-F_d)); r = r if r[0] is not None else bv.find_nearest(o_); nn = r[1] if r[1].dot(V(*F_d)) > 0 else -r[1]; pt = r[0] + nn * (.00015 + .0011 * math.sin(math.pi * min(1, e * .8))); la = np.cross([*nn], E_ * sg * math.cos(aa) + Z * math.sin(aa)); la /= np.linalg.norm(la) + 1e-9; w = w0 * (1 - .8 * e ** 2); P_ += [np.array(pt) - la * w, np.array(pt) + la * w]; RZ += [r[0], r[0]]
+            FC += [(q0 + 2 * k, q0 + 2 * k + 1, q0 + 2 * k + 3, q0 + 2 * k + 2) for k in range(K_ - 1)]
+    P_ = np.array(P_); mb = D.meshes.new('mae_sobr'); mb.from_pydata(P_.tolist(), [], FC); mb.materials.append(q.mat('sobr_mae', (46, 29, 21), .55, spec=.3)); o = D.objects.new('mae_sobr', mb); bpy.context.scene.collection.objects.link(o); o.vertex_groups.new(name='head').add(list(range(len(P_))), 1, 'REPLACE'); o.shape_key_add(name='Basis'); viz = [kd.find_n(p, 4) for p in RZ]; I = np.array([[i for _, i, _ in v] for v in viz]); W_ = np.array([[1 / (d + 1e-6) for _, _, d in v] for v in viz]); W_ = (W_ / W_.sum(1, keepdims=True))[..., None]
+    for k in kc[1:]:
+        co = np.empty(nv * 3); k.data.foreach_get('co', co); d = (((co.reshape(-1, 3) - ba) @ W3.T)[I] * W_).sum(1)
+        if np.abs(d).max() > 2e-5: o.shape_key_add(name=k.name).data.foreach_set('co', (P_ + d).astype(np.float32).ravel())
+    o.parent = M.arm; o.matrix_parent_inverse = M.arm.matrix_world.inverted(); md = o.modifiers.new('arm', 'ARMATURE'); md.object = M.arm; o['viva'] = 1; D.objects.remove(b, do_unlink=True); M.O['sobrancelhas'] = o
 def mae(pos, giro, com_avental=True):
-    pos = (*pos[:2], 0); M = K.Gente('mae_au', pos, giro, altura=1.64, sem=('cabelo',), cores={'corpo': (.95, .90, .85), 'olhoE': (.62, .40, .27), 'olhoD': (.62, .40, .27), 'sobrancelhas': (.34, .28, .24)}); MAE_.penteia(M, pos, giro, M.esc); sp = M.O['sapatos']; b = bmesh.new(); b.from_mesh(sp.data); w = sp.matrix_world; bmesh.ops.delete(b, geom=[v for v in b.verts if (w @ v.co).z > .078], context='VERTS'); b.to_mesh(sp.data); b.free(); M.quem = 'mae'; M.pos0 = (*pos[:2], 0)
+    if 120 < giro % 360 < 250 and 'sol' in D.objects: D.objects['sol'].data.energy *= .28    # de frente para a janela o sol estourava o rosto dela
+    pos = (*pos[:2], 0); M = K.Gente('mae_au', pos, giro, altura=1.64, sem=('cabelo',), cores={'corpo': (.82, .74, .67), 'olhoE': (.62, .40, .27), 'olhoD': (.62, .40, .27), 'sobrancelhas': (.34, .28, .24)}); MAE_.penteia(M, pos, giro, M.esc); sp = M.O['sapatos']; b = bmesh.new(); b.from_mesh(sp.data); w = sp.matrix_world; bmesh.ops.delete(b, geom=[v for v in b.verts if (w @ v.co).z > .078], context='VERTS'); b.to_mesh(sp.data); b.free(); prende_sobrancelha(M); M.quem = 'mae'; M.pos0 = (*pos[:2], 0)
     return M
 def poe_avental(M):
     """chamar com a mãe ainda na pose de repouso e em (0, 0) giro 0 é o mais simples: aqui o corpo é levado para lá e trazido de volta"""
     r = M.arm
     while r.parent: r = r.parent
     W = r.matrix_world.copy(); T_ = Matrix.Translation(V(*M.pos0)) @ Matrix.Rotation(rad(M.giro), 4, 'Z'); r.matrix_world = T_.inverted() @ W; bpy.context.view_layer.update(); avental(M); N_ = [o for n, o in M.O.items() if n.startswith('avental')]; r.matrix_world = W; bpy.context.view_layer.update(); return N_
-def menino(pos, giro): A = E.ator((*pos[:2], 0), giro); A.quem = 'ele'; return A
+def menino(pos, giro):
+    if pos[1] > .3 and 120 < giro % 360 < 250: D.objects['sol'].data.energy *= .28
+    A = E.ator((*pos[:2], 0), giro); A.quem = 'ele'; A.em_pe = types.MethodType(K.Gente.em_pe, A); return A
 def veste(A, cache, nome): A.estado(0, 0, .1); os.environ.get('SEM_PANO') or A.vestir(cache + f'/{nome}.pc2'); A.ligar()
 # ---------------------------------------------------------------- mãos
 _PG = {}; ABRE = dict(index=(0, 4, 2), middle=(0, 4, 2), ring=(0, 4, 2), pinky=(0, 4, 2), polegar=.1)

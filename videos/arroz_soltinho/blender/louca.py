@@ -92,7 +92,7 @@ def timer(loc=(0, 0, 0), giro=0, k=1.0):
     B = raiz('timer_b'); o = q.torno('tm_f', [(.0405, .0262), (.0405, .0440)], F_('tm_fx', 'timer_faixa', .35), 120); uv_volta(o, .0262, .0440); q.torno('tm_t', [(0, .0260), (.0405, .0262)], br, 96); q.torno('tm_c', [(.0405, .0440), (.0385, .0470), (.0200, .0500), (.0180, .0515), (.0170, .0620), (.0150, .0640), (0, .0645)], br, 96); q.caixa('tm_p', (0, 0, .0645), (.030, .0045, .006), az, bisel=.002); ob.fim(B); q.ATUAL[0] = 'cena'; B.parent = R; return R, B
 def gira(B, mn, f=None):
     """número mn (0 a 60) na seta. A faixa tem 0..55 em volta"""
-    B.rotation_euler = (0, 0, rad(-90) - 2 * math.pi * (mn / 60 + GIRO0)); f is not None and B.keyframe_insert('rotation_euler', frame=f)
+    B.rotation_euler = (0, 0, rad(-90) + 2 * math.pi * (mn / 60 + GIRO0)); f is not None and B.keyframe_insert('rotation_euler', frame=f)
 GIRO0 = 0.0
 def tabua(loc=(0, 0, 0), giro=0): return ph('wooden_cutting_board', loc, giro, .86)
 # ---------------------------------------------------------------- comida
