@@ -1,6 +1,6 @@
 # Descrição para o YouTube (os tempos entram quando a voz for encaixada)
 
-Arroz soltinho, grão por grão, sem grudar. A receita inteira em quarenta minutos de panela, com os cinco erros que fazem o arroz virar papa. O quinto pega até quem já sabe fazer.
+Arroz soltinho, grão por grão, sem grudar. A receita inteira em quarenta minutos de panela, com os cinco erros que fazem o arroz virar papa. O quinto pega até quem já sabe fazer... e pegou a gente também. 😅
 
 📝 INGREDIENTES (umas 3 pessoas)
 • 1 xícara de arroz branco agulhinha
@@ -22,6 +22,6 @@ Arroz soltinho, grão por grão, sem grudar. A receita inteira em quarenta minut
 
 Vídeo feito em computação gráfica pelo canal HRYZ Animation.
 🎵 Músicas (gravações livres do Musopen, CC0): Grieg (Peer Gynt), Smetana (O Moldava), Mozart (As Bodas de Fígaro), Haydn (A Cotovia) e Dvořák (Quarteto Americano).
-🥩 Modelo 3D "Steak", de BirdofCinder, CC BY 4.0. Texturas e objetos: Poly Haven (CC0). Efeitos sonoros: BigSoundBank (CC0).
+🥩 Modelo 3D "Steak", de BirdofCinder, CC BY 4.0. Texturas e objetos: Poly Haven (CC0). Efeitos sonoros: BigSoundBank (CC0); "hunger", de PrdiChlp (Freesound, CC0); "Hunger Noises-02", de unfa (Freesound, CC BY 3.0, cortado).
 
 #arroz #arrozsoltinho #receita
