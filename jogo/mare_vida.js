@@ -22,12 +22,16 @@ export class Vida {
   alvo() {
     const P = this.P, e = this.eu.p; if (!P) return null; const perto = L => L.reduce((a, b) => !a || dist(e, b) < dist(e, a) ? b : a, null);
     if (P.t === 'ir') return P.carona && dist(this.carona.p, P.em) > 14 ? this.carona.p : P.em; if (P.t === 'pegar') return perto(P.em.filter((_, k) => this.restam[k]));
-    if (P.t === 'agir') return P.em[this.n]; if (P.t === 'aneis') return P.em[this.n]; if (P.t === 'ficar') return P.alvo === 'cardume' ? this.cardume.p : P.alvo === 'baleia' ? this.baleia.p : P.alvo;
+    if (P.t === 'agir') return P.em[this.n]; if (P.t === 'aneis') return P.em[this.n]; if (P.t === 'ficar') return P.alvo === 'cardume' ? this.cardume.p : P.alvo === 'baleia' ? this.ladoBaleia() : P.alvo;
     const s = this.presos.filter(a => !a.segue && !a.salvo); return s.length && !(P.tempo && this.relogio < 25 && this.presos.some(a => a.segue)) ? perto(s.map(a => a.p)) : P.ate;
   }
   total() { const P = this.P; return P?.t === 'pegar' || P?.t === 'agir' || P?.t === 'aneis' ? P.em.length : P?.t === 'levar' ? P.n : P?.t === 'ficar' ? P.dura : 0; }
   _passou() { this.diz('feito', { k: this.parte }); this.parte++; if (this.parte >= this.L.partes.length) { this.fim = true; this.diz('fim', { cena: this.L.fim || null }); } else this._abre(); }
   _susto(q, de) { const e = this.eu; if (e.imune > 0 || this.fim) return; this.sustos++; e.imune = 3.2; e.tonto = .7; const r = rumo(de, e.p); e.v = r.map(x => x * 16); e.folego = Math.max(.35, e.folego); this.diz('susto', { q }); if (q === 'mordida' || q === 'helice') { e.p = [...this.volta]; e.v = [0, 0, 0]; this.caca.forEach(c => { c.p = [...c.casa]; c.modo = 'ronda'; c.cansa = 4; }); } }
+  /** ponto ao lado do olho da baleia, onde se nada com ela */
+  ladoBaleia() { const B = this.baleia, n = Math.hypot(B.v[0], B.v[2]) || 1, x = B.v[0] / n, z = B.v[2] / n; return [B.p[0] + z * 34 + x * 24, B.p[1] + 6, B.p[2] - x * 34 + z * 24]; }
+  /** empurra um ponto para fora do corpo da baleia (elipse comprida) */
+  foraBaleia(p, f = 1) { const B = this.baleia; if (!B) return p; const n = Math.hypot(B.v[0], B.v[2]) || 1, x = B.v[0] / n, z = B.v[2] / n, d = [p[0] - B.p[0], p[1] - B.p[1], p[2] - B.p[2]], l = d[0] * x + d[2] * z, r = [d[0] - x * l, d[1], d[2] - z * l], R = Math.hypot(...r), m = 21 * f * Math.sqrt(Math.max(0, 1 - (l / (68 * f)) ** 2)); if (R >= m) return p; if (R < .01) { r[0] = z; r[1] = 0; r[2] = -x; } const k = R < .01 ? m : m / R - 1; for (let i = 0; i < 3; i++) p[i] += r[i] * k; return p; }
   /** botão de ação */
   agir() { const P = this.P, e = this.eu; if (P?.t !== 'agir' || this.fim) return false; const a = P.em[this.n]; if (dist(e.p, a) > 5.5 || !this.longe) return false; this.n++; this.longe = !P.sai; if (P.limpa) this.limpos = this.n / P.em.length; this.diz('agiu', { n: this.n, em: a, P }); if (this.n >= P.em.length) this._passou(); return true; }
   get podeAgir() { const P = this.P; return P?.t === 'agir' && this.longe && dist(this.eu.p, P.em[this.n]) <= 5.5; }
@@ -38,12 +42,12 @@ export class Vida {
     const vm = e.tonto > 0 ? 0 : corre ? this.H.arranco : this.H.vel, q = 1 - Math.exp(-dt * (corre ? 5 : 3.4)); for (let k = 0; k < 3; k++) e.v[k] += (c.d[k] / Math.max(1, m) * vm - e.v[k]) * q;
     const puxa = [0, 0, 0]; if (P.puxa && P.t === 'ir') P.puxa.forEach((x, k) => puxa[k] += x); if (P.t === 'aneis' && this.n > 0) rumo(P.em[this.n - 1], P.em[this.n]).forEach((x, k) => puxa[k] += x * P.puxa); soma(e.p, e.v, dt); soma(e.p, puxa, dt);
     if (m > .1) { const g = 1 - Math.exp(-dt * 7); for (let k = 0; k < 3; k++) e.d[k] += (c.d[k] / m - e.d[k]) * g; const n = Math.hypot(...e.d) || 1; e.d = e.d.map(x => x / n); } e.quieto = m < .1 && Math.hypot(...e.v) < 1.6 ? e.quieto + dt : 0;
-    this._cabe(e.p, 1); if (this._parede(e.p)) e.v[2] = 0; this._vizinhos(dt); this._perigos(dt); this._missao(dt, P);
+    this.foraBaleia(e.p); this._cabe(e.p, 1); if (this._parede(e.p)) e.v[2] = 0; this._vizinhos(dt); this._perigos(dt); this._missao(dt, P);
   }
   _cabe(p, r) { const F = this.L.fundo; p[1] = lim(p[1], chao(F, p[0], p[2]) + r, F.teto - r); if (F.caixa) { p[0] = lim(p[0], -F.caixa[0] + r, F.caixa[0] - r); p[2] = lim(p[2], -F.caixa[1] + r, 6 - r); } }
   /** a rede barra a passagem até os nós serem cortados */
   _parede(p) { const R = this.L.rede; if (!R || this.parte > 1) return false; if (p[2] < R.em[2] + 1.5 && p[2] > R.em[2] - 6) { p[2] = R.em[2] + 1.5; return true; } return false; }
-  _segue(a, alvo, folga, v, dt) { const d = dist(a.p, alvo), r = rumo(a.p, alvo), k = lim((d - folga) / 4, 0, 1.6), q = 1 - Math.exp(-dt * 3); for (let i = 0; i < 3; i++) a.v[i] += (r[i] * v * k - a.v[i]) * q; soma(a.p, a.v, dt); const s = Math.hypot(...a.v); if (s > .6) for (let i = 0; i < 3; i++) a.d[i] += (a.v[i] / s - a.d[i]) * (1 - Math.exp(-dt * 5)); this._cabe(a.p, .7); }
+  _segue(a, alvo, folga, v, dt) { const d = dist(a.p, alvo), r = rumo(a.p, alvo), k = lim((d - folga) / 4, 0, 1.6), q = 1 - Math.exp(-dt * 3); for (let i = 0; i < 3; i++) a.v[i] += (r[i] * v * k - a.v[i]) * q; soma(a.p, a.v, dt); const s = Math.hypot(...a.v); if (s > .6) for (let i = 0; i < 3; i++) a.d[i] += (a.v[i] / s - a.d[i]) * (1 - Math.exp(-dt * 5)); this.foraBaleia(a.p); this._cabe(a.p, .7); }
   _vizinhos(dt) {
     const e = this.eu, t = this.t; this.amigos.forEach((a, k) => { if (a.espera != null && this.parte >= 2) a.segue = 1; if (a.segue) { const l = [e.p[0] - e.d[2] * (k % 2 ? 2.6 : -2.6) - e.d[0] * 2.4, e.p[1] + .5 + Math.sin(t + k) * .4, e.p[2] + e.d[0] * (k % 2 ? 2.6 : -2.6) - e.d[2] * 2.4]; this._segue(a, l, .4, 20, dt); } });
     const lev = this.P.t === 'levar'; let k = 0; for (const a of this.presos) { if (a.salvo) { this._segue(a, [this.P.ate?.[0] ?? a.p[0], a.casa[1], this.P.ate?.[2] ?? a.p[2]].map((x, j) => x + Math.sin(t * .6 + a.casa[0] + j * 2) * 5), 1, 6, dt); continue; } if (lev && !a.segue && dist(a.p, e.p) < 5.5) { a.segue = true; this.diz('juntou'); } if (a.segue) { const f = k++; this._segue(a, [e.p[0] - e.d[0] * (3 + f * .8) + Math.sin(f * 2.4) * 2, e.p[1] + Math.cos(f * 2.4) * 1.6, e.p[2] - e.d[2] * (3 + f * .8) + Math.cos(f * 1.7) * 2], .5, 19, dt); } else this._segue(a, a.casa.map((x, j) => x + Math.sin(t * .5 + j * 2 + a.casa[0]) * 1.6), .4, 3, dt); }
