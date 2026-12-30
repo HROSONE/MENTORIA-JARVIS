@@ -125,7 +125,7 @@ def b49(cache):
     corte_cozinha(N, P, inc, ta); agua_corte('ag', N, P, ta, ferve(.9), cristal('leite', 133, (248, 246, 236))); bolhas('bo', N, P, 110, ta)
     for f in range(N):                                                                          # a metade da frente abre como uma porta, com dobradiça na alça
         t = f / 24; a = rad(-128 * sv(t, T, T + 1.5)); h = V(RP + .004, 0, 0); fr.location = V(*P) + h + Matrix.Rotation(a, 3, 'Z') @ (-h); fr.rotation_euler = (0, 0, math.pi + a); fr.keyframe_insert('location', frame=f); fr.keyframe_insert('rotation_euler', frame=f); u = sv(t, T - .5, T + .5); tp.location = V(*P) + V(0, .02 * u, HP + .0032 + .30 * u); tp.keyframe_insert('location', frame=f)
-    luz_comida(P + [0, 0, .05], 1.0, -.02); m = P + [0, 0, .045]; cam(N, [(0, 30, m + [-.24, -.62, .16], m + [-.03, -.27, .02], m + [0, 0, .01], m, (40, 44), m, 6)])
+    luz_comida(P + [0, 0, .05], 1.0, -.02); m = P + [0, 0, .045]; sem_cartao(); cam(N, [(0, 30, m + [-.24, -.62, .16], m + [-.03, -.27, .02], m + [0, 0, .01], m, (40, 44), m, 6)])
 @E.cena('b50', dur(50))
 def b50(cache):
     N = dur(50); s = cozinha(N); P = palco_corte(N); inc = lambda t, z: ((1.30 + 1.45 * sv(t, .3, 7.0)) * np.ones_like(z), 1.05 + .42 * sv(t, .3, 7), 1.03 + .27 * sv(t, .3, 7)); ab = lambda t: sv(t, 4.8, 7.6); ta = lambda t: .072 - .006 * sv(t, 5, 13); tr = corte_cozinha(N, P, inc, ta, ab); agua_corte('ag', N, P, ta, ferve(.8), cristal('leite', 133, (248, 246, 236))); bolhas('bo', N, P, 80, ta, forca=lambda t: .8 - .6 * ab(t)); tunel_vapor(N, P, tr, ab); luz_comida(P + [0, 0, .05], .55, -.12); m = P + [0, 0, .030]; x = canal(1, .03); l = E.preenche('ca', tuple(P + [x, -.10, .02]), tuple(P + [x, .01, .03]), .12, .05, (1, .92, .78))

@@ -11,6 +11,14 @@ def luz_comida(P, k=1.0, expo=-.30, lado=-1):
     """luz de foto de comida: contraluz pequena que brilha no molhado e uma lateral quente"""
     P = np.array(P, float); bpy.context.scene['expo'] = expo; brilha(E.preenche('contra', tuple(P + [lado * .30, .55, .42]), tuple(P), 17 * k, .16, (1, .95, .86))); brilha(E.preenche('frente_l', tuple(P + [-lado * .50, -.35, .54]), tuple(P), 3.0 * k, .22, (1, .93, .84)))
     for n, f in (('l_fr', .35), ('l_teto', .5)): D.objects[n].data.energy *= f
+def sem_cartao():
+    """líquido liso e parado espelha a luminária como um cartão branco boiando: aqui nenhuma luminária aparece no reflexo"""
+    for o in D.objects:
+        if o.type == 'LIGHT': o.visible_glossy = False
+def liquido_calmo(ior=99):
+    """óleo e água parados em cima de metal: o metal precisa das luminárias, então quem espelha menos é o líquido (cristal_99 não espelha luminária, então some o cartão branco)"""
+    for m in D.materials:
+        if m.name.startswith('cristal_') and m.name.split('_', 2)[2] in ('oleo_s', 'agua'): m.name = f"cristal_{ior}_{m.name.split('_', 2)[2]}"
 def luz_panela(P, k=1.0):
     """luz que entra pela boca da panela: sem ela o fundo fica preto"""
     P = np.array(P, float); brilha(E.preenche('pan_l', tuple(P + [-.16, .14, .62]), tuple(P), 5.5 * k, .22, (1, .97, .92)))
