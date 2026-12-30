@@ -1,0 +1,3 @@
+cd /home/user/w/f
+printf '%s\n' "cenas_teste.py AB 1080 1920 1" "filme.py D1 1080 1920 1 1" "filme.py D2 1080 1920 1 1" "filme.py E1 1080 1920 1 2" "filme.py E2 1080 1920 1 3" "filme.py F1 1080 1920 1 1" "filme.py F2 1080 1920 1 1" "filme.py G1 1080 1920 1 1" "filme.py G2 1080 1920 1 1" "filme.py H1 1080 1920 1 1" "filme.py H2 1080 1920 1 1" "filme.py I 1080 1920 1 1" "filme.py J1 1080 1920 1 1" "filme.py J2 1080 1920 1 1" "filme.py K1 1080 1920 1 1" "filme.py K2 1080 1920 1 1" | OMP_NUM_THREADS=2 xargs -P 2 -I{} sh -c 'python3 {} > "../g/full_$(echo {}|cut -d" " -f2).txt" 2>&1; echo "$(date +%T) {}" >> ../g/full.log'
+echo PRONTO >> ../g/full.log

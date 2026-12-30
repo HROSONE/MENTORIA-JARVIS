@@ -222,3 +222,13 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 - `clipe` que não repete: a última amostra volta para a pose de descanso; grave até 0,08 s antes do fim.
 - Contar desenhos: envolva `renderer.renderBufferDirect`. Subtrair `renderer.info` com e sem o objeto engana, porque sombra e reflexo alternam entre os quadros.
 - Testes: `node --test jogo/testes/multidao.test.mjs`. Falta medir quadros por segundo e calor em celular de verdade.
+
+## Vida de Formiga (30/12): fase em mapa próprio, escala de formiga
+- Abre pela sala (mapa `formigas`) ou por `?formigas`. Só é baixada quando alguém abre. 1 unidade = 1 cm; pessoas ×100.
+- Arquivos: `formigas.js` (tela, câmera, desenho), `formigas_vida.js` (regras; roda no Node), `formigas_missoes.js` (6 espécies × 4 missões), `formigas_mapa.js` (o quintal inteiro como formas sólidas), `formigas_regras.js` (andar em qualquer superfície e achar rota), `formigas_cena.js` (materiais e modelos), `formigas_corpo.js` (formigas em grupo), `formigas_lente.js`, `formigas_som.js`.
+- Estrelas da campanha: 1, 3 e 6 espécies completas. Progresso no `localStorage`.
+- **Teste:** `node jogo/testes/formigas.mjs [espécie] [missão]`: um robô joga cada missão até o fim, sem tela. Rodar as 24 depois de mexer em mapa, regras ou missões.
+- Sólido novo no mapa: conferir se não criou fresta mais estreita que a formiga (o robô mostra "empacou").
+- Pessoa pisando: `Pessoa.pisaEm(s)` acerta o passo da simulação e `_compasso` acerta o do modelo. Mexeu num, confira o outro.
+- Planta com `balanca` some em pontinhos quando fica entre a câmera e a formiga (`LUZ.uJog`).
+- Peso por quadro no quintal: Leve 0,5 milhão de triângulos, Médio 1,1, Alto 2,1 (3 com o exército inteiro carregando). Não medido em celular de verdade.

@@ -34,3 +34,11 @@ CC BY 4.0, do Sketchfab, com crédito obrigatório na descrição do vídeo:
 - `vaca`: "Brown Cow 3d model" by iRahulRajput (https://sketchfab.com/3d-models/14a5bf64cd93490682e841292b318d1b). Movimento de pastar feito pelo canal.
 CC0: `vibora`, escaneamento de exemplar real por ffish.asia / floraZia.com; pessoas do MakeHuman; animações da Quaternius.
 Sobrevoos: Sentinel-2 cloudless 2016 da EOX (contém dados Copernicus Sentinel modificados), crédito obrigatório.
+
+## Fase "Vida de Formiga" (`formigas/jogo/real/`)
+- **Esponja** (crédito obrigatório, já aparece no menu da fase): "Sponge Yellow 01 — Photogrammetry 3D Scan" by ScanWOW.com, CC BY 4.0 (https://sketchfab.com/3d-models/sponge-yellow-01-photogrammetry-3d-scan-c9f0d7fc065c4d72af860145a5499384). Reduzida pelo canal.
+- Os outros são CC0 (crédito não é obrigatório), reduzidos pelo canal:
+  - besouro: "Japanese Rhinoceros Beetle, Red" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-japanese-rhinoceros-beetle-red-5ab766d125cd4e4d943e8907a262a3a7);
+  - lagartixa: "House Gecko H. frenatus" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-house-gecko-h-frenatus-af4f4bdf76e440cd898b4923f43d7d40);
+  - grilo: "Emma Field Cricket" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-emma-field-cricket-t-emma-1c5f46afa34e4b2eb5777637e0a46064);
+  - joaninha: "Tytthaspis sedecimpunctata" by Digital Archive of Natural History (https://sketchfab.com/3d-models/tytthaspis-sedecimpunctata-b14201002b5e4a22957819204be935d0), pintada de vermelho.

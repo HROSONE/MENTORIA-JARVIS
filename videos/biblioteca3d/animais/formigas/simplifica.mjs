@@ -1,0 +1,14 @@
+// node simplifica.mjs CAMINHO/meshoptimizer  -> junta jogo/bruto_* em jogo/formiga.bin (3 níveis: perto, multidão e longe) e completa o formiga.json
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { createRequire } from 'module';
+const J = path.join(path.dirname(fileURLToPath(import.meta.url)), 'jogo/'), { MeshoptSimplifier: S } = await import(process.argv[2]); await S.ready; S.useExperimentalFeatures = true;
+const le = (n, k, T) => { const b = fs.readFileSync(`${J}bruto_${n}_${k}`); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }, desc = JSON.parse(fs.readFileSync(J + 'formiga.json')), blocos = []; let pos = 0; desc.malhas = {};
+const poe = a => { const b = Buffer.from(a.buffer, a.byteOffset, a.byteLength), o = pos; blocos.push(b); pos += b.length; const f = (4 - pos % 4) % 4; if (f) { blocos.push(Buffer.alloc(f)); pos += f; } return o; };
+for (const [nome, fonte, alvos] of [['perto', 'perto', { i: .5 }], ['multidao', 'longe', { i: .2, l: .08 }]]) {
+  const v = le(fonte, 'v', Float32Array), n = le(fonte, 'n', Float32Array), j = le(fonte, 'j', Uint8Array), m = le(fonte, 'm', Uint8Array), solda = new Map(), dono = Uint32Array.from({ length: v.length / 3 }, (_, k) => { const c = `${v[k * 3].toFixed(5)},${v[k * 3 + 1].toFixed(5)},${v[k * 3 + 2].toFixed(5)},${j[k]}`; if (!solda.has(c)) solda.set(c, k); return solda.get(c); }), idx = le(fonte, 'i', Uint32Array).map(k => dono[k]);   // a costura dos canos vira um vértice só
+  const saida = {}; for (const [k, r] of Object.entries(alvos)) saida[k] = S.simplifyWithAttributes(idx, v, 3, n, 3, [.02, .02, .02], null, Math.floor(idx.length / 3 * r) * 3, k === 'l' ? .06 : nome === 'perto' ? .0025 : .008, k === 'l' ? ['ErrorAbsolute', 'Prune'] : ['ErrorAbsolute'])[0];
+  const usa = new Map(), ord = []; for (const L of Object.values(saida)) for (let k = 0; k < L.length; k++) { let x = usa.get(L[k]); if (x == null) { x = ord.length; usa.set(L[k], x); ord.push(L[k]); } L[k] = x; }
+  const P = new Float32Array(ord.length * 3), N = new Int8Array(ord.length * 4); ord.forEach((o, k) => { for (let e = 0; e < 3; e++) { P[k * 3 + e] = v[o * 3 + e]; N[k * 4 + e] = Math.round(n[o * 3 + e] * 127); } });
+  const JM = new Uint8Array(ord.length * 4); ord.forEach((o, k) => { JM[k * 4] = j[o]; JM[k * 4 + 1] = m[o]; });
+  desc.malhas[nome] = { n: ord.length, v: poe(P), no: poe(N), jm: poe(JM), indices: Object.fromEntries(Object.entries(saida).map(([k, L]) => [k, [poe(new Uint16Array(L)), L.length]])) }; console.log(nome, ord.length, 'vértices', Object.entries(saida).map(([k, L]) => k + '=' + L.length / 3).join(' '));
+}
+fs.writeFileSync(J + 'formiga.bin', Buffer.concat(blocos)); fs.writeFileSync(J + 'formiga.json', JSON.stringify(desc)); for (const f of fs.readdirSync(J)) if (f.startsWith('bruto_')) fs.unlinkSync(J + f);
