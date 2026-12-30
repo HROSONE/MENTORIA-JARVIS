@@ -42,7 +42,10 @@ class Macaco:
             A = L if c == 'location' else Q if c == 'rotation_quaternion' else S if c == 'scale' else None
             if A is not None:
                 for k, fc in d.items(): A[i, k] = fc.evaluate(f)
-        Q /= np.linalg.norm(Q, axis=1, keepdims=True); return L, Q, S
+        Q /= np.linalg.norm(Q, axis=1, keepdims=True)
+        if not hasattr(s, 'lid'): s.lid = None; r = s.amostra('SITTING_IDLE', .5); s.lid = [(i, r[0][i].copy(), r[1][i].copy(), r[2][i].copy()) for i in (s.ix[k + l] for k in ('LidUp.', 'LidLow.') for l in 'LR')]      # as animações piscam sozinhas: a pálpebra fica só com o rosto()
+        for i, l_, q_, e_ in s.lid or (): L[i], Q[i], S[i] = l_, q_, e_
+        return L, Q, S
     @staticmethod
     def mistura(a, b, k):
         q0, q1 = a[1], b[1] * np.sign((a[1] * b[1]).sum(1, keepdims=True) + 1e-9); Q = q0 * (1 - k) + q1 * k; return a[0] * (1 - k) + b[0] * k, Q / np.linalg.norm(Q, axis=1, keepdims=True), a[2] * (1 - k) + b[2] * k
@@ -273,12 +276,22 @@ def bananeiras(L, semente=3):
         v = q.vazio('bananeira', (x, y, 0), (0, 0, rad(g))); ve = q.PAI[0]; q.PAI[0] = v; q.torno('caule', [(.13, 0), (.11, h * .4), (.075, h * .9), (.05, h * 1.05), (0, h * 1.06)], ca, 14)
         for i in range(9): o = D.objects.new('fb', FO[i % 4]); q.colecao('plantas').objects.link(o); o.parent = v; o.location = (0, 0, h * (.93 + .012 * i)); o.rotation_euler = (r.uniform(-.2, .2), -.10 - .09 * (i % 4), i * 2.4 + r.uniform(-.2, .2)); o.scale = (r.uniform(.8, 1.05),) * 3
         q.PAI[0] = ve
+def tora(nome, P0, P1, r, mat, fase=0, no=.0, na=28, nz=14):
+    """tora roliça de cerca: casca riscada no comprimento, leve tortura, pontas chanfradas; a textura corre ao longo do veio"""
+    P0, P1 = Vector(P0), Vector(P1); L = (P1 - P0).length; F = (P1 - P0) / L; A = F.cross(Vector((0, 0, 1)) if abs(F.z) < .9 else Vector((1, 0, 0))).normalized(); B = F.cross(A)
+    me = D.meshes.new(nome); P, U, Q = [], [], []; pa = [(0, .0), (0, .80), (.012 / L, 1)] + [(k / nz, 1) for k in range(1, nz)] + [(1 - .012 / L, 1), (1, .80), (1, .0)]
+    for t, e in pa:
+        c = P0 + F * (L * t) + (A * math.sin(t * 5.1 + fase) + B * math.sin(t * 3.7 + fase * 2)) * r * .16
+        for a_ in range(na + 1): a = 2 * math.pi * a_ / na; k = e * (1 + .035 * math.sin(a * 7 + 2 * math.sin(t * 9 + fase)) + .025 * math.sin(a * 3 + fase) + .05 * math.sin(t * 6 + fase)); P.append(tuple(c + (A * math.cos(a) + B * math.sin(a)) * r * k)); U.append((fase * .21 + a * r * 1.3, fase * .37 + L * t * .9))
+    for t in range(len(pa) - 1):
+        for a_ in range(na): b = t * (na + 1) + a_; Q.append((b, b + na + 1, b + na + 2, b + 1))
+    me.from_pydata(P, [], Q); u = me.uv_layers.new(name='UV'); [setattr(u.data[l.index], 'uv', U[l.vertex_index]) for l in me.loops]; me.materials.append(mat); [setattr(f, 'use_smooth', True) for f in me.polygons]; o = D.objects.new(nome, me); bpy.context.scene.collection.objects.link(o); return o
 def cerca(x0, x1, y, h=1.12, passo=2.0):
-    """cerca rústica de três travessas; devolve a altura de cada travessa"""
-    md = D.materials.get('cerca_m') or K.tx('brown_planks_03', 1.4, 'cerca_m', .9, cor=(190, 176, 158)); r = np.random.default_rng(8); alt = (.30, .66, 1.00)
-    for x in np.arange(x0, x1 + .01, passo): q.torno('moirao', [(.062, 0), (.058, h * .5), (.055, h + .10), (.040, h + .13), (0, h + .135)], md, 14, (float(x), y + .02, 0), (0, 0, r.uniform(0, 6)))
+    """cerca rústica de três travessas de tora; as emendas se cruzam no moirão, uma acima da outra"""
+    md = D.materials.get('cerca_m') or K.tx('brown_planks_03', 1.4, 'cerca_m', .9, cor=(190, 160, 130)); r = np.random.default_rng(8); alt = (.30, .66, 1.00)
+    for x in np.arange(x0, x1 + .01, passo): tora('moirao', (float(x), y + .035, -.05), (float(x) + r.uniform(-.02, .02), y + .035, h + .13), .058, md, float(r.uniform(0, 6)))
     for z in alt:
-        for x in np.arange(x0, x1 - .01, passo): q.tubo('travessa', [(x - .12, y - .035, z + r.uniform(-.012, .012)), (x + passo / 2, y - .038, z + r.uniform(-.014, .010)), (x + passo + .12, y - .035, z + r.uniform(-.012, .012))], .034, md, 10)
+        for n, x in enumerate(np.arange(x0, x1 - .01, passo)): d = .0 if n % 2 else .010; tora('travessa', (float(x) - .10, y - .038 - d * 2, z + d), (float(x) + passo + .10, y - .038 - d * 2, z + d), .033, md, float(r.uniform(0, 6)))
     return alt
 def barraca(loc, giro=0):
     """barraca de beira de estrada com bananas"""
@@ -355,7 +368,7 @@ def toco(x, y, h, r=.17):
     nz, na = 26, 120; me = D.meshes.new('toco'); P, U, F = [], [], []
     for i in range(nz + 1):
         z = -.03 + (h + .024) * i / nz
-        for j in range(na + 1): a = 2 * math.pi * j / na; k = 1 + .050 * abs(math.sin(a * 13 + 1.3 * math.sin(z * 21))) + .03 * math.sin(a * 5 + 2) + .10 * max(0, 1 - max(z, 0) / .09); P.append((x + r * k * math.cos(a), y + r * k * math.sin(a), z)); U.append((z * 1.2, a * r * 1.2))
+        for j in range(na + 1): a = 2 * math.pi * j / na; k = 1 + .050 * abs(math.sin(a * 13 + 1.3 * math.sin(z * 21))) + .03 * math.sin(a * 5 + 2) + .10 * max(0, 1 - max(z, 0) / .09); P.append((x + r * k * math.cos(a), y + r * k * math.sin(a), z)); U.append((a * r * 1.2, z * 1.2))
     for i in range(nz):
         for j in range(na): b = i * (na + 1) + j; F.append((b, b + 1, b + na + 2, b + na + 1))
     me.from_pydata(P, [], F); u = me.uv_layers.new(name='UV'); [setattr(u.data[l.index], 'uv', U[l.vertex_index]) for l in me.loops]; me.materials.append(K.tx('brown_planks_03', 1.4, 'casca_m', .95, cor=(150, 118, 92))); [setattr(p, 'use_smooth', True) for p in me.polygons]; bpy.context.scene.collection.objects.link(D.objects.new('toco', me))
