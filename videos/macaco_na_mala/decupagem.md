@@ -15,7 +15,7 @@ História do dono: o homem põe a penca de banana na mala, o macaco vê da cerca
 | m09 | tinha fechado sozinha e | tchau para o turista; no vidro de trás, o macaco | corpo inteiro na despedida, passa por ele e fecha no vidro |
 | m10 | foi embora | o carro sai pela rua da vila com o macaco no vidro | sobe e fica para trás |
 | m11 | E enquanto ele dirigia o | ele canta no volante; atrás do banco sobe o macaco comendo | pela frente, através do para-brisa |
-| m12 | macaco comia todas as bananas | uma atrás da outra, casca voando; no fim, mão na barriga e olho fechado | aproximação dentro da mala |
+| m12 | macaco comia todas as bananas | uma atrás da outra, casca voando; no fim, mão na barriga e olho fechado | aproximação dentro da mala, na altura dos olhos |
 | m13 | E quando ele chegou em casa e foi | ele vem pela lateral; no vidro a cabeça do macaco some | rente ao piso, gira |
-| m14 | conferir, já não tinha mais | de dentro: a tampa sobe e o sorriso dele cai | fecha no rosto |
-| m15 | nenhuma banana. | cascas para todo lado, o macaco na última banana encara e OFERECE | mergulha até ele |
+| m14 | conferir, já não tinha mais | de dentro: a tampa sobe (mão por fora da chapa) e o sorriso dele cai | fecha no rosto |
+| m15 | nenhuma banana. | cascas para todo lado, o macaco, agora **barrigudo** (pedido do dono), mão no barrigão, encara e OFERECE a última banana | mergulha até ele |
