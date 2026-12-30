@@ -1,6 +1,6 @@
-# Descrição para o YouTube (os tempos entram quando a voz for encaixada)
+# Descrição para o YouTube
 
-Arroz soltinho, grão por grão, sem grudar. A receita inteira em quarenta minutos de panela, com os cinco erros que fazem o arroz virar papa. O quinto pega até quem já sabe fazer... e pegou a gente também. 😅
+Arroz soltinho, grão por grão, sem grudar. A receita inteira em quarenta minutos de panela, com os cinco erros que fazem o arroz virar papa. O quinto pega até quem já sabe fazer. 👀
 
 📝 INGREDIENTES (umas 3 pessoas)
 • 1 xícara de arroz branco agulhinha
@@ -13,7 +13,18 @@ Arroz soltinho, grão por grão, sem grudar. A receita inteira em quarenta minut
 1 de arroz para 2 de água · 2 minutos refogando · uns 15 minutos no fogo, sem mexer · 10 minutos descansando
 
 ⏱️ CAPÍTULOS
-{CAPITULOS}
+0:00 Olha a diferença
+0:38 O que você precisa
+1:43 O primeiro erro
+2:19 Precisa lavar o arroz?
+3:26 Refogando
+3:56 O segundo erro
+4:54 O terceiro erro
+5:32 Dentro da panela
+6:58 O quarto erro
+7:19 Truque de vó
+7:42 Resumo
+8:03 O quinto erro
 
 💬 Qual dos cinco erros você já cometeu? Conta nos comentários.
 🔔 Inscreva-se no canal.
