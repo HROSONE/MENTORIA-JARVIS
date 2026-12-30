@@ -7,6 +7,7 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 |---|---|
 | `jogo/jogo.js` | Laço principal, renderer, qualidade (Leve/Médio/Alto), entradas teclado + toque ("pata de cachorro"), andar/pular/rolar/soco, dirigir (física de carro e de moto), câmera, minimapa, frota de veículos (`frotaCanal`), sala, missão, debug `window.__jogo` |
 | `jogo/cidade.js` | Cidade (setores mesclados, InstancedMesh), céu, chão com variação, postes, NPCs (pedestres) com `atingirNpc`, colisores (com `maxY` = topo dos prédios) |
+| `jogo/multidao.js`, `multidao_regras.js` | Pedestres em grupo (14/28/50 por qualidade): animação gravada em textura, 1 desenho por modelo e distância. As regras (calçadas, fuga, desvio de carro, queda) não usam three.js. `?multidao=0` volta aos antigos |
 | `jogo/sala.js` / `abertura.js` | Sala de escolha (personagem, veículo, local) e abertura pulável pela cidade |
 | `jogo/armas.js`, `balacam.js`, `loja.js`, `missao.js` | Pistola/metralhadora/sniper, câmera da bala, loja de munição, missão do refém |
 | `jogo/poderes.js` | Kael: rajada vermelha (mira que trava no alvo; carro explode, rombo em parede, pessoa cai no 2º acerto), super força (levanta e arremessa carro), impacto do super pulo |
@@ -213,3 +214,11 @@ Mundo aberto em Three.js r160, publicado na Vercel. A página inicial do site é
 - Medir antes de mexer: partidas inteiras de bots (`node jogo/testes/arena.test.mjs 16 5`) e duelos um contra um. O dono sente o duelo, não a média da partida.
 - Sons: gravações reais livres, com 2 ou 3 variações por golpe e um compressor no fim (`jogo/sons/arena/gerar_sons_arena.py`). Sintetizado soa "básico".
 - Saraivada: `arena_punhos.js` recorta o antebraço e a mão do próprio herói e repete em `InstancedMesh`. Golpe tem que mostrar a mão, não clarão.
+
+### Multidão de pedestres (30/12)
+- O limite de 2/3/5 pedestres vinha do desenho (~22 malhas por pessoa), não do comportamento. Agrupado, 16 pessoas na tela gastam ~9 desenhos.
+- Para assustar os pedestres: `cidade.multidao?.povo.perigo(x, z, raio, forca)`. Para outro lugar com gente (parque, estádio): acrescente o caminho em `extras`, em `cidade.js`.
+- Cada pessoa mantém o formato antigo (`n.p.obj.position`, `n.p.obj.visible`, `n.morto`), que poderes, cães e atropelamento usam.
+- `clipe` que não repete: a última amostra volta para a pose de descanso; grave até 0,08 s antes do fim.
+- Contar desenhos: envolva `renderer.renderBufferDirect`. Subtrair `renderer.info` com e sem o objeto engana, porque sombra e reflexo alternam entre os quadros.
+- Testes: `node --test jogo/testes/multidao.test.mjs`. Falta medir quadros por segundo e calor em celular de verdade.

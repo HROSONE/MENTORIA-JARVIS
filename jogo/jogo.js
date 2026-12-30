@@ -362,7 +362,7 @@ const QUALIDADES = {
     sombras: false, sombraRes: 0, sombraRaio: 32,
     sombraPrincipal: false, sombraDetalhe: false,
     viewDist: 85, camFar: 140, fogNear: 42, fogFar: 120,
-    npcsMax: 2, npcDist: 38, trafegoMax: 6,
+    npcsMax: 2, npcDist: 38, multidao: 14, multidaoRaio: 28, multidaoTipos: 4, trafegoMax: 6,
     rainN: 160, minimapInterval: 0.2,
   },
   medio: {
@@ -373,7 +373,7 @@ const QUALIDADES = {
     sombras: true, sombraRes: 1024, sombraRaio: 32,
     sombraPrincipal: true, sombraDetalhe: false,
     viewDist: 96, camFar: 155, fogNear: 52, fogFar: 130,
-    npcsMax: 3, npcDist: 50, trafegoMax: 10,
+    npcsMax: 3, npcDist: 50, multidao: 28, multidaoRaio: 34, multidaoTipos: 6, trafegoMax: 10,
     rainN: 360, minimapInterval: 0.1,
   },
   alto: {
@@ -384,7 +384,7 @@ const QUALIDADES = {
     sombras: true, sombraRes: 2048, sombraRaio: 42,
     sombraPrincipal: true, sombraDetalhe: true,
     viewDist: 225, camFar: 310, fogNear: 135, fogFar: 295,
-    npcsMax: 5, npcDist: 70, trafegoMax: 14,
+    npcsMax: 5, npcDist: 70, multidao: 50, multidaoRaio: 42, multidaoTipos: 8, trafegoMax: 14,
     rainN: 700, minimapInterval: 0.06,
   },
 };
@@ -1749,7 +1749,7 @@ export async function iniciarJogo() {
   const balacam = new BalaCam({
     scene, camera, renderer, armas, som,
     alvosEspeciais: () => missao.alvosBala(),
-    aoImpacto: res => { missao.aoImpacto(res); if (res.objeto) danoPorTiro(res.objeto, res.ponto, 'sniper'); },
+    aoImpacto: res => { missao.aoImpacto(res); if (_deSniper && res.ponto) _tiroNaGente(_deSniper, res.ponto, 2); if (res.objeto) danoPorTiro(res.objeto, res.ponto, 'sniper'); },
     aoFim: () => { snapCam = true; if (missao.estado !== 'ativa') sairMira(); },
   });
   const loja = new Loja({ scene, camera, armas, base: BASE_BIB, jogo: {
@@ -1816,8 +1816,23 @@ export async function iniciarJogo() {
   missao.npcsIA = npcsIA;                                                           // a missão do refém põe o bandido e os policiais para conversar
   npcsIA.carregar().catch(e => console.warn('npcsIA não carregaram', e));
 
-  armas.aoDisparoSniper = d => balacam.disparar(d);
-  armas.aoAtirar = (ponto, id, obj) => { missao.aoTiroComum(ponto, id); try { historia.aoTiro(ponto); } catch (_) {} danoPorTiro(obj, ponto, id); };
+  // ---- Multidão: o que assusta os pedestres e o que eles enxergam (jogo/multidao.js)
+  const assustar = (x, z, raio, forca = 1) => { if (jogador.y < 40) cidade.multidao?.povo.perigo(x, z, raio, forca); };
+  const _carrosMov = [], _carrosPar = [], _mundoGente = { jogador: null, carros: _carrosMov, obstaculos: _carrosPar, monstro: null }, _jogGente = { x: 0, z: 0, vel: 0 };
+  let _jx = 0, _jz = 0, _jt = 0;
+  if (cidade.multidao) cidade.multidao.mundo = () => {
+    _carrosMov.length = _carrosPar.length = 0;
+    for (const v of veiculos) { if (v.voando || v.obj.position.y > 3 || Math.hypot(v.x - jogador.x, v.z - jogador.z) > 110) continue; const s = v.vel || 0, r = v.raio || 2; if (Math.abs(s) > 1) _carrosMov.push({ x: v.x, z: v.z, vx: Math.sin(v.ry) * s, vz: Math.cos(v.ry) * s, r }); _carrosPar.push({ x: v.x, z: v.z, r: r * 0.62 }); }
+    const ag = performance.now() / 1000, dj = Math.max(0.008, ag - _jt); _jogGente.vel += (Math.min(12, Math.hypot(jogador.x - _jx, jogador.z - _jz) / dj) - _jogGente.vel) * 0.3; _jx = _jogGente.x = jogador.x; _jz = _jogGente.z = jogador.z; _jt = ag;
+    _mundoGente.jogador = !jogador.veiculo && jogador.y < 2.5 ? _jogGente : null;
+    _mundoGente.monstro = trexState.inst && trexState.estado !== 'morto' && trexState.inst.grupo.visible ? trexState.inst.grupo.position : null;
+    return _mundoGente;
+  };
+  const _tiroNaGente = (de, ponto, golpes) => { const g = cidade.multidao?.povo, n = g?.noSegmento(de, ponto, 0.32, Math.hypot(de.x - jogador.x, de.z - jogador.z)); if (n) g.atingir(n, golpes, jogador.x, jogador.z); };
+  const _explosao = efeitos.explosao.bind(efeitos); efeitos.explosao = p => { _explosao(p); assustar(p.x, p.z, 48, 2); };
+  let _deSniper = null;
+  armas.aoDisparoSniper = d => { _deSniper = d.origem.clone(); assustar(jogador.x, jogador.z, 55); balacam.disparar(d); };
+  armas.aoAtirar = (ponto, id, obj) => { assustar(jogador.x, jogador.z, 42); _tiroNaGente(camera.position, ponto, 1); missao.aoTiroComum(ponto, id); try { historia.aoTiro(ponto); } catch (_) {} danoPorTiro(obj, ponto, id); };
 
   // ---- Poderes do Kael (rajada vermelha de uma mão, super força, super pulo)
   let tremor = 0;
@@ -1827,7 +1842,7 @@ export async function iniciarJogo() {
     alvosExtra: () => (trexState.inst && trexState.estado !== 'morto' ? [trexState.inst.grupo] : []),
     danoTrex: n => danoTrex(n), toast: m => mostrarToast(m), tremer: k => { tremor = Math.max(tremor, k); },
     virar: ry => { jogador.ry = ry; persAtual.inst.obj.rotation.y = ry; }, camYaw: () => camYaw,
-    colisao: (x, z, r, y) => resolverColisoes(x, z, r, y), chao: (x, z) => chaoComTelhado(x, z, 1e9),
+    perigo: (x, z, raio, forca) => assustar(x, z, raio, forca), colisao: (x, z, r, y) => resolverColisoes(x, z, r, y), chao: (x, z) => chaoComTelhado(x, z, 1e9),
   } });
   ativarPoderes = () => {
     poderes.ativo = ehKael();

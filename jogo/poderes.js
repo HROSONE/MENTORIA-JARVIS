@@ -131,6 +131,7 @@ export class PoderesKael {
   }
 
   _disparar() {
+    this.jogo.perigo?.(this.jogo.jogador().x, this.jogo.jogador().z, 40, 1);
     this._mirar();
     const origem = this._palma() || V(this.jogo.jogador().x, this.jogo.jogador().y + 1.45, this.jogo.jogador().z);
     this.origemRaio = origem; this.dirTiro.subVectors(this.alvo, origem).normalize();
@@ -275,6 +276,7 @@ export class PoderesKael {
   // ------------------------------------------------------------------ pouso do super pulo
   pouso(x, y, z, queda) {
     if (queda < 6) return;
+    this.jogo.perigo?.(x, z, 10 + Math.min(queda, 30), 1);
     const k = Math.min(1, queda / 30);
     this.anel.position.set(x, y + 0.06, z); this.anel.visible = true; this.tAnel = 0.7; this.anelMax = 4 + 10 * k;
     for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2; this.efeitos.emitir('poeira', V(x + Math.cos(a) * 0.8, y + 0.3, z + Math.sin(a) * 0.8), V(Math.cos(a) * (5 + 6 * k), 0.8, Math.sin(a) * (5 + 6 * k)), 1.6, 1.0, 1.8); }

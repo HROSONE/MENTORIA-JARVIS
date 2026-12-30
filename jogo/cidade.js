@@ -18,6 +18,8 @@ import { NIVEIS, vestirFachada, vestirSolido, vestirCopa, criarFolhas } from './
 import { casa, Moradias } from './moradias.js';
 import { construirCondominio } from './condominio.js';
 import { iniciarTexturas } from './texturas.js';
+import { Multidao } from './multidao.js';
+import { criarMalha } from './multidao_regras.js';
 
 const BASE_BIB = './videos/biblioteca3d';
 const CHUNK_TAM = 64;
@@ -1717,7 +1719,40 @@ export async function construirCidade({
   let npcsCarregandoAte = 0;
   const npcGlbProms = new Map();
 
+  // Multidão (jogo/multidao.js): dezenas de pedestres desenhados em grupo, que reagem ao jogador. `?multidao=0` volta aos pedestres antigos, para comparar.
+  let multidao = null;
+  if (new URLSearchParams(location.search).get('multidao') !== '0') {
+    const tmp = [], colidirPessoa = (x, z, r) => {
+      for (const b of consultarColisores(x, z, r + 0.5, tmp)) {
+        if (b.maxY !== undefined && b.maxY < 0.4 || b.minY > 1.9) continue;
+        const px = Math.max(b.minX, Math.min(b.maxX, x)), pz = Math.max(b.minZ, Math.min(b.maxZ, z)), dx = x - px, dz = z - pz, d2 = dx * dx + dz * dz;
+        if (d2 >= r * r) continue;
+        if (d2 > 1e-9) { const d = Math.sqrt(d2), k = (r - d) / d; x += dx * k; z += dz * k; }
+        else { const e = [x - b.minX, b.maxX - x, z - b.minZ, b.maxZ - z], i = e.indexOf(Math.min(...e)); if (i === 0) x = b.minX - r; else if (i === 1) x = b.maxX + r; else if (i === 2) z = b.minZ - r; else z = b.maxZ + r; }
+      }
+      return { x, z };
+    };
+    const livre = (x, z) => { const c = colidirPessoa(x, z, 0.2); return Math.hypot(c.x - x, c.z - z) < 1e-3; };
+    // chão para pessoas: 0 no asfalto, altura da calçada no resto (3,5 m = meia pista; o lado sem rua de um T é calçada)
+    const PX = 18 * TILE, PZ = 11 * TILE;
+    const pisoPessoa = (x, z) => {
+      if (Math.hypot(x - PX, z - PZ) < 21.6) return CALCADA + 0.1;                    // o piso redondo da praça é 10 cm mais alto
+      const gx = Math.round(x / TILE), gz = Math.round(z / TILE); if (!RUA.has(k(gx, gz))) return CALCADA;
+      const lx = x - gx * TILE, lz = z - gz * TILE, B = 3.5, ax = Math.abs(lx) < B, az = Math.abs(lz) < B;
+      return (ax && az) || (ax && liga(gx, gz, lz < 0 ? 'N' : 'S')) || (az && liga(gx, gz, lx < 0 ? 'W' : 'E')) ? 0 : CALCADA;
+    };
+    // praça central: duas voltas em torno da fonte e quatro entradas (1,5 m ao lado dos postes do meio)
+    const volta = raio => Array.from({ length: 17 }, (_, i) => { const a = (i % 16) / 16 * Math.PI * 2; return [PX + Math.cos(a) * raio, PZ + Math.sin(a) * raio]; });
+    const v12 = volta(12.4), v18 = volta(18.6), praca = [v12, v18, ...[0, 4, 8, 12].map(i => { const a = i / 16 * Math.PI * 2, c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)); return [v12[i], v18[i], ...[23.5, 28, 31.8].map(d => [PX + c * d - s * 1.5, PZ + s * d + c * 1.5])]; })];
+    multidao = new Multidao({ grupo: mundo, base: BASE_BIB, malha: criarMalha({ ruas: RUA, liga, tile: TILE, livre, extras: praca }), colidir: colidirPessoa, piso: pisoPessoa });
+  }
+
   function garantirNpcs(alvoMax) {
+    if (multidao) {
+      multidao.definir(cfgQual.multidao ?? 24, cfgQual.multidaoRaio ?? cfgQual.npcDist, cfgQual.npcDist, cfgQual.multidaoTipos ?? 8).then(() => { npcs.length = 0; npcs.push(...multidao.lista); })
+        .catch(e => { console.warn('multidão não carregou; voltam os pedestres antigos', e); multidao = null; garantirNpcs(alvoMax); });
+      return;
+    }
     const limite = Math.min(alvoMax, NPCS_DEFS.length);
     if (limite <= npcsCarregandoAte) return;
     const inicio = npcsCarregandoAte;
@@ -1773,7 +1808,7 @@ export async function construirCidade({
     if (!camera) return null;
     let fr;
     if (vis) {
-      fr = vis.frustum;
+      fr = vis.frustum; if (multidao) _frustum.copy(fr);
     } else {
       camera.updateMatrixWorld();
       _projScreen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
@@ -1859,7 +1894,8 @@ export async function construirCidade({
 
     const npcDist2 = cfgQual.npcDist * cfgQual.npcDist;
     let visN = 0;
-    for (let i = 0; i < npcs.length; i++) {
+    if (multidao) visN = multidao.desenhar((x, y, z) => { if (vis) return vis.esferaVisivel(x, y + 1.0, z, 1.3, npcDist2, cx, cz, 5); _sph.center.set(x, y + 1, z); _sph.radius = 1.3; return (x - cx) ** 2 + (z - cz) ** 2 <= npcDist2 && fr.intersectsSphere(_sph); }, camera.position);
+    else for (let i = 0; i < npcs.length; i++) {
       const n = npcs[i];
       if (n.idx >= cfgQual.npcsMax) { n.p.obj.visible = false; continue; }
       const px = n.p.obj.position.x, pz = n.p.obj.position.z;
@@ -1988,6 +2024,7 @@ export async function construirCidade({
 
   // ---- pedestres atingidos (poderes do Kael): o 1º acerto assusta e empurra, o 2º derruba
   function atingirNpc(n, golpes = 1) {
+    if (n.multidao) return multidao ? multidao.povo.atingir(n, golpes) : false;
     if (n.morto) return false;
     n.acertos = (n.acertos || 0) + golpes;
     if (n.acertos >= 2) {
@@ -2035,7 +2072,8 @@ export async function construirCidade({
     }
 
     const npcDist2 = cfgQual.npcDist * cfgQual.npcDist;
-    for (let i = 0; i < npcs.length; i++) {
+    if (multidao) multidao.passo(dt, focoX, focoZ, (x, z) => { if (!frustumValido) return true; _sph.center.set(x, 1, z); _sph.radius = 1.5; return _frustum.intersectsSphere(_sph); });
+    else for (let i = 0; i < npcs.length; i++) {
       const n = npcs[i];
       if (n.idx >= cfgQual.npcsMax) { n.p.obj.visible = false; continue; }
       let nx, nz, ang;
@@ -2108,6 +2146,7 @@ export async function construirCidade({
     npcs,
     trafego,
     atingirNpc,
+    get multidao() { return multidao; },
     chunks, chaoTiles,                                                            // usados por luz_pintada/assar.js
     getStats: () => ({
       chunksVisiveis,
