@@ -11,6 +11,7 @@ N = {}
 for p in json.load(open(AQUI + '/linha.json'))['cenas']: N[p['n'][:3]] = N.get(p['n'][:3], 0) + p['nq']
 for c in N:                                                                                    # quadros que existem de verdade no arquivo da cena
     if os.path.exists(f'{a.seg}/{c}.mp4'): N[c] = min(N[c], int(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', f'{a.seg}/{c}.mp4'], capture_output=True, text=True).stdout.strip().strip(',') or N[c]))
+for c, q in dict(b15=144).items(): N[c] = min(N[c], q)                                      # b15: para no "três" (depois a mão passa raspando no rosto)
 i, j = [int(x[1:]) for x in a.cenas.split('-')]; LISTA = [f'b{k:02d}' for k in range(i, j + 1)]
 if j == 77: LISTA = [c for c in LISTA if c < 'b65'] + ['b69', 'b73', 'b74', 'b75', 'b71', 'b76', 'b77']      # final escolhido pelo dono (29/12): ninguém come, é ESTE arroz que queima
 def le(f, ini=0, dur=None): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(ini)] + (['-t', str(dur)] if dur else []) + ['-i', f, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2).copy()
@@ -38,7 +39,7 @@ for c in F:
     if c in DUR and DUR[c] < F[c][1] - F[c][0] + .12: print('FALTA IMAGEM', c, round(DUR[c], 2), 'para a fala de', round(F[c][1] - F[c][0], 2))
 T, t = {}, 0
 for c in LISTA: T[c] = t; t += DUR[c]
-TOT = t; nn = int(TOT * SR) + SR; fx, mu, vz = (np.zeros((nn, 2)) for _ in range(3))
+TOT = t; json.dump(dict(T=T, DUR=DUR, FAT=FAT), open(a.saida + '.tempos.json', 'w')); nn = int(TOT * SR) + SR; fx, mu, vz = (np.zeros((nn, 2)) for _ in range(3))
 def soma(o, t, x): p = int(t * SR); n = min(len(x), len(o) - p); o[p:p + n] += x[:n]
 for c in LISTA:
     x = le(f'{a.sfx}/{c}.wav'); m = int((DUR[c] + .35) * SR); x = x[:m]
@@ -79,6 +80,10 @@ for c in LISTA:
     PEC.append((c, k, n - k, FAT.get(c, 1)))
 falta = sorted({p[0] for p in PEC if not os.path.exists(f'{a.seg}/{p[0]}.mp4')})
 if not falta:
-    E = sum([['-i', f'{a.seg}/{p[0]}.mp4'] for p in PEC], []); flt = ';'.join(f'[{k}:v]setpts={fa:.5f}*(PTS-STARTPTS),fps=24,trim=start_frame={q}:end_frame={q + n},setpts=PTS-STARTPTS[v{k}]' for k, (c, q, n, fa) in enumerate(PEC)) + ';' + ''.join(f'[v{k}]' for k in range(len(PEC))) + f'concat=n={len(PEC)}:v=1[v]'
+    from lento import lento; from concurrent.futures import ProcessPoolExecutor                # câmera lenta com quadros do meio de verdade (lento.py), guardada em <seg>_lento
+    LT = a.seg.rstrip('/') + '_lento'; os.makedirs(LT, exist_ok=True); fonte = lambda c, fa: f'{a.seg}/{c}.mp4' if fa <= 1.004 or a.previa else f'{LT}/{c}_{fa:.4f}_{int(os.path.getmtime(f"{a.seg}/{c}.mp4"))}.mp4'
+    fz = sorted({(p[0], p[3]) for p in PEC if fonte(p[0], p[3]).startswith(LT) and not os.path.exists(fonte(p[0], p[3]))})
+    with ProcessPoolExecutor(3) as ex: [r.result() for r in [ex.submit(lento, f'{a.seg}/{c}.mp4', fa, fonte(c, fa)) for c, fa in fz]]
+    E = sum([['-i', fonte(p[0], p[3])] for p in PEC], []); flt = ';'.join(f'[{k}:v]setpts={fa if fonte(c, fa).startswith(a.seg + '/') else 1:.5f}*(PTS-STARTPTS),fps=24,trim=start_frame={q}:end_frame={q + n},setpts=PTS-STARTPTS[v{k}]' for k, (c, q, n, fa) in enumerate(PEC)) + ';' + ''.join(f'[v{k}]' for k in range(len(PEC))) + f'concat=n={len(PEC)}:v=1[v]'
     subprocess.run(['ffmpeg', '-v', 'error', '-y'] + E + ['-i', tmp, '-filter_complex', flt, '-map', '[v]', '-map', f'{len(PEC)}:a', '-c:v', 'libx264', '-preset', 'veryfast' if a.previa else 'medium', '-crf', '20' if a.previa else '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', a.saida], check=True); print('VIDEO', a.saida)
 else: print('só o áudio:', tmp, '| faltam', len(falta), falta)
