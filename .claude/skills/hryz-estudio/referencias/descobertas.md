@@ -424,3 +424,13 @@ O dono achou a mão da mãe "deficiente" segurando o pano: num quadro inteiro re
 - **Acertou:** rugido (78%), grito de homem (99%), música lenta e triste (80%), música rápida e alegre (88%), relógio, água caindo, louça.
 - **Erra em texturas parecidas:** a gravação pura de água fervendo (0149) deu 93% "fritura". Qualquer batida curta vira "faca na tábua". Comparar sempre com a gravação original antes de concluir que o som está errado.
 - **Uso certo:** pente-fino para achar som trocado ou que não parece nada. Não diz se a trilha combina ou emociona: isso é com o dono.
+
+## Fechamento do vídeo do arroz: defeitos que só aparecem ampliados (30/12)
+- **Conferir com `videos/core/confere.py`** (`folha` e `zoom`) TODAS as cenas com gente antes de dizer que está pronto. A revisão em miniatura deixou passar um braço dentro do corpo, dedos furando a esponja e um pulso quebrado.
+- **Objeto que a mão leva segue a mão medida, não o alvo.** O braço nem sempre alcança o ponto pedido: gravar `A.P('middle_01_r')` em cada quadro dentro de `gravar()` e só depois animar o objeto com essa posição (esponja da b63).
+- **Vaivém na frente do corpo:** no máximo uns 6 cm para cada lado e a 37 cm do tronco. Com 30 cm o cotovelo do outro lado atravessa o corpo (peneira da b22).
+- **Mão pousada numa superfície inclinada:** dedos na direção do antebraço, projetados no plano da superfície (b62). Testar 3 ou 4 direções de uma vez, uma por quadro (`t * 24 % 4`), e escolher na folha.
+- **Coisa que rola** (alho, limão): a altura vem do ponto mais baixo da malha girada em cada quadro, e o descanso é o giro em que o meio fica mais baixo. Altura fixa afunda.
+- **Mancha branca em líquido ou vidro cortado** é o reflexo de uma lâmpada pequena com `brilha()`. Conserto: `visible_glossy = False` só nela; `sem_cartao()` quando não há metal embaixo; `liquido_calmo()` para óleo e água sobre metal (`arroz_soltinho/blender/base_a.py`).
+- **Câmera lenta** até 1,12x sem travadinha: `arroz_soltinho/lento.py` (fluxo óptico). O `monta.py` guarda o resultado por cena.
+- **Máquinas ajudantes (só com ordem do dono):** sessões na nuvem que baixam um pacote cifrado (openssl aes-256-cbc) de um ramo temporário, desenham trechos e devolvem `rem_<cena>_<de>_<ate>.bin`. O GitHub recusa arquivo acima de 100 MB: mandar só os quadros, sem o `memoria.bin`, e partir trechos longos. Um script bash em execução não pode ser editado: parar, editar e ligar de novo. No fim, apagar os ramos e arquivar as sessões.
