@@ -437,3 +437,12 @@ O dono achou a mão da mãe "deficiente" segurando o pano: num quadro inteiro re
 - **Bicho dentro de carro, caixa ou mala:** `macaco_na_mala/blender/colide.py` compara a pele com lataria, vidro e forração em cada quadro e diz onde fura. Rodar antes do render final. Ao tirar peças internas de um carro baixado, poupar os materiais da pintura: uma caixa de corte arranca pedaço da lataria sem avisar.
 - **`K.quadro(nome, larg, alt, mat, loc, rot)` recebe o giro em GRAUS.** Passar `rad(180)` deixa a placa virada de costas e a marca sai espelhada.
 - **Export de bicho peludo pesa** (até 1 GB por cena): com o disco curto, uma cena de cada vez e apagar a pasta `x_` logo depois.
+
+## Macaco na mala (30/12): conferências que pegaram defeito antes do dono
+- **Olhar o último quadro de cada cena**: a câmera entrou no forro da tampa só nos 5 quadros finais e a tela ficou preta. Medir o brilho médio de todos os quadros (54x96 px) acha isso em segundos.
+- **Contar quadros com `jpg$`**: `f00001.jpg.tmp` (gravação interrompida) contava como pronto.
+- **Bicho de esqueleto pronto pisca sozinho** (a animação do modelo mexe na pálpebra): congelar os ossos da pálpebra e deixar só o `rosto()` mandar.
+- **Mão em chapa (tampa, porta)**: medir a chapa com raio (`scene.ray_cast`) e pôr o punho por fora; o "ponto da borda" fica do lado de dentro.
+- **Engordar um personagem**: `Macaco.engorda(k)` em `videos/macaco_na_mala/blender/base.py` incha pele e pelo na pose de repouso só onde os ossos do tronco mandam; `barriga()` devolve o ponto da pele para a mão pousar. Com barriga grande, o cotovelo do braço que segura algo tem que ir para fora.
+- **Última palavra de um Short**: legenda curta (18 quadros), para não tapar a piada final.
+

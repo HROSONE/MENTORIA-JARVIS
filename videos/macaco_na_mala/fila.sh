@@ -6,4 +6,4 @@ exporta(){ c=$1; d=$TORRE/x_$c; mkdir -p $d; [ -e $d/ok ] && return; nice -n 5 $
 python3 -c "import glob,os; from PIL import Image; [Image.open(f).save(f[:-4]+'png') for f in glob.glob('$V/macaco_na_mala/blender/tex/*.webp') if not os.path.exists(f[:-4]+'png')]"
 T=("$@"); for ((i=0;i<${#T[@]};i++)); do c=${T[i]}; exporta $c; [ -n "${T[i+1]}" ] && exporta ${T[i+1]} &
 d=$TORRE/x_$c; mkdir -p $O/$c; C=.012,.010,.009; :; t=$(date +%s); N=$(n $c)
-CABELO=$C MEMO=1 MF=${MF:-3} $RAIO $d $O/$c 0 $N $L $A 1 > $O/$c.log 2>&1; echo "$(date +%T) $c $(ls $O/$c | grep -c jpg) de $((N+1)) quadros em $(( $(date +%s)-t )) s"; wait; [ $(ls $O/$c | grep -c jpg) -ge $((N+1)) ] && find $d -type f -delete; done; echo FIM
+CABELO=$C MEMO=1 MF=${MF:-3} $RAIO $d $O/$c 0 $N $L $A 1 > $O/$c.log 2>&1; echo "$(date +%T) $c $(ls $O/$c | grep -c 'jpg$') de $((N+1)) quadros em $(( $(date +%s)-t )) s"; wait; [ $(ls $O/$c | grep -c 'jpg$') -ge $((N+1)) ] && find $d -type f -delete; done; echo FIM

@@ -17,7 +17,7 @@ def legendas():
             g = [w[i]]; p = w[i][0].lower()
             if i + 1 < len(w) and p in COLA and not p.endswith((',', '.')) and len(p) + len(w[i + 1][0]) <= 13: g.append(w[i + 1])
             i += len(g); L.append([' '.join(x[0] for x in g), v['q0'] + g[0][1], any(x[0].strip('.,').lower() in FORTE for x in g)])
-    return [(t.replace('...', '§').strip('.,').replace('§', '...'), a, min(b, a + 40), k) for (t, a, k), b in zip(L, [x[1] for x in L[1:]] + [TOT])]
+    return [(t.replace('...', '§').strip('.,').replace('§', '...'), a, min(b, a + (18 if b == TOT else 40)), k) for (t, a, k), b in zip(L, [x[1] for x in L[1:]] + [TOT])]
 LEG = legendas()
 if __name__ == '__main__' and os.environ.get('LER'): print(' | '.join(x[0] + ('*' if x[3] else '') for x in LEG)); sys.exit()
 def letra(t, cor):
