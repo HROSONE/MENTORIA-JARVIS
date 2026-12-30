@@ -81,13 +81,13 @@ def m12(cache):
     s = sitio(); Y = cv([(-10, 14), (0, 10), (N12 - 1, -9)]); c = carro(0); viaja(N12, c, Y); bpy.context.view_layer.update(); m = Macaco(); BM = {}; gm = 162; O_ = lambda f: N3(XR, Y(f), .02)
     k_ = cv([(0, .4), (2, 1), (5, .35), (7, 1), (10, .35), (12, 1), (14, .2), (19, .2), (21, 1), (24, .35), (26, 1), (29, .35), (31, 1), (34, .3), (N12 - 1, 0)]); ba = cv([(0, 0), (34, 0), (39, 1), (N12 - 1, 1)])
     def pose(t, f):
-        b = ba(f); o = O_(f) + N3(-.07, 1.50, .60); m.poe(m.amostra('SITTING_IDLE', .5 + t * 1.2), pos=tuple(o), giro=gm, incl=2 + 16 * b, quadril=True); m.olha(tuple(O_(f) + N3(.36, 2.2, .98 + .12 * b)), .8); mast = max(0, math.sin(f * 1.25)); k = k_(f); m.rosto(boca=max(.85 * (k > .8), .28 * mast) * (1 - .75 * b), sorri=.4 + .6 * b, arregala=.9 * (1 - b), fecha=.95 * b); F, U, S_ = m.fr()
+        b = ba(f); o = O_(f) + N3(-.07, 1.50, .60); m.poe(m.amostra('SITTING_IDLE', .5 + t * 1.2), pos=tuple(o), giro=gm, incl=2 + 7 * b, quadril=True); m.olha(tuple(O_(f) + N3(.36 * (1 - b) + .16 * b, 2.2, .98 - .16 * b)), .8); mast = max(0, math.sin(f * 1.25)); k = k_(f); m.rosto(boca=max(.85 * (k > .8), .28 * mast) * (1 - b) - .30 * b, sorri=.4 + .3 * b, arregala=.9 * (1 - b), fecha=.80 * b); F, U, S_ = m.fr()
         if f < 35:
             i, bn = (min(3, (0, 1, 2)[0 if f < 4 else 1 if f < 9 else 2] if f < 13 else 3), 0) if f < 16 else (0 if f < 22 else 1 if f < 27 else 2 if f < 32 else 3, 1); BM[f] = (come(m, f, k, RESTO[i]), i, bn)
-        w = sm((f - 35) / 4); R = m.rlocal('Chest'); P0 = m.P('Pelvis') * .66 + m.P('Chest') * .34
+        w = sm((f - 35) / 4); R = m.rlocal('Chest'); P0 = m.P('Pelvis') * .72 + m.P('Chest') * .28
         for l, sx in (('L', 1), ('R', -1)):
-            if w < .05: continue                       # a esquerda fica apoiada como na animação até ele ficar satisfeito
-            al = P0 + R @ N3(sx * (.045 + .012 * math.sin(f * .8)), -.165, -.01 + .02 * math.sin(f * .8 + sx)); Mr = m.P('Hand.' + l); al = Mr * (1 - w) + al * w; (m.mao(l, al, S_ * sx * .45 - U * .9 - F * .35, R @ N3(-sx * .8, -.1, -.35), R @ N3(0, .95, .2), .18)) if l == 'L' or w > .2 else 0
+            if w < .05 or l == 'L': continue                       # a esquerda fica apoiada como na animação até ele ficar satisfeito
+            al = P0 + R @ N3(sx * (.045 + .012 * math.sin(f * .8)), -.165, -.01 + .02 * math.sin(f * .8 + sx)); Mr = m.P('Hand.' + l); al = Mr * (1 - w) + al * w; (m.mao(l, al, S_ * sx * .45 - U * .9 - F * .35, R @ N3(-sx * .8, -.1, -.35), R @ N3(sx * .75, .55, -.6), .18)) if l == 'L' or w > .2 else 0
         m.rabo(t, 8)
     m.anima(N12, pose); bananas(BM, N12); PA = []
     r = np.random.default_rng(4)
@@ -101,10 +101,10 @@ def m12(cache):
     B = cacho(.46, (0, 0, 0), (0, 90, 0)); B2 = [banana(nome=f'bs{i}') for i in range(3)]
     for f in range(N12): K.anima(B, f, tuple(O_(f) + N3(-.36, 1.42, .74)), (0, 90, 60)); [K.anima(o, f, tuple(O_(f) + N3(.20 + .07 * i, 1.40 + .05 * i, .625)), (90, 0, 40 + 50 * i)) for i, o in enumerate(B2)]
     [K.linear(o) for o in [B] + B2]
-    for n, w, p, a in (('l_cab', 9, (.30, 1.95, 1.27), (-.07, 1.5, .85)), ('l_cab2', 4, (-.45, 1.9, 1.10), (-.07, 1.5, .95)), ('l_cab3', 5, (0, 1.75, .95), (0, 1.3, 1.4))):
+    for n, w, p, a in (('l_cab', 4.2, (.30, 1.95, 1.27), (-.07, 1.5, .85)), ('l_cab2', 2.2, (-.45, 1.9, 1.10), (-.07, 1.5, .95)), ('l_cab3', 1.3, (0, 1.75, .95), (0, 1.3, 1.4))):
         o = K.luz(n, 'area', (XR + p[0], Y(0) + p[1], p[2]), w, (1, .95, .88), (XR + a[0], Y(0) + a[1], a[2]), .25, reflete=False); [(setattr(o, 'location', (XR + p[0], Y(f) + p[1], p[2])), o.keyframe_insert('location', frame=f)) for f in range(N12)]; K.linear(o)
-    cp = cv([(0, N3(.34, 2.04, .92)), (14, N3(.24, 1.98, 1.02)), (30, N3(.10, 2.02, .94)), (N12 - 1, N3(.02, 2.08, 1.04))]); ca = cv([(0, N3(-.10, 1.50, .92)), (30, N3(-.05, 1.50, .92)), (N12 - 1, N3(-.06, 1.50, .88))])
-    cam_(N12, lambda f: V(*(O_(f) + cp(f))), lambda f: V(*(O_(f) + ca(f))), cv([(0, 25), (N12 - 1, 23)]), ab=11, inclina=cv([(0, 9), (20, -6), (N12 - 1, 4)]))
+    cp = cv([(0, N3(.34, 2.04, .92)), (14, N3(.24, 1.98, 1.02)), (30, N3(.12, 2.00, .92)), (38, N3(.10, 1.98, .97)), (N12 - 1, N3(.05, 1.95, 1.00))]); ca = cv([(0, N3(-.10, 1.50, .92)), (30, N3(-.06, 1.50, .92)), (N12 - 1, N3(-.07, 1.50, .97))])
+    cam_(N12, lambda f: V(*(O_(f) + cp(f))), lambda f: V(*(O_(f) + ca(f))), cv([(0, 28), (30, 26), (N12 - 1, 30)]), ab=11, inclina=cv([(0, 9), (20, -6), (N12 - 1, 4)]))
 def lar():
     """casa dele: garagem, porta, janela, jardim e as casas dos vizinhos"""
     s = K.novo(.16, neblina=.0010, cor_neblina=(.66, .78, .90), ceu='kloofendal_48d_partly_cloudy_puresky', forca=1.5, giro=210, sol=5.0, sol_cor=(1, .90, .74), sol_dir=(.50, -.62, -.55)); s['expo'] = .22; E.AJUSTE[:] = [.18, 0, .0010, .66, .78, .90, .55, 1]
@@ -141,7 +141,7 @@ def m14(cache):
     """de dentro: a tampa sobe, a luz entra, o sorriso dele cai"""
     s = lar(); A = homem_((.06, 2.74, 0), 0); c = carro(0); a_ = cv([(0, 6), (3, 14), (12, 74), (N14 - 1, 76)]); [K.anima(c['mala'], f, None, (a_(f), 0, 0)) for f in range(N14)]; K.linear(c['mala']); ch = cv([(0, 0), (12, 0), (17, 1), (N14 - 1, 1)])
     def pose(t):
-        f = t * 30; k = ch(f); pose_pe(A, t, pos=(.05, 2.80 + .05 * k), giro=0, frente=12 - 8 * k + 6 * sm((f - 20) / 6), cabeca=(4 + 6 * k, 0, 4 * k), vivo=.7); p, d = borda(a_(f)); A.braco('r', p + d * .10 + N3(-.24, .06, -.02), un(N3(-.8, .5, -.5)), un(-d * .3 + N3(.1, -.9, .25)), un(N3(0, -.2, 1)), 'solta', 6); A.solto('l', abre=14 + 12 * k, frente=8, dobra=24 + 26 * k, afasta=6)
+        f = t * 30; k = ch(f); pose_pe(A, t, pos=(.05, 2.80 + .05 * k), giro=0, frente=12 - 8 * k + 6 * sm((f - 20) / 6), cabeca=(4 + 6 * k, 0, 4 * k), vivo=.7); ca_, sa_ = math.cos(rad(a_(f))), math.sin(rad(a_(f))); tp = lambda y, z: N3(0, y * ca_ - z * sa_, y * sa_ + z * ca_); A.braco('r', N3(-.24, 1.56, 1.365) + tp(.785, -.885), un(N3(-.8, .5, -.5)), un(tp(.22, 1)), un(tp(-1, .22)), 'solta', 4); A.solto('l', abre=14 + 12 * k, frente=8, dobra=24 + 26 * k, afasta=6)
     A.gravar(0, N14 - 1, pose, pre=0, segura=0); caras(A, [(0, x_(sobe=.6, mouth_corner_puller=1.1)), (11, x_(sobe=.6, mouth_corner_puller=1.0)), (16, x_(sobe=1.2, dentro=.8, abre=1.1, mouth_open=.75)), (22, x_(sobe=1.1, dentro=1.0, abre=1.0, mouth_open=.55)), (N14 - 1, x_(sobe=1.1, dentro=1.0, abre=1.1, mouth_open=.85))]); A.estado(0, 0, 0); A.olhar(0, V(0, 1.7, .8)); A.ligar(); cascas(17, (-.44, .44, 1.40, 2.02), .603, 7); lampada_mala(6); K.luz('l_ros', 'area', (-.35, 1.9, 1.10), 26, (1, .95, .88), (0, 2.75, 1.5), .35, reflete=False); cb = cacho(.50, (-.40, 1.36, .70), (0, 80, 60), 'talo') if 0 else None
     cam_(N14, cv([(0, V(.20, 1.34, .80)), (N14 - 1, V(.08, 1.52, .84))]), cv([(0, V(.02, 2.6, .98)), (12, V(.02, 2.7, 1.24)), (N14 - 1, V(.02, 2.7, 1.40))]), cv([(0, 23), (13, 26), (N14 - 1, 36)]), ab=11, inclina=cv([(0, 8), (N14 - 1, -4)]))
 N15 = n_('m15')

@@ -377,7 +377,7 @@ def lampada_mala(w=5): return K.luz('l_mala', 'area', (0, 1.75, 1.30), w, (1, .9
 XM, YC = 1.30, 6.6                                                                              # onde o macaco espia e a linha da cerca
 def espia(m, t, pos=(XM, YC + .30, .40), olho=(0, 2.4, 1.0), sobe=0, boca=0, arreg=.8, sorri=0, giro=0, incl=8):
     """sentado no toco atrás da cerca, mãos na travessa do meio, cabeça entre as travessas"""
-    m.poe(m.amostra('SITTING_IDLE', .5 + t * .6), pos=(pos[0], pos[1], pos[2] + sobe), giro=giro, incl=-incl, quadril=True); m.olha(olho, lim=80); m.rosto(boca, sorri, arreg)
+    m.poe(m.amostra('SITTING_IDLE', .5 + t * .6), pos=(pos[0], pos[1], pos[2] + sobe), giro=giro, incl=-incl, quadril=True); m.olha(olho, lim=80, pescoco=.55); m.rosto(boca, sorri, arreg)
     for l, sx in (('L', 1), ('R', -1)): m.cabo(l, (pos[0] + sx * .125, YC - .035, .66 + .034), (-sx, .0, .0), (0, .25, -1), (sx * .8, .5, -.8), .62, .030)
     return m.rabo(t)
 def mao_cabo(A, l, c, eixo, palma, raio, pose, cotovelo, ao_longo=.080, ombro=4):
