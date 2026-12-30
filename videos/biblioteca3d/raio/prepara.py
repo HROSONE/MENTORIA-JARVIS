@@ -13,7 +13,7 @@ def poe(ch, im, srgb):
     if m > TMAX: im = im.resize([round(x * TMAX / m) for x in im.size], Image.LANCZOS)
     tex.append((im.size, srgb, im.tobytes())); idx[ch] = len(tex) - 1; return idx[ch]
 def doglb(t, srgb):
-    i = J['textures'][t['index']]['source']; v = J['bufferViews'][J['images'][i]['bufferView']]; return poe(('g', i, srgb), Image.open(io.BytesIO(B[v.get('byteOffset', 0):][:v['byteLength']])), srgb)
+    i = J['textures'][t['index']]; i = i['source'] if 'source' in i else i['extensions']['EXT_texture_webp']['source']; v = J['bufferViews'][J['images'][i]['bufferView']]; return poe(('g', i, srgb), Image.open(io.BytesIO(B[v.get('byteOffset', 0):][:v['byteLength']])), srgb)
 COR = dict(parede=(.423, .539, .61), parede_vao=(.305, .402, .468), parede_corredor=(.107, .144, .175), teto=(.807, .791, .761))     # cores do quarto.py em luz linear (o .glb não leva cor com grão)
 # material: cor3, aspereza, metal, espec, verniz, verniz_asp, emissão3, veludo, tex cor/asp/normal, tipo, uv(escala2, desloc2)
 # tipo: 11 translúcido (grao_*) · 0 comum · 1 pele · 2 globo do olho · 3 córnea · 4 vidro da janela (invisível) · 10 cristal (vidro e água que entortam a luz) · 5 led · 6 olho da presença

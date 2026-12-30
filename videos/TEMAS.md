@@ -6,6 +6,7 @@ Conferir esta lista e as pastas de `videos/` antes de sugerir um roteiro.
 
 ## Em produção
 - Arroz soltinho, 5 erros e a panela queimada no final (vídeo longo, `arroz_soltinho/`, roteiro de 29/12).
+- Macaco que se pendura na tampa e fica preso na mala com as bananas (Short, `macaco_na_mala/`, história do dono, 30/12).
 
 ## Sugeridos, esperando resposta
 - Médico que operou a própria barriga na Antártida (Leonid Rogozov, 1961).

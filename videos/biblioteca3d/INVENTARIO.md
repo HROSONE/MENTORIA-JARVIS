@@ -180,3 +180,10 @@ prédio de quatro andares em corte (escritório, corredor, festa, sala com chuva
 - `liquido.py`: superfície viva de água, óleo e leite, fio que cai do bico, gotas, chiado. `corte.py`: panela em corte com grão inchando, bolhas e vapor. `papa.py`: arroz papado que treme.
 - `dentro.py`: `tunel()` de cristais de amido (`cristais()` = poliedros de quina quebrada) e `gigante()` = grão do tamanho de um travesseiro.
 - `gente_casa.py`: mãe de avental HRYZ e Henrizinho; `punho()` fecha a mão em volta de um cabo com caminho próprio, `pousa()` apoia a palma.
+
+## Macaco na mala (30/12, `videos/macaco_na_mala/blender/base.py`)
+- `Macaco`: macaco realista com esqueleto (correr, pular, sentar), mãos que seguram cabo e banana, rosto (boca, sorriso, olho arregalado, pálpebra), rabo. `colide.py` acusa quando ele atravessa algo.
+- `carro(tampa)`: perua azul de porta-malas grande que abre, com placa HRYZ, forro e luz. `cacho`, `banana`, `banana_aberta(resto)`, `casca_chao`.
+- `vila()`: rua de vila com casas coloridas, postes com fio, carros parados, venda "Banana da Roça" e moradores. `lar()` (em `cenas_b.py`): casa amarela com garagem.
+- `turista_`: turista de camisa florida, chapéu de palha, mapa e mochila com alças certas.
+
