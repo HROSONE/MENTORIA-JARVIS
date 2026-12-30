@@ -42,3 +42,7 @@ Sobrevoos: Sentinel-2 cloudless 2016 da EOX (contém dados Copernicus Sentinel m
   - lagartixa: "House Gecko H. frenatus" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-house-gecko-h-frenatus-af4f4bdf76e440cd898b4923f43d7d40);
   - grilo: "Emma Field Cricket" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-emma-field-cricket-t-emma-1c5f46afa34e4b2eb5777637e0a46064);
   - joaninha: "Tytthaspis sedecimpunctata" by Digital Archive of Natural History (https://sketchfab.com/3d-models/tytthaspis-sedecimpunctata-b14201002b5e4a22957819204be935d0), pintada de vermelho.
+
+## Animais do mar (`animais/mar/`)
+
+Lista completa de autores e licenças em `animais/mar/README.md`. CC BY 4.0: crédito obrigatório em vídeo ou jogo que usar.
