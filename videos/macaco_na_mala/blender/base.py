@@ -94,6 +94,24 @@ class Macaco:
             s.anda('LipCorner.' + l, (X * sx * .0042 + U * .0052 - F * .002) * sorri * e); s.anda('Brow.' + l, U * (.0052 * arregala - .0040 * franze) * e); s.anda('Cheek.' + l, U * .003 * sorri * e); k = PALP * (fecha - .50 * max(0, arregala))
             if k: s.gira('LidUp.' + l, rot(X, k)); s.gira('LidLow.' + l, rot(X, -k * .45))
         return s
+    def engorda(s, k=1.0):
+        """barrigão de quem comeu a penca inteira: incha o tronco (pele e pelo juntos) na pose de repouso, só onde os ossos do tronco mandam; bochecha e coxa crescem um pouco"""
+        for n in ('mc_pele', 'mc_pelo'):
+            o = s.O[n]; me = o.data = o.data.copy(); N = len(me.vertices); P = np.empty(N * 3, np.float32); me.vertices.foreach_get('co', P); P = P.reshape(-1, 3); G = {g.index: g.name for g in o.vertex_groups}
+            tr = {i for i, g in G.items() if g.startswith(('Pelvis', 'Spine1', 'Spine2', 'Chest'))}; cx = {i for i, g in G.items() if g.startswith('Thigh')}; ca = {i for i, g in G.items() if g.startswith(('Head', 'Cheek', 'Jaw', 'LipCorner'))}
+            W = np.zeros((N, 3), np.float32)
+            for i, v in enumerate(me.vertices):
+                for g in v.groups: j = g.group; W[i] += (g.weight * (j in tr), g.weight * (j in cx), g.weight * (j in ca))
+            x, y, z = P.T.copy(); g = np.exp(-(np.abs(y - .045) / .108) ** 2.6) * W[:, 0] * k; h = z - .335; Q = P.copy()
+            Q[:, 0] = x * (1 + 1.25 * g); Q[:, 2] = .335 + h * np.where(h < 0, 1 + 1.15 * g, 1 + .15 * g)
+            t = .28 * k * np.exp(-((y - .10) / .10) ** 2) * W[:, 1]; Q[:, 0] += np.sign(x) * (.024 * W[:, 1] + (np.abs(x) - .045) * t); b = np.exp(-(((np.abs(x) - .030) / .018) ** 2 + ((y + .225) / .030) ** 2 + ((z - .388) / .022) ** 2)) * W[:, 2] * k; Q[:, 0] += np.sign(x) * min(.016, .011 * k) * b / max(k, .1); Q[:, 2] -= .004 * b / max(k, .1)
+            me_ = (np.abs(y - .045) < .03) & (W[:, 0] > .8)
+            if n == 'mc_pele': s.pan = (float(np.abs(Q[me_, 0]).max()), float(.335 - Q[me_, 2].min())); print('PANCA', s.pan)
+            me.vertices.foreach_set('co', Q.astype(np.float32).ravel()); me.update()
+        return s
+    def barriga(s, lado=0., alto=0.):
+        """ponto da pele na frente do barrigão, no mundo (lado -1..1, alto -1..1), e a direção para fora"""
+        R = s.rlocal('Spine1'); c = (s.P('Spine1') + s.P('Spine2')) / 2; l_ = un(N3(lado * .9, 0, -1)); r = s.esc / math.hypot(l_[0] / s.pan[0], l_[2] / s.pan[1]); d = un(R @ N3(l_[0] / s.pan[0] ** 2, -alto * 3, l_[2] / s.pan[1] ** 2)); return c + R @ (l_ * r + N3(0, -alto * .06, 0)), d
     def rabo(s, t, amp=10, fase=0):
         X = s.rlocal('Pelvis') @ N3(1, 0, 0); [s.gira(f'Tail0{j}', rot(Z, amp * .5 * math.sin(t * 3.1 + fase - j * .5)) @ rot(X, amp * .5 * math.sin(t * 2.3 + fase - j * .6))) for j in range(2, 10)]; return s
     def grava(s, f): s.K[f] = s.M.copy()

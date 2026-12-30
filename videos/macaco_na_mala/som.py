@@ -29,7 +29,7 @@ m.leito('3575', 0, T('m10', 6), -33, ini=6, hp=250); m.leito('3575', T('m13'), D
 baque(T('m01', 22), 62, .4, -13); m.pico('qubodupImpactWood', T('m01', 22), -17, .4, .01, vel=.75, lp=2500); m.pico('0986', T('m01', 21), -22, .4, .05, ini=4, ate_=2)
 mac(GR, pal('m02', 'macaco') + .10, -13, .55, 1.15, 1.5, .8); mac(G2, T('m03', 34), -15, .5, 1.05, 0, .7)
 # 4 a 6. passos, mapa, a corrida
-[passo_('m04', 5 + 7 * k, k, -21) for k in range(6)]; m.pico('1251', T('m05', 6), -21, .4, .05, ini=2, ate_=1.6); [passo_('m05', 18 + 3 * k, k, -22, 1.6) for k in range(6)]; [passo_('m06', 1 + 2.4 * k, k, -18, 1.55) for k in range(10)]; mac(PE, T('m06', 8), -14, .5, 1.25, .8, .6)
+[passo_('m04', 5 + 7 * k, k, -21) for k in range(6)]; m.pico('1251', T('m05', 6), -21, .4, .05, ini=2, ate_=1.6); [passo_('m05', 22 + 3 * k, k, -22, 1.6) for k in range(5)]; [m.pico(x_, T('m05', 23), -21, .2, .5) for x_ in ()]; [passo_('m06', 1 + 2.4 * k, k, -18, 1.55) for k in range(10)]; mac(PE, T('m06', 8), -14, .5, 1.25, .8, .6)
 # 7. pula, agarra (7), a tampa bate (17)
 m.pico(W, T('m07', 5), -14, .5, .15, vel=1.3); mac(G1, T('m07', 9), -9, .5, 1.05, 0, .7); m.pico('0616', T('m07', 13), -20, .35, .1, ini=9, ate_=2, vel=1.5)
 Q = T('m07', 17); m.pico('car_door_slam', Q, -5.5, .7, .01); m.pico('getting_into_a_car', Q + .01, -12, .9, .02, ini=3, ate_=1.4, vel=.85); baque(Q, 46, .6, -10); mac(G2, Q + .22, -19, .45, .95, .4, .8, lp=1800)
