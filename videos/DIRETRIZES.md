@@ -188,3 +188,6 @@ Complementa o `ESTILO.md`. Ler antes de começar qualquer vídeo novo.
 - **Combinar primeiro o tempo de render** com o dono e medir uma cena de teste em movimento antes de criar as outras. Meta: 0,4 a 0,8 s por quadro.
 - RAIO (`videos/biblioteca3d/raio/`) só se o dono pedir o máximo de realismo: é mais lento por causa da simulação de roupa e da luz calculada.
 - **Exceção (28/12):** o vídeo longo "Arroz soltinho" é todo no RAIO por ordem do dono (cozinha com cara de foto).
+
+## Enquadramento de conversa (pedido do dono, 30/12)
+Quando duas pessoas conversam ou reagem a um barulho, o plano é **do peito para cima**. Corpo inteiro fica para quem chega, anda ou vai embora.

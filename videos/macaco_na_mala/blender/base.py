@@ -350,7 +350,16 @@ def mostra(o, f0, f1, N, i=0, onde=None):
     K.linear(o)
     for fc in o.animation_data.action.fcurves:
         for k in fc.keyframe_points: k.interpolation = 'CONSTANT' if f0 - 1.5 < k.co[0] < f0 - .5 or f1 - 1.5 < k.co[0] < f1 - .5 else 'LINEAR'
-def toco(x, y, h, r=.17): q.torno('toco', [(r * 1.12, 0), (r, .06), (r * .96, h - .01), (r * .92, h), (0, h)], K.tx('oak_veneer_01', .5, 'toco_m', .9, cor=(170, 128, 92)), 24, (x, y, 0))
+def toco(x, y, h, r=.17):
+    """toco de tronco: casca riscada de alto a baixo (nervuras de verdade) e topo serrado claro"""
+    nz, na = 26, 120; me = D.meshes.new('toco'); P, U, F = [], [], []
+    for i in range(nz + 1):
+        z = -.03 + (h + .024) * i / nz
+        for j in range(na + 1): a = 2 * math.pi * j / na; k = 1 + .050 * abs(math.sin(a * 13 + 1.3 * math.sin(z * 21))) + .03 * math.sin(a * 5 + 2) + .10 * max(0, 1 - max(z, 0) / .09); P.append((x + r * k * math.cos(a), y + r * k * math.sin(a), z)); U.append((z * 1.2, a * r * 1.2))
+    for i in range(nz):
+        for j in range(na): b = i * (na + 1) + j; F.append((b, b + 1, b + na + 2, b + na + 1))
+    me.from_pydata(P, [], F); u = me.uv_layers.new(name='UV'); [setattr(u.data[l.index], 'uv', U[l.vertex_index]) for l in me.loops]; me.materials.append(K.tx('brown_planks_03', 1.4, 'casca_m', .95, cor=(150, 118, 92))); [setattr(p, 'use_smooth', True) for p in me.polygons]; bpy.context.scene.collection.objects.link(D.objects.new('toco', me))
+    q.torno('toco_t', [(r * .97, 0), (r * .95, .008), (0, .010)], cor('serrado', (196, 158, 112), .85), 48, (x, y, h - .010))
 def lampada_mala(w=5): return K.luz('l_mala', 'area', (0, 1.75, 1.30), w, (1, .97, .92), (0, 1.75, .6), .55, reflete=False)
 XM, YC = 1.30, 6.6                                                                              # onde o macaco espia e a linha da cerca
 def espia(m, t, pos=(XM, YC + .30, .40), olho=(0, 2.4, 1.0), sobe=0, boca=0, arreg=.8, sorri=0, giro=0, incl=8):

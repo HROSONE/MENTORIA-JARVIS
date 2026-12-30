@@ -38,7 +38,7 @@ def m04(cache):
         f = t * 30; anda_(T, t, [(3.55, -2.3, 0), (2.75, -.35, 0)], vel=1.5, passo=.62, frente=5, cabeca=(-2, 6 * math.sin(t * 3), 4 * math.sin(t * 4)), bracos=False); w = 1.0; o = T.P('upperarm_r'); T.braco('r', o + DR * .16 + N3(-DR[1], DR[0], 0) * -(.24 + .07 * math.sin(t * 13)) + N3(0, 0, .36), un(N3(-DR[1], DR[0], 0) * -.9 + N3(0, 0, -.6)), un(N3(-DR[1], DR[0], 0) * -(.35 * math.sin(t * 13 + .5)) + N3(0, 0, 1)), DR, dict(index=(3, 5, 3), middle=(2, 4, 3), ring=(4, 6, 4), pinky=(6, 8, 5), polegar=.05, leque=6), 5)
         o = T.P('upperarm_l'); T.braco('l', o + DR * .30 + N3(0, 0, -.18), un(N3(-DR[1], DR[0], 0) * .8 + N3(0, 0, -.8)), un(DR * .7 + N3(-DR[1], DR[0], 0) * -.5 + N3(0, 0, .3)), un(N3(-DR[1], DR[0], 0) * -1 + N3(0, 0, .3)), PO.PAPEL, 4)
     T.gravar(0, N4 - 1, pt, pre=0, segura=0); caras(T, [(0, x_(sobe=.9, dentro=.4, mouth_open=.35, mouth_corner_puller=.8)), (12, x_(sobe=1, dentro=.5, mouth_open=.7, mouth_corner_puller=.7)), (20, x_(sobe=.8, mouth_open=.2, mouth_corner_puller=1)), (30, x_(sobe=1, dentro=.4, mouth_open=.6, mouth_corner_puller=.8)), (N4 - 1, x_(sobe=.8, mouth_open=.15, mouth_corner_puller=1.1))]); T.estado(0, 0, 0); T.olhar(0, V(1.2, 3.4, 1.6)); T.ligar(); H = homem_((1.2, 2.9, 0), 160); H.gravar(0, N4 - 1, lambda t: anda_(H, t, [(.55, 3.05, 0), (1.25, 2.35, 0), (1.95, 1.0, 0)], vel=1.25, passo=.62, frente=5, t0=.30), pre=0, segura=0); H.ligar(); segundo(H, 'hom')
-    for f in range(N4): bpy.context.scene.frame_set(f); a = np.array(T.arm.matrix_world @ T.arm.pose.bones['thumb_03_l'].tail); K.anima(M_, f, tuple(a + N3(0, 0, .10) + DR * .01), (-14, 6, 180 + g))
+    for f in range(N4): bpy.context.scene.frame_set(f); a = np.array(T.arm.matrix_world @ T.arm.pose.bones['thumb_03_l'].tail); K.anima(M_, f, tuple(a + N3(0, 0, .10) + DR * .01), (14, -6, g))
     K.linear(M_); K.luz('l_t', 'area', (1.9, 1.2, 1.9), 60, (1, .93, .82), (2.9, -.6, 1.5), .9, reflete=False)
     cam_(N4, cv([(0, V(2.75, -.15, 1.40)), (15, V(2.15, 1.35, 1.52)), (N4 - 1, V(1.75, 3.55, 1.72))]), cv([(0, V(3.42, -2.2, 1.42)), (N4 - 1, V(2.15, -.6, 1.12))]), cv([(0, 32), (N4 - 1, 31)]), ab=9, inclina=cv([(0, 6), (N4 - 1, -4)]))
 N5 = n_('m05')
@@ -55,7 +55,7 @@ def m05(cache):
     K.linear(M_); m = Macaco()
     def pm(t, f): u = min(1, f / (N5 - 3)); x, y = 2.55 - 1.25 * u, 5.7 - 2.1 * u; m.poe(m.amostra('RUN_FORWARD', t * 1.35), pos=(x, y, .02), giro=-44); m.rabo(t, 16)
     m.anima(N5, pm); K.luz('l_h', 'area', (3.4, -4.6, 2.1), 70, (1, .93, .82), (1.8, -1.8, 1.4), .9, reflete=False)
-    cam_(N5, cv([(0, V(2.62, -4.7, 1.85)), (14, V(2.52, -4.5, 2.05)), (N5 - 1, V(2.42, -4.2, 2.42))]), cv([(0, V(2.14, -1.0, 1.05)), (13, V(2.12, -.6, 1.05)), (24, V(1.75, 4.2, .42)), (N5 - 1, V(1.32, 3.6, .40))]), cv([(0, 33), (13, 36), (25, 108), (N5 - 1, 126)]), ab=11, inclina=cv([(0, 4), (N5 - 1, -3)]))
+    cam_(N5, cv([(0, V(2.52, -3.75, 1.60)), (14, V(2.48, -3.60, 1.72)), (N5 - 1, V(2.42, -3.45, 2.12))]), cv([(0, V(2.08, -1.7, 1.62)), (13, V(2.10, -1.5, 1.60)), (24, V(1.75, 4.2, .42)), (N5 - 1, V(1.32, 3.6, .40))]), cv([(0, 70), (13, 74), (25, 108), (N5 - 1, 126)]), ab=11, inclina=cv([(0, 4), (N5 - 1, -3)]))
 N6 = n_('m06')
 @E.cena('m06', N6)
 def m06(cache):
