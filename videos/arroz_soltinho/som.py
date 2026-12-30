@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SONOPLASTIA do Arroz soltinho: um arquivo de efeitos por cena, com o tempo contado dentro da cena (assim a cena pode ser cortada para caber na voz).
 uso: python3 som.py pasta_das_gravacoes pasta_de_saida [b01 b02 ...]
-Só gravações reais (BigSoundBank, CC0; ids em INVENTARIO/bsb). (t, id, tomada, dB de pico, opções) = golpe; (t0, t1, id, dB médio, opções) = som contínuo."""
+Só gravações reais (BigSoundBank, CC0; ids em INVENTARIO/bsb; 'fs...' = Freesound, ver CREDITOS.md). (t, id, tomada, dB de pico, opções) = golpe; (t0, t1, id, dB médio, opções) = som contínuo."""
 import numpy as np, subprocess, sys, os, functools
 from scipy.signal import butter, sosfilt, resample_poly
 SR = 48000; D, SAI = sys.argv[1], sys.argv[2]
@@ -118,7 +118,7 @@ C = {
 'b61': [(l, 2.4, 7.4, '0150', -35, dict(lp=700, a=1, b=1)), (g, 2.4, '2085', 0, -24, {})] + tique(5.2, 9, -24),
 'b62': [(g, .7 + .75 * k, '1384', k, -17, dict(v=1 + .05 * (k % 4))) for k in range(6)] + [(l, 4.8, 9.4, '0013', -31, dict(ini=3.2, fim=9.4)), (g, 5.8, '0013', 0, -18, {}), (g, 8.7, '1183', 1, -14, {})] + fogo(10, 13, -37),
 'b63': [(g, .2, '1191', 2, -15, {}), (g, .9, '1191', 6, -15, {}), vum(2.5, 3), (l, 2.6, 4.9, '0202', -26, dict(ini=20, fim=60, hp=900)), vum(4.9, 4), (g, 6.05, '1631', 0, -10, {}), (g, 6.02, '0321', 0, -13, dict(dur=.2))],
-'b64': tique(.2, 5.2, -11),
+'b64': tique(.2, 5.2, -17) + [(g, 2.35, 'fs217432', (.15, .55), -15, dict(cauda=.05)), (g, 3.4, 'fs426954', (.0, 1.25), -5, dict(ant=0))],        # a barriga dele ronca no silêncio: uma vez de leve, depois de verdade (fs426954 = gravação abafada em 500 Hz; crua soa como arroto)
 'b65': [(g, 1.05, '1183', 3, -15, {}), (l, 1.2, 4.7, '0202', -27, dict(ini=20, fim=60, lp=3500, a=.1, b=1.5)), vum(1.2, 5, -13, .45)],
 'b66': [(g, .8 + .35 * k, '2071', (1.0 + .13 * k, 1.1 + .13 * k), -26, dict(hp=1300)) for k in range(7)] + [(l, 3.4, 5.6, '2073', -27, dict(ini=.8, fim=4.4)), (g, 3.3, '1197', 0, -23, {})],
 'b67': [(g, .25, '1190', 8, -15, {}), (g, 2.2, '2083', 0, -23, {})],
