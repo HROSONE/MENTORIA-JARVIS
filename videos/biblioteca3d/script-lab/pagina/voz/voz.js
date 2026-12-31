@@ -10,8 +10,8 @@ const JEITOS = { // dura: quanto estica o tempo; agudo: 1 é a voz normal; vida:
   duende: { nome: 'Duende', dura: .95, agudo: 1.45, vida: 1.7, solto: .7, pausa: .2 } };
 // cada frase num tom e num ritmo, senão todas saem iguais e a fala fica monótona
 const BALANCO = [[1.2, 1], [-.4, .96], [.6, 1.04], [-1.2, 1.02], [1.6, .95], [0, 1.05], [-.8, .98]];
-// voz mais grave: desce a nota (em semitons) e engrossa o timbre
-const CORPO = { normal: { nome: 'Normal', desce: 0, grosso: 1 }, grave: { nome: 'Grave', desce: -5, grosso: .86 }, muito: { nome: 'Muito grave', desce: -6.5, grosso: .82 } };
+// voz mais grave: desce a nota (em semitons) e engrossa o timbre só um pouco; abaixo de .9 as palavras embaçam
+const CORPO = { normal: { nome: 'Normal', desce: 0, grosso: 1 }, grave: { nome: 'Grave', desce: -6, grosso: .93 }, muito: { nome: 'Muito grave', desce: -7.5, grosso: .9 } };
 const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 // "triste: Ele foi embora." no começo da linha troca o jeito daquela linha
 const le = (texto, padrao) => {
