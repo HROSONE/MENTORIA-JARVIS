@@ -1,16 +1,18 @@
-# Garganta: a voz calculada
+# Garganta: o instrumento de voz
 
-Instrumento de voz com som todo calculado: nenhuma gravação toca. Os movimentos da boca foram aprendidos medindo a voz inventada Davi.
+Fala português do Brasil tocando batidas reais de cordas vocais, uma por uma, como um piano gravado toca teclas. Não usa rede neural para falar.
 
-1. `corda.js`: as cordas vocais (duas dobras que abrem e fecham) e o tubo da garganta e da boca, em 24 fatias.
-2. `boca.js`: transforma os sons do texto em movimentos do tubo, força do ar e melodia.
-3. `desenho.js`: mostra as cordas e o tubo com os mesmos números que fazem o som.
-4. `memoria.bin` e `memoria.json`: os movimentos aprendidos (0,7 MB). São números de forma de boca, força e nota, não áudio.
+1. `boca.js`: transforma os sons do texto em movimentos, escolhe as batidas, faz a melodia e costura as emendas.
+2. `corda.js`: cordas vocais e tubo da boca só por cálculo (a primeira versão, com som sintético). Ainda serve de base para o desenho.
+3. `desenho.js`: mostra as cordas e o tubo se mexendo.
+4. `batidas.opus` e `batidas.i32`: as gravações e o instante de cada batida. `memoria.bin` e `memoria.json`: formas da boca, força, nota e onde está cada som.
 
-A pasta `escola` guarda como ela aprendeu: mede as gravações do Davi, voz inventada do `motor-de-voz` (VoxCPM2, Apache 2.0).
-São ferramentas de bancada: os caminhos de arquivo dentro delas são da máquina onde foram usadas e precisam de ajuste.
-
-Situação: em teste. Na prova de 18 frases novas, perto de 90% das palavras certas, com 134 s de treino. Ainda não está no Script Lab.
+## De onde vem a voz
+Gravações da voz "faber", doadas ao domínio público (CC0) no acervo Nabu Casa Voice Datasets, https://github.com/OHF-Voice/voice-datasets
+Foram usadas 420 frases (21 minutos), escolhidas pelas combinações de sons. A nota sai 3 semitons mais grave que a original.
 A pronúncia (texto para sons) vem do eSpeak NG, GPL-3.0, o mesmo que o Script Lab já usa.
 
-`demo.html` precisa dos arquivos que `escola/demo.mjs` gera (`demo.json` e `demo.x`) na mesma pasta.
+## Situação
+Em teste, ainda fora do Script Lab. Na prova de 18 frases novas, 97% das palavras certas segundo um transcritor automático.
+Falhas conhecidas: "lá o chão tremeu", "Sibéria", "com o pior" e "com ar" saem imperfeitas.
+A pasta `escola` guarda as ferramentas de bancada usadas para medir as gravações; os caminhos dentro delas precisam de ajuste.

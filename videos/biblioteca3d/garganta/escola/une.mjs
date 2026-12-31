@@ -1,0 +1,2 @@
+// devolve o acento e a pontuação de cada som, que a régua não guardou
+import {fones} from './boca.js';import fs from 'fs';for(const p of [0,1,2,3]){const L=JSON.parse(fs.readFileSync(`fab/p${p}.json`));let r=0;for(const f of L){const F=fones(f.fon);if(F.at(-1).s!=='_')F.push({s:'_',p:'.',forte:0});if(F.length!==f.fones.length||F.some((x,i)=>x.s!==f.fones[i].s)){r++;f.fora=1;continue}f.fones=f.fones.map((x,i)=>({...x,forte:F[i].forte,p:F[i].p}))}fs.writeFileSync(`fab/p${p}.json`,JSON.stringify(L.filter(f=>!f.fora)));console.log(p,L.length,'fora',r)}

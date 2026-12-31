@@ -3,7 +3,7 @@ import {cordas,boca,tubo} from './desenho.js';import {C} from './boca.js';
 const D=await (await fetch('demo.json')).json(),X=new Float32Array(await (await fetch('demo.x')).arrayBuffer()),c=document.querySelector('#t').getContext('2d');await document.fonts.load('700 80px Kalam');await document.fonts.load('700 40px Figtree');let fase=0,ag=.3,rs=.55,fo=0,on=0,ant=null;
 const T=(t,x,y,f,cor='#f3ead2',al='center')=>{c.font=f;c.fillStyle=cor;c.textAlign=al;c.fillText(t,x,y)};
 window.quadro=n=>{const s=n/25,i=Math.min(D.f0.length-2,Math.floor(s*200)),voz=X[i*C]>0,G=X[i*C+2]<=-126?0:Math.exp(X[i*C+2]/127*5-5),hz=D.f0[i];fo+=(Math.min(1,G*D.g)-fo)*.5;rs+=((voz&&fo>.05?0:fo>.05?.3:.55)-rs)*.45;if(voz)ag+=(Math.max(0,Math.min(1,Math.log2(hz/75)/1.5))-ag)*.3;fase+=hz/50/25;on=(on+.02+fo*.02)%1;
- c.fillStyle='#12382f';c.fillRect(0,0,720,1280);T('Garganta',360,105,'700 84px Kalam');T('uma voz feita de contas',360,150,'500 28px Figtree','#ffd866');
+ c.fillStyle='#12382f';c.fillRect(0,0,720,1280);T('Garganta',360,105,'700 84px Kalam');T('batidas de cordas vocais de verdade',360,150,'500 28px Figtree','#ffd866');
  cordas(c,360,415,205,{abre:voz&&fo>.03?Math.max(0,Math.sin(fase*2*Math.PI))*(.45+.55*fo):0,agudo:ag,respira:rs});T('Cordas vocais, vistas de cima, em câmera lenta',360,662,'600 25px Figtree');
  const a=tubo(X,i);ant=ant?ant.map((v,j)=>v+(a[j]-v)*.6):a;boca(c,70,845,580,230,ant,fo,on);T('cordas',70,722,'600 25px Figtree','#f3ead2','left');T('lábios',650,712,'600 25px Figtree','#f3ead2','right');T('o tubo muda de forma: isso vira letra',360,1010,'600 25px Figtree');
  if(voz&&fo>.05)T(`as cordas batem ${Math.round(hz)} vezes por segundo`,360,1066,'600 25px Figtree','#ffd866');
