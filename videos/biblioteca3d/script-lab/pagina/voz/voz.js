@@ -10,6 +10,8 @@ const JEITOS = { // dura: quanto estica o tempo; agudo: 1 é a voz normal; vida:
   duende: { nome: 'Duende', dura: .95, agudo: 1.45, vida: 1.7, solto: .7, pausa: .2 } };
 // cada frase num tom e num ritmo, senão todas saem iguais e a fala fica monótona
 const BALANCO = [[1.2, 1], [-.4, .96], [.6, 1.04], [-1.2, 1.02], [1.6, .95], [0, 1.05], [-.8, .98]];
+// voz mais grave: desce a nota (em semitons) e engrossa o timbre
+const CORPO = { normal: { nome: 'Normal', desce: 0, grosso: 1 }, grave: { nome: 'Grave', desce: -5, grosso: .86 }, muito: { nome: 'Muito grave', desce: -6.5, grosso: .82 } };
 const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 // "triste: Ele foi embora." no começo da linha troca o jeito daquela linha
 const le = (texto, padrao) => {
@@ -64,8 +66,10 @@ const desenha = (cv, e) => {
 const PARADA = { abre: 0, respira: .55, agudo: .3, boca: 0 };
 
 const monta = ({ $, cor, parar, liga, tk, baixa, app, NM }) => {
-  const cx = $('#fala'), bF = $('#falar'), bG = $('#guardar'), diz = $('#vozdiz'), cv = $('#cordas'), jt = $('#jeitos'), W = {}; let jeito = 'normal', n = 0, w, pronta, vez = 0, feito = null, no = null;
+  const cx = $('#fala'), bF = $('#falar'), bG = $('#guardar'), diz = $('#vozdiz'), cv = $('#cordas'), jt = $('#jeitos'), W = {}; let jeito = 'normal', corpo = 'grave', n = 0, w, pronta, vez = 0, feito = null, no = null;
   jt.innerHTML = Object.entries(JEITOS).map(([k, v]) => `<button data-j="${k}" aria-pressed="${k === jeito}">${v.nome}</button>`).join('');
+  const ct = $('#corpo'); try { const c = localStorage.getItem('voz-corpo'); if (Object.hasOwn(CORPO, c)) corpo = c; } catch { }
+  ct.innerHTML = Object.entries(CORPO).map(([k, v]) => `<button data-c="${k}" aria-pressed="${k === corpo}">${v.nome}</button>`).join('');
   const quieta = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const pede = (m, t = []) => new Promise((ok, ruim) => { m.n = ++n; W[n] = { ok, ruim }; w.postMessage(m, t); });
   const abre = () => pronta ??= (async () => {
@@ -77,15 +81,16 @@ const monta = ({ $, cor, parar, liga, tk, baixa, app, NM }) => {
   })().catch(e => { pronta = null; w?.terminate(); w = null; throw e; });
   const SR = 22050;
   const faz = async () => {
-    const chave = jeito + '|' + cx.value; if (feito?.chave === chave) return feito;
+    const chave = jeito + '|' + corpo + '|' + cx.value; if (feito?.chave === chave) return feito;
     const fs = le(cx.value, jeito); if (!fs.length) { diz.textContent = 'Escreve alguma coisa no quadro primeiro.'; cx.focus(); return null; }
     const nenhum = !/[à-ÿ]/i.test(cx.value.normalize('NFC'));                        // texto todo sem acento
-    const eu = ++vez; bF.setAttribute('aria-busy', 'true'); diz.textContent = pronta ? 'Preparando a fala…' : 'Acordando a voz. Só demora na primeira vez.';
+    const cp = CORPO[corpo], eu = ++vez; bF.setAttribute('aria-busy', 'true'); diz.textContent = pronta ? 'Preparando a fala…' : 'Acordando a voz. Só demora na primeira vez.';
     try {
       await abre(); const ps = []; let t = 0;
       for (const [k, f] of fs.entries()) {
         if (eu !== vez) return null; diz.textContent = fs.length > 1 ? `Preparando a frase ${k + 1} de ${fs.length}…` : 'Preparando a fala…';
-        const { dura, agudo, solto, pausa, vida } = JEITOS[f.j], fim = k === fs.length - 1 && k > 1, [tom, anda] = fim ? [-1.4, 1.08] : BALANCO[k % BALANCO.length], y = await pede({ texto: f.t, dura: dura * anda, agudo, solto, nenhum, vida, tom: tom * Math.min(1, vida / 1.9) }); ps.push([t, y]); t += y.length + Math.round(pausa * SR);
+        const { dura, agudo, solto, pausa, vida } = JEITOS[f.j], fim = k === fs.length - 1 && k > 1, [tom, anda] = fim ? [-1.4, 1.08] : BALANCO[k % BALANCO.length], y = await pede({ texto: f.t, dura: dura * anda, agudo: agudo * (agudo < .8 ? 1 : cp.grosso), grave: agudo < .8 ? 0 : cp.desce,   // o gigante já é o mais grave de todos
+          solto, nenhum, vida, tom: tom * Math.min(1, vida / 1.9) }); ps.push([t, y]); t += y.length + Math.round(pausa * SR);
       }
       if (eu !== vez) return null;
       const y = new Float32Array(t + SR / 5); for (const [a, p] of ps) y.set(p, a);
@@ -119,6 +124,7 @@ const monta = ({ $, cor, parar, liga, tk, baixa, app, NM }) => {
       await baixa.save({ filename: 'fala-' + (simples(cx.value).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30).replace(/-$/, '') || 'script-lab') + '.mp3', data: f }); diz.textContent = 'Áudio salvo. Ele fica na pasta Downloads, se tu não escolheu outra.';
     } catch (e) { diz.textContent = e?.code === 'declined' ? 'O áudio não foi salvo.' : 'Não consegui salvar o áudio. Tenta de novo.'; } finally { bG.disabled = false; }
   };
+  ct.onclick = e => { const c = e.target.dataset?.c; if (!c) return; para(); corpo = c; try { localStorage.setItem('voz-corpo', c); } catch { } ct.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === c)); };
   jt.onclick = e => { const j = e.target.dataset?.j; if (!j) return; para(); jeito = j; jt.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.j === j)); };
   cx.addEventListener('input', () => { para(); try { localStorage.fala = cx.value; } catch { } }); try { if (localStorage.fala) cx.value = localStorage.fala; } catch { }
   if (app) { $('#colarfala').hidden = false; $('#colarfala').onclick = () => { const t = app.colar(); if (t) { cx.value = t; cx.dispatchEvent(new Event('input')); } else diz.textContent = 'Não tem nada copiado.'; }; }

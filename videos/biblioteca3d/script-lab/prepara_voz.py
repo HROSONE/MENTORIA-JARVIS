@@ -1,12 +1,12 @@
 """Busca as peças da voz e deixa tudo leve:  python3 prepara_voz.py PASTA_DO_SITE/voz
 Precisa de npm e de: pip install onnx wordfreq
- - voz Cadu, do projeto Piper (gravações doadas em domínio público, CC0): de 63 para 32 MB
+ - voz Faber, do projeto Piper (gravações doadas em domínio público, CC0; o modelo partiu de um treinado com o Hi-Fi TTS, CC BY 4.0): de 63 para 32 MB
  - eSpeak NG (GPL-3.0): transforma o texto em sons da fala
  - dicionário de português do piper-tts (eSpeak NG mais novo, GPL-3.0): o mesmo que ensinou a voz. O de dentro do espeak-ng do npm é antigo e erra
  - acentos.json: palavra escrita sem acento -> com acento, tirada das frequências do wordfreq (CC BY-SA 4.0)
  - ONNX Runtime Web (MIT): roda a voz dentro da página"""
 import glob, json, os, re, shutil, struct, subprocess, sys, tempfile, unicodedata, urllib.request, zipfile
-FONTE = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx'
+FONTE = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/faber/medium/pt_BR-faber-medium.onnx'
 DICIONARIO = ['phontab', 'phonindex', 'phondata', 'intonations', 'pt_dict', 'lang/roa/pt-BR', 'lang/roa/pt']
 PECAS = ['onnxruntime-web@1.31.1', 'espeak-ng@1.0.2']
 

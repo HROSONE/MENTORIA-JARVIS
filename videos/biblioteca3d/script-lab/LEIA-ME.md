@@ -40,10 +40,11 @@ python3 testes/compara.py        # tem que dizer que todos os textos são iguais
 
 ## Voz
 
-- Voz Cadu, do Piper (CC0). É mais simples que o Davi e a Lia do `../motor-de-voz`, que têm 9 GB e não cabem no celular.
+- Voz Faber, do Piper (gravações CC0; o modelo partiu de um treinado com o Hi-Fi TTS, CC BY 4.0, por isso o crédito na página). Até a 1.3 era o Cadu; o Jeff embola palavras quando fica grave. É mais simples que o Davi e a Lia do `../motor-de-voz`, que têm 9 GB e não cabem no celular.
 - Os jeitos (normal, narrador, alegre, triste, mistério, gigante, duende) mudam velocidade, altura e pausa. Não é atuação de verdade.
 - O dicionário de português precisa ser o mesmo que ensinou a voz (`dicionario.bin`, tirado do piper-tts). Com o antigo, "sol, sem ar" saía "solo, sem nar".
 - Fala viva: `vive()`, no `locutor.js`, aumenta a subida e a descida da voz sem mudar o tempo; `vida`, no `JEITOS`, diz quanto. O `BALANCO`, no `voz.js`, dá um tom e um ritmo a cada frase.
+- Altura da voz: `CORPO`, no `voz.js` (normal, grave e muito grave; abre no grave). Vale para todos os jeitos, menos o gigante.
 - Para conferir uma pronúncia, corta a palavra e ouve sozinha. Dentro da frase, um programa que transcreve adivinha a palavra certa mesmo quando ela saiu errada.
 - Texto sem acento: `acentos.json` põe de volta ("insonia" vira "insônia"). As palavras que existem dos dois jeitos estão em `DUVIDOSAS`, no `prepara_voz.py`.
 - Palavra de fora que sai errada: põe no `DIZ`, no começo de `locutor.js`, escrita do jeito que se fala.

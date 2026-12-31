@@ -23,7 +23,7 @@ function altura(y, sr) {                                             // altura d
   const r = h.slice(); for (let i = 2; i < n - 2; i++) if (h[i]) { const w = [h[i - 2], h[i - 1], h[i], h[i + 1], h[i + 2]].filter(x => x).sort((p, q) => p - q); r[i] = w[w.length >> 1]; }
   return { h: r, md, P };
 }
-function vive(y, sr, { vida = 1, tom = 0, pergunta = false }) {
+function vive(y, sr, { vida = 1, tom = 0, grave = 0, pergunta = false }) {
   const { h, md, P } = altura(y, sr), n = h.length; if (!md) return y;
   const razao = new Float32Array(n).fill(1); let ult = 0; for (let i = 0; i < n; i++) if (h[i]) ult = i;
   // curva lisa da frase, atravessando os pedaços sem voz
@@ -34,7 +34,8 @@ function vive(y, sr, { vida = 1, tom = 0, pergunta = false }) {
   for (let i = 0; i < n; i++) {
     let alvo = li[i] * vida; if (pergunta) { const f = (i - ult + 60) / 60; if (f > 0 && f <= 1) alvo += 3 * f * f; }
     alvo = alvo > 0 ? 9 * Math.tanh(alvo / 9) : 6.5 * Math.tanh(alvo / 6.5);         // nunca guincha nem afunda
-    razao[i] = 2 ** (Math.max(-5, Math.min(7, alvo - li[i] + tom)) / 12);
+    let q = 2 ** (Math.max(-5, Math.min(7, alvo - li[i] + tom)) / 12 + grave / 12); const f = md * 2 ** (li[i] / 12) * q; if (f < 78) q *= (78 - 14 * Math.tanh((78 - f) / 14)) / f;   // abaixo disso a voz vira ronco
+    razao[i] = q;
   }
   // marcas: um pico por ciclo; onde não há voz, passos fixos
   const N = y.length, em = t => Math.min(n - 1, Math.floor(t / P)), marcas = [], per = [], voz = []; let t = 0;
@@ -62,7 +63,7 @@ async function fala(t) {
     instantiateWasm(i, ok) { WebAssembly.instantiate(mod, i).then(x => ok(x, mod)); return {}; } });
   return e.FS.readFile('g', { encoding: 'utf8' }).trim().replace(/\n/g, ' ');
 }
-async function grava({ texto, dura, agudo, solto, nenhum, vida, tom }) {
+async function grava({ texto, dura, agudo, solto, nenhum, vida, tom, grave }) {
   texto = acentua(texto.normalize('NFC'), nenhum);
   const p = [];
   for (const m of texto.matchAll(/([^.,!?;:]+)([.,!?;:]*)/g)) if (/[\p{L}\p{N}]/u.test(m[1])) p.push(await fala(m[1].trim()) + m[2].slice(0, 1));
@@ -73,7 +74,7 @@ async function grava({ texto, dura, agudo, solto, nenhum, vida, tom }) {
   const r = await sessao.run({ input: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]),
     input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
     scales: new ort.Tensor('float32', Float32Array.from([solto, dura * agudo, .333]), [3]) });
-  const y = vive(r.output.data, 22050, { vida, tom, pergunta: /\?\s*$/.test(texto) }), n = Math.floor(y.length / agudo), z = new Float32Array(n);   // mais agudo = tocar mais depressa uma fala feita mais devagar
+  const y = vive(r.output.data, 22050, { vida, tom, grave, pergunta: /\?\s*$/.test(texto) }), n = Math.floor(y.length / agudo), z = new Float32Array(n);   // mais agudo = tocar mais depressa uma fala feita mais devagar
   for (let i = 0; i < n; i++) { const q = i * agudo, k = Math.floor(q), f = q - k; z[i] = y[k] * (1 - f) + (y[k + 1] || 0) * f; }
   return z;
 }
