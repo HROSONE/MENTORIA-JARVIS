@@ -16,6 +16,14 @@ O Claude escreve as notas, roda o motor e te manda o áudio. Tu escuta e diz o q
 
 Pode usar no YouTube, e o crédito não é obrigatório (os detalhes estão em LICENCA-DO-SOM.md).
 
+### Atualizar
+
+Não precisa mandar o zip de novo. A versão que vale mora na `main` do MENTORIA-JARVIS, nesta pasta. Quem trabalha dentro do projeto já recebe a versão nova. Numa cópia solta (outro projeto, um zip antigo), pede pro Claude:
+
+> Atualiza o motor de música.
+
+Ele roda `python3 atualiza.py` dentro da pasta. Baixa só o que mudou, guarda os arquivos trocados em `versao-anterior/` e não mexe nas tuas músicas. Cópia que ainda não tem o `atualiza.py`: baixa ele de https://raw.githubusercontent.com/HROSONE/MENTORIA-JARVIS/main/videos/biblioteca3d/motor-de-piano/atualiza.py e roda.
+
 ### Fazer sozinho, sem o Claude
 
 A página **Piano das emoções** lê um script e toca na hora. Serve pra qualquer pessoa e qualquer IA.
