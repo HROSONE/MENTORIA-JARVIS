@@ -1,6 +1,6 @@
 # Script Lab
 
-Aplicativo Android que toca música escrita por IA. A pessoa copia o pedido, cola a resposta e a banda toca: piano, cordas, sopros, sinos e bateria. Salva em mp3 e funciona sem internet.
+Aplicativo Android que toca música escrita por IA. A pessoa copia o pedido, cola a resposta e a banda toca: piano, cordas, sopros, sinos e bateria. Tem também uma voz que fala o que a pessoa escrever, com as cordas vocais se mexendo na tela. Salva em mp3 e funciona sem internet.
 
 É o motor de música (`../motor-de-piano`) em versão de celular: os mesmos textos, os mesmos sons, mais leves.
 
@@ -9,6 +9,8 @@ Aplicativo Android que toca música escrita por IA. A pessoa copia o pedido, col
 | Pasta ou arquivo | Para que serve |
 |---|---|
 | `pagina/` | a tela do aplicativo. `leitor.js` lê o texto, `banda.js` cuida dos instrumentos e da bateria, `tocador.js` faz o som |
+| `pagina/voz/` | a voz. `voz.js` cuida da tela, dos jeitos de falar e do desenho; `locutor.js` transforma o texto em som, separado da tela |
+| `prepara_voz.py` | busca a voz e as peças dela (uns 66 MB que não ficam no GitHub) |
 | `capa3d/capa3d.py` | modela a capa no Blender (`pip install bpy fonttools brotli`). O resultado é `capa3d.png` |
 | `grava_icone.js` | tira da capa o ícone, a capa inteira e a imagem de entrada |
 | `android/` | a casca do aplicativo: uma tela só, que abre a página e salva o mp3 em Downloads |
@@ -35,6 +37,13 @@ O leitor e a banda existem duas vezes: em Python (`piano.py` e `banda.py`) e em 
 ```
 python3 testes/compara.py        # tem que dizer que todos os textos são iguais
 ```
+
+## Voz
+
+- Voz Cadu, do Piper (CC0). É mais simples que o Davi e a Lia do `../motor-de-voz`, que têm 9 GB e não cabem no celular.
+- Os jeitos (normal, narrador, alegre, triste, mistério, gigante, duende) mudam velocidade, altura e pausa. Não é atuação de verdade.
+- Palavra de fora que sai errada: põe no `DIZ`, no começo de `locutor.js`, escrita do jeito que se fala.
+- O eSpeak NG é GPL-3.0: quem distribuir o aplicativo precisa deixar o código dele disponível. Ele está nesta pasta.
 
 ## Limites
 

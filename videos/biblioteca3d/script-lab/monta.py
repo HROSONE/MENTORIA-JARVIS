@@ -1,13 +1,13 @@
 """Monta o Script Lab.
    python3 monta.py www PASTA                      -> só a página (dá pra abrir num servidor local)
    python3 monta.py apk PASTA SDK CHAVE.jks SENHA.txt  -> a página e o aplicativo Android (PASTA/script-lab.apk)
-Precisa de ffmpeg, node com playwright (só pro ícone), java e das ferramentas do Android (aapt2, d8, zipalign, apksigner).
+Precisa de ffmpeg, npm, pip install onnx, node com playwright (só pro ícone), java e das ferramentas do Android (aapt2, d8, zipalign, apksigner).
 A CHAVE e a SENHA nunca vão pro GitHub: sem elas não dá pra atualizar o aplicativo por cima do instalado."""
 import glob, json, os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 AQUI = os.path.dirname(os.path.abspath(__file__))
 MOTOR = os.path.join(AQUI, '..', 'motor-de-piano')
-import prepara_sons
+import prepara_sons, prepara_voz
 roda = lambda *a, **k: subprocess.run(a, check=True, **k)
 
 
@@ -28,6 +28,7 @@ def www(saida):
     shutil.copy(saida + '/capa3d.webp', w)
     shutil.copy(os.path.join(MOTOR, 'PEDIDO-BANDA.txt'), w + '/pedido-banda.txt')
     if not os.path.exists(w + '/sons/sons.json'): prepara_sons.main(w + '/sons')
+    if not os.path.exists(w + '/voz/voz.bin'): prepara_voz.main(w + '/voz')
     xs = sorted(glob.glob(MOTOR + '/exemplos/*.txt') + glob.glob(AQUI + '/musicas/*.txt'))
     with ThreadPoolExecutor(4) as t: list(t.map(lambda x: musica(x, saida), xs))
     m = roda('node', os.path.join(AQUI, 'musicas.js'), *xs, capture_output=True).stdout

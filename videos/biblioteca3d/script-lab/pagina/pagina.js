@@ -31,7 +31,7 @@ tec.tabIndex=0;let cur=60;tec.addEventListener('keydown',e=>{const d={ArrowLeft:
 const PL='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5Z"/></svg>',PA='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
 let at=null;const urls={},acesas=new Set();
 const linha=b=>(b.id==='tocar'?$('#rolo'):b.closest('[data-bloco]'))?.querySelector('.rolo i');
-const parar=()=>{if(!at)return;at.a.pause();cancelAnimationFrame(at.f);acesas.forEach(n=>cor(n));acesas.clear();at.b.querySelector('.ic,.pi').innerHTML=PL;at.b.setAttribute('aria-pressed','false');const i=linha(at.b);if(i)i.style.transform='';at=null;$('#para').hidden=true;$('#nota').textContent='Esquerda é grave, direita é agudo'};
+const parar=()=>{Voz.para();if(!at)return;at.a.pause();cancelAnimationFrame(at.f);acesas.forEach(n=>cor(n));acesas.clear();at.b.querySelector('.ic,.pi').innerHTML=PL;at.b.setAttribute('aria-pressed','false');const i=linha(at.b);if(i)i.style.transform='';at=null;$('#para').hidden=true;$('#nota').textContent='Esquerda é grave, direita é agudo'};
 const mus=async(id,b)=>{if(at&&at.b===b){parar();return}parar();liga();
  try{urls[id]??=URL.createObjectURL(new Blob([await busca('musicas/'+id+'.opus')],{type:'audio/ogg'}))}catch{$('#nota').textContent='Não consegui abrir esta música';return}
  parar();toque(new Audio(urls[id]),D.m[id],b,b.dataset.nome)};
@@ -196,6 +196,7 @@ const baixa={async save({filename,data}){if(!app){const a=document.createElement
  const u=new Uint8Array(await data.arrayBuffer());app.comeca();for(let i=0;i<u.length;i+=196608){let s='';for(let k=i;k<Math.min(u.length,i+196608);k+=8192)s+=String.fromCharCode(...u.subarray(k,Math.min(u.length,i+196608,k+8192)));app.pedaco(btoa(s))}
  const r=await new Promise(ok=>{window.salvou=ok;app.salva(filename)});if(r!=='ok')throw{code:r}}};
 bS.hidden=false;
+Voz.monta({$,cor,parar,liga:()=>{liga();return ctx},tk,baixa,app,NM});
 if(app){$('#colar').hidden=false;$('#colar').onclick=()=>{const t=app.colar();if(!t){est.textContent='Não tem nada copiado. Copia a resposta da IA primeiro.';return}if(at?.b===bT)parar();cs.value=t;cs.dispatchEvent(new Event('input'))}}
 cs.addEventListener('input',()=>{if(at?.b===bT)parar();if(bT.getAttribute('aria-busy')){vez++;bT.removeAttribute('aria-busy');bS.disabled=false}guarda();clearTimeout(relg);relg=setTimeout(le,250)});
 des.addEventListener('input',()=>{guarda();verPedido()});

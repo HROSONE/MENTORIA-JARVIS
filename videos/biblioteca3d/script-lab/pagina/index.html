@@ -85,6 +85,9 @@ pre{overflow-x:auto;margin:0;font:13px/1.55 ui-monospace,Menlo,Consolas,monospac
 #teu .cop{margin:0}#teu .cop.f{background:#33230a;color:#fff;border-color:#33230a}#teu details{width:100%;margin:0}#pedido{white-space:pre-wrap;max-height:320px;overflow:auto;margin-top:4px}
 .toc{display:flex;gap:14px;align-items:center;width:100%}#estado{flex:1;font-weight:600;line-height:1.3}#tocar[aria-busy]{animation:pulsa 1s infinite alternate}@keyframes pulsa{to{opacity:.45}}
 #rolo{width:100%}#rolo .rolo svg{width:calc(100% - 54px)}#rolo .rolo i{background:#33230a}
+#voz{background:var(--quadro);color:var(--giz)}#voz .lead{color:var(--giz)}#voz .passos textarea{border-color:var(--giz)}#voz .cop{margin:0}#voz .cop.f{background:var(--am);color:#2b2205;border-color:var(--am);min-width:110px}#falar[aria-busy]{animation:pulsa 1s infinite alternate}
+#cordas{display:block;width:100%;height:clamp(170px,34vw,300px)}.legv{display:grid;grid-template-columns:54% 46%;width:100%;text-align:center;font-size:14px}#vozdiz{min-height:3em;width:100%;text-align:center;font-weight:600}
+#jeitos{display:flex;flex-wrap:wrap;gap:8px}#jeitos button{border:1.5px solid var(--giz);background:none;border-radius:22px;min-height:44px;padding:0 14px;font-weight:600}#jeitos [aria-pressed=true]{background:var(--giz);color:#12382f}
 .bts{display:flex;flex-wrap:wrap;gap:10px}[hidden]{display:none!important}button:disabled{opacity:.5;cursor:default}
 #avisos{width:100%;background:#fffaf0;border-radius:14px;padding:16px}#avisos h3{font-size:21px}#avisos ul{list-style:none;margin:10px 0 14px;padding:0;display:grid;gap:6px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 #avl button{background:none;border:0;padding:0 2px;min-height:32px;font-weight:700;text-decoration:underline}#avisos p{font-size:15px;margin-top:4px}
@@ -97,7 +100,7 @@ pre{overflow-x:auto;margin:0;font:13px/1.55 ui-monospace,Menlo,Consolas,monospac
 </head>
 <body>
 <header id="topo"><div class="w"><div><h1>Script Lab</h1>
-<p class="lead">Uma IA escreve as notas. Tu cola aqui e a banda toca: piano, cordas, sopros e bateria.</p>
+<p class="lead">Uma IA escreve as notas. Tu cola aqui e a banda toca: piano, cordas, sopros e bateria. Tem também uma voz que fala o que tu escrever.</p>
 <div class="bts"><button id="ir" class="am">Fazer uma música</button><button id="ouve" data-m="12-banda-com-metais" data-nome="Sexta no centro" data-cor="#ffd866" aria-pressed="false"><i class="ic"></i>Ouvir a banda</button></div></div>
 <img id="arte" src="capa3d.webp" width="1000" height="861" alt="Um sorriso em que os dentes são teclas de piano e instrumentos em 3D, com três notas formando a conta meio mais meio igual a um"></div></header>
 <div id="fixo"><svg id="tec" role="group" aria-label="Teclado de piano, do grave na esquerda ao agudo na direita"></svg>
@@ -119,11 +122,21 @@ pre{overflow-x:auto;margin:0;font:13px/1.55 ui-monospace,Menlo,Consolas,monospac
 <div class="bts"><button class="cop f" id="colar" hidden>Colar</button><button class="cop" id="salvar" hidden>Salvar o áudio</button><button class="cop" id="exemplo">Usar um exemplo</button><button class="cop" id="limpar" hidden>Limpar</button></div>
 <div id="avisos" hidden><h3 id="avt"></h3><p id="avp"></p><ul id="avl"></ul><button class="cop f" data-corrige>Copiar os avisos pra IA</button></div>
 </div></div></div></section>
+<section class="b" id="voz"><div class="w"><h2>Escreve e a voz fala</h2>
+<p class="lead">A voz também é um instrumento: as cordas vocais fazem a nota e a boca faz a letra. Aqui tu vê as duas trabalhando, em câmera lenta.</p>
+<div class="passos"><div><label for="fala">O que ela vai falar?</label>
+<textarea id="fala" rows="6" maxlength="3000">Oi! Eu sou a voz do Script Lab.
+mistério: Tinha uma luz acesa no fundo do quintal.
+alegre: Era só um vaga-lume!</textarea>
+<div id="jeitos" role="group" aria-label="Jeito de falar"></div>
+<p>Pra trocar no meio, começa a linha com o jeito. Exemplo: <b>triste: Ele foi embora.</b></p>
+<div class="bts"><button class="cop f" id="falar" aria-pressed="false">Falar</button><button class="cop" id="guardar">Salvar o áudio</button><button class="cop" id="colarfala" hidden>Colar</button></div></div>
+<div><canvas id="cordas" role="img" aria-label="Cordas vocais vistas de cima e uma boca, que se mexem com a voz"></canvas><div class="legv"><span>Cordas vocais, vistas de cima</span><span>Boca</span></div><p id="vozdiz" aria-live="off"></p></div></div></div></section>
 <section class="b"><div class="w"><h2>A banda tocando</h2>
 <p class="lead">Quatro músicas de exemplo. Cada cor é um grupo de instrumentos.</p>
 <div class="emo" id="ban"></div></div></section>
 <section class="b" style="padding-top:0"><div class="w"><h2>Escuta cada instrumento</h2>
-<p class="lead">Estes são os que tu pode pedir. Ainda não tem saxofone, guitarra, violão, sanfona nem voz.</p>
+<p class="lead">Estes são os que tu pode pedir. Ainda não tem saxofone, guitarra, violão nem sanfona.</p>
 <div class="ins" id="ins"></div>
 <h3 style="margin-top:34px">A conta por trás do som</h3>
 <p class="lead">Corda na metade do tamanho dá a mesma nota, só que mais aguda. O tamanho da onda e o tempo da batida também saem de uma conta.</p>
@@ -147,8 +160,8 @@ pre{overflow-x:auto;margin:0;font:13px/1.55 ui-monospace,Menlo,Consolas,monospac
 <div class="ped" id="ped"></div></div></section>
 <section class="b" id="fim"><div class="w"><h2>Isto é costume, não é lei</h2>
 <p>A maioria das pessoas sente assim, mas não todo mundo, nem em toda música. Uma nota grave pode ser carinho e uma aguda pode dar medo. Quem decide é o teu ouvido junto com a cena.</p>
-<small>De onde vem: um estudo de 2013 mudou músicas de propósito e perguntou o que as pessoas sentiam. O que mais pesou foi o tipo de acorde, depois a velocidade, a altura e a força. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3726864/">Ler o estudo (em inglês)</a>. As dicas de cada emoção juntam esse estudo com o que é comum em trilha de filme.<br><br>Som do piano: Salamander Grand Piano, de Alexander Holm. Orquestra: VSCO 2 Community Edition, da Versilian Studios. Bateria: Virtuosity Drums. Todos em domínio público (CC0). O mp3 é criado com o lamejs, de licença LGPL. Letras: Figtree, Young Serif e Kalam, de licença OFL.</small></div></section>
+<small>De onde vem: um estudo de 2013 mudou músicas de propósito e perguntou o que as pessoas sentiam. O que mais pesou foi o tipo de acorde, depois a velocidade, a altura e a força. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3726864/">Ler o estudo (em inglês)</a>. As dicas de cada emoção juntam esse estudo com o que é comum em trilha de filme.<br><br>Som do piano: Salamander Grand Piano, de Alexander Holm. Orquestra: VSCO 2 Community Edition, da Versilian Studios. Bateria: Virtuosity Drums. Todos em domínio público (CC0). Voz: Cadu, do projeto Piper, feita com gravações doadas em domínio público (CC0). A pronúncia usa o eSpeak NG, de licença GPL-3.0, e a voz roda com o ONNX Runtime, de licença MIT. O mp3 é criado com o lamejs, de licença LGPL. Letras: Figtree, Young Serif e Kalam, de licença OFL.</small></div></section>
 </main>
 <script>if(!(window.CSS&&CSS.supports('color','color-mix(in srgb,red,blue)')))document.querySelector('.lead').textContent='O navegador interno deste celular está desatualizado. Abre a Play Store, atualiza o "Android System WebView" e o Chrome, e abre o Script Lab de novo.'</script>
-<script src="contas.js"></script><script src="banda.js"></script><script src="leitor.js"></script><script src="tocador.js"></script><script src="pagina.js"></script>
+<script src="contas.js"></script><script src="banda.js"></script><script src="leitor.js"></script><script src="tocador.js"></script><script src="voz/voz.js"></script><script src="pagina.js"></script>
 </body></html>
