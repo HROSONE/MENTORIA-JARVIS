@@ -36,8 +36,7 @@ lia (medo): A gente não tem gato!
 - Sem jeito, vale `narrador`. Linha sem nome continua a fala de cima. Linha que começa com `#` é anotação.
 - `pausa: 1.5` é silêncio, em segundos.
 - Número, sigla e nome estrangeiro: escreve como se fala ("vinte e três", "ó ene u"), que sai mais certo.
-- Canto livre: `davi (canta): Deixei a luz acesa na varanda.` A voz inventa a melodia. É o mais natural.
-- Canto por notas: `davi (canta, 76): Quan-do a ma-ré vol-tar | A2:.5 B2:.5 C#3:1 E3:.5 C#3:.5 B2:1 A2:2`. As sílabas separadas por hífen, uma barra, e uma nota pra cada sílaba, com as batidas depois dos dois pontos. `-:1` é silêncio. As notas são as mesmas do `../motor-de-piano`, então dá pra fazer a base lá e a voz aqui. O Davi canta bem de A2 a A3 e a Lia de A3 a A4.
+- Canto: `davi (canta): Deixei a luz acesa na varanda.` Vai só a letra; a melodia é a voz que inventa, então cada linha pode sair num tom diferente. Frase curta, com vírgula onde respira, sai melhor.
 
 ## Pro Claude que vai usar
 
@@ -61,7 +60,8 @@ Depois de gravar, ele **escuta** cada fala e compara com o texto. Se alguma pala
 | [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) | a voz | Apache 2.0, uso comercial liberado |
 | [Chatterbox pt-BR](https://huggingface.co/ResembleAI/Chatterbox-Multilingual-pt-br) | igualar o timbre, só na criação das vozes | MIT |
 | [Whisper small](https://huggingface.co/Systran/faster-whisper-small) | conferir as palavras | MIT |
-| [wav2vec2 português](https://huggingface.co/jonatasgrosman/wav2vec2-large-xlsr-53-portuguese) | achar as sílabas do canto | Apache 2.0 |
-| [WORLD](https://github.com/mmorise/World) | afinar o canto | BSD |
+| [WORLD](https://github.com/mmorise/World) | tirar a vibração no sussurro | BSD |
 
 As vozes de referência passaram pelo Chatterbox, que põe nelas uma marca inaudível dizendo que foram feitas por computador.
+
+O canto por notas (letra + melodia escrita) foi testado em 31/12/2026 e o dono reprovou: esticar e afinar a voz deixa o som tremido e artificial. Não refazer por esse caminho.

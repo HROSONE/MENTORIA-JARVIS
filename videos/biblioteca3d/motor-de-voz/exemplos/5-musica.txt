@@ -1,0 +1,6 @@
+titulo: Barco de papel
+# letra original; a melodia é a voz que inventa
+davi (canta): Fiz um barco de papel, soltei na beira do rio.
+davi (canta): Ele foi levando embora todo o medo e todo o frio.
+lia (canta): Se a corrente me chamar, eu não vou mais me esconder.
+lia (canta): Quem aprende a navegar, não tem pressa de chover.

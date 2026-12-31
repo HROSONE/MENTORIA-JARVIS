@@ -3,7 +3,6 @@ import os, re, unicodedata
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 JEITOS = ('narrador', 'conversa', 'alegre', 'triste', 'bravo', 'medo', 'sussurro', 'suspense', 'canta')
-SEMI = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11}
 
 
 class Erro(Exception):
@@ -17,13 +16,6 @@ def simples(s):
 def vozes():
     d = os.path.join(AQUI, 'vozes')
     return sorted({f.split('_')[0] for f in os.listdir(d) if f.endswith('.wav')}) if os.path.isdir(d) else []
-
-
-def midi(nota):
-    m = re.fullmatch(r'([A-Ga-g])([#b]?)(-?\d)', nota)
-    if not m:
-        raise Erro(f'não entendi a nota "{nota}" (é assim: A3, C#4, Bb3)')
-    return 12 * (int(m[3]) + 1) + SEMI[m[1].lower()] + {'#': 1, 'b': -1, '': 0}[m[2]]
 
 
 def pedacos(texto, maximo=230):
@@ -42,28 +34,8 @@ def pedacos(texto, maximo=230):
     return saida
 
 
-def canto(corpo, n):
-    if corpo.count('|') != 1:
-        raise Erro(f'linha {n}: no canto por notas vai a letra, uma barra | só, e as notas')
-    letra, notas = (x.split() for x in corpo.split('|'))
-    silabas = [(s, i == 0) for p in letra for i, s in enumerate(p.split('-')) if s]
-    ns = []
-    for x in notas:
-        a, _, b = x.partition(':')
-        try:
-            t = float(b or 1)
-        except ValueError:
-            raise Erro(f'linha {n}: não entendi "{x}" (é assim: A3:1, com as batidas depois dos dois pontos)')
-        if not 0 < t <= 32:
-            raise Erro(f'linha {n}: "{x}" tem uma duração estranha')
-        ns.append((None if a == '-' else midi(a), t))
-    if sum(a is not None for a, _ in ns) != len(silabas):
-        raise Erro(f'linha {n}: são {len(silabas)} sílabas e {sum(a is not None for a, _ in ns)} notas; tem que ser uma nota pra cada sílaba')
-    return silabas, ns
-
-
 def le(texto):
-    """Devolve (dados, linhas). Cada linha: {tipo: fala|pausa|canto, voz, jeito, ...}"""
+    """Devolve (dados, linhas). Cada linha: {tipo: fala|pausa, voz, jeito, ...}"""
     dados, linhas, tem = {'titulo': 'voz', 'pausa': .45}, [], vozes()
     voz, jeito = None, 'narrador'
     for n, bruta in enumerate(texto.splitlines(), 1):
@@ -87,23 +59,14 @@ def le(texto):
                 raise Erro(f'linha {n}: não tenho a voz "{m[1]}". Tenho: {", ".join(tem)}')
             voz, corpo = nome, m[3]
             js = [simples(x) for x in (m[2] or '').split(',') if x.strip()]
-            bpm = 80.
             jeito = 'narrador'
             for j in js:
-                b = re.fullmatch(r'(?:bpm\s*)?(\d+)(?:\s*bpm)?', j)
-                if b:
-                    bpm = float(b[1])
-                elif j in JEITOS:
+                if j in JEITOS:
                     jeito = j
                 else:
                     raise Erro(f'linha {n}: não tenho o jeito "{j}". Tenho: {", ".join(JEITOS)}')
-            if not 30 <= bpm <= 240:
-                raise Erro(f'linha {n}: o andamento vai de 30 a 240')
-            if jeito == 'canta' and '|' in corpo:                # sem notas, é canto livre: a voz inventa a melodia
-                s, ns = canto(corpo, n)
-                linhas.append({'tipo': 'canto', 'voz': voz, 'jeito': 'canta', 'silabas': s, 'notas': ns, 'bpm': bpm, 'linha': n})
-                voz = None
-                continue
+            if jeito == 'canta' and '|' in corpo:
+                raise Erro(f'linha {n}: no canto vai só a letra, sem notas; a voz inventa a melodia')
             l = corpo
         if voz is None:
             raise Erro(f'linha {n}: diz quem fala, assim: {tem[0] if tem else "davi"} (narrador): {l[:30]}')

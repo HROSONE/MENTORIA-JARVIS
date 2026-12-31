@@ -6,7 +6,6 @@ HF = 'https://huggingface.co'
 MODELOS = {   # pasta: (repositório, licença, arquivos)
     'VoxCPM2': ('openbmb/VoxCPM2', ['config.json', 'tokenizer.json', 'tokenizer_config.json', 'special_tokens_map.json', 'tokenization_voxcpm2.py', 'audiovae.pth', 'model.safetensors']),
     'ouvinte': ('Systran/faster-whisper-small', ['config.json', 'tokenizer.json', 'vocabulary.txt', 'model.bin']),
-    'letras': ('jonatasgrosman/wav2vec2-large-xlsr-53-portuguese', ['config.json', 'preprocessor_config.json', 'special_tokens_map.json', 'vocab.json', 'pytorch_model.bin']),
 }
 PACOTES = ['voxcpm==2.0.3', 'faster-whisper', 'pyworld', 'soundfile', 'librosa']
 
@@ -31,7 +30,7 @@ def baixa(url, destino):
     raise SystemExit(f'ERRO: não consegui baixar {url} ({erro})')
 
 
-def garante(canta=False):
+def garante():
     py = os.path.join(CASA, 'py', 'Scripts' if os.name == 'nt' else 'bin', 'python')
     if not os.path.exists(os.path.join(CASA, 'py', 'pronto')):
         print('primeira vez: instalando o motor de voz (uns minutos)...', flush=True)
@@ -46,8 +45,6 @@ def garante(canta=False):
         subprocess.run(pip + PACOTES, check=True)
         open(os.path.join(CASA, 'py', 'pronto'), 'w').close()
     for pasta, (repo, arqs) in MODELOS.items():
-        if pasta == 'letras' and not canta:
-            continue
         for a in arqs:
             d = os.path.join(CASA, 'm', pasta, a)
             if not os.path.exists(d):

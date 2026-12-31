@@ -18,18 +18,13 @@ class T(unittest.TestCase):
         _, l = roteiro.le('davi: Ele disse: vem.\nResultado: ninguém foi.')
         s.assertEqual(l[0]['texto'], 'Ele disse: vem. Resultado: ninguém foi.')
 
-    def test_canto(s):
-        _, l = roteiro.le('lia (canta, 90): Vem pro mar, vi-da | A3 B3:1 C#4:2 -:1 A3:.5 G3:1.5')
-        s.assertEqual(l[0]['bpm'], 90); s.assertEqual([a for a, _ in l[0]['silabas']], ['Vem', 'pro', 'mar,', 'vi', 'da'])
-        s.assertEqual([n for n, _ in l[0]['notas']], [57, 59, 61, None, 57, 55])
-
     def test_canto_livre(s):
         _, l = roteiro.le('davi (canta): Vem pro mar.')
         s.assertEqual((l[0]['tipo'], l[0]['jeito'], l[0]['texto']), ('fala', 'canta', 'Vem pro mar.'))
 
     def test_erros_claros(s):
         for t, diz in [('zeca (triste): oi', 'não tenho a voz'), ('davi (feliz): oi', 'não tenho o jeito'), ('oi', 'diz quem fala'), ('', 'vazio'), ('pausa: 2', 'vazio'),
-                       ('davi (canta): oi vi-da | A3', '3 sílabas'), ('davi (canta): oi | H3', 'nota'), ('davi (canta): oi | A3 | B3', 'barra'), ('davi: oi\npausa: x', 'segundos'), ('davi (canta, 5): oi | A3', 'andamento')]:
+                       ('davi (canta): oi | A3', 'sem notas'), ('davi: oi\npausa: x', 'segundos')]:
             with s.assertRaises(roteiro.Erro, msg=t) as e:
                 roteiro.le(t)
             s.assertIn(diz, str(e.exception))

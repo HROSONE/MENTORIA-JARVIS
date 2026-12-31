@@ -59,7 +59,7 @@ def erradas(certo, ouvido):
 class Estudio:
     """Carrega cada modelo só na hora em que precisa dele."""
     def __init__(s):
-        s._v = s._o = s._l = None
+        s._v = s._o = None
 
     @property
     def voz(s):
@@ -67,13 +67,6 @@ class Estudio:
             from voxcpm import VoxCPM
             s._v = VoxCPM.from_pretrained(f'{CASA}/m/VoxCPM2', load_denoiser=False, optimize=False)
         return s._v
-
-    @property
-    def letras(s):
-        if s._l is None:
-            from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
-            s._l = (Wav2Vec2Processor.from_pretrained(f'{CASA}/m/letras'), Wav2Vec2ForCTC.from_pretrained(f'{CASA}/m/letras').eval())
-        return s._l
 
     def ouve(s, caminho):
         if s._o is None:
@@ -166,23 +159,16 @@ def faz(caminho, semente=0):
             agora += l['segundos']; continue
         if i and linhas[i - 1]['tipo'] != 'pausa':
             agora += dados['pausa']
-        if l['tipo'] == 'canto':
-            import canto
-            letra = ''.join((' ' if c and k else '') + s for k, (s, c) in enumerate(l['silabas']))
-            y, m = est.grava(l['voz'], 'canta', letra[0].upper() + letra[1:] + ('' if letra[-1] in '.!?' else '.'), semente)
-            y, info = canto.canta(y, SR, l['silabas'], l['notas'], l['bpm'], est.letras)
-            poe(nivela(y, 'canta'), letra, l, [(s, round(agora + h, 3), round(agora + h + d, 3), n) for s, h, d, n in info])
-        else:
-            ps = roteiro.pedacos(l['texto'])
-            for k, p in enumerate(ps):
-                if k:
-                    agora += .32
-                y, m = est.grava(l['voz'], l['jeito'], p, semente)
-                if l['jeito'] == 'sussurro':
-                    y = sopra(y)
-                poe(nivela(y, l['jeito']), p, l, [(w, round(agora + a, 3), round(agora + b, 3)) for w, a, b in m['palavras']])
-                if m['erro'] > .08:
-                    avisos.append(f'linha {l["linha"]}: escuta esta com atenção. Era "{p}" e eu ouvi "{m["ouviu"]}"')
+        ps = roteiro.pedacos(l['texto'])
+        for k, p in enumerate(ps):
+            if k:
+                agora += .32
+            y, m = est.grava(l['voz'], l['jeito'], p, semente)
+            if l['jeito'] == 'sussurro':
+                y = sopra(y)
+            poe(nivela(y, l['jeito']), p, l, [(w, round(agora + a, 3), round(agora + b, 3)) for w, a, b in m['palavras']])
+            if m['erro'] > .08:
+                avisos.append(f'linha {l["linha"]}: escuta esta com atenção. Era "{p}" e eu ouvi "{m["ouviu"]}"')
         print(f'  {i + 1}/{len(linhas)}  {l["voz"]} ({l["jeito"]})', flush=True)
     x = np.zeros(int((agora + .4) * SR), np.float32)
     for t, y in partes:
@@ -213,14 +199,14 @@ def main():
         with open(a[0], encoding='utf-8') as f:
             _, linhas = roteiro.le(f.read())
         n = sum(len(palavras(l['texto'])) for l in linhas if l['tipo'] == 'fala')
-        s = n / 2.6 + sum(l.get('segundos', 0) for l in linhas) + sum(sum(b for _, b in l['notas']) * 60 / l['bpm'] for l in linhas if l['tipo'] == 'canto')
+        s = n / 2.6 + sum(l.get('segundos', 0) for l in linhas)
         if not os.environ.get('VOZ_JA_AVISOU'):
             print(f'roteiro certo: {len(linhas)} linhas, mais ou menos {s:.0f} s de áudio. Sem placa de vídeo, cada segundo leva uns 6 para gravar.', flush=True)
         os.environ['VOZ_JA_AVISOU'] = '1'
         if '--ver' in sys.argv:
             return
         import instala
-        instala.garante(canta=any(l['tipo'] == 'canto' for l in linhas))   # troca para o Python do motor, se preciso
+        instala.garante()   # troca para o Python do motor, se preciso
         faz(a[0])
     except roteiro.Erro as e:
         raise SystemExit(f'ERRO no roteiro: {e}')
