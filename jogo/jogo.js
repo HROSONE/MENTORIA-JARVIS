@@ -4178,7 +4178,7 @@ export async function iniciarJogo() {
   function passo(dtFixo = null, semRender = false) {
     const dtReal = dtFixo ?? Math.min(relogio.getDelta(), 0.05);
     const noPalco = modo === 'sala' && palco.ativo && sala.aberta; if (noPalco !== eraPalco) { eraPalco = noPalco; prAtual = Math.min(devicePixelRatio, noPalco ? NITIDEZ_PALCO : qualAtual.pixelRatio); renderer.setPixelRatio(prAtual); janelasRuins = boasSeguidas = 0; }      // antes da arena e da pista, para a nitidez do palco nunca vazar para elas
-    if (mare?.ativa) { mare.atualizar(dtReal); musica.atualizar(dtReal, null, som.mudo, false); if (!semRender && mare.pronto) mare.render(); return; }
+    if (mare?.ativa) { mare.atualizar(dtReal); musica.atualizar(dtReal, mare.clima, som.mudo, false); if (!semRender && mare.pronto) mare.render(); return; }
     if (formigas?.ativa) { formigas.atualizar(dtReal); musica.atualizar(dtReal, null, som.mudo, false); if (!semRender && formigas.pronto) formigas.render(); return; }
     if (esquina?.ativa) { esquina.atualizar(dtReal); musica.atualizar(dtReal, null, som.mudo, false); if (!semRender && esquina.pronto) esquina.render(); return; }
     if (arena?.ativa) {                                                          // Arena HRYZ: outra cena, outra câmera
@@ -5091,7 +5091,7 @@ export async function iniciarJogo() {
   window.__jogo = {
     pausar: v => { pausado = v; },
     palco: () => palco, entrarSala: () => entrarSala(), persInst: () => persAtual?.inst, animar: (n, o) => tocarAcao(n, 0, { forcar: true, ...o }), listaVeiculos: () => veiculos, formaVeic: id => formaVeic(veiculos.find(v => v.id === id)), lodVeic: () => lodVeic,
-    vidaUrbana: () => vida2, pista: () => autodromo, arena: () => arena, abrirArena: () => abrirArena(), esquina: () => esquina, abrirEsquina: () => abrirEsquina(), formigas: () => formigas, abrirFormigas: () => abrirFormigas(), mare: () => mare, abrirMare: () => abrirMare(), abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
+    vidaUrbana: () => vida2, pista: () => autodromo, arena: () => arena, abrirArena: () => abrirArena(), esquina: () => esquina, abrirEsquina: () => abrirEsquina(), formigas: () => formigas, abrirFormigas: () => abrirFormigas(), mare: () => mare, musica: () => musica, abrirMare: () => abrirMare(), abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
     pers: async id => { const i = PERSONAGENS_DEF.findIndex(d => d.id === id); if (i >= 0) await carregarPersonagem(i); return persAtual.def.id; },
     poderes: () => ({ ativo: poderes.ativo, segurando: !!poderes.segurando, voando: poderes.voando.length, rombos: poderes.rombos.length, detritos: poderes.detritos.length, y: +jogador.y.toFixed(2), noChao: jogador.noChao, vida: vida.hp,
       npcs: (cidade.npcs || []).map(n => ({ x: +n.p.obj.position.x.toFixed(1), z: +n.p.obj.position.z.toFixed(1), vis: n.p.obj.visible, acertos: n.acertos || 0, morto: !!n.morto })),
