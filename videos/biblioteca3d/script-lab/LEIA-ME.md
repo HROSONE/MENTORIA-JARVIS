@@ -43,6 +43,8 @@ python3 testes/compara.py        # tem que dizer que todos os textos são iguais
 - Voz Cadu, do Piper (CC0). É mais simples que o Davi e a Lia do `../motor-de-voz`, que têm 9 GB e não cabem no celular.
 - Os jeitos (normal, narrador, alegre, triste, mistério, gigante, duende) mudam velocidade, altura e pausa. Não é atuação de verdade.
 - O dicionário de português precisa ser o mesmo que ensinou a voz (`dicionario.bin`, tirado do piper-tts). Com o antigo, "sol, sem ar" saía "solo, sem nar".
+- Fala viva: `vive()`, no `locutor.js`, aumenta a subida e a descida da voz sem mudar o tempo; `vida`, no `JEITOS`, diz quanto. O `BALANCO`, no `voz.js`, dá um tom e um ritmo a cada frase.
+- Para conferir uma pronúncia, corta a palavra e ouve sozinha. Dentro da frase, um programa que transcreve adivinha a palavra certa mesmo quando ela saiu errada.
 - Texto sem acento: `acentos.json` põe de volta ("insonia" vira "insônia"). As palavras que existem dos dois jeitos estão em `DUVIDOSAS`, no `prepara_voz.py`.
 - Palavra de fora que sai errada: põe no `DIZ`, no começo de `locutor.js`, escrita do jeito que se fala.
 - O eSpeak NG é GPL-3.0: quem distribuir o aplicativo precisa deixar o código dele disponível. Ele está nesta pasta.

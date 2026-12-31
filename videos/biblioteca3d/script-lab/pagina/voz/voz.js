@@ -1,13 +1,15 @@
 // A voz do Script Lab: o quadro onde se escreve a fala, os jeitos de falar e as cordas vocais se mexendo com o som de verdade
 const Voz = (() => {
-const JEITOS = { // dura: quanto estica o tempo; agudo: 1 é a voz normal; solto: quanto a voz varia; pausa entre as frases, em segundos
-  normal: { nome: 'Normal', dura: 1, agudo: 1, solto: .5, pausa: .28 },
-  narrador: { nome: 'Narrador', dura: 1.12, agudo: .96, solto: .45, pausa: .5 },
-  alegre: { nome: 'Alegre', dura: .9, agudo: 1.1, solto: .75, pausa: .18 },
-  triste: { nome: 'Triste', dura: 1.3, agudo: .94, solto: .3, pausa: .7 },
-  misterio: { nome: 'Mistério', dura: 1.28, agudo: .87, solto: .45, pausa: .75 },
-  gigante: { nome: 'Gigante', dura: 1.15, agudo: .72, solto: .5, pausa: .45 },
-  duende: { nome: 'Duende', dura: .95, agudo: 1.45, solto: .7, pausa: .2 } };
+const JEITOS = { // dura: quanto estica o tempo; agudo: 1 é a voz normal; vida: quanto ela sobe e desce; solto: quanto a voz varia; pausa entre as frases, em segundos
+  normal: { nome: 'Normal', dura: 1, agudo: 1, vida: 1.9, solto: .5, pausa: .28 },
+  narrador: { nome: 'Narrador', dura: 1.12, agudo: .96, vida: 2.1, solto: .45, pausa: .5 },
+  alegre: { nome: 'Alegre', dura: .9, agudo: 1.1, vida: 2.2, solto: .75, pausa: .18 },
+  triste: { nome: 'Triste', dura: 1.3, agudo: .94, vida: 1.3, solto: .3, pausa: .7 },
+  misterio: { nome: 'Mistério', dura: 1.28, agudo: .87, vida: 1.7, solto: .45, pausa: .75 },
+  gigante: { nome: 'Gigante', dura: 1.15, agudo: .72, vida: 1.6, solto: .5, pausa: .45 },
+  duende: { nome: 'Duende', dura: .95, agudo: 1.45, vida: 1.7, solto: .7, pausa: .2 } };
+// cada frase num tom e num ritmo, senão todas saem iguais e a fala fica monótona
+const BALANCO = [[1.2, 1], [-.4, .96], [.6, 1.04], [-1.2, 1.02], [1.6, .95], [0, 1.05], [-.8, .98]];
 const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 // "triste: Ele foi embora." no começo da linha troca o jeito daquela linha
 const le = (texto, padrao) => {
@@ -83,7 +85,7 @@ const monta = ({ $, cor, parar, liga, tk, baixa, app, NM }) => {
       await abre(); const ps = []; let t = 0;
       for (const [k, f] of fs.entries()) {
         if (eu !== vez) return null; diz.textContent = fs.length > 1 ? `Preparando a frase ${k + 1} de ${fs.length}…` : 'Preparando a fala…';
-        const { dura, agudo, solto, pausa } = JEITOS[f.j], y = await pede({ texto: f.t, dura, agudo, solto, nenhum }); ps.push([t, y]); t += y.length + Math.round(pausa * SR);
+        const { dura, agudo, solto, pausa, vida } = JEITOS[f.j], fim = k === fs.length - 1 && k > 1, [tom, anda] = fim ? [-1.4, 1.08] : BALANCO[k % BALANCO.length], y = await pede({ texto: f.t, dura: dura * anda, agudo, solto, nenhum, vida, tom: tom * Math.min(1, vida / 1.9) }); ps.push([t, y]); t += y.length + Math.round(pausa * SR);
       }
       if (eu !== vez) return null;
       const y = new Float32Array(t + SR / 5); for (const [a, p] of ps) y.set(p, a);
