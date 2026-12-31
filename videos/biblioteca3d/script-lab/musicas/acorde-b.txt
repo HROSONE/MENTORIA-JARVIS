@@ -1,0 +1,9 @@
+titulo: acorde-b
+andamento: 88
+sala: sala
+compasso: 4
+final: 2
+
+[par]
+direita: @mf G4:1 C5:1/2 D5:1/2 Eb5:1 D5:1 | C5:1 G4:1 C5:2 |
+esquerda: @mp (Cm)3:4~arpejo/2 | (Cm)3:4~arpejo/2 |

@@ -1,0 +1,9 @@
+titulo: forca-b
+andamento: 76
+sala: sala
+compasso: 4
+final: 2
+
+[par]
+direita: @ff C4:1 Eb4:1/2 F4:1/2 G4:2 | Ab4:1 G4:1 C4:2 |
+esquerda: @ff (Cm)2:4~arpejo/2 | (Fm)2:2~arpejo/2 (Cm)2:2 |

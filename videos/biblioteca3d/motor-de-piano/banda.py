@@ -137,11 +137,11 @@ def eh_bateria(nome, v):
     """A linha 'nome: v' é da bateria? (tom: Am é a tonalidade, tom: x..x é o tambor)"""
     if peca(nome):
         return eh_grade(v) or not v.strip()
-    return bool(RE_KIT.match(nome)) and (not v.strip() or eh_grade(v) or any(_ritmo(p) or peca(p.split(':')[0].split('+')[0]) for p in _palavras(v)))
+    return bool(RE_KIT.match(nome)) and (not v.strip() or eh_grade(v) or any(_ritmo(p) or peca(p.rstrip('!').split(':')[0].split('+')[0]) for p in _palavras(v)))
 
 
 def _ritmo(p):
-    p = sem_acento(p).lower()
+    p = sem_acento(p).lower().rstrip('!')
     p = APELIDO_RITMO.get(p, p)
     return p if p in RITMO else None
 
@@ -149,7 +149,7 @@ def _ritmo(p):
 def _palavras(v):
     v = re.sub(r'bossa nova', 'bossa', sem_acento(v), flags=re.I)
     v = re.sub(r'(chimbal|tom|triangulo)[ _](aberto|fechado|abafado|agudo|grave)', r'\1-\2', v, flags=re.I)
-    return [re.sub("[!'^]+$", '', p) for p in re.split(r'[\s,;]+', v.replace('|', ' ')) if p]
+    return [q for q in (re.sub("['^]+$", '', p) for p in re.split(r'[\s,;]+', v.replace('|', ' '))) if q]      # o ! fica: é o acento
 
 
 class Bateria:
@@ -235,7 +235,7 @@ class Bateria:
                     if r == 'virada':
                         s.volta.append(s.t)
                 continue
-            m = re.fullmatch(r'([^:]+?)(?::([\d./]+))?(?:x(\d+))?(!?)', p)
+            m = re.fullmatch(r'([^:]+?)(?::([\d./]+))?(?:x(\d+))?(!*)', p)
             try:
                 d = F(m[2]) if m and m[2] and '/' in m[2] else F(m[2]) if m and m[2] else dur
             except (ValueError, ZeroDivisionError):

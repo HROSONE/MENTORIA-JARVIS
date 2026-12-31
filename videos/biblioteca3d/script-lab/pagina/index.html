@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Script Lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Figtree;font-weight:300 900;src:url(fontes/figtree-latin-wght-normal.woff2)}
+@font-face{font-family:"Young Serif";src:url(fontes/young-serif-latin-400-normal.woff2)}
+@font-face{font-family:Kalam;font-weight:400;src:url(fontes/kalam-latin-400-normal.woff2)}
+@font-face{font-family:Kalam;font-weight:700;src:url(fontes/kalam-latin-700-normal.woff2)}
+:root{color-scheme:light dark;--bg:#fff;--ink:#14211d;--soft:#4c5b56;--panel:#edf3f0;--quadro:#12382f;--giz:#f3ead2;--am:#ffd866;--piano:#f3ead2;--cordas:#f0955c;--sopros:#ffd866;--sinos:#8fd6c4;--bateria:#ff93a4}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1614;--ink:#f1f5f2;--soft:#aebcb6;--panel:#18241f}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(28px,4.4vw,42px)}h3{font-size:26px}
+p{margin:0}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #2f7dd1;outline-offset:2px}
+.b{padding:clamp(32px,5vw,64px) max(5vw,16px)}.w{max-width:1160px;margin:auto}
+.lead{max-width:62ch;margin-top:12px;color:var(--soft)}
+#topo{background:var(--quadro);color:var(--giz);padding:22px max(5vw,16px) 26px}#topo .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px 40px;align-items:center}
+#topo h1{font:700 clamp(52px,9vw,92px)/.95 Kalam,cursive}#topo .lead{color:var(--giz);font-size:18px}#topo .bts{margin-top:18px}
+#arte{-webkit-mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 4%,#000 96%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect;display:block;width:100%;height:auto;max-width:600px;margin:auto}#topo{background:radial-gradient(circle at 50% 62%,#2c8a6c,var(--quadro) 62%)}#contas{background:var(--quadro);border-radius:20px;padding:14px;margin-top:22px}#capa{display:block;width:100%;max-width:620px;margin:auto}
+@media(max-width:760px){#topo .w{grid-template-columns:minmax(0,1fr)}}
+#fixo{position:sticky;top:0;z-index:5;background:#0a1d18;border-top:5px solid #7b4a24;box-shadow:0 6px 14px #0004}
+#tec{position:relative;height:clamp(78px,11vw,128px);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer;display:block;width:100%}
+#tec rect{transition:none}
+#diz{display:flex;justify-content:space-between;gap:12px;color:#f6f1f4;font-size:14px;padding:6px max(5vw,16px);min-height:34px}
+#diz button{background:none;border:0;padding:0 4px;text-decoration:underline;min-height:24px}
+.zonas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,3vw,40px)}
+.zonas b{display:block;font:400 clamp(21px,3vw,30px)/1.1 "Young Serif",Georgia,serif;margin-bottom:4px}
+.zonas>:nth-child(2){text-align:center}.zonas>:nth-child(3){text-align:right}
+.zonas p{font-size:clamp(14px,1.8vw,17px);line-height:1.35}
+.bot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:36px 48px;margin-top:32px}
+.bot h3{margin-bottom:6px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0}
+.par button{border:0;border-radius:14px;padding:12px 14px;min-height:92px;color:#fff;text-align:left;display:grid;grid-template-columns:36px 1fr;gap:2px 10px;align-items:center;align-content:center}
+.par strong{font-size:18px;line-height:1.1}.par span{grid-column:2;font-size:14px;line-height:1.25}
+.ic{width:36px;height:36px;grid-row:1/3;display:block}
+.emo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px;margin-top:32px}
+.c{background:var(--c);color:var(--t);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.cab{display:flex;gap:14px;align-items:center}.cab p{font-size:15px;line-height:1.25;margin-top:2px}
+.play{flex:none;width:60px;height:60px;border-radius:50%;border:0;background:var(--t);color:var(--c);display:grid;place-items:center}
+.play svg{width:28px;height:28px}
+.rolo{position:relative;height:96px;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--t) 12%,transparent)}
+.rolo svg{position:absolute;inset:0;width:100%;height:100%}
+.c .rolo svg{width:calc(100% - 54px)}
+.rolo i{position:absolute;inset:0 auto 0 0;width:2px;background:var(--t);transform:translateX(-4px)}
+.rolo em{position:absolute;right:8px;font:500 13px/1 Figtree,sans-serif;opacity:.85}.rolo em:first-of-type{top:7px}.rolo em:last-of-type{bottom:7px}
+.met{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;font-size:14px;line-height:1.25}
+.met div>div{height:6px;border-radius:3px;background:color-mix(in srgb,var(--t) 25%,transparent);margin-top:5px;position:relative}
+.met s{position:absolute;top:-4px;width:14px;height:14px;border-radius:50%;background:var(--t);margin-left:-7px}
+.met b{float:right}
+details{border-top:1px solid color-mix(in srgb,currentColor 35%,transparent);margin-top:auto}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer;font-size:15px}
+summary::before{content:"+";width:1.3em;font-size:20px}details[open] summary::before{content:"–"}
+details p{font-size:15px;margin-bottom:10px}
+pre{overflow-x:auto;margin:0;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;background:color-mix(in srgb,var(--t) 12%,transparent);padding:12px;border-radius:10px}
+.cop{border:1.5px solid currentColor;background:none;border-radius:22px;min-height:44px;padding:0 18px;font-weight:600;font-size:15px;margin-bottom:10px}
+#hist{background:#241533;color:#fff}#hist .lead{color:#dccfe6}
+#hist .rolo{height:clamp(150px,24vw,230px);--t:#fff;margin-top:18px;background:none;border-radius:14px}
+.pts{display:grid;gap:4px;margin-top:4px}
+.linha{display:flex;gap:16px;align-items:center;margin-top:26px}
+.leg{display:grid;margin-top:8px;font-size:15px;line-height:1.25;gap:4px}
+.ped{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:28px}
+.ped div{background:var(--panel);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.ped p{font-size:18px;line-height:1.4;flex:1}.ped .cop{margin:0}
+.am{border:0;background:var(--am);color:#2b2205;border-radius:24px;min-height:48px;padding:0 22px;font-weight:700}
+#ouve{border:1.5px solid var(--giz);background:none;border-radius:24px;min-height:48px;padding:0 20px;font-weight:600;display:flex;gap:8px;align-items:center}#ouve .ic{width:20px;height:20px}
+.tipo{display:grid;grid-template-columns:1fr 1fr;width:100%;border:1.5px solid #33230a;border-radius:24px;overflow:hidden}.tipo button{border:0;background:none;min-height:44px;font-weight:600}.tipo [aria-pressed=true]{background:#33230a;color:#fff}
+.rolo.cor{background:var(--quadro);color:var(--giz);--t:var(--giz)}.rolo.cor i{background:#fff!important}
+.fam{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-top:8px}.fam span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--f);margin-right:6px}
+#rolo .fam,.banda .fam{background:var(--quadro);color:var(--giz);border-radius:10px;padding:8px 12px}
+.banda{--c:var(--panel);--t:var(--ink)}
+.ins{margin-top:26px}.ins h3{font-size:22px;margin:22px 0 10px}.ins div{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.ins button{border:0;border-radius:12px;min-height:54px;padding:8px 14px;font-weight:600;text-align:left;background:var(--f);color:#22190a;display:flex;gap:9px;align-items:center;line-height:1.15}.ins .ic{width:22px;height:22px;flex:none;grid-row:auto}.ins [aria-busy]{opacity:.55}
+#teu{background:var(--am);color:#33230a;--t:#33230a;--c:var(--am);color-scheme:light}#teu .lead{color:#33230a}
+.passos{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:32px 48px;margin-top:28px}
+.passos>div{display:flex;flex-direction:column;gap:12px;align-items:flex-start}.passos>div>*{max-width:100%}
+.passos label{font-weight:600}.passos textarea{width:100%;font:16px/1.45 Figtree,system-ui,sans-serif;color:#33230a;background:#fffaf0;border:1.5px solid #33230a;border-radius:12px;padding:12px;resize:vertical;display:block}
+.passos textarea::placeholder{color:#6f5c33;opacity:1}
+#desejo{min-height:96px}#script{height:clamp(200px,30vh,290px);font:16px/1.5 ui-monospace,Menlo,Consolas,monospace!important;white-space:pre;overflow:auto}
+#teu .cop{margin:0}#teu .cop.f{background:#33230a;color:#fff;border-color:#33230a}#teu details{width:100%;margin:0}#pedido{white-space:pre-wrap;max-height:320px;overflow:auto;margin-top:4px}
+.toc{display:flex;gap:14px;align-items:center;width:100%}#estado{flex:1;font-weight:600;line-height:1.3}#tocar[aria-busy]{animation:pulsa 1s infinite alternate}@keyframes pulsa{to{opacity:.45}}
+#rolo{width:100%}#rolo .rolo svg{width:calc(100% - 54px)}#rolo .rolo i{background:#33230a}
+.bts{display:flex;flex-wrap:wrap;gap:10px}[hidden]{display:none!important}button:disabled{opacity:.5;cursor:default}
+#avisos{width:100%;background:#fffaf0;border-radius:14px;padding:16px}#avisos h3{font-size:21px}#avisos ul{list-style:none;margin:10px 0 14px;padding:0;display:grid;gap:6px;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#avl button{background:none;border:0;padding:0 2px;min-height:32px;font-weight:700;text-decoration:underline}#avisos p{font-size:15px;margin-top:4px}
+@media(max-width:760px){.passos{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#tocar[aria-busy]{animation:none;opacity:.6}}
+#fim{background:var(--quadro);color:#fff}#fim p{max-width:66ch;margin-top:12px}#fim a{color:#fff}
+#fim small{font-size:14px;display:block;margin-top:18px;max-width:80ch}
+@media(max-width:600px){#diz{font-size:13px}.par button{padding:12px 10px;grid-template-columns:30px 1fr;gap:2px 8px}.ic{width:30px;height:30px}.leg{font-size:13px}.c{padding:16px}}
+</style>
+</head>
+<body>
+<header id="topo"><div class="w"><div><h1>Script Lab</h1>
+<p class="lead">Uma IA escreve as notas. Tu cola aqui e a banda toca: piano, cordas, sopros e bateria.</p>
+<div class="bts"><button id="ir" class="am">Fazer uma música</button><button id="ouve" data-m="12-banda-com-metais" data-nome="Sexta no centro" data-cor="#ffd866" aria-pressed="false"><i class="ic"></i>Ouvir a banda</button></div></div>
+<img id="arte" src="capa3d.webp" width="1000" height="861" alt="Um sorriso em que os dentes são teclas de piano e instrumentos em 3D, com três notas formando a conta meio mais meio igual a um"></div></header>
+<div id="fixo"><svg id="tec" role="group" aria-label="Teclado de piano, do grave na esquerda ao agudo na direita"></svg>
+<div id="diz"><span id="nota" aria-live="polite">Esquerda é grave, direita é agudo</span><button id="para" hidden>Parar a música</button></div></div>
+<main>
+<section class="b" id="teu"><div class="w"><h2>Cola um script e a banda toca</h2>
+<p class="lead">Uma IA como o ChatGPT inventa a música e escreve as notas. Tu cola aqui e escuta. Funciona sem internet.</p>
+<div class="passos"><div><h3>1. Pede a música</h3>
+<div class="tipo" role="group" aria-label="Quem toca"><button data-tipo="banda" aria-pressed="true">Banda completa</button><button data-tipo="piano" aria-pressed="false">Só piano</button></div>
+<label for="desejo">Como tu quer que ela seja?</label>
+<textarea id="desejo" rows="3" maxlength="600" placeholder="Aventura, com bateria, trompete e violinos, e um final de vitória. 30 segundos."></textarea>
+<button class="cop f" data-pedido>Copiar o pedido</button>
+<p>Agora cola no ChatGPT ou em outra IA e copia a resposta inteira.</p>
+<details><summary>Ver o pedido completo</summary><pre id="pedido" tabindex="0"></pre></details></div>
+<div><h3>2. Cola a resposta aqui</h3>
+<textarea id="script" aria-label="Script da música" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="titulo: ...&#10;andamento: 100&#10;bateria: rock&#10;contrabaixo: C2:2 G2:2 |&#10;trompete: C5:1 E5:1 G5:2 |"></textarea>
+<div class="toc c" data-bloco style="background:none;padding:0;flex-direction:row;border-radius:0"><button class="play" id="tocar" data-cor="#e0a800" data-nome="" aria-pressed="false" aria-label="Tocar o script"><span class="pi" style="display:contents"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5Z"/></svg></span></button><p id="estado" aria-live="polite"></p></div>
+<div id="rolo"></div>
+<div class="bts"><button class="cop f" id="colar" hidden>Colar</button><button class="cop" id="salvar" hidden>Salvar o áudio</button><button class="cop" id="exemplo">Usar um exemplo</button><button class="cop" id="limpar" hidden>Limpar</button></div>
+<div id="avisos" hidden><h3 id="avt"></h3><p id="avp"></p><ul id="avl"></ul><button class="cop f" data-corrige>Copiar os avisos pra IA</button></div>
+</div></div></div></section>
+<section class="b"><div class="w"><h2>A banda tocando</h2>
+<p class="lead">Quatro músicas de exemplo. Cada cor é um grupo de instrumentos.</p>
+<div class="emo" id="ban"></div></div></section>
+<section class="b" style="padding-top:0"><div class="w"><h2>Escuta cada instrumento</h2>
+<p class="lead">Estes são os que tu pode pedir. Ainda não tem saxofone, guitarra, violão, sanfona nem voz.</p>
+<div class="ins" id="ins"></div>
+<h3 style="margin-top:34px">A conta por trás do som</h3>
+<p class="lead">Corda na metade do tamanho dá a mesma nota, só que mais aguda. O tamanho da onda e o tempo da batida também saem de uma conta.</p>
+<div id="contas"></div></div></section>
+<section class="b" style="padding-block:clamp(24px,4vw,44px)"><div class="w zonas">
+<div><b>Grave</b><p>Peso, perigo, mistério. É som de coisa grande: trovão, motor, monstro.</p></div>
+<div><b>Meio</b><p>Carinho, saudade, conversa. É a altura da voz da gente.</p></div>
+<div><b>Agudo</b><p>Brilho, sonho, susto. É som de coisa pequena: passarinho, sino, vidro.</p></div>
+</div></section>
+<section class="b"><div class="w"><h2>Os 4 botões da emoção</h2>
+<p class="lead">A nota sozinha quase não tem emoção. O que muda o sentimento é o jeito de tocar. Em cada par a melodia é a mesma: escuta um lado, depois o outro.</p>
+<div class="bot" id="bot"></div></div></section>
+<section class="b" style="padding-top:0"><div class="w"><h2>8 emoções pra ouvir</h2>
+<p class="lead">Cada tracinho é uma nota. Quanto mais alto no desenho, mais agudo o som. Olha o teclado lá em cima acendendo junto.</p>
+<div class="emo" id="emo"></div></div></section>
+<section class="b" id="hist"><div class="w"><h2>Uma trilha que muda junto com a história</h2>
+<p class="lead">As mesmas 4 notas voltam em cada parte. Por isso uma combina com a outra, mesmo com a emoção mudando.</p>
+<div id="h9"></div></div></section>
+<section class="b"><div class="w"><h2>Ideias pra pedir</h2>
+<p class="lead">Escolhe uma e ela já vai pro teu pedido, lá em cima. Depois troca o que quiser.</p>
+<div class="ped" id="ped"></div></div></section>
+<section class="b" id="fim"><div class="w"><h2>Isto é costume, não é lei</h2>
+<p>A maioria das pessoas sente assim, mas não todo mundo, nem em toda música. Uma nota grave pode ser carinho e uma aguda pode dar medo. Quem decide é o teu ouvido junto com a cena.</p>
+<small>De onde vem: um estudo de 2013 mudou músicas de propósito e perguntou o que as pessoas sentiam. O que mais pesou foi o tipo de acorde, depois a velocidade, a altura e a força. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3726864/">Ler o estudo (em inglês)</a>. As dicas de cada emoção juntam esse estudo com o que é comum em trilha de filme.<br><br>Som do piano: Salamander Grand Piano, de Alexander Holm. Orquestra: VSCO 2 Community Edition, da Versilian Studios. Bateria: Virtuosity Drums. Todos em domínio público (CC0). O mp3 é criado com o lamejs, de licença LGPL. Letras: Figtree, Young Serif e Kalam, de licença OFL.</small></div></section>
+</main>
+<script>if(!(window.CSS&&CSS.supports('color','color-mix(in srgb,red,blue)')))document.querySelector('.lead').textContent='O navegador interno deste celular está desatualizado. Abre a Play Store, atualiza o "Android System WebView" e o Chrome, e abre o Script Lab de novo.'</script>
+<script src="contas.js"></script><script src="banda.js"></script><script src="leitor.js"></script><script src="tocador.js"></script><script src="pagina.js"></script>
+</body></html>

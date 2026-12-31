@@ -32,7 +32,7 @@ A página **Piano das emoções** lê um script e toca na hora. Serve pra qualqu
 2. Cola no ChatGPT (ou outra IA) e copia a resposta inteira.
 3. Cola no quadro da página e aperta **Tocar**.
 
-O pedido também está aqui, em PEDIDO-PRA-IA.txt. Os scripts da página e os do `piano.py` são os mesmos. **A página e o aplicativo ainda são só de piano**: a banda toca só pelo `piano.py`. Pra pedir um script de banda pra outra IA, usa o PEDIDO-BANDA.txt.
+O pedido também está aqui, em PEDIDO-PRA-IA.txt. Os scripts da página e os do `piano.py` são os mesmos. **Pra tocar a banda no celular existe o Script Lab**, o aplicativo Android em `../script-lab`: ele lê os mesmos scripts, com todos os instrumentos. A página "Piano das emoções" continua só de piano. Pra pedir um script de banda pra outra IA, usa o PEDIDO-BANDA.txt.
 
 ## Pro Claude que vai usar
 
@@ -211,13 +211,13 @@ Fica na pasta `guia` do projeto (não vai no zip). O endereço é o da página "
 | `monta.py` | junta tudo em `piano-das-emocoes.html` |
 | `testes/compara.py` | confere que `leitor.js` e `piano.py` leem igual os 28 scripts de teste. Precisa de `node` |
 
-A banda ainda não existe no `leitor.js`: script com violino ou bateria não toca direito na página.
+A banda não existe nesta página: script com violino ou bateria toca certo só no `piano.py` e no Script Lab.
 
 Mudou a leitura num, muda no outro e roda `compara.py`: tudo tem que sair "igual". O botão de salvar o áudio usa a capacidade `downloads` da página, e some pra quem abre pelo link sem conta no Claude. A página toca no máximo 5 minutos.
 
 ### Aplicativo de Android
 
-A mesma página também é um app que instala no celular e funciona sem internet. Fica na pasta `app` do projeto (não vai no zip): lê o LEIA-ME.md de lá. Mudou a página, roda `monta.py`, que atualiza os dois.
+O aplicativo é o **Script Lab**, em `videos/biblioteca3d/script-lab` do MENTORIA-JARVIS (não vem na cópia solta do motor). Mudou a leitura, um som ou o PEDIDO-BANDA.txt, roda `testes/compara.py` e `monta.py` de lá. O aplicativo antigo, só de piano, ficou na pasta `app` do projeto antigo.
 
 ### Cuidados
 

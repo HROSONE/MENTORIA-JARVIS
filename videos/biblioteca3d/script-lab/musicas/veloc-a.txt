@@ -1,0 +1,9 @@
+titulo: veloc-a
+andamento: 56
+sala: sala
+compasso: 4
+final: 2
+
+[par]
+direita: @mp G4:1 C5:1/2 D5:1/2 E5:1 G5:1 | F5:1/2 E5:1/2 D5:1 C5:2 |
+esquerda: @p (C)3:4~arpejo/2 | (G7)2:2~arpejo/2 (C)3:2 |
