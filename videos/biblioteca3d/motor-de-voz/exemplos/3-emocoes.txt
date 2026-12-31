@@ -1,0 +1,8 @@
+titulo: A mesma pessoa, sete jeitos
+davi (narrador): O trem saiu da estação às seis horas da manhã.
+davi (alegre): O trem saiu da estação às seis horas da manhã!
+davi (triste): O trem saiu da estação às seis horas da manhã.
+davi (bravo): O trem saiu da estação às seis horas da manhã!
+davi (medo): O trem saiu da estação às seis horas da manhã.
+davi (sussurro): O trem saiu da estação às seis horas da manhã.
+davi (suspense): O trem saiu da estação às seis horas da manhã.

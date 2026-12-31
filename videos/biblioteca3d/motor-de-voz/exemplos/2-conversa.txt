@@ -1,0 +1,8 @@
+titulo: O barulho na cozinha
+lia (sussurro): Davi, acorda. Tem alguém na cozinha.
+davi (conversa): Deve ser o gato, amor. Volta a dormir.
+lia (medo): A gente não tem gato!
+pausa: 0.8
+davi (medo): Então quem foi que miou?
+pausa: 0.6
+lia (alegre): Ah, é um filhotinho! Olha que coisa mais linda, ele entrou pela janela!

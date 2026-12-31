@@ -1,0 +1,3 @@
+titulo: Volta, maré
+# letra e melodia originais
+davi (canta, 76): Quan-do a ma-ré vol-tar, eu vou can-tar pra vo-cê | A2:.5 B2:.5 C#3:1 E3:.5 C#3:.5 B2:1 A2:4 A2:.5 C#3:.5 E3:1 F#3:.5 E3:.5 C#3:1 B2:3
