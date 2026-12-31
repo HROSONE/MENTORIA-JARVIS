@@ -12,14 +12,16 @@ def altura(y):
             if c[d]>.9*c[k] and c[d]>=c[d-1] and c[d]>=c[d+1]: k=d;break
         cl[i]=c[k];h[i]=SR/k if c[k]>.55 else 0
     v=h[h>0];md=np.median(v);s=12*np.log2(np.where(h>0,h,md)/md);h[s>10]/=2;h[s<-10]=0;return h,cl
-def tubo(y):
-    p=np.r_[y[0],y[1:]-.97*y[:-1]];z=np.r_[np.zeros(W//2),p,np.zeros(W)];y0=np.r_[np.zeros(W//2),y,np.zeros(W)];n=len(y)//H;w=np.hanning(W);lag=np.exp(-.5*(2*np.pi*35*np.arange(N+1)/SR)**2);K=np.zeros((n,N));G=np.zeros(n);E=np.zeros(n)
+def tubo(y,h=None):
+    p=np.r_[y[0],y[1:]-.97*y[:-1]];z=np.r_[np.zeros(W//2),p,np.zeros(W)];y0=np.r_[np.zeros(W//2),y,np.zeros(W)];n=len(y)//H;w=np.hanning(W);wc=np.zeros(W);q=int(SR*.013);wc[W//2-q//2:W//2-q//2+q]=np.hanning(q);lag=np.exp(-.5*(2*np.pi*35*np.arange(N+1)/SR)**2);K=np.zeros((n,N));G=np.zeros(n);E=np.zeros(n)
     for i in range(n):
-        s=z[i*H:i*H+W]*w;r=np.array([s[:W-j]@s[j:] for j in range(N+1)])*lag;r[0]=r[0]*1.0002+1e-7;e=r[0];a=np.zeros(N+1);a[0]=1
+        s=z[i*H:i*H+W]*w
+        if h is not None and not h[i]: s=z[i*H:i*H+W]*wc          # sem voz: olha um instante mais curto, pra não borrar o estalo do p, t, k
+        r=np.array([s[:W-j]@s[j:] for j in range(N+1)])*lag;r[0]=r[0]*1.0002+1e-7;e=r[0];a=np.zeros(N+1);a[0]=1
         for m in range(1,N+1):
             k=-(a[:m]@r[m:0:-1])/e;K[i,m-1]=k;a[1:m+1]=a[1:m+1]+k*a[m-1::-1][:m] if m>1 else np.array([k]);e*=1-k*k
-        G[i]=np.sqrt(max(e,0)/(w@w));E[i]=np.sqrt(((y0[i*H:i*H+W]*w)**2).sum()/(w@w))
+        ww=w if h is None or h[i] else wc;G[i]=np.sqrt(max(e,0)/(ww@ww));E[i]=np.sqrt(((y0[i*H:i*H+W]*w)**2).sum()/(w@w))
     return K,G,E
 if __name__=='__main__':
     for a in sys.argv[1:]:
-        y=le(f'../voz/sai/{a}.wav');h,c=altura(y);K,G,E=tubo(y);np.savez(f'an_{a}.npz',h=h,c=c,K=K,G=G,E=E);print(a,len(y)/SR,K.shape,abs(K).max().round(3),flush=True)
+        y=le(f'../voz/sai/{a}.wav');h,c=altura(y);K,G,E=tubo(y,h);np.savez(f'an_{a}.npz',h=h,c=c,K=K,G=G,E=E);print(a,len(y)/SR,K.shape,abs(K).max().round(3),flush=True)
