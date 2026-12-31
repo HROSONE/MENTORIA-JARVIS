@@ -188,7 +188,7 @@ bT.onclick=async()=>{if(at&&at.b===bT){parar();return}
  try{const b=await prepara(x);if(b&&cs.value===x.t){parar();toque(fonte(b),D.m.script,bT,x.nome)}}catch(e){est.textContent='Não consegui montar o som neste aparelho. Tenta uma música mais curta.'}};
 bS.onclick=async()=>{const x=le();if(!x.ok){if(!x.t.trim())est.textContent='Cola o script no quadro primeiro.';return}
  try{const b=await prepara(x);if(!b)return;bS.disabled=true;est.textContent='Criando o arquivo…';const f=await (await tk()).mp3(b,await (await fetch('lame.js')).text());
-  await baixa.save({filename:(x.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase().slice(0,50)||'musica')+'.mp3',data:f});est.textContent='Áudio salvo na pasta Downloads.'}
+  await baixa.save({filename:(x.nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-+|-+$/g,'').toLowerCase().slice(0,50)||'musica')+'.mp3',data:f});est.textContent='Áudio salvo. Ele fica na pasta Downloads, se tu não escolheu outra.'}
  catch(e){est.textContent=e?.code==='declined'?'O áudio não foi salvo.':'Não consegui salvar o áudio. Tenta de novo.'}
  bS.disabled=false};
 // no Android o arquivo vai pela ponte em pedaços; no navegador, pelo download comum

@@ -135,11 +135,7 @@ public class Tela extends Activity {
         @JavascriptInterface public void salva(String nome) {
             if (f == null) { avisa("erro"); return; }
             fecha();
-            if (Build.VERSION.SDK_INT < 29) {                 // celular antigo: a pessoa escolhe a pasta
-                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/mpeg").putExtra(Intent.EXTRA_TITLE, nome);
-                runOnUiThread(() -> { try { startActivityForResult(i, SALVAR); } catch (ActivityNotFoundException e) { avisa("erro"); } });
-                return;
-            }
+            if (Build.VERSION.SDK_INT < 29) { pergunta(nome); return; }
             Uri u = null;
             try {
                 ContentValues v = new ContentValues();
@@ -153,9 +149,16 @@ public class Tela extends Activity {
                 getContentResolver().update(u, v, null, null);
                 avisa("ok");
             } catch (Exception e) {
-                if (u != null) getContentResolver().delete(u, null, null);
-                avisa("erro");
+                android.util.Log.w("ScriptLab", "nao salvou em Downloads", e);
+                try { if (u != null) getContentResolver().delete(u, null, null); } catch (Exception x) { }
+                pergunta(nome);
             }
+        }
+
+        /** celular antigo, ou que recusou a pasta Downloads: a pessoa escolhe onde guardar */
+        void pergunta(String nome) {
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/mpeg").putExtra(Intent.EXTRA_TITLE, nome);
+            runOnUiThread(() -> { try { startActivityForResult(i, SALVAR); } catch (ActivityNotFoundException e) { avisa("erro"); } });
         }
     }
 }
