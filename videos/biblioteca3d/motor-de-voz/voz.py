@@ -78,14 +78,14 @@ class Estudio:
         return json.loads(r)
 
     def grava(s, voz, jeito, texto, semente=0):
-        """Uma fala: grava, escuta e, se alguma palavra saiu errada, tenta de novo (até 3) e fica com a melhor."""
+        """Uma fala: grava, escuta e, se alguma palavra saiu errada ou o canto tremeu, tenta de novo (até 3) e fica com a melhor."""
         import numpy as np, soundfile as sf, torch
         ref = f'{AQUI}/vozes/{voz}_{jeito}.wav'
         with open(f'{AQUI}/vozes/{voz}_{jeito}.txt', encoding='utf-8') as a:
             dito = a.read().strip()
         with open(ref, 'rb') as a:
             marca = hashlib.sha1(a.read()).hexdigest()
-        ch = hashlib.sha1(json.dumps([VERSAO, marca, dito, texto, semente]).encode()).hexdigest()[:20]
+        ch = hashlib.sha1(json.dumps([VERSAO, marca, dito, texto, semente] + [TREMOR] * (jeito == 'canta')).encode()).hexdigest()[:20]
         os.makedirs(f'{CASA}/gravado', exist_ok=True); g = f'{CASA}/gravado/{ch}'
         if os.path.exists(g + '.json'):
             with open(g + '.json', encoding='utf-8') as a:
@@ -97,15 +97,38 @@ class Estudio:
             y = apara(np.asarray(y, np.float32)); sf.write(g + '.tenta.wav', y, SR); t, ps = s.ouve(g + '.tenta.wav'); e = erradas(texto, t)
             if e > .08:
                 print(f'    tentativa {vez + 1}: ouvi "{t}"', flush=True)
-            if melhor is None or e < melhor[1]['erro']:
-                melhor = (y, {'erro': round(e, 3), 'ouviu': t, 'palavras': ps, 'tentativas': vez + 1})
-            if e <= .08:
+            tr = tremor(y) if jeito == 'canta' else 0.
+            if tr > TREMOR:
+                print(f'    tentativa {vez + 1}: a voz tremeu ({tr:.2f})', flush=True)
+            nota = max(e, .08) + max(tr - TREMOR, 0.)              # palavra certa e voz firme
+            if melhor is None or nota < melhor[1]['nota']:
+                melhor = (y, {'nota': round(nota, 3), 'tremor': round(tr, 2), 'erro': round(e, 3), 'ouviu': t, 'palavras': ps, 'tentativas': vez + 1})
+            if e <= .08 and tr <= TREMOR:
                 break
         os.remove(g + '.tenta.wav')
         sf.write(g + '.wav', melhor[0], SR, subtype='FLOAT')
         with open(g + '.json', 'w', encoding='utf-8') as a:
             json.dump(melhor[1], a, ensure_ascii=False)
         return melhor
+
+
+TREMOR = .9     # o canto que o dono aprovou oscila até .89; acima disso, grava de novo
+
+
+def tremor(y):
+    """Quanto a altura da voz balança (de 4 a 9 vezes por segundo), em semitons."""
+    import numpy as np, pyworld as pw
+    from scipy.signal import butter, sosfiltfilt
+    y = np.asarray(y, np.float64); p, t = pw.harvest(y, SR, f0_floor=65, f0_ceil=600); p = pw.stonemask(y, p, t, SR)
+    sos = butter(2, [4, 9], 'band', fs=200, output='sos'); r = []; i = 0
+    while i < len(p):
+        j = i + 1
+        while p[i] > 0 and j < len(p) and p[j] > 0:
+            j += 1
+        if j - i >= 50:
+            r.append(np.std(sosfiltfilt(sos, 69 + 12 * np.log2(p[i:j] / 440))))
+        i = j
+    return float(np.mean(r)) if r else 0.
 
 
 def apara(y):

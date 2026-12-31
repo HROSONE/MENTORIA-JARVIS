@@ -36,7 +36,7 @@ lia (medo): A gente não tem gato!
 - Sem jeito, vale `narrador`. Linha sem nome continua a fala de cima. Linha que começa com `#` é anotação.
 - `pausa: 1.5` é silêncio, em segundos.
 - Número, sigla e nome estrangeiro: escreve como se fala ("vinte e três", "ó ene u"), que sai mais certo.
-- Canto: `davi (canta): Deixei a luz acesa na varanda.` Vai só a letra; a melodia é a voz que inventa, então cada linha pode sair num tom diferente. Frase curta, com vírgula onde respira, sai melhor.
+- Canto: `davi (canta): Deixei a luz acesa na varanda.` Vai só a letra; a melodia é a voz que inventa, então cada linha pode sair num tom diferente. Frase curta, com vírgula onde respira, sai melhor. O motor mede o tremor de cada gravação e fica com a mais firme de até 3.
 
 ## Pro Claude que vai usar
 
