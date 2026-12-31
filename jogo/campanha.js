@@ -26,6 +26,7 @@ export const FASES_CAMPANHA = [
   { id: 'explorador', pers: 'jovem_a', icone: '🔎', titulo: 'Caçadores de Curiosidades', desc: 'Doze descobertas de ciência escondidas pela cidade. O radar esquenta perto delas.', novo: true, criterios: ['Encontrar 4 descobertas', 'Encontrar 8 descobertas', 'Completar o álbum com as 12'] },
   { id: 'pista', pers: 'pista', icone: '🏁', titulo: 'Autódromo HRYZ', desc: 'Protótipo de corrida em pistas com looping, saltos e parafuso.', novo: true, criterios: ['Vencer no Circuito da Praia', 'Vencer no Cânion Radical', 'Vencer no Anel de Órbita'] },
   { id: 'arena', pers: 'arena', icone: '⚔️', titulo: 'Arena HRYZ', desc: 'Heróis contra heróis em três caminhos: derrube as torres e o núcleo vermelho.', novo: true, criterios: ['Vencer uma partida', 'Vencer com 5 ou mais abates e ajudas', 'Vencer adversários no Difícil'] },
+  { id: 'mare', pers: 'mare', icone: '🐠', titulo: 'Maré Viva', desc: 'Dois irmãos, um navio e um recife em silêncio.', novo: true, criterios: ['Terminar o capítulo do Cravo', 'Terminar o capítulo da Anil', 'Completar 5 lugares sem nenhum susto'] },
   { id: 'formigas', pers: 'formigas', icone: '🐜', titulo: 'Vida de Formiga', desc: 'Seis espécies, 24 missões, um quintal do tamanho de um mundo.', novo: true, criterios: ['Completar as 4 missões de uma formiga', 'Completar 3 espécies', 'Completar as 6 espécies'] },
   { id: 'cao', pers: 'caramelo', icone: '🐾', titulo: 'Vida de Cachorro', desc: 'Faro, matilha, a Luna e os filhotes.', livre: true },
 ];

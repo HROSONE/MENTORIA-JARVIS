@@ -3845,6 +3845,7 @@ export async function iniciarJogo() {
       { id: 'pista', nome: 'Pista de corrida', desc: 'Protótipo HRYZ em três pistas com rampas, looping e parafuso. Quatro carros, três voltas.', icone: '🏁', img: `${MINI}/mapa-pista.webp`, fundo: `${FUNDO}/pista.webp`, cor: '#ff8a2a', tags: ['Looping', 'Rampas', '3 pistas'], especial: true, fase: 'pista' },
       { id: 'arena', nome: 'Arena HRYZ', desc: 'Heróis contra heróis, 3 contra 3, visto de cima. Derrube as torres e o núcleo inimigo.', icone: '⚔️', img: `${MINI}/mapa-arena.webp`, fundo: `${FUNDO}/arena.webp`, cor: '#43b4ff', tags: ['3 contra 3', 'Poderes', 'Top, Mid e Bot'], especial: true, fase: 'arena' },
       { id: 'esquina', nome: 'Tempo parado', desc: 'Uma vitrine explode na avenida. Pare o tempo, tire as pessoas de perto e volte o relógio se errar.', icone: '⏱️', img: `${MINI}/mapa-esquina.webp`, fundo: `${FUNDO}/esquina.webp`, cor: '#ff9a3d', tags: ['Parar o tempo', 'Voltar o tempo', 'Visual de cinema'], especial: true, fase: 'esquina' },
+      { id: 'mare', nome: 'Maré Viva', desc: 'Dois irmãos, um navio e um recife em silêncio. Uma aventura no fundo do mar em dois capítulos.', icone: '🐠', img: `${MINI}/mapa-mare.webp`, fundo: `${FUNDO}/mare.webp`, cor: '#1fa7b8', tags: ['2 capítulos', '9 lugares', 'Tubarões e abismo'], especial: true, fase: 'mare' },
       { id: 'formigas', nome: 'Vida de Formiga', desc: 'Encolha até o tamanho de uma formiga. Seis espécies, 24 missões e um quintal que virou um mundo.', icone: '🐜', img: `${MINI}/mapa-formigas.webp`, fundo: `${FUNDO}/formigas.webp`, cor: '#d9743a', tags: ['6 espécies', '24 missões', 'Ande em qualquer parede'], especial: true, fase: 'formigas' },
       { id: 'lua', nome: 'Lua', desc: 'Base lunar, pouca gravidade e a nave que leva até Marte.', icone: '🌙', img: `${MINI}/mapa-lua.webp`, fundo: `${FUNDO}/lua.webp`, cor: '#a9c4ff', tags: ['Baixa gravidade', 'Base lunar'], pers: 'astronauta', local: 'lua', fase: 'astronauta' },
       { id: 'marte', nome: 'Marte', desc: 'Desça pela atmosfera, pouse entre as montanhas e terraforme o planeta.', icone: '🪐', img: `${MINI}/mapa-marte.webp`, fundo: `${FUNDO}/marte.webp`, cor: '#ff8a5c', tags: ['Voo e pouso', 'Terraformação'], pers: 'astronauta', local: 'marte', fase: 'astronauta' },
@@ -3873,7 +3874,7 @@ export async function iniciarJogo() {
     em3D: palcoDaSala,
     aoJogar: async esc => {
       if (esc.mapa === 'pista') return abrirPista();
-      if (esc.mapa === 'arena') return abrirArena(); if (esc.mapa === 'esquina') return abrirEsquina(); if (esc.mapa === 'formigas') return abrirFormigas();
+      if (esc.mapa === 'arena') return abrirArena(); if (esc.mapa === 'esquina') return abrirEsquina(); if (esc.mapa === 'formigas') return abrirFormigas(); if (esc.mapa === 'mare') return abrirMare();
       await aplicarEscolha(esc);
       sala.fechar();
       modo = 'jogo';
@@ -3935,13 +3936,13 @@ export async function iniciarJogo() {
       }
     },
     aoRever: () => { sala.fechar(); iniciarAbertura(); },
-    estrelas: id => { const f = faseCampanha(['pista', 'arena', 'esquina', 'formigas'].includes(id) ? id : obterFaseDef(id).id); return f && !f.livre ? campanha.fase(f.id).estrelas : null; },
-    criterios: id => { const f = id && faseCampanha(['pista', 'arena', 'esquina', 'formigas'].includes(id) ? id : obterFaseDef(id).id); if (!f || f.livre) return []; const d = campanha.fase(f.id); return (f.criterios || []).map((texto, i) => ({ texto, ok: !!d.crit?.[i] })); },
+    estrelas: id => { const f = faseCampanha(['pista', 'arena', 'esquina', 'formigas', 'mare'].includes(id) ? id : obterFaseDef(id).id); return f && !f.livre ? campanha.fase(f.id).estrelas : null; },
+    criterios: id => { const f = id && faseCampanha(['pista', 'arena', 'esquina', 'formigas', 'mare'].includes(id) ? id : obterFaseDef(id).id); if (!f || f.livre) return []; const d = campanha.fase(f.id); return (f.criterios || []).map((texto, i) => ({ texto, ok: !!d.crit?.[i] })); },
   });
   telaCampanha = new TelaCampanha(campanha, {
-    img: pers => ['pista', 'arena', 'esquina', 'formigas'].includes(pers) ? `${MINI}/mapa-${pers}.webp` : `${MINI}/pers-${pers}.webp`,
+    img: pers => ['pista', 'arena', 'esquina', 'formigas', 'mare'].includes(pers) ? `${MINI}/mapa-${pers}.webp` : `${MINI}/pers-${pers}.webp`,
     aoJogar: async pers => {
-      if (pers === 'arena') return abrirArena(); if (pers === 'esquina') return abrirEsquina(); if (pers === 'formigas') return abrirFormigas();
+      if (pers === 'arena') return abrirArena(); if (pers === 'esquina') return abrirEsquina(); if (pers === 'formigas') return abrirFormigas(); if (pers === 'mare') return abrirMare();
       if (pers === 'pista') return abrirPista();                               // "Jogar" num cartão da campanha: escolhe o personagem e começa a fase dele
       if (modo === 'jogo') entrarSala();
       sala.escolher('pers', pers);
@@ -4061,6 +4062,16 @@ export async function iniciarJogo() {
       if (sala.aberta) sala.fechar(); else entrarSalaSemAbrir(); modo = 'arena'; await arena.entrar();
     } catch (e) { console.warn('arena', e); mostrarToast('Não deu para abrir a arena. Confira a internet e tente de novo.'); if (arena?.ativa) arena.sair(); else if (modo !== 'sala') entrarSala(); } finally { abrindoArena = false; sala.ocupado(false); }
   }
+  // Maré Viva: módulo à parte (jogo/mare.js), só baixado quando alguém abre
+  let mare = null, abrindoMare = false;
+  async function abrirMare() {
+    if (abrindoMare || mare?.ativa) return; abrindoMare = true; sala.ocupado(true); som.desbloquear();
+    try {
+      if (!mare) { const { Mare } = await import('./mare.js'); mare = new Mare({ renderer, armazem: guarda, ctxAudio: () => som.ctx, mudo: () => som.mudo, qualidade: () => qualAtual.id, economia: () => economia, toque: () => document.body.classList.contains('modo-touch') || matchMedia('(pointer: coarse)').matches,
+        nitidez: pr => { prAtual = Math.min(devicePixelRatio, pr); renderer.setPixelRatio(prAtual); janelasRuins = 0; semAutoAte = performance.now() + 6000; }, aoSair: () => { prAtual = Math.min(devicePixelRatio, qualAtual.pixelRatio); renderer.setPixelRatio(prAtual); ceu.mesh.visible = true; entrarSala(); }, aoEstrela: i => { if (campanha.marcar('mare', i)) garagem.conferir(); } }); }
+      if (sala.aberta) sala.fechar(); else entrarSalaSemAbrir(); modo = 'mare'; await mare.entrar();
+    } catch (e) { console.warn('mare', e); mostrarToast('Não deu para abrir a Maré Viva. Confira a internet e tente de novo.'); if (mare?.ativa) mare.sair(); else if (modo !== 'sala') entrarSala(); } finally { abrindoMare = false; sala.ocupado(false); }
+  }
   // Vida de Formiga: módulo à parte (jogo/formigas.js), só baixado quando alguém abre
   let formigas = null, abrindoFormigas = false;
   async function abrirFormigas() {
@@ -4129,7 +4140,7 @@ export async function iniciarJogo() {
     if (pid === 'policial' && !Q.has('semmissao')) missao.iniciar();
     else if (pid && !ehCao() && pid !== 'policial') fases.iniciar(pid);
   }
-  else if (Q.has('esquina')) { entrarSala(); abrirEsquina(); } else if (Q.has('formigas')) { entrarSala(); abrirFormigas(); }
+  else if (Q.has('esquina')) { entrarSala(); abrirEsquina(); } else if (Q.has('formigas')) { entrarSala(); abrirFormigas(); } else if (Q.has('mare')) { entrarSala(); abrirMare(); }
   else if (Q.has('sala')) entrarSala();
   else iniciarAbertura();
   // Baixa o T. rex em segundo plano logo após o jogo abrir para estar pronto ao visitar a Selva
@@ -4167,6 +4178,7 @@ export async function iniciarJogo() {
   function passo(dtFixo = null, semRender = false) {
     const dtReal = dtFixo ?? Math.min(relogio.getDelta(), 0.05);
     const noPalco = modo === 'sala' && palco.ativo && sala.aberta; if (noPalco !== eraPalco) { eraPalco = noPalco; prAtual = Math.min(devicePixelRatio, noPalco ? NITIDEZ_PALCO : qualAtual.pixelRatio); renderer.setPixelRatio(prAtual); janelasRuins = boasSeguidas = 0; }      // antes da arena e da pista, para a nitidez do palco nunca vazar para elas
+    if (mare?.ativa) { mare.atualizar(dtReal); musica.atualizar(dtReal, mare.clima, som.mudo, false); if (!semRender && mare.pronto) mare.render(); return; }
     if (formigas?.ativa) { formigas.atualizar(dtReal); musica.atualizar(dtReal, null, som.mudo, false); if (!semRender && formigas.pronto) formigas.render(); return; }
     if (esquina?.ativa) { esquina.atualizar(dtReal); musica.atualizar(dtReal, null, som.mudo, false); if (!semRender && esquina.pronto) esquina.render(); return; }
     if (arena?.ativa) {                                                          // Arena HRYZ: outra cena, outra câmera
@@ -5051,7 +5063,7 @@ export async function iniciarJogo() {
     requestAnimationFrame(loop);
     if (pausado) return;
     // Ritmo firme: o próximo quadro tem hora marcada, então o intervalo não oscila (em tela de 60 Hz desenha 1 a cada 2; em 120 Hz, 1 a cada 4)
-    const naArena = modo === 'arena' && arena?.pronto ? arena.limites : modo === 'esquina' && esquina?.pronto ? esquina.limites : modo === 'formigas' && formigas?.pronto ? formigas.limites : null, alvoQps = naArena?.qps || limiteQps, falta = 1000 / alvoQps; if (agora < proximoQuadro - 4) return;
+    const naArena = modo === 'arena' && arena?.pronto ? arena.limites : modo === 'esquina' && esquina?.pronto ? esquina.limites : modo === 'formigas' && formigas?.pronto ? formigas.limites : modo === 'mare' && mare?.pronto ? mare.limites : null, alvoQps = naArena?.qps || limiteQps, falta = 1000 / alvoQps; if (agora < proximoQuadro - 4) return;
     proximoQuadro = agora - proximoQuadro > falta ? agora + falta : proximoQuadro + falta;
     const dtq = ultimoQuadro ? agora - ultimoQuadro : 16.7; ultimoQuadro = agora;
     passo();
@@ -5065,9 +5077,9 @@ export async function iniciarJogo() {
       else if (boasSeguidas >= 3 && prAtual < teto) { novo = Math.min(teto, prAtual + 0.06); boasSeguidas = 0; }
       if (Math.abs(novo - prAtual) > 0.01) { prAtual = novo; renderer.setPixelRatio(prAtual); }
       const sofrendo = qps < limiteQps * 0.64 && prAtual <= piso + 0.01 && modo === 'jogo' && !abertura.ativa && !lua.cineAtiva && !balacam.ativa && missao.estado !== 'intro';
-      const naEsq = modo === 'esquina' || modo === 'formigas', pesado = naArena && (naEsq || arena.estado === 'jogo' && !arena.pausada) && qps < alvoQps * 0.72 && prAtual <= piso + 0.01;
+      const naEsq = modo === 'esquina' || modo === 'formigas' || modo === 'mare', pesado = naArena && (naEsq || arena.estado === 'jogo' && !arena.pausada) && qps < alvoQps * 0.72 && prAtual <= piso + 0.01;
       janelasRuins = sofrendo || pesado ? janelasRuins + 1 : 0;
-      if (pesado && janelasRuins >= 3 && agora > semAutoAte) { janelasRuins = 0; semAutoAte = agora + 8000; const m = (modo === 'formigas' ? formigas : naEsq ? esquina : arena).aliviar(); if (m && !naEsq) arena.aviso('', m, 2.2); }
+      if (pesado && janelasRuins >= 3 && agora > semAutoAte) { janelasRuins = 0; semAutoAte = agora + 8000; const m = (modo === 'mare' ? mare : modo === 'formigas' ? formigas : naEsq ? esquina : arena).aliviar(); if (m && !naEsq) arena.aviso('', m, 2.2); }
       if (!naArena && janelasRuins >= 3 && agora > semAutoAte) {
         janelasRuins = 0; semAutoAte = agora + 8000;
         const i = ORDEM_QUAL.indexOf(qualAtual.id);
@@ -5079,7 +5091,7 @@ export async function iniciarJogo() {
   window.__jogo = {
     pausar: v => { pausado = v; },
     palco: () => palco, entrarSala: () => entrarSala(), persInst: () => persAtual?.inst, animar: (n, o) => tocarAcao(n, 0, { forcar: true, ...o }), listaVeiculos: () => veiculos, formaVeic: id => formaVeic(veiculos.find(v => v.id === id)), lodVeic: () => lodVeic,
-    vidaUrbana: () => vida2, pista: () => autodromo, arena: () => arena, abrirArena: () => abrirArena(), esquina: () => esquina, abrirEsquina: () => abrirEsquina(), formigas: () => formigas, abrirFormigas: () => abrirFormigas(), abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
+    vidaUrbana: () => vida2, pista: () => autodromo, arena: () => arena, abrirArena: () => abrirArena(), esquina: () => esquina, abrirEsquina: () => abrirEsquina(), formigas: () => formigas, abrirFormigas: () => abrirFormigas(), mare: () => mare, musica: () => musica, abrirMare: () => abrirMare(), abrirPista: () => abrirPista(), garagem: () => garagem, musica: () => musica,
     pers: async id => { const i = PERSONAGENS_DEF.findIndex(d => d.id === id); if (i >= 0) await carregarPersonagem(i); return persAtual.def.id; },
     poderes: () => ({ ativo: poderes.ativo, segurando: !!poderes.segurando, voando: poderes.voando.length, rombos: poderes.rombos.length, detritos: poderes.detritos.length, y: +jogador.y.toFixed(2), noChao: jogador.noChao, vida: vida.hp,
       npcs: (cidade.npcs || []).map(n => ({ x: +n.p.obj.position.x.toFixed(1), z: +n.p.obj.position.z.toFixed(1), vis: n.p.obj.visible, acertos: n.acertos || 0, morto: !!n.morto })),
