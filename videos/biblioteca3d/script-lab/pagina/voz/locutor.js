@@ -1,5 +1,5 @@
 // Roda separado da tela, pra ela não travar enquanto a voz é feita. Recebe as peças prontas e devolve o som.
-let ort, ES, mod, sessao, mapa, dic;
+let ort, ES, mod, sessao, mapa, dic, com;
 // últimos acertos entre a pronúncia e o que a voz aprendeu
 function acerta(s) {
   const T = '\u0303';
@@ -8,6 +8,8 @@ function acerta(s) {
     .replace(/eɪŋ(?=\s*[.,!?;:]|\s*$)/g, 'eɪm').replace(/ +/g, ' ').trim();           // "porém,"
 }
 const DIZ = { script: 'iscripti', lab: 'lébi', app: 'épi', ok: 'oquei', youtube: 'iutubi', short: 'chórti', shorts: 'chórtis', online: 'onláini', link: 'linqui', site: 'sáiti' };   // palavra de fora, do jeito que a gente fala
+// no celular quase todo mundo esquece acento: "insonia" vira "insônia" antes de falar
+const acentua = (t, nenhum) => t.replace(/\p{L}+/gu, p => { const k = p.toLowerCase(), c = Object.hasOwn(com[0], k) ? com[0][k] : nenhum && Object.hasOwn(com[1], k) ? com[1][k] : ''; return c || p; });
 async function fala(t) {
   t = t.replace(/[\p{L}]+/gu, p => DIZ[p.toLowerCase()] || p);                         // texto -> sons da fala
   const e = await ES({ arguments: ['--path=/n', '--phonout', 'g', '-q', '-b', '1', '--ipa', '-v', 'pt-br', '--', t], print() {}, printErr() {}, locateFile: f => f,
@@ -15,7 +17,8 @@ async function fala(t) {
     instantiateWasm(i, ok) { WebAssembly.instantiate(mod, i).then(x => ok(x, mod)); return {}; } });
   return e.FS.readFile('g', { encoding: 'utf8' }).trim().replace(/\n/g, ' ');
 }
-async function grava({ texto, dura, agudo, solto }) {
+async function grava({ texto, dura, agudo, solto, nenhum }) {
+  texto = acentua(texto.normalize('NFC'), nenhum);
   const p = [];
   for (const m of texto.matchAll(/([^.,!?;:]+)([.,!?;:]*)/g)) if (/[\p{L}\p{N}]/u.test(m[1])) p.push(await fala(m[1].trim()) + m[2].slice(0, 1));
   if (!p.length) return new Float32Array(0);
@@ -35,7 +38,7 @@ onmessage = e => { fila = fila.then(async () => {
   try {
     if (d.abre) {
       ort = await import(d.abre.ort); ES = (await import(d.abre.es)).default;
-      ort.env.wasm.numThreads = 1; ort.env.wasm.wasmBinary = d.abre.ortWasm; mapa = d.abre.mapa;
+      ort.env.wasm.numThreads = 1; ort.env.wasm.wasmBinary = d.abre.ortWasm; mapa = d.abre.mapa; com = d.abre.com;
       { const b = d.abre.dic, n = new DataView(b).getUint32(0, true); let p = 4 + n; dic = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))).map(([a, t]) => ['n/espeak-ng-data/' + a, new Uint8Array(b, (p += t) - t, t)]); }
       [mod, sessao] = await Promise.all([WebAssembly.compile(d.abre.esWasm), ort.InferenceSession.create(new Uint8Array(d.abre.voz), { executionProviders: ['wasm'] })]);
       postMessage({ n: d.n });

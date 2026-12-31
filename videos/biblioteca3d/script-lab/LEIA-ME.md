@@ -10,7 +10,7 @@ Aplicativo Android que toca música escrita por IA. A pessoa copia o pedido, col
 |---|---|
 | `pagina/` | a tela do aplicativo. `leitor.js` lê o texto, `banda.js` cuida dos instrumentos e da bateria, `tocador.js` faz o som |
 | `pagina/voz/` | a voz. `voz.js` cuida da tela, dos jeitos de falar e do desenho; `locutor.js` transforma o texto em som, separado da tela |
-| `prepara_voz.py` | busca a voz e as peças dela (uns 67 MB que não ficam no GitHub) |
+| `prepara_voz.py` | busca a voz e as peças dela (uns 68 MB que não ficam no GitHub) |
 | `capa3d/capa3d.py` | modela a capa no Blender (`pip install bpy fonttools brotli`). O resultado é `capa3d.png` |
 | `grava_icone.js` | tira da capa o ícone, a capa inteira e a imagem de entrada |
 | `android/` | a casca do aplicativo: uma tela só, que abre a página e salva o mp3 em Downloads |
@@ -43,6 +43,7 @@ python3 testes/compara.py        # tem que dizer que todos os textos são iguais
 - Voz Cadu, do Piper (CC0). É mais simples que o Davi e a Lia do `../motor-de-voz`, que têm 9 GB e não cabem no celular.
 - Os jeitos (normal, narrador, alegre, triste, mistério, gigante, duende) mudam velocidade, altura e pausa. Não é atuação de verdade.
 - O dicionário de português precisa ser o mesmo que ensinou a voz (`dicionario.bin`, tirado do piper-tts). Com o antigo, "sol, sem ar" saía "solo, sem nar".
+- Texto sem acento: `acentos.json` põe de volta ("insonia" vira "insônia"). As palavras que existem dos dois jeitos estão em `DUVIDOSAS`, no `prepara_voz.py`.
 - Palavra de fora que sai errada: põe no `DIZ`, no começo de `locutor.js`, escrita do jeito que se fala.
 - O eSpeak NG é GPL-3.0: quem distribuir o aplicativo precisa deixar o código dele disponível. Ele está nesta pasta.
 

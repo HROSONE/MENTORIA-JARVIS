@@ -68,21 +68,22 @@ const monta = ({ $, cor, parar, liga, tk, baixa, app, NM }) => {
   const pede = (m, t = []) => new Promise((ok, ruim) => { m.n = ++n; W[n] = { ok, ruim }; w.postMessage(m, t); });
   const abre = () => pronta ??= (async () => {
     const pega = async a => { const r = await fetch('voz/' + a); if (!r.ok) throw Error(a); return r; }, link = async a => URL.createObjectURL(new Blob([await (await pega(a)).text()], { type: 'text/javascript' }));
-    const [cod, ort, es, ortWasm, esWasm, voz, dic, mapa] = await Promise.all([link('locutor.js'), link('ort.js'), link('espeak.js'), pega('ort.bin').then(r => r.arrayBuffer()), pega('espeak.bin').then(r => r.arrayBuffer()), pega('voz.bin').then(r => r.arrayBuffer()), pega('dicionario.bin').then(r => r.arrayBuffer()), pega('sons-da-fala.json').then(r => r.json())]);
+    const [cod, ort, es, ortWasm, esWasm, voz, dic, mapa, com] = await Promise.all([link('locutor.js'), link('ort.js'), link('espeak.js'), pega('ort.bin').then(r => r.arrayBuffer()), pega('espeak.bin').then(r => r.arrayBuffer()), pega('voz.bin').then(r => r.arrayBuffer()), pega('dicionario.bin').then(r => r.arrayBuffer()), pega('sons-da-fala.json').then(r => r.json()), pega('acentos.json').then(r => r.json())]);
     w = new Worker(cod, { type: 'module' }); const cai = x => { for (const k in W) { W[k].ruim(x); delete W[k]; } };
     w.onerror = e => cai(Error(e.message || 'voz')); w.onmessage = e => { const p = W[e.data.n]; if (!p) return; delete W[e.data.n]; e.data.erro ? p.ruim(Error(e.data.erro)) : p.ok(e.data.y); };
-    await pede({ abre: { ort, es, ortWasm, esWasm, voz, dic, mapa } }, [ortWasm, esWasm, voz, dic]);
+    await pede({ abre: { ort, es, ortWasm, esWasm, voz, dic, mapa, com } }, [ortWasm, esWasm, voz, dic]);
   })().catch(e => { pronta = null; w?.terminate(); w = null; throw e; });
   const SR = 22050;
   const faz = async () => {
     const chave = jeito + '|' + cx.value; if (feito?.chave === chave) return feito;
     const fs = le(cx.value, jeito); if (!fs.length) { diz.textContent = 'Escreve alguma coisa no quadro primeiro.'; cx.focus(); return null; }
+    const nenhum = !/[à-ÿ]/i.test(cx.value.normalize('NFC'));                        // texto todo sem acento
     const eu = ++vez; bF.setAttribute('aria-busy', 'true'); diz.textContent = pronta ? 'Preparando a fala…' : 'Acordando a voz. Só demora na primeira vez.';
     try {
       await abre(); const ps = []; let t = 0;
       for (const [k, f] of fs.entries()) {
         if (eu !== vez) return null; diz.textContent = fs.length > 1 ? `Preparando a frase ${k + 1} de ${fs.length}…` : 'Preparando a fala…';
-        const { dura, agudo, solto, pausa } = JEITOS[f.j], y = await pede({ texto: f.t, dura, agudo, solto }); ps.push([t, y]); t += y.length + Math.round(pausa * SR);
+        const { dura, agudo, solto, pausa } = JEITOS[f.j], y = await pede({ texto: f.t, dura, agudo, solto, nenhum }); ps.push([t, y]); t += y.length + Math.round(pausa * SR);
       }
       if (eu !== vez) return null;
       const y = new Float32Array(t + SR / 5); for (const [a, p] of ps) y.set(p, a);

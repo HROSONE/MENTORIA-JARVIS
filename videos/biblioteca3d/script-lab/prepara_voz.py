@@ -1,10 +1,11 @@
 """Busca as peças da voz e deixa tudo leve:  python3 prepara_voz.py PASTA_DO_SITE/voz
-Precisa de npm e de: pip install onnx
+Precisa de npm e de: pip install onnx wordfreq
  - voz Cadu, do projeto Piper (gravações doadas em domínio público, CC0): de 63 para 32 MB
  - eSpeak NG (GPL-3.0): transforma o texto em sons da fala
  - dicionário de português do piper-tts (eSpeak NG mais novo, GPL-3.0): o mesmo que ensinou a voz. O de dentro do espeak-ng do npm é antigo e erra
+ - acentos.json: palavra escrita sem acento -> com acento, tirada das frequências do wordfreq (CC BY-SA 4.0)
  - ONNX Runtime Web (MIT): roda a voz dentro da página"""
-import glob, json, os, shutil, struct, subprocess, sys, tempfile, urllib.request, zipfile
+import glob, json, os, re, shutil, struct, subprocess, sys, tempfile, unicodedata, urllib.request, zipfile
 FONTE = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx'
 DICIONARIO = ['phontab', 'phonindex', 'phondata', 'intonations', 'pt_dict', 'lang/roa/pt-BR', 'lang/roa/pt']
 PECAS = ['onnxruntime-web@1.31.1', 'espeak-ng@1.0.2']
@@ -31,6 +32,24 @@ def dicionario(t, para):
     with open(para, 'wb') as f: f.write(struct.pack('<I', len(i)) + i + b''.join(ds))
 
 
+# existem com e sem acento ("ele pratica", "a prática"): só muda quando o texto inteiro está sem acento
+DUVIDOSAS = 'pratica publica publico fabrica critica critico numero duvida influencia historia policia medico musica negocio transito termino inicio principio comercio exercicio anuncio odio copia maquina musico valido habito calculo titulo circulo sequencia referencia experiencia diferencia ate sera sao de'.split()
+A_MAIS = {'la': 'lá', 'ja': 'já', 'so': 'só', 'duvida': 'dúvida', 'africa': 'áfrica', 'australia': 'austrália', 'historia': 'história'}
+
+
+def acentos(para):
+    from wordfreq import top_n_list, word_frequency as f
+    sem = lambda w: ''.join(c for c in unicodedata.normalize('NFD', w) if not unicodedata.combining(c))
+    d = {}
+    for w in top_n_list('pt', 60000):
+        k = sem(w)
+        if re.fullmatch('[a-zà-ÿ]{3,}', w) and k != w and f(w, 'pt') > 12 * f(k, 'pt') and (k not in d or f(w, 'pt') > f(d[k], 'pt')): d[k] = w
+    raras = {k: d.pop(k) for k in DUVIDOSAS if k in d} | A_MAIS
+    for k in raras: d.pop(k, None)
+    d['africa'], d['australia'] = 'áfrica', 'austrália'
+    with open(para, 'w', encoding='utf-8') as a: json.dump([d, raras], a, ensure_ascii=False, separators=(',', ':'))
+
+
 def main(d):
     os.makedirs(d, exist_ok=True)
     with tempfile.TemporaryDirectory() as t:
@@ -40,7 +59,7 @@ def main(d):
                          ('espeak-ng/dist/espeak-ng.js', 'espeak.js'), ('espeak-ng/dist/espeak-ng.wasm', 'espeak.bin'), ('espeak-ng/LICENSE', 'espeak-LICENCA.txt')]:
             shutil.copy(n + de, f'{d}/{para}')
         urllib.request.urlretrieve(FONTE, t + '/v.onnx'); leve(t + '/v.onnx', d + '/voz.bin')
-        dicionario(t, d + '/dicionario.bin')
+        dicionario(t, d + '/dicionario.bin'); acentos(d + '/acentos.json')
         with urllib.request.urlopen(FONTE + '.json') as r: c = json.load(r)
         with open(d + '/sons-da-fala.json', 'w', encoding='utf-8') as f: json.dump(c['phoneme_id_map'], f, ensure_ascii=False)
 
