@@ -1,0 +1,23 @@
+titulo: Carta guardada (violino e piano)
+// o violino canta, o piano embala, o violoncelo responde e as cordas entram no fim
+andamento: 72
+compasso: 4
+sala: salao
+final: 5
+
+[sozinho]
+violino: @p A4:1 D5:1 F5:2 | E5:1.5 D5:1/2 C5:1 A4:1 | Bb4:1 D5:1 G5:1.5 F5:1/2 | E5:3 -:1 |
+piano: @pp (Dm)2:4~onda/2 | (Am/C)2:4~onda/2 | (Gm/Bb)2:4~onda/2 | (A7sus4)2:2~arpejo/2 (A7)2:2~arpejo/2 |
+
+[resposta]
+violino: @mp A5:1.5 G5:1/2 F5:1 D5:1 | E5:1.5 F5:1/2 G5:2 | @mf>f:4 F5:1 G5:1 A5:1 Bb5:1 | @f A5:2 G5:1 E5:1 |
+violoncelo: @p D3:2 F3:2 | C3:2 E3:2 | @mp Bb2:1 D3:1 F3:2 | A2:2 C#3:2 |
+cordas: @p [F4 A4]:4 | [E4 G4]:4 | [D4 F4]:4 | [E4 G4]:2 [C#4 G4]:2 |
+piano: @p (Dm)2:4~onda/2 | (C)2:4~onda/2 | (Bb)2:4~onda/2 | (A7)2:4~onda/2 |
+
+[descansa]
+andamento: 66 > 52
+violino: @mp F5:1.5 E5:1/2 D5:2 | Bb4:1 A4:1 G4:2 | @p A4:4 |
+violoncelo: @p Bb2:4 | G2:2 A2:2 | D2:4 |
+cordas: @pp [D4 F4]:4 | [Bb3 D4]:2 [C#4 E4]:2 | [D4 F#4]:4 |
+piano: @pp (Bbmaj7)2:4~arpejo/2 | (Gm)2:2~arpejo/2 (A7)2:2~arpejo/2 | (D)2:4~rolado |

@@ -1,0 +1,27 @@
+titulo: Poeira na sandália (baião)
+// flauta na frente, violino por baixo, triângulo e bumbo segurando a dança
+andamento: 104
+compasso: 4
+sala: quarto
+final: 3
+
+[chama]
+bateria: baiao
+flauta: @mf D5:1/2 E5:1/2 F#5:1 A5:1/2 F#5:1/2 E5:1/2 D5:1/2 | E5:1/2 F#5:1/2 E5:1/2 D5:1/2 C5:2 | D5:1/2 E5:1/2 F#5:1 A5:1/2 B5:1/2 C6:1/2 B5:1/2 | A5:3 -:1 |
+contrabaixo: @pizz @mf D2:1.5 A2:1.5 D3:1 | C2:1.5 G2:1.5 C3:1 | D2:1.5 A2:1.5 D3:1 | D2:1.5 A2:1.5 D3:1 |
+piano: @pp [F#3 A3 D4]:1.5' [F#3 A3 D4]:1.5' [F#3 A3]:1' | [E3 G3 C4]:1.5' [E3 G3 C4]:1.5' [E3 G3]:1' | [F#3 A3 D4]:1.5' [F#3 A3 D4]:1.5' [F#3 A3]:1' | [F#3 A3 C4]:1.5' [F#3 A3 C4]:1.5' [F#3 A3]:1' |
+
+[roda]
+bateria: baiao x3 virada
+flauta: @f B5:1/2 A5:1/2 G5:1 B5:1/2 A5:1/2 G5:1/2 E5:1/2 | A5:1/2 G5:1/2 F#5:1/2 E5:1/2 D5:2 | C5:1/2 E5:1/2 G5:1 F#5:1/2 E5:1/2 C5:1/2 E5:1/2 | D5:1/2' D5:1/2' D5:3 |
+violino: @mp G4:2 B4:2 | A4:2 F#4:2 | E4:2 G4:2 | F#4:1/2' F#4:1/2' F#4:3 |
+contrabaixo: @pizz @f G2:1.5 D3:1.5 G2:1 | D2:1.5 A2:1.5 D3:1 | C2:1.5 G2:1.5 C3:1 | D2:1.5 A2:1.5 D3:1 |
+piano: @p [G3 B3 D4]:1.5' [G3 B3 D4]:1.5' [G3 B3]:1' | [F#3 A3 D4]:1.5' [F#3 A3 D4]:1.5' [F#3 A3]:1' | [E3 G3 C4]:1.5' [E3 G3 C4]:1.5' [E3 G3]:1' | [F#3 A3 D4]:1.5' [F#3 A3 D4]:1.5' [F#3 A3 D4]:1' |
+
+[fecha]
+bumbo: X...X...X.......
+prato: X...............
+flauta: @f A5:1/2 B5:1/2 C6:1/2 A5:1/2 D6:2! |
+violino: @f F#4:1/2 G4:1/2 A4:1/2 C5:1/2 D5:2! |
+contrabaixo: @pizz @f D2:1 A2:1 D2:2 |
+piano: @mf [F#3 A3 D4]:1' [G3 C4 E4]:1' [D3 F#3 A3 D4]:2 |

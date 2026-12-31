@@ -1,6 +1,6 @@
-# Motor de piano
+# Motor de piano (e banda)
 
-Entra um arquivo de texto com as notas, sai a música pronta em mp3 e wav. O som é de um piano de cauda de verdade, gravado tecla por tecla.
+Entra um arquivo de texto com as notas, sai a música pronta em mp3 e wav. O som é de um piano de cauda de verdade, gravado tecla por tecla. Desde 31 de dezembro de 2026 ele toca também violino, sopros, bateria e outros instrumentos, todos gravados de verdade. Dá pra fazer a música inteira.
 
 ## Pro Henrique
 
@@ -8,9 +8,13 @@ Tu não precisa escrever nota nenhuma. Pede pro Claude assim:
 
 > Faz uma música de piano de 20 segundos: começa com dúvida e no segundo 8 vira aventura.
 
+Ou com a banda:
+
+> Faz uma música de 30 segundos com bateria, contrabaixo, piano e trompete, bem animada.
+
 O Claude escreve as notas, roda o motor e te manda o áudio. Tu escuta e diz o que mudar: mais triste, mais rápido, mais grave.
 
-Pode usar no YouTube sem dar crédito (os detalhes estão em LICENCA-DO-SOM.md).
+Pode usar no YouTube, e o crédito não é obrigatório (os detalhes estão em LICENCA-DO-SOM.md).
 
 ### Fazer sozinho, sem o Claude
 
@@ -20,7 +24,7 @@ A página **Piano das emoções** lê um script e toca na hora. Serve pra qualqu
 2. Cola no ChatGPT (ou outra IA) e copia a resposta inteira.
 3. Cola no quadro da página e aperta **Tocar**.
 
-O pedido também está aqui, em PEDIDO-PRA-IA.txt. Os scripts da página e os do `piano.py` são os mesmos.
+O pedido também está aqui, em PEDIDO-PRA-IA.txt. Os scripts da página e os do `piano.py` são os mesmos. **A página e o aplicativo ainda são só de piano**: a banda toca só pelo `piano.py`. Pra pedir um script de banda pra outra IA, usa o PEDIDO-BANDA.txt.
 
 ## Pro Claude que vai usar
 
@@ -76,6 +80,69 @@ esquerda: @mf A1:1/2! E2 A2 A1! E2 A2 A1! E2 | (A)2:4~arpejo/2 |
 Desenhos de acorde: `bloco rolado arpejo onda balanco pulsa valsa marcha`.
 Tipos de acorde: nada (maior), `m dim aug 7 maj7 m7 m7b5 dim7 sus2 sus4 add9 madd9 6 m6 9 mmaj7 5`.
 
+### Banda: violino, sopros, bateria
+
+Escreve o nome do instrumento no lugar de `direita:`. As notas são escritas igualzinho. Música antiga, só com piano, sai idêntica.
+
+```
+[refrão]
+bateria: rock x3 virada
+contrabaixo: @pizz @f C2:1 C2 G2 G2 | A1:1 A1 E2 E2 | F2:1 F2 C3 C3 | G2:1 G2 D2 D2 |
+piano: @mp (C)3:4 | (Am)3:4 | (F)3:4 | (G)3:4 |
+trompete: @f E5:1.5 D5:1/2 C5:2 | C5:1 D5 E5:2 | F5:1.5 E5:1/2 D5:1 C5 | D5:4 |
+```
+
+| Nome na linha | Alcance | Serve pra |
+|---|---|---|
+| `violino` (um só) | G3 a E7 | melodia que canta |
+| `violinos` (vários) | G3 a F6 | fundo largo, correria |
+| `viola` | C3 a F6 | recheio do meio |
+| `violoncelo` | C2 a G5 | melodia grave, emoção |
+| `contrabaixo` | E1 a D4 | base. Em banda usa `@pizz` |
+| `harpa` | C1 a G7 | brilho, arpejos |
+| `flauta` | B3 a D7 | leve, alegre |
+| `oboe` | Bb3 a G6 | saudade |
+| `clarinete` | D3 a G6 | macio, brincalhão |
+| `fagote` | Bb1 a D5 | grave, engraçado |
+| `trompete` | E3 a D6 | brilho, chamada |
+| `trompa` | A1 a G5 | herói, distância |
+| `trombone` | Bb1 a G#4 | peso |
+| `tuba` | E1 a E4 | chão dos metais |
+| `sinos`, `xilofone` | F5 a C8, F4 a C8 | brilhinho |
+| `timpano` | D2 a Bb3 | tambor de orquestra com nota |
+| `cordas`, `metais`, `madeiras` | todo | o grupo inteiro: cada nota vai pro instrumento da altura dela |
+
+Nota fora do alcance muda de oitava e sai aviso. Pra duas flautas, escreve `flauta 1:` e `flauta 2:`. Sozinho, `baixo:` continua sendo a mão grave do piano. Ainda não tem saxofone, guitarra, violão, sanfona nem voz: o motor avisa e toca no piano.
+
+**Jeito de tocar**, no meio da linha, vale até mudar:
+
+| Escreve | Faz |
+|---|---|
+| `@pizz` | beliscado com o dedo (cordas) |
+| `@trem` | tremendo, suspense (cordas) |
+| `@curto` | notas curtinhas (cordas e sopros). `C4'` faz numa nota só |
+| `@arco` | volta ao normal, ligado |
+
+Notas seguidas saem ligadas sozinhas. Pra respirar, põe um silêncio (`-:1/2`). `@p>f:4` cresce até dentro de uma nota comprida.
+
+**Bateria**, três jeitos de escrever:
+
+1. Ritmo pronto, um por compasso: `bateria: rock x3 virada`. Tem `rock pop balada disco funk samba bossa baiao marcha epico jazz valsa metronomo virada pausa`. Depois da virada entra um prato sozinho.
+2. Quadradinhos, uma linha por peça. Cada batida tem 4: `X` forte, `x` normal, `o` fraquinho, `.` nada. No chimbal, `o` é aberto. Com barras `|`, o compasso é dividido por quantos quadradinhos tiver (8, 12, 16).
+3. Peça por peça, com duração: `bateria: bumbo+chimbal:1/2 chimbal caixa+chimbal! chimbal`
+
+```
+bumbo:   X... .... X.x. ....
+caixa:   .... X... .... X...
+chimbal: x.x. x.x. x.x. x.o.
+```
+
+Peças: `bumbo caixa aro chimbal chimbal aberto chimbal pe tom agudo tom grave prato conducao cupula chocalho pandeiro triangulo triangulo abafado cowbell claves`. Linha de bateria mais curta se repete até a parte acabar.
+
+**Pra soar como banda:** melodia em `@f`, acompanhamento em `@p` ou `@mp`. Um instrumento na melodia por vez, os outros respondem quando ela descansa. O contrabaixo anda junto com o bumbo. Piano com `pedal: nao` e notas curtas quando tem bateria. `sala: quarto` pra banda, `salao` pra orquestra. Exemplos 10 a 13.
+
+O som e a leitura da banda moram no `banda.py`. Mexeu nele, roda `python3 testa_banda.py`.
+
 ### Partes e vozes
 
 `[nome]` começa uma parte. Dentro dela, `direita:`, `esquerda:` ou qualquer outro nome é uma voz, e todas tocam juntas. Repetir o nome da voz na linha de baixo continua a mesma voz. `[refrão] x2` toca a parte duas vezes, e um `[refrão]` vazio mais adiante repete a primeira.
@@ -90,9 +157,9 @@ Antes da primeira parte valem pra música toda. Dentro de uma parte valem só ne
 |---|---|
 | `andamento` | batidas por minuto. `60 > 42` muda aos poucos |
 | `compasso` | `4`, `3` ou `livre` |
-| `som` | `normal`, `abafado` (macio), `brilhante` |
+| `som` | `normal`, `abafado` (macio), `brilhante`. Muda só o piano |
 | `sala` | `seco quarto sala salao catedral`, do menor eco ao maior |
-| `pedal` | `sim` (renova a cada compasso), `nao`, `preso`, ou um número de batidas |
+| `pedal` | só do piano. `sim` (renova a cada compasso), `nao`, `preso`, ou um número de batidas |
 | `transpor` | meios tons pra cima ou pra baixo, como `-3` |
 | `dura` | só na parte: duração exata em segundos. Manda mais que o andamento |
 | `comeca` | só na parte: segundo em que ela entra |
@@ -135,6 +202,8 @@ Fica na pasta `guia` do projeto (não vai no zip). O endereço é o da página "
 | `prepara_pagina.py` | gera `sons-da-pagina.json`, os sons mais leves |
 | `monta.py` | junta tudo em `piano-das-emocoes.html` |
 | `testes/compara.py` | confere que `leitor.js` e `piano.py` leem igual os 28 scripts de teste. Precisa de `node` |
+
+A banda ainda não existe no `leitor.js`: script com violino ou bateria não toca direito na página.
 
 Mudou a leitura num, muda no outro e roda `compara.py`: tudo tem que sair "igual". O botão de salvar o áudio usa a capacidade `downloads` da página, e some pra quem abre pelo link sem conta no Claude. A página toca no máximo 5 minutos.
 

@@ -1,0 +1,20 @@
+titulo: Sexta no centro (banda)
+// bateria, contrabaixo beliscado, piano, trompete, trombone e clarinete
+andamento: 112
+compasso: 4
+sala: quarto
+final: 3
+pedal: nao
+
+[entrada]
+bateria: pop x3 virada
+contrabaixo: @pizz @f F2:1.5 F2:1/2 A2:1 C3:1 | D2:1.5 D2:1/2 F2:1 A2:1 | Bb2:1.5 Bb2:1/2 D3:1 F3:1 | C3:1 C3:1/2 Bb2:1/2 A2:1 G2:1 |
+piano: @mf -:1/2 [A3 C4 E4]:1/2' -:1 -:1/2 [A3 C4 E4]:1/2' -:1 | -:1/2 [F3 A3 C4]:1/2' -:1 -:1/2 [F3 A3 C4]:1/2' -:1 | -:1/2 [F3 A3 D4]:1/2' -:1 -:1/2 [F3 A3 D4]:1/2' -:1 | [E3 Bb3 D4]:1/2' -:1/2 [E3 Bb3 D4]:1/2' -:1/2 [E3 Bb3 C4]:2 |
+
+[tema]
+bateria: pop x7 virada
+contrabaixo: @pizz @f F2:1.5 F2:1/2 A2:1 C3:1 | D2:1.5 D2:1/2 F2:1 A2:1 | Bb2:1.5 Bb2:1/2 D3:1 F3:1 | C3:1 C3:1/2 Bb2:1/2 A2:1 G2:1 | F2:1.5 F2:1/2 A2:1 C3:1 | D2:1.5 D2:1/2 F2:1 A2:1 | G2:1 Bb2:1 C3:1 E3:1 | F2:2 C3:1 E2:1 |
+piano: @mp -:1/2 [A3 C4 E4]:1/2' -:1 -:1/2 [A3 C4 E4]:1/2' -:1 | -:1/2 [F3 A3 C4]:1/2' -:1 -:1/2 [F3 A3 C4]:1/2' -:1 | -:1/2 [F3 A3 D4]:1/2' -:1 -:1/2 [F3 A3 D4]:1/2' -:1 | [E3 Bb3 D4]:1/2' -:1/2 [E3 Bb3 D4]:1/2' -:1/2 [E3 Bb3 C4]:2 | -:1/2 [A3 C4 E4]:1/2' -:1 -:1/2 [A3 C4 E4]:1/2' -:1 | -:1/2 [F3 A3 C4]:1/2' -:1 -:1/2 [F3 A3 C4]:1/2' -:1 | [G3 Bb3 D4]:2 [E3 Bb3 C4]:2 | [A3 C4 F4]:3 -:1 |
+trompete: @f C5:1/2' C5:1/2' D5:1/2 F5:1 E5:1/2 C5:1 | A4:1/2' C5:1/2 D5:1 -:2 | D5:1/2' D5:1/2' F5:1/2 G5:1 F5:1/2 D5:1 | E5:1 G5:1/2' E5:1/2' C5:2 | C5:1/2' C5:1/2' D5:1/2 F5:1 A5:1/2 G5:1 | F5:1/2' E5:1/2 D5:1 -:2 | Bb4:1/2 D5:1/2 F5:1 E5:1/2 G5:1/2 Bb5:1 | A5:1/2' F5:1/2' F5:3 |
+trombone: @mf -:4 | -:2 A3:1/2' C4:1/2' D4:1 | -:4 | -:2 G3:1/2' Bb3:1/2' C4:1 | -:4 | -:2 A3:1/2' C4:1/2' D4:1 | G3:2 C4:2 | A3:1/2' F3:1/2' F3:3 |
+clarinete: @mf -:4 | -:2 F4:1/2' A4:1/2' F4:1 | -:4 | -:2 E4:1/2' G4:1/2' E4:1 | -:4 | -:2 F4:1/2' A4:1/2' F4:1 | D4:2 E4:2 | C5:1/2' A4:1/2' A4:3 |

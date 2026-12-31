@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""MOTOR DE PIANO: entra um arquivo de texto com as notas, sai a música pronta (mp3 e wav).
+"""MOTOR DE PIANO E BANDA: entra um arquivo de texto com as notas, sai a música pronta (mp3 e wav).
 
     python3 piano.py musicas/minha-musica.txt
 
 Precisa de: python3, numpy e ffmpeg. O jeito de escrever as notas está no LEIA-ME.md.
+O piano mora aqui. Violino, sopros, bateria e os outros instrumentos moram no banda.py.
 """
 import json, os, re, subprocess, sys, unicodedata
 from fractions import Fraction
 from functools import lru_cache
 import numpy as np
+import banda
 
 SR = 48000
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -231,14 +233,25 @@ def num(x):
     return f'{round(float(x), 2):g}'.replace('.', ',')
 
 
+def marca_forca(p, t):
+    """'@p>f:8' -> marca de força pra linha da bateria."""
+    v = Voz('x'); v.t = t; ruim = []
+    v.peca(p, None, lambda *a: None, 0, False, ruim)
+    return v.forca[-1] if len(v.forca) > 1 else None
+
+
 class Voz:
     def __init__(s, nome):
         s.nome, s.t, s.oit, s.dur, s.ev, s.forca = nome, F(0), None, F(1), [], [[F(0), 'mf', None, 0]]
         s.b0, s.barras, s.ult, s.deu = F(0), [F(0)], None, False
+        s.inst, s.jeito = banda.instrumento(nome)
+        s.modos = []                           # [quando, 'pizz'|'trem'|'longo'|'curto']
 
     def oitava(s):
         if s.oit is not None:
             return s.oit
+        if s.inst != 'piano':
+            return banda.oitava(s.inst)
         if s.nome == 'baixo' or 'grave' in s.nome:
             return 2
         return 3 if re.search('esquerda|baixo|acompanhamento', s.nome) else 4
@@ -291,6 +304,11 @@ class Voz:
             nao.append(p); return
         if p[0] == '@':
             x = sem_acento(p[1:]).lower()
+            if x in banda.JEITO:
+                if s.inst == 'piano':
+                    av(l, 'jeito', f'"{p}" é jeito de tocar da banda; no piano não muda nada')
+                s.modos.append([s.t, banda.JEITO[x]])
+                return
             m = re.match(r'^\(?([pmf]+)\)?(?:[><]([pmf]+)(?::([\d./]+))?)?$', x, A_)
             if m and m[1] in FORCA and (not m[2] or m[2] in FORCA):
                 s.forca.append([s.t, m[1], m[2], (fracao(m[3] or '4') or 4) if m[2] else 0])
@@ -344,6 +362,8 @@ class Voz:
         if any(not 21 <= n <= 108 for n in ns):
             av(l, 'fora', f'"{p}" passa da ponta do piano; toquei a mesma nota mais pro meio')
             ns = [no_piano(n) for n in ns]
+        elif s.inst != 'piano' and any(n != banda.cabe(s.inst, n) for n in ns):
+            av(l, 'fora', f'"{p}" passa do alcance (instrumento: {s.inst}); toquei a mesma nota em outra oitava')
         extra, curto, t, i = 14 if '!' in marca else 0, "'" in marca, s.t, len(s.ev)
 
         def faz(d):
@@ -434,6 +454,9 @@ def opcao(k, v, av, l):
 
     def ruim(e):
         av(l, 'opcao', f'não entendi "{k}: {v}"; {e}')
+    if k == 'instrumento':
+        q, _ = banda.instrumento(s)
+        return av(l, 'opcao', f'para tocar com {q}, escreve "{q}:" no começo da linha das notas') if q != 'piano' else None
     if k == 'titulo':
         return re.sub('[*`"“”]', '', v).strip()
     if k == 'andamento':
@@ -492,6 +515,11 @@ def nome_limpo(s):
     return re.sub(r'\s+', ' ', re.sub(r'^\s*\d+[.)]\s*', '', s, flags=A_)).strip()
 
 
+def mus_boa(v):
+    m = musical(v)
+    return m['s'] and m['r'] >= .5
+
+
 def classifica(raw):
     s = re.sub('[\u200b-\u200d\ufeff]', '', raw)
     for a, b in (('[\u00a0\t]', ' '), ('♯', '#'), ('♭', 'b'), ('[–—−]', '-'), ('[’‘´]', "'"), ('[¦║‖]', '|'), ('`', ''), (r'\*\*|__', ''), (r'(^|\s)//.*$', '')):
@@ -517,14 +545,14 @@ def classifica(raw):
     m = re.match(r'^\[([^\]]+)\]\s*(?:\([^)]*\)|-.*|x\d+|\d+x)?\s*:?$', s, I_)
     if m:
         d = nome_limpo(m[1].split(':')[0])
-        if RE_MAO.match(d):
+        if RE_MAO.match(d) or banda.so_instrumento(d):
             return dict(k='usa', nome=MAO.get(d, d))
         xs = [x for x in re.split(r'[\s,+]+', m[1]) if x]
         if not (len(xs) > 1 and all(re.search(r'\d', x, A_) and nota(x.split(':')[0], 4) for x in xs)):
             q = re.search(r'\(?(?:\bx(\d+)|\b(\d+)x)\)?\s*:?$', s.replace(']', ' ', 1), I_)
             return dict(k='sec', nome=m[1].strip(), rep=min(16, max(1, int(q[1] or q[2]))) if q else 0)
     m = re.match(r'^\[([^\]]+)\]\s*:?\s*(.+)$', s)
-    if m and RE_MAO.match(nome_limpo(m[1])):
+    if m and (RE_MAO.match(nome_limpo(m[1])) or banda.so_instrumento(nome_limpo(m[1]))):
         d = nome_limpo(m[1])
         return dict(k='voz', nome=MAO.get(d, d), v=m[2])
     m = re.match(r'^([DE]):\s+([^\d\s].*)$', s, A_)
@@ -533,17 +561,23 @@ def classifica(raw):
     m = re.match(r'^([^:|\[\]@~]{1,48}):(.*)$', s)
     if m:
         nome, v = nome_limpo(m[1]), m[2].strip()
+        if banda.eh_bateria(nome, v):
+            return dict(k='voz', nome=nome, v=v, bat=True) if v else None
         eh_mus = v and re.match(r'^[\d.]', v, A_) and musical(m[1])['r'] == 1 or m[1].strip()[:1] == '('
         if not eh_mus and nome:
-            mao = RE_MAO.match(nome)
+            mao = RE_MAO.match(nome) or banda.so_instrumento(nome)
             if not v:
                 if mao:
                     return dict(k='usa', nome=MAO.get(nome, nome))
                 if nome in OPCAO and nome != 'final' or not (cab or RE_TITULO.match(nome)):
                     return None
                 return dict(k='cab', nome=re.sub('[*#]', '', m[1]).strip())
+            if nome in ('instrumento', 'instrument') and banda.instrumento(v)[0] != 'piano' and 'piano' not in sem_acento(v).lower():
+                return dict(k='op', nome='instrumento', v=v)
             if nome in IGNORA:
                 return None
+            if banda.NAO_TEM.search(nome) and mus_boa(v):
+                return dict(k='nao_tem', nome=nome, v=v)
             mus = musical(v)
             if nome in OPCAO and not (mus['f'] and mus['r'] > .6):
                 return dict(k='op', nome=OPCAO[nome], v=v)
@@ -557,7 +591,7 @@ def classifica(raw):
     mus = musical(s)
     if mus['r'] >= .6 and (mus['f'] or mus['s'] >= 3 and mus['r'] == 1):
         return dict(k='mus', v=s)
-    if RE_MAO.match(nome_limpo(s)):
+    if RE_MAO.match(nome_limpo(s)) or banda.so_instrumento(nome_limpo(s)):
         return dict(k='usa', nome=MAO.get(nome_limpo(s), nome_limpo(s)))
     if cab or RE_TITULO.match(nome_limpo(s)) and len(s.split()) <= 6:
         return dict(k='cab', nome=re.sub('[*#:]', '', s).strip())
@@ -580,7 +614,7 @@ def ler_texto(texto):
         c = classifica(x)
         if c:
             itens.append({**c, 'l': i, 'dentro': dentro})
-    eh_nota = lambda i: i['k'] in ('voz', 'mus', 'secmus')
+    eh_nota = lambda i: i['k'] in ('voz', 'mus', 'secmus', 'nao_tem')
     if any(i['dentro'] and eh_nota(i) for i in itens):
         itens = [i for i in itens if i['dentro']]
     # título solto ("Parte A:", "## Refrão"): vira parte quando vem nota depois
@@ -611,12 +645,16 @@ def ler_texto(texto):
         atual, usa = {'nome': nome, 'op': {k: v for k, v in geral.items() if k != 'titulo'}, 'vozes': {}, 'linha': l}, None
         partes.append(atual)
 
-    def voz(nome, v, l):
+    def voz(nome, v, l, bat=False):
         nonlocal usa
         if not atual:
             nova('música', l); atual['op'].update(sobra)
         c = atual['op']['compasso']
-        atual['vozes'].setdefault(nome, Voz(nome)).ler(v, None if c == 'livre' else F(c), av, l)
+        c = None if c == 'livre' else F(c)
+        if bat:                                    # bateria tem leitura própria; a mão que estava valendo continua
+            atual['vozes'].setdefault(nome, banda.Bateria(nome)).ler(v, c, av, l, marca_forca)
+            return
+        atual['vozes'].setdefault(nome, Voz(nome)).ler(v, c, av, l)
         usa = nome
     for it in ficam:
         k, l = it['k'], it['l']
@@ -637,8 +675,10 @@ def ler_texto(texto):
                 (geral if n in SO_GERAL else atual['op'] if atual else sobra if n in SO_PARTE else geral)[n] = v
         elif k == 'usa':
             usa = it['nome']
-        elif k == 'voz':
-            voz(it['nome'], it['v'], l)
+        elif k in ('voz', 'nao_tem'):
+            if k == 'nao_tem':
+                av(l, 'instrumento', f'ainda não tenho "{it["nome"]}"; toquei no piano')
+            voz(it['nome'], it['v'], l, it.get('bat'))
         elif k == 'mus':
             voz(usa or 'direita', it['v'], l)
         elif k == 'ruim':
@@ -667,7 +707,15 @@ def ler_texto(texto):
 
 def alinha(p, av):
     """As mãos andam juntas: se um pedaço ficou com batida a mais ou a menos, a barra | acerta as duas de novo."""
-    vs = list(p['vozes'].values())
+    bat = [v for v in p['vozes'].values() if v.inst == 'bateria']
+    vs = [v for v in p['vozes'].values() if v.inst != 'bateria']
+    if bat:                                    # a bateria se repete até a parte acabar
+        if vs:
+            alinha({**p, 'vozes': {v.nome: v for v in vs}}, av)
+        L = max(v.t for v in p['vozes'].values())
+        for v in bat:
+            v.enche(L)
+        return
     b = [v.barras + [v.t] if v.t > v.barras[-1] else v.barras for v in vs]
     if len(vs) > 1 and p['op']['compasso'] != 'livre' and all(len(x) == len(b[0]) > 2 for x in b):
         ini = [F(0)]
@@ -681,7 +729,7 @@ def alinha(p, av):
                 return ini[k] + t - x[k]
             for e in v.ev:
                 e[0] = mov(e[0])
-            for f in v.forca:
+            for f in v.forca + v.modos:
                 f[0] = mov(f[0])
             v.t = ini[-1]
     L = max(v.t for v in vs)
@@ -741,6 +789,8 @@ def montar(geral, partes):
             if ultima:
                 sobe[-1] += float(geral['final'])     # no fim da música o pé fica no pedal até o som morrer
             for v in pt['vozes'].values():
+                if v.inst != 'piano':
+                    continue
                 for (t, d, ns, peso, curto) in v.ev:
                     ini, fim = t0 + seg(float(t)), t0 + seg(float(min(L, t + d)))
                     solta = ini + (min(.18, .45 * (fim - ini)) if curto else (fim - ini) * .97)
@@ -956,7 +1006,12 @@ def fazer(arquivo, saida=None, quer_notas=False):
     geral, partes = ler(arquivo)
     toques, mapa = montar(geral, partes)
     lista = [dict(t=round(t[0], 3), fim=round(t[1], 3), n=t[2], v=round(t[3])) for t in toques]
+    da_banda = banda.montar(geral, partes, mapa, relogio) if any(v.inst != 'piano' for p in partes for v in p['vozes'].values()) else []
+    lista += [dict(t=round(q['ini'], 3), fim=round(q['solta'], 3), n=banda.PECAS[q['n']] if q['i'] == 'bateria' else q['n'], v=round(q['v']), i=q['i']) for q in da_banda]
+    lista.sort(key=lambda q: q['t'])
     buses, N = tocar(toques, max(p[2] for p in mapa), float(geral['final']))
+    if da_banda:
+        banda.tocar(da_banda, buses, N)
     x, segurou = acabamento(buses, N, float(geral['volume']))
     # cauda: some de vez no fim
     m = min(N, int(SR * min(1.5, max(.05, float(geral['final']) / 2)))); x[-m:] *= ((np.cos(np.linspace(0, np.pi, m)) + 1) / 2)[:, None]
@@ -966,6 +1021,8 @@ def fazer(arquivo, saida=None, quer_notas=False):
         json.dump({'titulo': geral['titulo'], 'dura': round(N / SR, 2), 'partes': [(a, round(b, 2), round(c, 2)) for a, b, c in mapa], 'notas': lista}, open(saida + '.json', 'w'), ensure_ascii=False)
     lufs, pico = mede(x)
     print(f'{geral["titulo"] or os.path.basename(arquivo)}: {N / SR:.1f} s, {len(lista)} notas, volume {lufs:.1f} LUFS, pico {pico:.1f} dB (segurou {segurou:.1f} dB)')
+    if da_banda:
+        print('   instrumentos: ' + ', '.join((['piano'] if toques else []) + sorted({q['i'] for q in da_banda})))
     for nome, a, b in mapa:
         print(f'   {a:6.2f} s até {b:6.2f} s   {nome}')
     print('   pronto:', saida + '.mp3', 'e .wav')

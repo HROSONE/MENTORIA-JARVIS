@@ -10,8 +10,8 @@ Canal Hryz Animation. Os vídeos ficam em `videos/` e os modelos 3D reutilizáve
 5. Checar a biblioteca antes de criar assets (`videos/biblioteca3d/`, seção "Antes de criar um vídeo" de `DIRETRIZES.md`).
 6. Checar os fatos com fonte; nunca apresentar ficção como fato real.
 
-## Música de piano
-O motor de piano do dono fica em `videos/biblioteca3d/motor-de-piano/`. Entra um texto com as notas e sai a música em mp3 e wav, com som de piano de cauda gravado (domínio público, sem crédito obrigatório). Ler o `LEIA-ME.md` de lá antes de usar. Rodar: `python3 videos/biblioteca3d/motor-de-piano/piano.py CAMINHO/musica.txt` (precisa de `numpy` e `ffmpeg`; o áudio sai ao lado do `.txt`). Exemplos por emoção na pasta `exemplos/`.
+## Música (piano, cordas, sopros e bateria)
+O motor de piano do dono fica em `videos/biblioteca3d/motor-de-piano/`. Entra um texto com as notas e sai a música em mp3 e wav, com som de piano de cauda gravado (domínio público, sem crédito obrigatório). Ler o `LEIA-ME.md` de lá antes de usar. Rodar: `python3 videos/biblioteca3d/motor-de-piano/piano.py CAMINHO/musica.txt` (precisa de `numpy` e `ffmpeg`; o áudio sai ao lado do `.txt`). Exemplos por emoção na pasta `exemplos/`. Desde 31/12/2026 toca também violino, viola, violoncelo, contrabaixo, harpa, flauta, oboé, clarinete, fagote, trompete, trompa, trombone, tuba, tímpano, sinos, xilofone e bateria, todos gravados (CC0): é só escrever o nome do instrumento no começo da linha (`violino:`, `bateria: rock x3 virada`). Exemplos 10 a 13. É o motor único de música do projeto: melhorar este, não criar outro. Mexeu na banda (`banda.py`), rodar `testa_banda.py`.
 
 ## Guia técnico do projeto
 A skill `.claude/skills/hryz-estudio/` explica como tudo é feito (vídeos 2D/3D, render rápido sem GPU com Mesa llvmpipe, Blender por script, elenco em Python, kit de veículos, jogo Hryz City) e guarda as descobertas. Ler antes de produzir ou otimizar.
