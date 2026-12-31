@@ -36,7 +36,8 @@ lia (medo): A gente não tem gato!
 - Sem jeito, vale `narrador`. Linha sem nome continua a fala de cima. Linha que começa com `#` é anotação.
 - `pausa: 1.5` é silêncio, em segundos.
 - Número, sigla e nome estrangeiro: escreve como se fala ("vinte e três", "ó ene u"), que sai mais certo.
-- Canto: `davi (canta, 76): Quan-do a ma-ré vol-tar | A2:.5 B2:.5 C#3:1 E3:.5 C#3:.5 B2:1 A2:2`. As sílabas separadas por hífen, uma barra, e uma nota pra cada sílaba, com as batidas depois dos dois pontos. `-:1` é silêncio. As notas são as mesmas do `../motor-de-piano`, então dá pra fazer a base lá e a voz aqui. O Davi canta bem de A2 a A3 e a Lia de A3 a A4.
+- Canto livre: `davi (canta): Deixei a luz acesa na varanda.` A voz inventa a melodia. É o mais natural.
+- Canto por notas: `davi (canta, 76): Quan-do a ma-ré vol-tar | A2:.5 B2:.5 C#3:1 E3:.5 C#3:.5 B2:1 A2:2`. As sílabas separadas por hífen, uma barra, e uma nota pra cada sílaba, com as batidas depois dos dois pontos. `-:1` é silêncio. As notas são as mesmas do `../motor-de-piano`, então dá pra fazer a base lá e a voz aqui. O Davi canta bem de A2 a A3 e a Lia de A3 a A4.
 
 ## Pro Claude que vai usar
 

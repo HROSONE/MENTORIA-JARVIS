@@ -86,16 +86,16 @@ def canta(y, sr, silabas, notas, bpm, modelo, oitava=0):
         cola = seg and seg[1] - (h + d) < .02
         r = int((.02 if cola else min(.18, d * .3)) / PASSO); g[-r:] *= np.linspace(1, .6 if cola else 0, r)
         ganho[q] = g; info.append((silabas[k][0], h, d, n))
-    # altura: desliza de uma nota pra outra, com vibrato que nasce no meio das notas longas
+    # altura: nota firme, com passagem macia entre as notas. Só nota de mais de 2 s ganha, no fim, um vibrato leve
     usa = f > 0; idx = np.arange(N); alt = np.interp(idx, idx[usa], f[usa])
-    jan = np.hanning(int(.09 / PASSO) | 1); alt = np.convolve(np.pad(alt, len(jan) // 2, mode='edge'), jan / jan.sum(), 'valid')
-    rng = np.random.default_rng(4); drift = np.convolve(rng.standard_normal(N + 80), np.ones(81) / 81, 'valid') * .9
+    jan = np.hanning(int(.13 / PASSO) | 1); alt = np.convolve(np.pad(alt, len(jan) // 2, mode='edge'), jan / jan.sum(), 'valid')
     vib = np.zeros(N)
     for k, h, d, n in alvo:
-        if d > .5:
-            q = np.arange(int(h / PASSO), min(N, int((h + d) / PASSO))); s = q * PASSO - h
-            vib[q] = .32 * np.clip((s - .28) / .35, 0, 1) * np.sin(2 * np.pi * 5.4 * s)
-    hz = 440 * 2 ** ((alt + vib + drift * .12 - 69) / 12)
+        q = np.arange(int(h / PASSO), min(N, int((h + d) / PASSO))); s = q * PASSO - h
+        alt[q] -= .35 * np.exp(-s / .05) * (k == 0 or d > .7)     # entra um tiquinho por baixo, como quem canta
+        if d > 2:
+            vib[q] = .14 * np.clip((s - 1.) / .8, 0, 1) * np.sin(2 * np.pi * 5 * s)
+    hz = 440 * 2 ** ((alt + vib - 69) / 12)
     fr = np.clip(de / PASSO, 0, len(f0) - 1.001); a = fr.astype(int); w = (fr - a)[:, None]
     lsp = np.log(sp + 1e-16); SP = np.exp(lsp[a] * (1 - w) + lsp[a + 1] * w); AP = ap[a] * (1 - w) + ap[a + 1] * w
     son = f0[np.clip(np.round(fr).astype(int), 0, len(f0) - 1)] > 0
@@ -104,4 +104,5 @@ def canta(y, sr, silabas, notas, bpm, modelo, oitava=0):
     SP[de < 0] = 1e-16
     z = pw.synthesize(F, np.ascontiguousarray(SP), np.ascontiguousarray(np.clip(AP, 0, 1)), sr, PASSO * 1000)
     g = np.interp(np.arange(len(z)) / sr / PASSO, idx, ganho)
+    canta.altura = np.where(ganho > .02, F, 0.)                 # a cada 5 ms, pro cantor saber a nota exata
     return (z * g).astype(np.float32), [(s, round(h, 3), round(d, 3), n) for s, h, d, n in info]

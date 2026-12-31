@@ -44,7 +44,7 @@ def pedacos(texto, maximo=230):
 
 def canto(corpo, n):
     if corpo.count('|') != 1:
-        raise Erro(f'linha {n}: no canto vai a letra, uma barra | e as notas')
+        raise Erro(f'linha {n}: no canto por notas vai a letra, uma barra | só, e as notas')
     letra, notas = (x.split() for x in corpo.split('|'))
     silabas = [(s, i == 0) for p in letra for i, s in enumerate(p.split('-')) if s]
     ns = []
@@ -99,7 +99,7 @@ def le(texto):
                     raise Erro(f'linha {n}: não tenho o jeito "{j}". Tenho: {", ".join(JEITOS)}')
             if not 30 <= bpm <= 240:
                 raise Erro(f'linha {n}: o andamento vai de 30 a 240')
-            if jeito == 'canta':
+            if jeito == 'canta' and '|' in corpo:                # sem notas, é canto livre: a voz inventa a melodia
                 s, ns = canto(corpo, n)
                 linhas.append({'tipo': 'canto', 'voz': voz, 'jeito': 'canta', 'silabas': s, 'notas': ns, 'bpm': bpm, 'linha': n})
                 voz = None

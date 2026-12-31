@@ -23,9 +23,13 @@ class T(unittest.TestCase):
         s.assertEqual(l[0]['bpm'], 90); s.assertEqual([a for a, _ in l[0]['silabas']], ['Vem', 'pro', 'mar,', 'vi', 'da'])
         s.assertEqual([n for n, _ in l[0]['notas']], [57, 59, 61, None, 57, 55])
 
+    def test_canto_livre(s):
+        _, l = roteiro.le('davi (canta): Vem pro mar.')
+        s.assertEqual((l[0]['tipo'], l[0]['jeito'], l[0]['texto']), ('fala', 'canta', 'Vem pro mar.'))
+
     def test_erros_claros(s):
         for t, diz in [('zeca (triste): oi', 'não tenho a voz'), ('davi (feliz): oi', 'não tenho o jeito'), ('oi', 'diz quem fala'), ('', 'vazio'), ('pausa: 2', 'vazio'),
-                       ('davi (canta): oi vi-da | A3', '3 sílabas'), ('davi (canta): oi | H3', 'nota'), ('davi (canta): oi', 'barra'), ('davi: oi\npausa: x', 'segundos'), ('davi (canta, 5): oi | A3', 'andamento')]:
+                       ('davi (canta): oi vi-da | A3', '3 sílabas'), ('davi (canta): oi | H3', 'nota'), ('davi (canta): oi | A3 | B3', 'barra'), ('davi: oi\npausa: x', 'segundos'), ('davi (canta, 5): oi | A3', 'andamento')]:
             with s.assertRaises(roteiro.Erro, msg=t) as e:
                 roteiro.le(t)
             s.assertIn(diz, str(e.exception))
@@ -38,6 +42,7 @@ class T(unittest.TestCase):
     def test_conta_erros(s):
         s.assertEqual(voz.erradas('Oi, tudo bem?', 'oi tudo bem'), 0); s.assertAlmostEqual(voz.erradas('um dois três quatro', 'um dois quatro'), .25)
         s.assertEqual(voz.erradas('Vou pra lá às seis horas, em mil novecentos e noventa e nove.', 'Vou para lá às 6 horas em 1.999'), 0)
+        s.assertEqual(voz.erradas('Quando a maré voltar', 'Quando a mar é voltar.'), 0)
         s.assertEqual([voz.extenso(n) for n in (0, 14, 21, 100, 101, 1000, 1500, 2026, 2345)], ['zero', 'quatorze', 'vinte e um', 'cem', 'cento e um', 'mil', 'mil e quinhentos', 'dois mil e vinte e seis', 'dois mil trezentos e quarenta e cinco'])
 
     def test_legenda(s):

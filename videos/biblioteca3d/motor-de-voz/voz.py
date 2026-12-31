@@ -47,6 +47,8 @@ def palavras(s):
 def erradas(certo, ouvido):
     """Fração de palavras trocadas, engolidas ou inventadas."""
     a, b = palavras(certo), palavras(ouvido); d = list(range(len(b) + 1))
+    if roteiro.simples(''.join(a)) == roteiro.simples(''.join(b)):       # "maré voltar" e "mar é voltar" soam igual
+        return 0.
     for i, x in enumerate(a, 1):
         ant, d[0] = d[0], i
         for j, y in enumerate(b, 1):
@@ -167,7 +169,7 @@ def faz(caminho, semente=0):
         if l['tipo'] == 'canto':
             import canto
             letra = ''.join((' ' if c and k else '') + s for k, (s, c) in enumerate(l['silabas']))
-            y, m = est.grava(l['voz'], 'narrador', letra[0].upper() + letra[1:] + ('' if letra[-1] in '.!?' else '.'), semente)
+            y, m = est.grava(l['voz'], 'canta', letra[0].upper() + letra[1:] + ('' if letra[-1] in '.!?' else '.'), semente)
             y, info = canto.canta(y, SR, l['silabas'], l['notas'], l['bpm'], est.letras)
             poe(nivela(y, 'canta'), letra, l, [(s, round(agora + h, 3), round(agora + h + d, 3), n) for s, h, d, n in info])
         else:

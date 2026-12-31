@@ -1,0 +1,4 @@
+titulo: Canto livre
+# letra original; a melodia é a voz que inventa
+davi (canta): Deixei a luz acesa na varanda, pra você saber voltar.
+lia (canta): E eu vim seguindo as estrelas, com saudade do teu olhar.
