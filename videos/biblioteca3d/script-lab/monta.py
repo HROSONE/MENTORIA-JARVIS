@@ -28,7 +28,7 @@ def www(saida):
     shutil.copy(saida + '/capa3d.webp', w)
     shutil.copy(os.path.join(MOTOR, 'PEDIDO-BANDA.txt'), w + '/pedido-banda.txt')
     if not os.path.exists(w + '/sons/sons.json'): prepara_sons.main(w + '/sons')
-    if not os.path.exists(w + '/voz/voz.bin'): prepara_voz.main(w + '/voz')
+    if not os.path.exists(w + '/voz/dicionario.bin'): prepara_voz.main(w + '/voz')
     xs = sorted(glob.glob(MOTOR + '/exemplos/*.txt') + glob.glob(AQUI + '/musicas/*.txt'))
     with ThreadPoolExecutor(4) as t: list(t.map(lambda x: musica(x, saida), xs))
     m = roda('node', os.path.join(AQUI, 'musicas.js'), *xs, capture_output=True).stdout

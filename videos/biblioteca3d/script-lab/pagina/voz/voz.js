@@ -68,10 +68,10 @@ const monta = ({ $, cor, parar, liga, tk, baixa, app, NM }) => {
   const pede = (m, t = []) => new Promise((ok, ruim) => { m.n = ++n; W[n] = { ok, ruim }; w.postMessage(m, t); });
   const abre = () => pronta ??= (async () => {
     const pega = async a => { const r = await fetch('voz/' + a); if (!r.ok) throw Error(a); return r; }, link = async a => URL.createObjectURL(new Blob([await (await pega(a)).text()], { type: 'text/javascript' }));
-    const [cod, ort, es, ortWasm, esWasm, voz, mapa] = await Promise.all([link('locutor.js'), link('ort.js'), link('espeak.js'), pega('ort.bin').then(r => r.arrayBuffer()), pega('espeak.bin').then(r => r.arrayBuffer()), pega('voz.bin').then(r => r.arrayBuffer()), pega('sons-da-fala.json').then(r => r.json())]);
+    const [cod, ort, es, ortWasm, esWasm, voz, dic, mapa] = await Promise.all([link('locutor.js'), link('ort.js'), link('espeak.js'), pega('ort.bin').then(r => r.arrayBuffer()), pega('espeak.bin').then(r => r.arrayBuffer()), pega('voz.bin').then(r => r.arrayBuffer()), pega('dicionario.bin').then(r => r.arrayBuffer()), pega('sons-da-fala.json').then(r => r.json())]);
     w = new Worker(cod, { type: 'module' }); const cai = x => { for (const k in W) { W[k].ruim(x); delete W[k]; } };
     w.onerror = e => cai(Error(e.message || 'voz')); w.onmessage = e => { const p = W[e.data.n]; if (!p) return; delete W[e.data.n]; e.data.erro ? p.ruim(Error(e.data.erro)) : p.ok(e.data.y); };
-    await pede({ abre: { ort, es, ortWasm, esWasm, voz, mapa } }, [ortWasm, esWasm, voz]);
+    await pede({ abre: { ort, es, ortWasm, esWasm, voz, dic, mapa } }, [ortWasm, esWasm, voz, dic]);
   })().catch(e => { pronta = null; w?.terminate(); w = null; throw e; });
   const SR = 22050;
   const faz = async () => {

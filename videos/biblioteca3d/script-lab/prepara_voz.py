@@ -2,9 +2,11 @@
 Precisa de npm e de: pip install onnx
  - voz Cadu, do projeto Piper (gravações doadas em domínio público, CC0): de 63 para 32 MB
  - eSpeak NG (GPL-3.0): transforma o texto em sons da fala
+ - dicionário de português do piper-tts (eSpeak NG mais novo, GPL-3.0): o mesmo que ensinou a voz. O de dentro do espeak-ng do npm é antigo e erra
  - ONNX Runtime Web (MIT): roda a voz dentro da página"""
-import json, os, shutil, subprocess, sys, tempfile, urllib.request
+import glob, json, os, shutil, struct, subprocess, sys, tempfile, urllib.request, zipfile
 FONTE = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/cadu/medium/pt_BR-cadu-medium.onnx'
+DICIONARIO = ['phontab', 'phonindex', 'phondata', 'intonations', 'pt_dict', 'lang/roa/pt-BR', 'lang/roa/pt']
 PECAS = ['onnxruntime-web@1.31.1', 'espeak-ng@1.0.2']
 
 
@@ -21,6 +23,14 @@ def leve(de, para):
     g.initializer.extend(pesos); g.node.extend(abre + nos); onnx.checker.check_model(m); onnx.save(m, para)
 
 
+def dicionario(t, para):
+    subprocess.run([sys.executable, '-m', 'pip', 'download', '-q', '--no-deps', '-d', t, 'piper-tts==1.9.3'], check=True)
+    with zipfile.ZipFile(glob.glob(t + '/piper_tts*.whl')[0]) as z:
+        ds = [z.read('piper_tts/espeak-ng-data/' + a) for a in DICIONARIO]
+    i = json.dumps([[a, len(x)] for a, x in zip(DICIONARIO, ds)]).encode()
+    with open(para, 'wb') as f: f.write(struct.pack('<I', len(i)) + i + b''.join(ds))
+
+
 def main(d):
     os.makedirs(d, exist_ok=True)
     with tempfile.TemporaryDirectory() as t:
@@ -30,6 +40,7 @@ def main(d):
                          ('espeak-ng/dist/espeak-ng.js', 'espeak.js'), ('espeak-ng/dist/espeak-ng.wasm', 'espeak.bin'), ('espeak-ng/LICENSE', 'espeak-LICENCA.txt')]:
             shutil.copy(n + de, f'{d}/{para}')
         urllib.request.urlretrieve(FONTE, t + '/v.onnx'); leve(t + '/v.onnx', d + '/voz.bin')
+        dicionario(t, d + '/dicionario.bin')
         with urllib.request.urlopen(FONTE + '.json') as r: c = json.load(r)
         with open(d + '/sons-da-fala.json', 'w', encoding='utf-8') as f: json.dump(c['phoneme_id_map'], f, ensure_ascii=False)
 
