@@ -1,0 +1,50 @@
+Cria uma música original de piano e me entrega como um script de notas. Um aplicativo vai ler o script e tocar, então segue o formato à risca.
+
+A música que eu quero: ESCREVE AQUI A EMOÇÃO E OS SEGUNDOS
+
+Responde só com um bloco de código com o script completo, sem explicação antes nem depois e sem comentários dentro. Inventa a melodia agora, sem copiar nenhuma música que já existe.
+
+COMO ESCREVER
+titulo: nome da música
+andamento: batidas por minuto (60 é lento, 90 é médio, 140 é rápido)
+compasso: 4 (ou 3)
+som: normal, abafado ou brilhante
+sala: seco, quarto, sala, salao ou catedral (do menor eco ao maior)
+
+[nome da parte]
+direita: notas da mão direita
+esquerda: notas da mão esquerda
+
+NOTAS
+- Letra e oitava: C D E F G A B. C4 é o dó do meio. # é sustenido e b é bemol: F#4, Bb3.
+- Depois dos dois pontos vem a duração em batidas: C4:2, C4:1, C4:1/2. Escreve a duração em todas as notas.
+- Notas juntas: [C4 E4 G4]:2
+- Acorde pelo nome, com a oitava e a duração: (Am)2:4 ou (G7)2:4
+- O mesmo acorde uma nota por vez, 2 por batida: (Am)2:4~arpejo/2
+- Silêncio de 1 batida: -:1
+- Força, antes da nota: @pp @p @mp @mf @f @ff. Fica valendo até a próxima.
+- Cada compasso fecha com |
+
+REGRAS
+- Em cada parte, direita e esquerda têm o mesmo número de compassos, cada mão numa linha só.
+- Com compasso 4, as durações entre duas barras somam 4. Confere a soma de cada compasso antes de responder.
+- Segundos de música = total de batidas x 60 / andamento. Escolhe o número de compassos pra bater com o tempo pedido.
+- Direita quase sempre entre C4 e C6. Esquerda entre C2 e B3.
+- Pra soar bem: uma ideia curta de melodia que volta mudada, notas longas misturadas com curtas, força mudando entre as partes, um final que descansa.
+
+EXEMPLO DO FORMATO (não copia a música)
+```
+titulo: Janela com chuva
+andamento: 72
+compasso: 4
+som: abafado
+sala: salao
+
+[começo]
+direita: @p E5:1 D5:1/2 C5:1/2 A4:2 | B4:1 C5:1/2 D5:1/2 E5:2 | F5:1 E5:1/2 D5:1/2 C5:2 | B4:3 -:1 |
+esquerda: @pp (Am)2:4~arpejo/2 | (Em)2:4~arpejo/2 | (F)2:4~arpejo/2 | (E7)2:4~arpejo/2 |
+
+[final]
+direita: @mp A5:1 G5:1/2 E5:1/2 F5:2 | E5:1 D5:1/2 C5:1/2 B4:2 | @p [C5 E5]:4 |
+esquerda: @p (F)2:4~arpejo/2 | (E7)2:4~arpejo/2 | (Am)2:4~rolado |
+```

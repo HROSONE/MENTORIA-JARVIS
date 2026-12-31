@@ -1,0 +1,19 @@
+titulo: Cadeira vazia (tristeza)
+// lento, menor, a melodia vai descendo devagar, toque leve e som abafado
+andamento: 62
+som: abafado
+sala: sala
+final: 5
+
+[perda]
+direita: @mp -:1 F5:2 E5:1 | D5:3 C5:1 | C5:1.5 Bb4:.5 A4:2 | Bb4:2 D5:1 C5:1 |
+esquerda: @pp D2:1/2 A2 D3 F3 A3 F3 D3 A2 | Bb1 F2 D3 F3 A3 F3 D3 F2 | A1 F2 C3 F3 A3 F3 C3 F2 | G1 D2 Bb2 D3 G3 D3 Bb2 D2 |
+
+[volta mais forte]
+direita: @mf A4:1 [A4 F5]:2 E5:1 | [F4 D5]:1.5 E5:.5 [A4 F5]:1 D5:1 |
+esquerda: @p F2:1/2 A2 D3 F3 A3 F3 D3 A2 | Bb1 F2 D3 F3 Bb3 F3 D3 F2 |
+
+[despedida]
+andamento: 60 > 42
+direita: @mp D5:2 @p C#5:2 | [F4 A4 D5]:4 |
+esquerda: @pp A1:1/2 E2 A2 D3 E3 C#3 A2 E2 | D2 A2 D3 F3 A3:2 |

@@ -1,0 +1,18 @@
+titulo: Corre que dá tempo (aventura)
+// rápido, forte, mão esquerda correndo sem parar, melodia que salta pra cima
+andamento: 140
+pedal: sim
+sala: sala
+final: 4
+
+[corrida]
+direita: @f D5:1.5 A4 D5:1 | F5:1.5 E5 D5:1 | C5:1.5 F5 A5:1 | G5:3 E5:1 |
+esquerda: @mf D2:1/2! A2 D3 D2! A2 D3 D2! A2 | Bb1! F2 Bb2 Bb1! F2 Bb2 Bb1! F2 | F2! C3 F3 F2! C3 F3 F2! C3 | C2! G2 C3 C2! G2 C3 C2! G2 |
+
+[mais alto]
+direita: @f [D5 D6]:1.5 [A4 A5] [D5 D6]:1 | [F5 F6]:1.5 [E5 E6] [D5 D6]:1 | [C5 C6]:1.5 [F5 A5] [A5 C6]:1 | [G5 C6]:2 [E5 G5]:1 [G5 Bb5]:1 |
+esquerda: @mf D2:1/2! A2 D3 D2! A2 D3 D2! A2 | Bb1! F2 Bb2 Bb1! F2 Bb2 Bb1! F2 | F2! C3 F3 F2! C3 F3 F2! C3 | C2! G2 C3 C2! G2 C3 C2! G2 |
+
+[chegada]
+direita: @f [G5 Bb5]:1.5 [F5 A5] [D5 G5]:1 | [F5 Bb5]:1.5 [G5 C6] [Bb5 D6]:1 | @ff [G5 C6 E6]:1.5 [G5 C6 E6] [Bb5 D6 F6]:1 | [A4 D5 F#5 D6]:4! |
+esquerda: @f G1:1/2! D2 G2 G1! D2 G2 G1! D2 | Bb1! F2 Bb2 Bb1! F2 Bb2 Bb1! F2 | C2! G2 C3 C2! G2 C3 C2! G2 | [D1 D2]:1/2! A2 D3 F#3 A3:2 |

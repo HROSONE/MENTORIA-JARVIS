@@ -1,0 +1,16 @@
+titulo: Será? (dúvida)
+// a frase sobe como quem pergunta, para, e não resolve; o relógio anda embaixo
+andamento: 88
+pedal: nao
+sala: sala
+final: 4
+
+[pergunta]
+direita: @mp -:1/2 E4 A4 B4 G#5:2 | @p -:2 C6:1/2' B5' -:1 | @mp -:1/2 C4 A4 B4 E5:2 | @p -:2 C6:1/2' B5' -:1 |
+meio: @pp [G#3 C4]:4 | [G#3 C4]:4 | [A3 C4]:4 | [A3 C4]:4 |
+relogio: @p A2:1' E3' A2' E3' | A2' E3' A2' E3' | F2' C3' F2' C3' | F2' C3' F2' C3' |
+
+[a pergunta aperta]
+direita: @mf -:1/2 F4 B4 D5 G#5:2 | -:1/2 A4 B4 D#5 A5:2 | @mp [G#4 D5]:1 -:1 @p [A4 F5]:1 -:1 | [B4 G#5 C6]:4 |
+meio: @p [F3 B3]:4 | [A3 D#4]:4 | [G#3 D4]:2 [A3 F4]:2 | [G#3 D4]:4 |
+relogio: @p D2:1' A2' D2' A2' | F2' B2' F2' B2' | E2' B2' E2' B2' | E2:4 |

@@ -1,0 +1,19 @@
+titulo: Valsa do corredor escuro (mistério)
+// valsa menor, melodia aguda e solta, baixo que desce de meio em meio tom
+andamento: 116
+compasso: 3
+sala: salao
+final: 5
+
+[entra]
+direita: @mp B5:2 A#5:1 | B5:1 G5:2 | G5:2 F#5:1 | G5:1 Eb5:2 | E5:1 G5 B5 | E6:2 D#6:1 | C6:2 A5:1 | F#5:1 A5 D#6 |
+esquerda: @p E2:1 [G3 B3]' [G3 B3]' | B1 [G3 B3]' [G3 B3]' | C2 [G3 Eb4]' [G3 Eb4]' | G2 [C4 Eb4]' [C4 Eb4]' | E2 [G3 B3]' [G3 B3]' | B1 [G3 B3]' [G3 B3]' | F2 [A3 C4]' [A3 C4]' | B1 [A3 D#4]' [A3 D#4]' |
+
+[desce a escada]
+direita: @mf E6:2 D#6:1 | E6:1 B5:2 | D6:2 C#6:1 | C#6:1 Bb5:2 | @mp C6:1 Bb5 G5 | A5 F#5 D#5 |
+esquerda: @p E2:1 [G3 B3]' [G3 B3]' | D#2 [G3 B3]' [G3 B3]' | D2 [G3 B3]' [G3 B3]' | C#2 [G3 Bb3]' [G3 Bb3]' | C2 [E3 Bb3]' [E3 Bb3]' | B1 [F#3 A3]' [F#3 A3]' |
+
+[some no escuro]
+andamento: 110 > 80
+direita: @p E5:3 | -:1 @pp B6 E7 |
+esquerda: @p E2:1 [G3 B3]' [G3 B3]' | [E1 E2]:3 |
