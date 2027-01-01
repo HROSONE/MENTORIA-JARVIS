@@ -1,0 +1,93 @@
+name: Renderizar com RAIO
+
+on:
+  workflow_dispatch:
+    inputs:
+      scene_path:
+        description: "Caminho do arquivo .blend dentro do repositório"
+        required: true
+        default: "videos/sete_dias_sem_dormir/blender/quarto.blend"
+        type: string
+      modo:
+        description: "Rascunho para prévia ou final"
+        required: true
+        default: "rascunho"
+        type: choice
+        options:
+          - rascunho
+          - final
+      quadros:
+        description: "Intervalo opcional, por exemplo 1-48 (vazio = animação inteira)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: raio-render-${{ github.ref }}-${{ inputs.scene_path }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Renderizar cena com o motor RAIO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Conferir cena
+        shell: bash
+        env:
+          SCENE_PATH: ${{ inputs.scene_path }}
+          FRAMES: ${{ inputs.quadros }}
+        run: |
+          set -euo pipefail
+          if [[ "$SCENE_PATH" != *.blend || "$SCENE_PATH" == /* || "$SCENE_PATH" == *".."* ]]; then
+            echo "::error::Informe um caminho relativo válido para um arquivo .blend dentro do repositório."
+            exit 1
+          fi
+          test -f "$SCENE_PATH" || { echo "::error::Cena não encontrada: $SCENE_PATH"; exit 1; }
+          if [[ -n "$FRAMES" && ! "$FRAMES" =~ ^[0-9]+-[0-9]+$ ]]; then
+            echo "::error::Intervalo inválido. Use, por exemplo, 1-48."
+            exit 1
+          fi
+          echo "Cena: $SCENE_PATH"
+          ls -lh "$SCENE_PATH"
+
+      - name: Instalar dependências do RAIO
+        env:
+          RAIO_PASTA: ${{ runner.temp }}/raio
+          RAIO_CMD: ${{ runner.temp }}/bin
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAIO_CMD"
+          bash videos/biblioteca3d/raio/pacote/instalar.sh --pasta "$RAIO_PASTA"
+          echo "$RAIO_CMD" >> "$GITHUB_PATH"
+          "$RAIO_CMD/raio" --ajuda
+
+      - name: Renderizar com RAIO
+        shell: bash
+        env:
+          SCENE_PATH: ${{ inputs.scene_path }}
+          MODE: ${{ inputs.modo }}
+          FRAMES: ${{ inputs.quadros }}
+          RAIO_PASTA: ${{ runner.temp }}/raio
+          RAIO_CMD: ${{ runner.temp }}/bin
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/raio-output"
+          args=("$SCENE_PATH" "--$MODE" "--saida" "$RUNNER_TEMP/raio-output")
+          if [[ -n "$FRAMES" ]]; then args+=("--quadros" "$FRAMES"); fi
+          "$RAIO_CMD/raio" "${args[@]}"
+          find "$RUNNER_TEMP/raio-output" -maxdepth 3 -type f -printf '%p (%k KB)\n' | sort
+
+      - name: Disponibilizar prévia e quadros
+        uses: actions/upload-artifact@v4
+        with:
+          name: raio-${{ inputs.modo }}-${{ github.run_number }}
+          path: ${{ runner.temp }}/raio-output/
+          if-no-files-found: error
+          retention-days: 7
