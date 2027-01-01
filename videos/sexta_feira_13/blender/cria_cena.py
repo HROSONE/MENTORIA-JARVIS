@@ -62,38 +62,63 @@ for x in [-1.35,0,1.35]: uv('Lâmpada do letreiro',(x,4.67,4.25),(.12,.06,.12),y
 cube('Cama',( -3.0,-2.8,.45),(2.5,3.1,.5),wood)
 cube('Colchão',(-3,-2.8,.75),(2.45,3,.22),white)
 cube('Travesseiro',(-3,-4,.9),(1.4,.65,.18),white)
-# Controlador do personagem Jason
-j=controller('CTRL Jason',(-1.6,-2.0,0))
-parts=[]
-parts += [uv('Tronco Jason',(0,0,1.35),(.42,.25,.65),black),uv('Cabeça Jason',(0,0,2.18),(.32,.3,.38),skin)]
-parts += [uv('Máscara hockey',(0,-.245,2.2),(.34,.10,.35),white)]
-for x in [-.13,.13]:
-    parts.append(uv('Furo da máscara',(x,-.34,2.24),(.035,.018,.035),black))
-for x in [-.52,.52]:
-    parts.append(cube('Braço Jason',(x,0,1.42),(.22,.24,.72),black))
-    parts.append(uv('Mão Jason',(x,-.02,1.02),(.14,.14,.14),skin))
-for x in [-.2,.2]:
-    parts.append(cube('Perna Jason',(x,0,.48),(.24,.28,.85),black))
-# Serra cenográfica na mão
-parts.append(cube('Corpo da serra',(.72,-.18,1.05),(.62,.22,.25),red))
-parts.append(cube('Lâmina da serra',(1.12,-.18,1.05),(.42,.08,.12),metal))
-for o in parts: parent_keep(o,j)
+# Personagens reais da biblioteca 3D do canal.
+# Os GLBs já incluem malha, materiais, esqueleto e clipes de animação.
+import os
+ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'..','..','..'))
+ELENCO=os.path.join(ROOT,'videos','biblioteca3d','personagens','elenco')
+REAL=os.path.join(ROOT,'videos','biblioteca3d','personagens','realistas')
 
-# Médico vendedor (controlador separado, sempre atrás do balcão)
-m=controller('CTRL vendedor médico',(0,2.0,0)); mp=[]
-mp += [uv('Tronco jaleco',(0,0,1.55),(.43,.25,.7),white),uv('Cabeça médico',(0,-.02,2.38),(.32,.3,.38),skin)]
-mp += [cube('Perna médico',(-.2,0,.55),(.25,.28,1),black),cube('Perna médico',(.2,0,.55),(.25,.28,1),black)]
-for x in [-.52,.52]: mp.append(cube('Manga jaleco',(x,0,1.6),(.22,.25,.65),white))
-mp.append(cyl('Estetoscópio',(0,-.27,1.65),.10,.05,black,(math.pi/2,0,0)))
-for o in mp: parent_keep(o,m)
-# Pessoa comum (roupa azul/preta), controlador escondido até a troca
-civil=controller('CTRL pessoa comum',(1.5,-2,0)); cp=[]
-blue=mat('Moletom azul',(.025,.06,.15))
-cp += [uv('Tronco civil',(0,0,1.35),(.42,.25,.65),blue),uv('Cabeça civil',(0,0,2.18),(.32,.3,.38),skin)]
-for x in [-.52,.52]: cp.append(cube('Braço civil',(x,0,1.4),(.22,.24,.7),blue))
-for x in [-.2,.2]: cp.append(cube('Perna civil',(x,0,.48),(.24,.28,.85),black))
-for o in cp: parent_keep(o,civil)
+def importar_personagem(nome, arquivo, pasta, loc, escala=1.0, rot_z=0.0):
+    caminho=os.path.join(pasta,arquivo)
+    if not os.path.isfile(caminho):
+        raise FileNotFoundError('Modelo 3D não encontrado: '+caminho)
+    antes=set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=caminho)
+    novos=[o for o in bpy.data.objects if o not in antes]
+    if not novos:
+        raise RuntimeError('O GLB não importou objetos: '+arquivo)
+    raiz=bpy.data.objects.new('ATOR '+nome,None)
+    S.collection.objects.link(raiz)
+    raiz.location=loc
+    raiz.rotation_euler[2]=rot_z
+    raiz.scale=(escala,escala,escala)
+    for o in novos:
+        w=o.matrix_world.copy()
+        o.parent=raiz
+        o.matrix_world=w
+    # Mantém as ações disponíveis para a etapa de animação/retarget.
+    acoes=[a.name for a in bpy.data.actions if a.users]
+    print('ATOR_IMPORTADO',nome,arquivo,'objetos',len(novos),'acoes',acoes[-12:])
+    return raiz,novos
 
+# Maníaco: modelo original do canal, em vez do boneco geométrico.
+j,j_objs=importar_personagem('Jason / maníaco','maniaco.glb',ELENCO,(-1.7,-2.0,0),1.0,math.pi)
+# Vendedor: personagem realista já vestido de jaleco.
+m,m_objs=importar_personagem('Vendedor médico','nilo_jaleco.glb',REAL,(0,2.0,0),1.0,math.pi)
+# Comprador civil: modelo adulto realista da biblioteca.
+civil,civil_objs=importar_personagem('Comprador civil','comprador.glb',REAL,(1.5,-2.0,-8),1.0,math.pi)
+
+# A máscara cenográfica é um acessório separado, aplicado à frente da cabeça
+# do maníaco; o rosto original permanece como base do modelo.
+mask_mat=mat('Máscara hockey marfim',(.78,.80,.74),0,.42)
+mask_red=mat('Marcas vermelhas da máscara',(.42,.015,.012),0,.55)
+mask=uv('Máscara hockey do Jason',(-1.7,-2.24,1.67),(.23,.07,.27),mask_mat)
+for x in (-1.79,-1.61):
+    uv('Furo escuro da máscara',(x,-2.305,1.70),(.025,.012,.025),black)
+for x,z in ((-1.86,1.83),(-1.54,1.83),(-1.86,1.53),(-1.54,1.53)):
+    uv('Marca vermelha da máscara',(x,-2.302,z),(.018,.012,.045),mask_red)
+
+# Serra elétrica cenográfica, sem lâmina funcional ou ação de violência.
+serra_cor=mat('Carcaça laranja da serra',(.8,.12,.012),0,.4)
+serra=cube('Serra elétrica cenográfica',( -1.02,-2.25,.95),(.48,.18,.22),serra_cor)
+lamina=cube('Barra metálica cenográfica',(-.68,-2.25,.95),(.32,.055,.09),metal)
+# Os acessórios acompanham o ator no deslocamento.
+for o in (mask,serra,lamina):
+    w=o.matrix_world.copy(); o.parent=j; o.matrix_world=w
+
+# Controladores visuais simples para ocultar/mostrar os atores durante a troca.
+# A geometria importada é preservada; somente a raiz recebe os keyframes.
 # Luzes
 def area(n,loc,power,color,size,target):
     d=bpy.data.lights.new(n,'AREA'); d.energy=power; d.color=color; d.shape='DISK'; d.size=size
@@ -112,13 +137,12 @@ camkey(1,(0,-8,3.2),(0,1.1,1.5)); camkey(70,(0,-7,3.0),(0,1.4,1.5))
 camkey(95,(-5,-5,2.8),(-3,-2,1.2)); camkey(145,(-5,-5,2.8),(-3,-2,1.2))
 camkey(165,(0,-7,3),(0,1.4,1.5)); camkey(230,(0,-7,3),(0,1.4,1.5))
 camkey(250,(1,-5,2.8),(0,2,1.6)); camkey(300,(1,-4.5,2.6),(0,2,1.6))
-# Movimento dos controladores: deslocar o Empty preserva geometria e proporções
+# Movimento dos atores importados: entrada, saída, troca de roupa e retorno.
 def keyloc(o,f,loc):
     o.location=loc; o.keyframe_insert(data_path='location',frame=f)
 keyloc(j,1,(-1.7,-2,0)); keyloc(j,55,(-1.7,-2,0)); keyloc(j,70,(0,-.1,0)); keyloc(j,90,(0,-.1,0))
 keyloc(j,91,(-5,-2,0)); keyloc(j,150,(-5,-2,0)); keyloc(j,165,(-5,-2,0)); keyloc(j,220,(-5,-2,0)); keyloc(j,230,(-1.7,-2,0)); keyloc(j,270,(-1.7,-2,0)); keyloc(j,300,(0,-.1,0))
 keyloc(civil,1,(1.5,-2,-8)); keyloc(civil,150,(1.5,-2,-8)); keyloc(civil,165,(0,-.1,0)); keyloc(civil,220,(0,-.1,0)); keyloc(civil,225,(1.5,-2,-8)); keyloc(civil,300,(1.5,-2,-8))
-# O médico recua no fim, sugerindo a demissão sem agressão
 keyloc(m,1,(0,2,0)); keyloc(m,245,(0,2,0)); keyloc(m,285,(0,3.2,0)); keyloc(m,300,(0,3.2,0))
 # Interpolação linear para evitar overshoot
 for ob in (cam,j,civil,m):
