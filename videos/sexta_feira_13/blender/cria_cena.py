@@ -12,7 +12,7 @@ S.render.resolution_x=1080; S.render.resolution_y=1920; S.render.resolution_perc
 S.render.fps=24; S.frame_start=1; S.frame_end=300
 S.render.image_settings.file_format='PNG'
 S.world.color=(.025,.025,.025)
-S.view_settings.view_transform='Standard'
+S.view_settings.view_transform='AgX'
 S.view_settings.look='AgX - Medium High Contrast'
 
 def mat(n,c,metal=0,rough=.65,em=0):
