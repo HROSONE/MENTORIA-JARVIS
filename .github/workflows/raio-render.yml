@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       scene_path:
-        description: "Caminho do arquivo .blend dentro do repositório"
+        description: "Caminho do arquivo .blend dentro do repositório (cena Jason é gerada automaticamente)"
         required: true
-        default: "videos/sete_dias_sem_dormir/blender/quarto.blend"
+        default: "videos/sexta_feira_13/blender/sexta_feira_13.blend"
         type: string
       modo:
         description: "Rascunho para prévia ou final"
@@ -26,23 +26,47 @@ permissions:
   contents: read
 
 concurrency:
-  group: raio-render-${{ github.ref }}-${{ inputs.scene_path }}
+  group: raio-render-\${{ github.ref }}-\${{ inputs.scene_path }}
   cancel-in-progress: false
 
 jobs:
   render:
-    name: Renderizar cena com o motor RAIO
+    name: Gerar cena e renderizar com RAIO
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
       - name: Baixar projeto
         uses: actions/checkout@v4
 
+      - name: Instalar dependências do RAIO e Blender
+        env:
+          RAIO_PASTA: \${{ runner.temp }}/raio
+          RAIO_CMD: \${{ runner.temp }}/bin
+        run: |
+          set -euo pipefail
+          mkdir -p "$RAIO_CMD"
+          bash videos/biblioteca3d/raio/pacote/instalar.sh --pasta "$RAIO_PASTA"
+          echo "$RAIO_CMD" >> "$GITHUB_PATH"
+          "$RAIO_CMD/raio" --ajuda
+
+      - name: Gerar cena procedural Sexta-feira 13
+        env:
+          RAIO_PASTA: \${{ runner.temp }}/raio
+        run: |
+          set -euo pipefail
+          BLENDER="$RAIO_PASTA/blender/blender"
+          if [[ ! -x "$BLENDER" ]]; then BLENDER="$(command -v blender)"; fi
+          test -x "$BLENDER"
+          cd videos/sexta_feira_13/blender
+          "$BLENDER" -b --python cria_cena.py
+          test -s sexta_feira_13.blend
+          ls -lh sexta_feira_13.blend
+
       - name: Conferir cena
         shell: bash
         env:
-          SCENE_PATH: ${{ inputs.scene_path }}
-          FRAMES: ${{ inputs.quadros }}
+          SCENE_PATH: \${{ inputs.scene_path }}
+          FRAMES: \${{ inputs.quadros }}
         run: |
           set -euo pipefail
           if [[ "$SCENE_PATH" != *.blend || "$SCENE_PATH" == /* || "$SCENE_PATH" == *".."* ]]; then
@@ -57,37 +81,26 @@ jobs:
           echo "Cena: $SCENE_PATH"
           ls -lh "$SCENE_PATH"
 
-      - name: Instalar dependências do RAIO
-        env:
-          RAIO_PASTA: ${{ runner.temp }}/raio
-          RAIO_CMD: ${{ runner.temp }}/bin
-        run: |
-          set -euo pipefail
-          mkdir -p "$RAIO_CMD"
-          bash videos/biblioteca3d/raio/pacote/instalar.sh --pasta "$RAIO_PASTA"
-          echo "$RAIO_CMD" >> "$GITHUB_PATH"
-          "$RAIO_CMD/raio" --ajuda
-
       - name: Renderizar com RAIO
         shell: bash
         env:
-          SCENE_PATH: ${{ inputs.scene_path }}
-          MODE: ${{ inputs.modo }}
-          FRAMES: ${{ inputs.quadros }}
-          RAIO_PASTA: ${{ runner.temp }}/raio
-          RAIO_CMD: ${{ runner.temp }}/bin
+          SCENE_PATH: \${{ inputs.scene_path }}
+          MODE: \${{ inputs.modo }}
+          FRAMES: \${{ inputs.quadros }}
+          RAIO_PASTA: \${{ runner.temp }}/raio
+          RAIO_CMD: \${{ runner.temp }}/bin
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/raio-output"
           args=("$SCENE_PATH" "--$MODE" "--saida" "$RUNNER_TEMP/raio-output")
           if [[ -n "$FRAMES" ]]; then args+=("--quadros" "$FRAMES"); fi
-          "$RAIO_CMD/raio" "${args[@]}"
-          find "$RUNNER_TEMP/raio-output" -maxdepth 3 -type f -printf '%p (%k KB)\n' | sort
+          "$RAIO_CMD/raio" "\${args[@]}"
+          find "$RUNNER_TEMP/raio-output" -maxdepth 3 -type f -printf '%p (%k KB)\\n' | sort
 
       - name: Disponibilizar prévia e quadros
         uses: actions/upload-artifact@v4
         with:
-          name: raio-${{ inputs.modo }}-${{ github.run_number }}
-          path: ${{ runner.temp }}/raio-output/
+          name: raio-\${{ inputs.modo }}-\${{ github.run_number }}
+          path: \${{ runner.temp }}/raio-output/
           if-no-files-found: error
           retention-days: 7
